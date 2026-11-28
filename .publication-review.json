@@ -2,48 +2,6 @@
   "version": 1,
   "entries": [
     {
-      "path": "docs/runbooks/test-authoring-ide-guide.md",
-      "sha256": "831c13dc2aeb0452bcc08d959cbe6bc8156de8c3183cfba6087d1b9cdd69ed7c",
-      "kind": "document",
-      "decision": "public-approved",
-      "reviewedOn": "2026-11-27",
-      "note": "사용자가 Next manifest 패치·회귀·정제 문서의 공개 검수·작업별 커밋·푸시·PR·원격 CI/보조 리뷰 확인을 승인함. 합성 실험·공식 MIT 수정 출처·과거 원인 미확정·검증 범위·정제 수치·실제 추적 링크를 검수함. 원문·키·원시 로그/trace·기존 미커밋·stash·main 병합·배포는 제외함.",
-      "checks": {
-        "secrets": true,
-        "personalData": true,
-        "rights": true,
-        "publicIntent": true
-      }
-    },
-    {
-      "path": "docs/verification/resilience/2026-11-24-tablet-uiux-manifest-race.md",
-      "sha256": "22912fb6e352bb890f188cfd2ccce28e7e3a7135cccf10034c1010e7d02ac7cd",
-      "kind": "document",
-      "decision": "public-approved",
-      "reviewedOn": "2026-11-28",
-      "note": "사용자가 Next manifest 패치·회귀·정제 문서의 공개 검수·작업별 커밋·푸시·PR·원격 CI/보조 리뷰 확인을 승인함. 추가 승인된 Docker 입력·기본 deploy 전환·합성 실험·공식 MIT 수정 출처·과거 원인 미확정·검증 범위·정제 수치·실제 추적 링크를 검수함. 원문·키·원시 로그/trace·기존 미커밋·stash·main 병합·배포는 제외함.",
-      "checks": {
-        "secrets": true,
-        "personalData": true,
-        "rights": true,
-        "publicIntent": true
-      }
-    },
-    {
-      "path": "docs/worklog/2026-11/2026-11-24-tablet-uiux-manifest-race.md",
-      "sha256": "9aabbbdc92d6ac1210f4ba40c6183a1bfb2285d49f7d70664bff201632432a7b",
-      "kind": "document",
-      "decision": "public-approved",
-      "reviewedOn": "2026-11-28",
-      "note": "사용자가 Next manifest 패치·회귀·정제 문서의 공개 검수·작업별 커밋·푸시·PR·원격 CI/보조 리뷰 확인을 승인함. 추가 승인된 Docker 입력·기본 deploy 전환·합성 실험·공식 MIT 수정 출처·과거 원인 미확정·검증 범위·정제 수치·실제 추적 링크를 검수함. 원문·키·원시 로그/trace·기존 미커밋·stash·main 병합·배포는 제외함.",
-      "checks": {
-        "secrets": true,
-        "personalData": true,
-        "rights": true,
-        "publicIntent": true
-      }
-    },
-    {
       "path": "docs/verification/security/2026-11-20-effect-redos.md",
       "sha256": "75e8c05505ff3fae070433cc705a93d7067ac87bfa3b320434f5e66a093b1348",
       "kind": "document",
@@ -689,11 +647,11 @@
     },
     {
       "path": "docs/verification/README.md",
-      "sha256": "fde655fd2f1339f9f46e4a1e922532f258ae0f9f2e1151739bbc210266e6d437",
+      "sha256": "f58492bd28606d397b8fb7fb5b4fc26136f63bce465fa4b6ce81dbccd0c3c94e",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-11-27",
-      "note": "사용자가 Next manifest 패치·회귀·정제 문서의 공개 검수·작업별 커밋·푸시·PR·원격 CI/보조 리뷰 확인을 승인함. 합성 실험·공식 MIT 수정 출처·과거 원인 미확정·검증 범위·정제 수치·실제 추적 링크를 검수함. 원문·키·원시 로그/trace·기존 미커밋·stash·main 병합·배포는 제외함.",
+      "reviewedOn": "2026-11-28",
+      "note": "사용자가 PR #113 검수 후속의 문서·정제 증거 7개와 재현 스크립트 포함 및 푸시를 승인함. 합성 측정 집계·실행 조건·공개 검수 링크와 main에서 가져온 목차 항목을 확인함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -731,11 +689,11 @@
     },
     {
       "path": "docs/worklog/2026-11/README.md",
-      "sha256": "8aa4cdd2b23b4a8d0dbbd3a21ee507d5e3cb95e8ed6ac7bbc01eb616402ffa42",
+      "sha256": "557c08bc945c073136249ede70c2d10a02489ad1cb486a8b23d19105347daa0f",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-11-27",
-      "note": "사용자가 Next manifest 패치·회귀·정제 문서의 공개 검수·작업별 커밋·푸시·PR·원격 CI/보조 리뷰 확인을 승인함. 합성 실험·공식 MIT 수정 출처·과거 원인 미확정·검증 범위·정제 수치·실제 추적 링크를 검수함. 원문·키·원시 로그/trace·기존 미커밋·stash·main 병합·배포는 제외함.",
+      "reviewedOn": "2026-11-28",
+      "note": "사용자가 PR #113 검수 후속의 문서·정제 증거 7개와 재현 스크립트 포함 및 푸시를 승인함. 합성 측정 집계·실행 조건·공개 검수 링크와 main에서 가져온 목차 항목을 확인함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -899,11 +857,11 @@
     },
     {
       "path": "docs/verification/artifacts/README.md",
-      "sha256": "d82e834e3bc70536954fd123bcb335fffff1c8404c74e95b33aa4ec7cc5ea392",
+      "sha256": "da5ff6a8ad59360c60ad9b59d456c33e1d8194cebe495a3e1202caac0a83a05a",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-11-25",
-      "note": "사용자가 파일별 경로와 SHA-256 목록으로 제시한 문서·정제 증거 11개 공개 및 main 대상 PR 생성을 명시 승인함. 승인 목록과 인덱스 파일 해시 일치 확인. 합성 시험 수치·실패·미검증 범위와 작업 기록을 포함함. 원시 로그·개인 경로·비밀값 제외.",
+      "note": "사용자가 초기 JavaScript·Docs 하이드레이션 검증, PR #112 작업 기록, 계획과 목차를 포함한 문서·정제 증거 9개를 현재 브랜치의 로컬 커밋에 포함하도록 명시 승인함. 합성·공개 페이지의 집계와 검증 범위, 공개 CI 및 작업 기록 연결을 확인함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -3797,11 +3755,11 @@
     },
     {
       "path": "docs/todo/modern-web-guidance.md",
-      "sha256": "b1fbd15c30e6f2664ab893b58babffaba369df700c15a37738e4774c1c85fb85",
+      "sha256": "2d45579d0a590f78c561b631ae8b49498aa601381d9c7e7c1d65a765c79ba207",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-11-25",
-      "note": "사용자가 파일별 경로와 SHA-256 목록으로 제시한 문서·정제 증거 11개 공개 및 main 대상 PR 생성을 명시 승인함. 승인 목록과 인덱스 파일 해시 일치 확인. 합성 시험 수치·실패·미검증 범위와 작업 기록을 포함함. 원시 로그·개인 경로·비밀값 제외.",
+      "note": "사용자가 초기 JavaScript·Docs 하이드레이션 검증, PR #112 작업 기록, 계획과 목차를 포함한 문서·정제 증거 9개를 현재 브랜치의 로컬 커밋에 포함하도록 명시 승인함. 합성·공개 페이지의 집계와 검증 범위, 공개 CI 및 작업 기록 연결을 확인함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -3886,6 +3844,188 @@
       "decision": "public-approved",
       "reviewedOn": "2026-11-25",
       "note": "사용자가 파일별 경로와 SHA-256 목록으로 제시한 문서·정제 증거 11개 공개 및 main 대상 PR 생성을 명시 승인함. 승인 목록과 인덱스 파일 해시 일치 확인. 합성 시험 수치·실패·미검증 범위와 작업 기록을 포함함. 원시 로그·개인 경로·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/verification/artifacts/2026-11-25-docs-production-cwv.json",
+      "sha256": "f802a275de67818d0c333c2a605214e57f416a668def709c2b09dbfc22b91b44",
+      "kind": "sanitized-evidence",
+      "decision": "public-approved",
+      "reviewedOn": "2026-11-25",
+      "note": "사용자가 Docs P2 문서·정제 증거 7개를 로컬 커밋에 포함하도록 명시 승인함. 합성 측정 및 공개 페이지 집계, 변경과 미검증 범위, 목차를 확인함. 월간 목차에는 이 P2 항목만 반영함.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/verification/performance/2026-11-25-docs-production-cwv.md",
+      "sha256": "ded5c478a403680dc584814c795d85a55805414cdf55e6519cc1b0b97b142fd5",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-11-28",
+      "note": "사용자가 PR #113 검수 후속의 문서·정제 증거 7개와 재현 스크립트 포함 및 푸시를 승인함. 합성 측정 집계·실행 조건·공개 검수 링크와 main에서 가져온 목차 항목을 확인함.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2026-11/2026-11-25-docs-production-cwv.md",
+      "sha256": "04726f25ac4a6e0b47c019bb56a73d8c1a48567bc3203747e34a96bb23b780e7",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-11-25",
+      "note": "사용자가 Docs P2 문서·정제 증거 7개를 로컬 커밋에 포함하도록 명시 승인함. 합성 측정 및 공개 페이지 집계, 변경과 미검증 범위, 목차를 확인함. 월간 목차에는 이 P2 항목만 반영함.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/verification/artifacts/2026-11-25-initial-js-cost.json",
+      "sha256": "a6f46a7b162695d3829ae5439e26d597017eab3930a2dcaca0cf9842279814c9",
+      "kind": "sanitized-evidence",
+      "decision": "public-approved",
+      "reviewedOn": "2026-11-25",
+      "note": "사용자가 초기 JavaScript·Docs 하이드레이션 검증, PR #112 작업 기록, 계획과 목차를 포함한 문서·정제 증거 9개를 현재 브랜치의 로컬 커밋에 포함하도록 명시 승인함. 합성·공개 페이지의 집계와 검증 범위, 공개 CI 및 작업 기록 연결을 확인함.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/verification/artifacts/2026-11-25-docs-hydration.json",
+      "sha256": "4ccba6dc8c991674345bcdf91d02b7b00c64792ba9596d962457ab72fb865993",
+      "kind": "sanitized-evidence",
+      "decision": "public-approved",
+      "reviewedOn": "2026-11-28",
+      "note": "사용자가 PR #113 검수 후속의 문서·정제 증거 7개와 재현 스크립트 포함 및 푸시를 승인함. 합성 측정 집계·실행 조건·공개 검수 링크와 main에서 가져온 목차 항목을 확인함.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/verification/performance/2026-11-25-initial-js-cost.md",
+      "sha256": "07dd6837b4544597522a583290394419f57f26da64368da272067fac8fba9727",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-11-28",
+      "note": "사용자가 PR #113 검수 후속의 문서·정제 증거 7개와 재현 스크립트 포함 및 푸시를 승인함. 합성 측정 집계·실행 조건·공개 검수 링크와 main에서 가져온 목차 항목을 확인함.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2026-11/2026-11-25-initial-js-cost.md",
+      "sha256": "eb11720d51c1b3862ab81731570c60b1fd38cf58b461ded61f34080ca7a240a7",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-11-25",
+      "note": "사용자가 초기 JavaScript·Docs 하이드레이션 검증, PR #112 작업 기록, 계획과 목차를 포함한 문서·정제 증거 9개를 현재 브랜치의 로컬 커밋에 포함하도록 명시 승인함. 합성·공개 페이지의 집계와 검증 범위, 공개 CI 및 작업 기록 연결을 확인함.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2026-11/2026-11-25-pr112-ci-review.md",
+      "sha256": "24b5dae6cb4ef081d653ae6dc7ef74d1c2a8b7d109011fa5e7de5485b09e10cf",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-11-25",
+      "note": "사용자가 초기 JavaScript·Docs 하이드레이션 검증, PR #112 작업 기록, 계획과 목차를 포함한 문서·정제 증거 9개를 현재 브랜치의 로컬 커밋에 포함하도록 명시 승인함. 합성·공개 페이지의 집계와 검증 범위, 공개 CI 및 작업 기록 연결을 확인함.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/runbooks/test-authoring-ide-guide.md",
+      "sha256": "831c13dc2aeb0452bcc08d959cbe6bc8156de8c3183cfba6087d1b9cdd69ed7c",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-11-27",
+      "note": "사용자가 Next manifest 패치·회귀·정제 문서의 공개 검수·작업별 커밋·푸시·PR·원격 CI/보조 리뷰 확인을 승인함. 합성 실험·공식 MIT 수정 출처·과거 원인 미확정·검증 범위·정제 수치·실제 추적 링크를 검수함. 원문·키·원시 로그/trace·기존 미커밋·stash·main 병합·배포는 제외함.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/verification/resilience/2026-11-24-tablet-uiux-manifest-race.md",
+      "sha256": "22912fb6e352bb890f188cfd2ccce28e7e3a7135cccf10034c1010e7d02ac7cd",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-11-28",
+      "note": "사용자가 Next manifest 패치·회귀·정제 문서의 공개 검수·작업별 커밋·푸시·PR·원격 CI/보조 리뷰 확인을 승인함. 추가 승인된 Docker 입력·기본 deploy 전환·합성 실험·공식 MIT 수정 출처·과거 원인 미확정·검증 범위·정제 수치·실제 추적 링크를 검수함. 원문·키·원시 로그/trace·기존 미커밋·stash·main 병합·배포는 제외함.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2026-11/2026-11-24-tablet-uiux-manifest-race.md",
+      "sha256": "9aabbbdc92d6ac1210f4ba40c6183a1bfb2285d49f7d70664bff201632432a7b",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-11-28",
+      "note": "사용자가 Next manifest 패치·회귀·정제 문서의 공개 검수·작업별 커밋·푸시·PR·원격 CI/보조 리뷰 확인을 승인함. 추가 승인된 Docker 입력·기본 deploy 전환·합성 실험·공식 MIT 수정 출처·과거 원인 미확정·검증 범위·정제 수치·실제 추적 링크를 검수함. 원문·키·원시 로그/trace·기존 미커밋·stash·main 병합·배포는 제외함.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/runbooks/docs-deployed-performance-measurement.md",
+      "sha256": "56a112b0d707f3851a6f8bd78f359f74110b3f3eda3a8d4049db5400f22987fd",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-11-28",
+      "note": "사용자가 PR #113 재리뷰에서 수정한 실행 절차의 공개를 승인함. 기준 커밋 확인, 후보 준비 실패 시 중단, 도식 허용 오차와 초기 SDK 요청·완료 판정 조건을 확인함.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2026-11/2026-11-25-pr113-ci-review.md",
+      "sha256": "eee96d966b5eea9738077497b1dbe95f590f50abc00f43cad771765ba2015b8c",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-11-28",
+      "note": "사용자가 PR #113 검수 후속의 문서·정제 증거 7개와 재현 스크립트 포함 및 푸시를 승인함. 합성 측정 집계·실행 조건·공개 검수 링크와 main에서 가져온 목차 항목을 확인함.",
       "checks": {
         "secrets": true,
         "personalData": true,

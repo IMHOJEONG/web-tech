@@ -1,5 +1,13 @@
 # 2026-11 작업 기록
 
+- [11-25 PR #113 CI 확인과 코드·문서 검수](2026-11-25-pr113-ci-review.md)
+
+- [11-25 Docs·Vuln Radar 초기 JavaScript 비용](2026-11-25-initial-js-cost.md)
+
+- [11-25 Docs 프로덕션 이미지·한글 폰트 성능](2026-11-25-docs-production-cwv.md)
+
+- [11-25 PR #112 CI 확인과 코드 리뷰](2026-11-25-pr112-ci-review.md)
+
 - [11-24 태블릿 UI/UX manifest 보완](2026-11-24-tablet-uiux-manifest-race.md): 별도 버그·공식 방식 패치·실제 메서드 회귀와 합성 콘텐츠 E2E. 기존 미커밋·stash·비공개 자료 보존, 로컬 작업만 진행.
 
 - [11-25 Feed 한글 조합 입력 수정](2026-11-25-feed-ime-fix.md)
