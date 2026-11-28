@@ -50,6 +50,79 @@ mise exec -- pnpm exec playwright test --config=playwright.article.config.ts run
 
 공식 근거: [Speed Insights 설정](https://vercel.com/docs/speed-insights/package), [한도와 과금](https://vercel.com/docs/speed-insights/limits-and-pricing), [Next instrumentation](https://nextjs.org/docs/app/api-reference/file-conventions/instrumentation).
 
+## PR #113 합성 페이지와 초기 JavaScript 실험
+
+Node.js 24.22.1과 pnpm 12.14.0을 사용한다. PR의 저장소 루트에서 아래 명령을 실행한다. 프로브·후보 변경과 브라우저 출력은 임시 소스 사본에 둔다.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm --filter docs exec playwright install chromium firefox webkit
+# squash 병합 후 이 커밋이 로컬에 없으면 원래 PR의 기록에서 가져온다.
+git cat-file -e "9630878d^{commit}" || git fetch origin refs/pull/113/head
+
+experiment_dir=$(mktemp -d)
+mkdir "$experiment_dir/cwv" "$experiment_dir/diagram" "$experiment_dir/baseline" "$experiment_dir/candidate"
+git archive 5dc0e252 | tar -xf - -C "$experiment_dir/cwv"
+for variant in diagram baseline candidate; do
+  git archive 9630878d | tar -xf - -C "$experiment_dir/$variant"
+done
+for variant in cwv diagram baseline candidate; do
+  (cd "$experiment_dir/$variant" && pnpm install --frozen-lockfile) || exit 1
+done
+for variant in cwv diagram; do
+  node scripts/performance/prepare-docs-performance.mjs "$experiment_dir/$variant" cwv || exit 1
+done
+for variant in baseline candidate; do
+  node scripts/performance/prepare-docs-performance.mjs "$experiment_dir/$variant" hydration || exit 1
+done
+node scripts/performance/defer-docs-mobile-drawer.mjs "$experiment_dir/candidate"
+```
+
+준비 스크립트는 합성 MDX·JPEG와 React Profiler 경계를 생성하고 Webpack이 읽도록 격리 사본의 CSP 라우트에 같은 구현의 `.ts` 참조를 적용한다. 후보 사본에는 닫힌 Drawer 패널의 JSX와 번역 조회를 내부 컴포넌트로 옮기는 변경을 적용한다. 변환할 제품 코드의 형태가 고정 커밋과 다르면 준비를 중단한다.
+
+```sh
+export DOCS_CI_SYNTHETIC=1 DOCS_CONTENT_SOURCE=legacy BLOG_CONTENT_INCLUDE_REMOTE_INDEX=false
+for variant in cwv diagram; do
+  pnpm --dir "$experiment_dir/$variant/apps/docs" build --webpack || exit 1
+done
+for variant in baseline candidate; do
+  pnpm --dir "$experiment_dir/$variant/apps/docs" build --webpack --profile || exit 1
+done
+
+pnpm --dir "$experiment_dir/cwv/apps/docs" start --hostname 127.0.0.1 --port 3197 &
+cwv_pid=$!
+pnpm --dir "$experiment_dir/diagram/apps/docs" start --hostname 127.0.0.1 --port 3198 &
+diagram_pid=$!
+pnpm --dir "$experiment_dir/baseline/apps/docs" start --hostname 127.0.0.1 --port 3199 &
+baseline_pid=$!
+pnpm --dir "$experiment_dir/candidate/apps/docs" start --hostname 127.0.0.1 --port 3200 &
+candidate_pid=$!
+```
+
+네 서버가 준비되면 같은 터미널에서 브라우저 검사를 한 번에 하나씩 실행한다. 같은 호스트에서 여러 브라우저를 동시에 측정하면 CPU 경합이 생긴다.
+
+```sh
+node scripts/performance/measure-docs-cwv.mjs http://127.0.0.1:3197 "$experiment_dir/cwv" 3 baseline > "$experiment_dir/cwv.json"
+node scripts/performance/measure-docs-cwv.mjs http://127.0.0.1:3197 "$experiment_dir/cwv" 3 fontXHeight > "$experiment_dir/font.json"
+node scripts/performance/measure-docs-diagram-reservation.mjs http://127.0.0.1:3198 /ko/docs/web/cwv-ko-diagram candidate > "$experiment_dir/diagram.json"
+node scripts/performance/measure-docs-hydration.mjs http://127.0.0.1:3199 http://127.0.0.1:3200 4 > "$experiment_dir/hydration.jsonl"
+
+kill "$cwv_pid" "$diagram_pid" "$baseline_pid" "$candidate_pid"
+```
+
+도식은 세 브라우저·두 폭에서 응답 전후 높이 차이가 0px인지 확인한다. 하이드레이션은 각 문서·폭에서 기준→후보와 후보→기준을 같은 횟수로 실행한다. 32개 표본을 수집하고 각 조건의 첫 반복에서 검색 키보드 회귀 8개를 검사한다. 모바일 메뉴와 헤더 렌더 시간, 검색 활성화 시간을 각각 비교한다. 포트 충돌 시 서버와 측정 명령의 포트를 함께 바꾼다.
+
+공개 배포의 현재 성능은 아래 명령으로 관측할 수 있다. SDK 주소나 캐시가 바뀌면 11월 25일 수치와 직접 대조하기 어렵다. 초기 JS의 정상군에서 두 Vercel SDK의 200 응답이 없거나 차단군에서 응답이 발견되면 실험을 실패로 처리한다.
+
+```sh
+node scripts/performance/measure-docs-cwv.mjs https://heap-forge.app "$experiment_dir/cwv" 1 public > "$experiment_dir/public-cwv.json"
+node scripts/performance/measure-initial-js.mjs https://heap-forge.app 2 public > "$experiment_dir/public-docs-js.jsonl"
+node scripts/performance/measure-initial-js.mjs https://vuln-radar-service.vercel.app 2 radar > "$experiment_dir/public-radar-js.jsonl"
+```
+
+- [이미지·한글 폰트 검증](../verification/performance/2026-11-25-docs-production-cwv.md)
+- [초기 JavaScript·하이드레이션 검증](../verification/performance/2026-11-25-initial-js-cost.md)
+
 ## 기대 결과
 
 실행이 끝나면 JSON에 Navigation Timing·LCP·CLS·본문 hash가 기록된다. 표본 조건이 다른 결과를 직접적인 성능 개선으로 해석하지 않는다.

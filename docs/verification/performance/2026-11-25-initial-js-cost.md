@@ -8,6 +8,8 @@ Chromium의 390×850px(DPR 2)과 1280×850px(DPR 1), 네트워크 지연 80ms·�
 
 ## 재현 방법
 
+[실행 절차](../../runbooks/docs-deployed-performance-measurement.md#pr-113-합성-페이지와-초기-javascript-실험)에 공개 앱 수집 명령과 고정 커밋을 이용한 합성 하이드레이션 준비·실행 명령이 있다.
+
 1. [Docs 목록](https://heap-forge.app/ko/docs), [일반 본문](https://heap-forge.app/ko/docs/ui-ux/form-error-recovery), [Vuln Radar Overview](https://vuln-radar-service.vercel.app/overview), [Vuln Radar Feed](https://vuln-radar-service.vercel.app/feed)를 새 컨텍스트에서 연다. Docs는 검색 버튼이 활성화될 때, Vuln Radar는 `main`과 Feed 내비게이션이 나타날 때의 시각을 기록한다. 이 시각에 1.6초를 더한 곳까지 초기 관측 구간으로 삼는다.
 2. DevTools Protocol의 `Network.loadingFinished`로 성공한 JS 응답의 압축 전송 바이트를 집계한다. 이 값에는 프로토콜 헤더가 포함될 수 있다. `Performance.getMetrics`의 `ScriptDuration`은 구간 누적 실행 시간을, V8 CPU 프로파일은 로드된 파일별 샘플의 자기 실행 시간을 제공한다. `long-animation-frame`에서 50ms 이상 프레임과 `blockingDuration`을 수집한다. 세 수치는 각각 기록한다. [Chrome Performance 도구](https://developer.chrome.com/docs/devtools/performance/reference) · [CDP Performance](https://chromedevtools.github.io/devtools-protocol/tot/Performance/)
 3. 모바일 Docs에서는 같은 문서를 정상 로드와 Vercel Analytics·Speed Insights 스크립트 두 개의 차단 대조군으로 번갈아 연다. Cloudflare 스크립트는 각 조건에서 관측한다. 스크립트 요청을 실제로 포착했고, 정상군에는 200 응답이 있으며 차단군에서는 두 응답이 없는지 각각 검사한다.
@@ -37,7 +39,7 @@ Chromium의 390×850px(DPR 2)과 1280×850px(DPR 1), 네트워크 지연 80ms·�
 
 ### 후속 검증 — Docs 헤더의 하이드레이션
 
-로컬 `9630878d`를 기준으로 격리 사본 두 개에서 합성 Docs 목록과 본문을 제공했다. Next 16.4.6의 `build --webpack --profile`을 사용했다. [앞선 Docs 측정](2026-11-25-docs-production-cwv.md#재현-방법)과 동일한 `.mts` 호환 처리를 격리 사본에서 적용했다. 이번 Chromium 측정의 폭·네트워크·CPU 조건은 위와 같고, 문서·폭·빌드마다 새 컨텍스트에서 세 번 반복했다. 기준을 먼저 측정하고 후보를 별도 배치에서 측정했다.
+로컬 `9630878d`를 기준으로 격리 사본 두 개에서 합성 Docs 목록과 본문을 제공했다. Next 16.4.6의 `build --webpack --profile`을 사용했다. [앞선 Docs 측정](2026-11-25-docs-production-cwv.md#재현-방법)과 동일한 `.mts` 호환 처리를 격리 사본에서 적용했다. 이번 Chromium 측정의 폭·네트워크·CPU 조건은 위와 같고, 문서·폭·빌드마다 새 컨텍스트에서 세 번 반복했다. 11월 25일에는 기준을 먼저 측정하고 후보를 별도 배치에서 측정했다. 이 순서가 반복 간 작은 시간 차이에 미친 영향은 분리할 수 없다. 예를 들어 1280px 목록 기준군의 모바일 메뉴 렌더링은 23.2~37.4ms로, 두 빌드 중앙값 차이인 1.9ms보다 변동 폭이 컸다.
 
 - 헤더, 본문, 하단 내비게이션, 하위 헤더 기능 등을 React `Profiler`로 감싸고, DOM에서 검색 트리거가 활성화된 뒤 1.2초까지 기록했다. `actualDuration`은 해당 경계가 커밋되기까지 렌더링한 시간이다. 서로 중첩되는 헤더와 하위 컴포넌트의 값을 함께 더하지 않는다. [React Profiler](https://react.dev/reference/react/Profiler)
 - 탐색의 `responseStart`와 검색 트리거 `disabled` 해제는 같은 페이지 시계에서 수집했다. 초기 JS 평가 시간은 DevTools의 페이지 렌더러 메인 스레드 `EvaluateScript` 구간을 합집합으로 계산했다. CDP `ScriptDuration`에는 평가 외 JS 실행이 포함되며, JS 실행과 React 렌더링 수치를 그대로 더할 수 없다.
@@ -69,6 +71,19 @@ Chromium의 390×850px(DPR 2)과 1280×850px(DPR 1), 네트워크 지연 80ms·�
 - 모바일 메뉴의 두 빌드·두 문서 4조건에서 초기 이후의 새 JS 요청을 차단한 상태로 첫 열기를 확인했다. 이어서 Escape 복귀, 639→640px 전환에서 닫힘과 오버레이 제거, 메뉴 링크 탐색, Enter 전체 검색의 실제 합성 결과 표시를 확인했다.
 
 [하이드레이션 정제 증거](../artifacts/2026-11-25-docs-hydration.json)에 집계의 원본 숫자와 기준·후보 파일 해시가 있다. 실험이 끝난 두 프로덕션 서버는 종료했다.
+
+### 11월 28일 교차 재측정
+
+같은 프로덕션 실험 빌드와 Chromium 151.0.7922.34를 사용했다. 각 문서와 폭에서 기준→후보와 후보→기준을 두 번씩 실행했다. 프로브를 포함한 합성 준비 과정은 Git에서 새로 푼 사본에서 함께 확인했다. 표는 4회 중앙값이며 시간 단위는 ms다.
+
+| 문서·폭   | 모바일 메뉴 렌더 |   헤더 렌더 |   검색 활성화 |
+| --------- | ---------------: | ----------: | ------------: |
+| 목록 390  |      27.1 → 21.9 | 43.0 → 34.3 | 5,811 → 5,801 |
+| 본문 390  |      26.6 → 22.5 | 44.0 → 34.6 | 5,129 → 5,105 |
+| 목록 1280 |      24.3 → 24.3 | 37.3 → 34.5 | 5,764 → 5,767 |
+| 본문 1280 |      24.8 → 26.1 | 40.1 → 39.5 | 5,116 → 5,143 |
+
+1280px 목록에서는 이전의 모바일 메뉴 렌더 1.9ms 차이가 재현되지 않았다. 390px에서는 후보의 모바일 메뉴·헤더 중앙값이 낮았지만 검색 준비는 10~25ms 차이였고 범위가 겹쳤다. 1280px에서는 두 화면의 검색 활성화 중앙값이 후보에서 길어졌다. 후보의 제품 적용 보류를 유지한다. 총 32회에서 Enter 첫 열기·입력 포커스·Escape 복귀를 확인했고, 이 중 8회에서는 Tab·방향키와 Enter 전체 검색을 확인했다. [교차 재측정 정제 표본](../artifacts/2026-11-25-docs-hydration.json)
 
 ## 한계와 후속 작업
 

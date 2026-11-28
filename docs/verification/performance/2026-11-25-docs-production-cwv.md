@@ -8,27 +8,7 @@
 
 ## 재현 방법
 
-격리된 소스 사본에 합성 MDX와 JPEG를 두고 저장소의 패키지 관리자와 잠금 파일을 사용한다. 합성 문서는 동일 제목·첫 문단·후속 문단을 사용하고, 이미지 조건에만 첫 문단 뒤 이미지 한 장과 본문 아래 이미지 한 장을 넣는다. 실제 발행 원문은 빌드 입력으로 가져오지 않는다.
-
-```sh
-DOCS_CI_SYNTHETIC=1 DOCS_CONTENT_SOURCE=legacy \
-  BLOG_CONTENT_INCLUDE_REMOTE_INDEX=false pnpm --filter docs build --webpack
-DOCS_CI_SYNTHETIC=1 DOCS_CONTENT_SOURCE=legacy \
-  BLOG_CONTENT_INCLUDE_REMOTE_INDEX=false pnpm --filter docs start --hostname 127.0.0.1 --port 3197
-```
-
-실행 호스트의 내부 포트 권한 때문에 Turbopack이 실패했다. Webpack은 CSP 모듈의 `.mts`를 변환하지 못해, 격리 사본에서 동일 구현의 `.ts` 복제본을 라우트가 직접 참조하게 했다. 이 우회는 측정 사본에만 적용했다.
-
-```sh
-# 격리 사본에서 Webpack 빌드 전에 실행한다.
-cp packages/api/csp-reporting.mts packages/api/csp-reporting.ts
-node --input-type=module -e '
-  import { readFileSync, writeFileSync } from "node:fs";
-  const route = "apps/docs/app/api/csp-report/route.ts";
-  const source = readFileSync(route, "utf8");
-  writeFileSync(route, source.replace("@web-tech/api/csp-reporting", "../../../../../packages/api/csp-reporting.ts"));
-'
-```
+[합성 프로덕션 측정 절차](../../runbooks/docs-deployed-performance-measurement.md#pr-113-합성-페이지와-초기-javascript-실험)의 명령으로 격리 사본에 합성 MDX·JPEG를 생성하고 Webpack을 빌드한다. 같은 제목과 문단을 사용하며 이미지 조건에만 JPEG 두 장을 넣는다. 도식 사본은 `9630878d`에서 가로 치수 지정 후 세 브라우저의 응답 전후 높이를 비교한다. 이 절차는 로컬 Turbopack 포트 제한과 Webpack의 CSP `.mts` 처리 문제에 대응하던 원래 실험 조건을 보존한다.
 
 - `PerformanceObserver`에서 첫 본문 문단의 `Element Timing`, 마지막 `largest-contentful-paint`, 최근 입력을 제외한 `layout-shift`를 읽는다. CLS는 인접 이동 간격 1초 미만·전체 길이 5초 미만인 세션의 최대 합이다. Noto의 빌드 자원은 파일 해시로 식별한다.
 - 본문 이미지의 선택 URL과 응답, HTML의 치수·`sizes`·`loading`, 문서 라우트 `.nft.json`의 자산 경로를 확인한다. 공개 표본은 같은 브라우저 조건에서 [HTTP 응답 스트리밍 글](https://heap-forge.app/ko/docs/category/be/node-js/http-response-streaming-lab)과 [폼 오류 복구 글](https://heap-forge.app/ko/docs/ui-ux/form-error-recovery)을 언어 경로별·폭별 한 번 읽었다. 영문 경로는 UI locale을 가리킨다.
@@ -58,6 +38,10 @@ node --input-type=module -e '
 수정본의 새 프로덕션 빌드는 이미지 응답 보류 상태에서 Chromium·Firefox·WebKit 각각 두 폭의 예약 높이를 확인했다. 응답이 끝난 뒤 여섯 조건의 이미지 높이 변화가 모두 0px이었다. WebKit은 글꼴 응답을 차단해 이미지 기하만 확인했다. WebKit 모바일에서 도식의 화면 내 위치는 14px 이동했으므로 전체 레이아웃 이동은 따로 본다. 변경 경로 린트·Docs 타입·MDX/이미지 테스트 34개·CI 합성 콘텐츠 테스트 27개가 통과했다.
 
 `font-size-adjust: from-font`을 주입한 한글 대조군 12회에서 모바일 첫 문단은 기존과 동일하게 4줄에서 5줄로 바뀌고 CLS도 같은 0.0186(이미지)·0.0144(텍스트)였다. 데스크톱은 두 안 모두 첫 문단 2줄과 CLS 0이었다. Noto Sans KR과 현재 폰트 전략을 유지한다. Chromium 버전과 각 표본, 도식 높이는 [정제 증거](../artifacts/2026-11-25-docs-production-cwv.json)에 있다.
+
+### 11월 28일 재현 실행 확인
+
+Git에서 새로 푼 격리 사본에서 한·영 합성 MDX와 JPEG를 생성하고 이전 빌드 입력과 바이트를 대조했다. 기존 Webpack 프로덕션 빌드에 공개용 측정 스크립트를 실행했다. Chromium의 한·영과 두 폭을 각각 한 번씩 열었고, 이미지 조건 네 개의 마지막 LCP는 이미지였으며 텍스트 조건 네 개는 문단이었다. 도식 응답 전후 높이는 Chromium·Firefox·WebKit의 여섯 조건 모두 0px 차이였다. 이 실행의 목적은 저장소에 추가한 측정 경로 확인이다. 기존 3회 중앙값과 공개 배포 수치는 위에 보존했다.
 
 ## 한계와 후속 작업
 
