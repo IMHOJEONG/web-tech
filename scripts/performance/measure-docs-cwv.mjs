@@ -4,11 +4,12 @@ import { readFile, readdir } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
 
-const [url, checkout, count = "3", testMode = "baseline"] =
+const [target, checkout, count = "3", testMode = "baseline"] =
   process.argv.slice(2);
+const address = new URL(target);
+const url = address.origin;
 assert.ok(
-  new URL(url).hostname ===
-    (testMode === "public" ? "heap-forge.app" : "127.0.0.1"),
+  address.hostname === (testMode === "public" ? "heap-forge.app" : "127.0.0.1"),
 );
 assert.ok(
   Number.isSafeInteger(Number(count)) && Number(count) >= 1,

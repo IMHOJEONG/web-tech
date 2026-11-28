@@ -4007,11 +4007,11 @@
     },
     {
       "path": "docs/runbooks/docs-deployed-performance-measurement.md",
-      "sha256": "2701e77a2d053fbb9503f6918db7a1e787cf341569d221fe0eca73e6a1ccaa7e",
+      "sha256": "56a112b0d707f3851a6f8bd78f359f74110b3f3eda3a8d4049db5400f22987fd",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-11-28",
-      "note": "사용자가 PR #113 검수 후속의 문서·정제 증거 7개와 재현 스크립트 포함 및 푸시를 승인함. 합성 측정 집계·실행 조건·공개 검수 링크와 main에서 가져온 목차 항목을 확인함.",
+      "note": "사용자가 PR #113 재리뷰에서 수정한 실행 절차의 공개를 승인함. 기준 커밋 확인, 후보 준비 실패 시 중단, 도식 허용 오차와 초기 SDK 요청·완료 판정 조건을 확인함.",
       "checks": {
         "secrets": true,
         "personalData": true,

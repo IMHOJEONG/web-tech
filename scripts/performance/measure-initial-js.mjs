@@ -69,33 +69,38 @@ const assets = (url) => {
 function observe() {
   const frames = [];
   const lcps = [];
-  const supported = PerformanceObserver.supportedEntryTypes;
-  if (supported.includes("long-animation-frame")) {
-    new PerformanceObserver((list) => {
-      for (const e of list.getEntries()) {
-        frames.push({
-          duration: e.duration,
-          blockingDuration: e.blockingDuration,
-          scripts: e.scripts.map((s) => ({
-            url: s.sourceURL,
-            duration: s.duration,
-            type: s.invokerType,
-          })),
-        });
-      }
-    }).observe({ type: "long-animation-frame", buffered: true });
+  const drains = [];
+  function watch(type, record) {
+    if (!PerformanceObserver.supportedEntryTypes.includes(type)) return;
+    const observer = new PerformanceObserver((list) =>
+      list.getEntries().forEach(record),
+    );
+    observer.observe({ type, buffered: true });
+    drains.push(() => observer.takeRecords().forEach(record));
   }
-  if (supported.includes("largest-contentful-paint")) {
-    new PerformanceObserver((list) => {
-      for (const e of list.getEntries())
-        lcps.push({ time: e.startTime, tag: e.element?.tagName });
-    }).observe({ type: "largest-contentful-paint", buffered: true });
-  }
-  window.readInitialScriptTiming = () => ({
-    frames,
-    lcp: lcps.at(-1) ?? null,
-    ttfb: performance.getEntriesByType("navigation")[0]?.responseStart ?? null,
+  watch("long-animation-frame", (entry) => {
+    frames.push({
+      duration: entry.duration,
+      blockingDuration: entry.blockingDuration,
+      scripts: entry.scripts.map((script) => ({
+        url: script.sourceURL,
+        duration: script.duration,
+        type: script.invokerType,
+      })),
+    });
   });
+  watch("largest-contentful-paint", (entry) => {
+    lcps.push({ time: entry.startTime, tag: entry.element?.tagName });
+  });
+  window.readInitialScriptTiming = () => {
+    drains.forEach((drain) => drain());
+    return {
+      frames,
+      lcp: lcps.at(-1) ?? null,
+      ttfb:
+        performance.getEntriesByType("navigation")[0]?.responseStart ?? null,
+    };
+  };
 }
 
 function summarizeCpu(profile) {
@@ -142,12 +147,13 @@ try {
             serviceWorkers: "block",
           });
           const tagsRequested = new Set();
+          let phase = "boot";
           try {
             await context.route("**/*", (route) => {
               const request = route.request();
               const u = new URL(request.url());
               const a = assets(request.url());
-              if (request.resourceType() === "script" && a)
+              if (phase === "boot" && request.resourceType() === "script" && a)
                 tagsRequested.add(a.group);
               if (
                 !["GET", "HEAD"].includes(request.method()) ||
@@ -188,24 +194,27 @@ try {
               );
             });
             const cdp = await context.newCDPSession(page);
-            let phase = "boot";
             const requests = new Map();
+            const requestPhases = new Map();
+            cdp.on("Network.requestWillBeSent", ({ requestId }) => {
+              if (!requestPhases.has(requestId))
+                requestPhases.set(requestId, phase);
+            });
             cdp.on(
               "Network.responseReceived",
-              ({ requestId, type, response, timestamp }) => {
+              ({ requestId, type, response }) => {
                 if (type !== "Script" && !/javascript/.test(response.mimeType))
                   return;
                 const a = assets(response.url);
                 if (!a) return;
                 requests.set(requestId, {
                   ...a,
-                  phase,
+                  phase: requestPhases.get(requestId) ?? "unknown",
                   status: response.status,
                   encoding:
                     Object.entries(response.headers).find(
                       ([k]) => k.toLowerCase() === "content-encoding",
                     )?.[1] ?? null,
-                  timestamp,
                 });
               },
             );
@@ -213,7 +222,9 @@ try {
               "Network.loadingFinished",
               ({ requestId, encodedDataLength }) => {
                 const entry = requests.get(requestId);
-                if (entry) entry.transferBytes = encodedDataLength;
+                if (!entry) return;
+                entry.transferBytes = encodedDataLength;
+                entry.transferFinishedPhase = phase;
               },
             );
             await cdp.send("Network.enable");
@@ -256,6 +267,27 @@ try {
               "Performance.getMetrics",
             );
             const { profile } = await cdp.send("Profiler.stop");
+            phase = "afterBoot";
+            if (plan === "public") {
+              for (const sdk of ["vercel-analytics", "vercel-speed-insights"]) {
+                assert.ok(
+                  tagsRequested.has(sdk),
+                  `missing boot SDK request ${sdk}`,
+                );
+                const loadedDuringBoot = Array.from(requests.values()).some(
+                  (script) =>
+                    script.group === sdk &&
+                    script.status === 200 &&
+                    script.phase === "boot" &&
+                    script.transferFinishedPhase === "boot",
+                );
+                assert.equal(
+                  loadedDuringBoot,
+                  mode === "baseline",
+                  `boot SDK control ${sdk}`,
+                );
+              }
+            }
             let drawerFocusMs = null;
             if (!radar) {
               phase = "drawer";
@@ -269,22 +301,6 @@ try {
               await page.keyboard.press("Escape");
               await expect(dialog).toHaveCount(0, { timeout: 15000 });
               await expect(trigger).toBeFocused();
-            }
-            const playwrightScripts = [...requests.values()].map(
-              ({ timestamp, ...row }) => row,
-            );
-            if (plan === "public") {
-              const expected = ["vercel-analytics", "vercel-speed-insights"];
-              for (const a of expected)
-                assert.ok(tagsRequested.has(a), `missing SDK request ${a}`);
-              for (const a of expected)
-                assert.equal(
-                  playwrightScripts.some(
-                    (s) => s.group === a && s.status === 200,
-                  ),
-                  mode === "baseline",
-                  `SDK control ${a}`,
-                );
             }
             const recorded = {
               originKind: plan,
@@ -317,7 +333,7 @@ try {
                   )
                   .map((x) => [x.name, x.value * 1000]),
               ),
-              scripts: playwrightScripts,
+              scripts: [...requests.values()],
               tagsRequested: [...tagsRequested],
               cpu: summarizeCpu(profile),
               runtimeMarkers: await Promise.all(runtimeMarkers),

@@ -31,17 +31,23 @@ const testIds = [
 function installProbe() {
   const marks = { readyMs: null, bodyMs: null };
   const frames = [];
+  function recordFrames(entries) {
+    for (const frame of entries) {
+      frames.push({
+        start: frame.startTime,
+        duration: frame.duration,
+        blockingMs: frame.blockingDuration,
+      });
+    }
+  }
+  let frameObserver;
   if (
     PerformanceObserver.supportedEntryTypes.includes("long-animation-frame")
   ) {
-    new PerformanceObserver((list) => {
-      for (const frame of list.getEntries())
-        frames.push({
-          start: frame.startTime,
-          duration: frame.duration,
-          blockingMs: frame.blockingDuration,
-        });
-    }).observe({ type: "long-animation-frame", buffered: true });
+    frameObserver = new PerformanceObserver((list) =>
+      recordFrames(list.getEntries()),
+    );
+    frameObserver.observe({ type: "long-animation-frame", buffered: true });
   }
   const watch = new MutationObserver(() => {
     const trigger = document.querySelector(
@@ -59,6 +65,7 @@ function installProbe() {
     attributeFilter: ["disabled"],
   });
   window.readHydrationProbe = () => {
+    if (frameObserver) recordFrames(frameObserver.takeRecords());
     const navigation = performance.getEntriesByType("navigation")[0];
     const context = {
       ttfbMs: navigation?.responseStart ?? null,

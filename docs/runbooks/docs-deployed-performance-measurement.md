@@ -57,14 +57,23 @@ Node.js 24.22.1과 pnpm 12.14.0을 사용한다. PR의 저장소 루트에서 �
 ```sh
 pnpm install --frozen-lockfile
 pnpm --filter docs exec playwright install chromium firefox webkit
-# squash 병합 후 이 커밋이 로컬에 없으면 원래 PR의 기록에서 가져온다.
-git cat-file -e "9630878d^{commit}" || git fetch origin refs/pull/113/head
+# 얕은 클론 또는 squash 병합 후 커밋이 없으면 PR 기록을 가져온다.
+if ! git cat-file -e "5dc0e252^{commit}" || ! git cat-file -e "9630878d^{commit}"; then
+  if [ "$(git rev-parse --is-shallow-repository)" = true ]; then
+    git fetch --unshallow origin refs/pull/113/head || exit 1
+  else
+    git fetch origin refs/pull/113/head || exit 1
+  fi
+fi
+git cat-file -e "5dc0e252^{commit}" && git cat-file -e "9630878d^{commit}" || exit 1
 
-experiment_dir=$(mktemp -d)
-mkdir "$experiment_dir/cwv" "$experiment_dir/diagram" "$experiment_dir/baseline" "$experiment_dir/candidate"
-git archive 5dc0e252 | tar -xf - -C "$experiment_dir/cwv"
+experiment_dir=$(mktemp -d) || exit 1
+mkdir "$experiment_dir/cwv" "$experiment_dir/diagram" "$experiment_dir/baseline" "$experiment_dir/candidate" || exit 1
+git archive -o "$experiment_dir/cwv.tar" 5dc0e252 &&
+  tar -xf "$experiment_dir/cwv.tar" -C "$experiment_dir/cwv" || exit 1
+git archive -o "$experiment_dir/profile.tar" 9630878d || exit 1
 for variant in diagram baseline candidate; do
-  git archive 9630878d | tar -xf - -C "$experiment_dir/$variant"
+  tar -xf "$experiment_dir/profile.tar" -C "$experiment_dir/$variant" || exit 1
 done
 for variant in cwv diagram baseline candidate; do
   (cd "$experiment_dir/$variant" && pnpm install --frozen-lockfile) || exit 1
@@ -75,7 +84,7 @@ done
 for variant in baseline candidate; do
   node scripts/performance/prepare-docs-performance.mjs "$experiment_dir/$variant" hydration || exit 1
 done
-node scripts/performance/defer-docs-mobile-drawer.mjs "$experiment_dir/candidate"
+node scripts/performance/defer-docs-mobile-drawer.mjs "$experiment_dir/candidate" || exit 1
 ```
 
 준비 스크립트는 합성 MDX·JPEG와 React Profiler 경계를 생성하고 Webpack이 읽도록 격리 사본의 CSP 라우트에 같은 구현의 `.ts` 참조를 적용한다. 후보 사본에는 닫힌 Drawer 패널의 JSX와 번역 조회를 내부 컴포넌트로 옮기는 변경을 적용한다. 변환할 제품 코드의 형태가 고정 커밋과 다르면 준비를 중단한다.
@@ -110,9 +119,9 @@ node scripts/performance/measure-docs-hydration.mjs http://127.0.0.1:3199 http:/
 kill "$cwv_pid" "$diagram_pid" "$baseline_pid" "$candidate_pid"
 ```
 
-도식은 세 브라우저·두 폭에서 응답 전후 높이 차이가 0px인지 확인한다. 하이드레이션은 각 문서·폭에서 기준→후보와 후보→기준을 같은 횟수로 실행한다. 32개 표본을 수집하고 각 조건의 첫 반복에서 검색 키보드 회귀 8개를 검사한다. 모바일 메뉴와 헤더 렌더 시간, 검색 활성화 시간을 각각 비교한다. 포트 충돌 시 서버와 측정 명령의 포트를 함께 바꾼다.
+도식은 세 브라우저·두 폭에서 응답 전후 높이 차이의 절댓값이 1px 미만인지 확인한다. 하이드레이션은 각 문서·폭에서 기준→후보와 후보→기준을 같은 횟수로 실행한다. 32개 표본을 수집하고 각 조건의 첫 반복에서 검색 키보드 회귀 8개를 검사한다. 모바일 메뉴와 헤더 렌더 시간, 검색 활성화 시간을 각각 비교한다. 포트 충돌 시 서버와 측정 명령의 포트를 함께 바꾼다.
 
-공개 배포의 현재 성능은 아래 명령으로 관측할 수 있다. SDK 주소나 캐시가 바뀌면 11월 25일 수치와 직접 대조하기 어렵다. 초기 JS의 정상군에서 두 Vercel SDK의 200 응답이 없거나 차단군에서 응답이 발견되면 실험을 실패로 처리한다.
+공개 배포의 현재 성능은 아래 명령으로 관측할 수 있다. SDK 주소나 캐시가 바뀌면 11월 25일 수치와 직접 대조하기 어렵다. 초기 로딩 구간에서 두 Vercel SDK가 요청됐는지 확인한다. 정상군에서는 구간 안에 두 SDK의 HTTP 200 전송이 완료돼야 하고 차단군에서는 구간 안에 완료된 전송이 없어야 한다. 이 조건을 충족하지 않으면 실험을 실패로 처리한다.
 
 ```sh
 node scripts/performance/measure-docs-cwv.mjs https://heap-forge.app "$experiment_dir/cwv" 1 public > "$experiment_dir/public-cwv.json"
