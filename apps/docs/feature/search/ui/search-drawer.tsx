@@ -7,22 +7,17 @@ import {
 } from '@web-tech/ui/components/sheet'
 import { Search as SearchIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { useRef, useState, useSyncExternalStore } from 'react'
+import { useRef, useState } from 'react'
+import { useIsHydrated } from '~/shared/lib/use-is-hydrated'
 import { useSearchKeyword } from '../model/use-search-keyword'
 import { SearchDrawerContent } from './search-drawer-content'
-
-const subscribeToHydration = () => () => {}
 
 export function SearchDrawer({ initialKeyword }: { initialKeyword: string }) {
     const t = useTranslations('search')
     const [open, setOpen] = useState(false)
     const input = useSearchKeyword(initialKeyword)
     const inputRef = useRef<HTMLInputElement>(null)
-    const hydrated = useSyncExternalStore(
-        subscribeToHydration,
-        () => true,
-        () => false
-    )
+    const hydrated = useIsHydrated()
     const changeOpen = (nextOpen: boolean) => {
         if (!nextOpen && input.composing.current) input.finishComposition()
         setOpen(nextOpen)
