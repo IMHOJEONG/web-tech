@@ -9,7 +9,8 @@ tags: react19, refs, context, hooks
 
 > **⚠️ React 19+ only.** Skip this if you're on React 18 or earlier.
 
-In React 19, `ref` is now a regular prop (no `forwardRef` wrapper needed), and `use()` replaces `useContext()`.
+In React 19, a function component can accept `ref` as a prop without a `forwardRef` wrapper.
+Both `useContext(Context)` and `use(Context)` read context; keep existing `useContext` calls unless there is a reason to change them.
 
 **Incorrect (forwardRef in React 19):**
 
@@ -30,16 +31,17 @@ function ComposerInput({
 }
 ```
 
-**Incorrect (useContext in React 19):**
+**Unconditional context read with the Hook:**
 
 ```tsx
 const value = useContext(MyContext);
 ```
 
-**Correct (use instead of useContext):**
+**Alternative context read with `use`:**
 
 ```tsx
 const value = use(MyContext);
 ```
 
-`use()` can also be called conditionally, unlike `useContext()`.
+`use(Context)` can run in conditionals or loops inside a component or Hook.
+Call `useContext(Context)` at the top level. See [React `use`](https://react.dev/reference/react/use#use-context) and [React `useContext`](https://react.dev/reference/react/useContext).

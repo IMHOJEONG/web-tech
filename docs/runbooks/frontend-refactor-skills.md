@@ -9,7 +9,7 @@ React·TypeScript 리팩터링에서 설계 참고 자료와 이 저장소의 �
 | [`frontend-refactor`](../../.agents/skills/frontend-refactor/SKILL.md)                     | 먼저 읽을 저장소 지침, 컴포넌트와 훅의 책임, 기존 동작과 테스트의 보존 | 저장소 작성                                                                                                                                                                                                                  |
 | [`vercel-composition-patterns`](../../.agents/skills/vercel-composition-patterns/SKILL.md) | 컴포넌트 API·조합·상태 경계의 설계 참고                                | [Vercel 원본`5a37a63`](https://github.com/vercel-labs/agent-skills/tree/5a37a6329fbad3666c3207392a6a7c0110e92efb/skills/composition-patterns), 버전 `1.0.0`, [MIT](../../.agents/skills/vercel-composition-patterns/LICENSE) |
 
-Vercel 배포본의 원본 파일을 그대로 가져온 다음 저장소 포맷터만 적용했다. 라이선스 표기는 위 스킬의 frontmatter와 고정 커밋의 [저장소 안내](https://github.com/vercel-labs/agent-skills/blob/5a37a6329fbad3666c3207392a6a7c0110e92efb/README.md#license)에 따른다. Google의 Modern Web Guidance나 다른 글로벌 스킬은 이 작업에서 설치·갱신하지 않는다.
+Vercel 배포본을 이 커밋 기준으로 가져왔다. 저장소 포맷과 함께 Context의 null 처리, Provider의 ref 전달, React 19에서 유효한 Context 읽기 API 설명을 소스 규칙과 통합 가이드에 보정했다. 라이선스 표기는 위 스킬의 frontmatter와 고정 커밋의 [저장소 안내](https://github.com/vercel-labs/agent-skills/blob/5a37a6329fbad3666c3207392a6a7c0110e92efb/README.md#license)에 따른다. Google의 Modern Web Guidance나 다른 글로벌 스킬은 이 작업에서 설치·갱신하지 않는다.
 
 ## 실행 순서
 
@@ -48,7 +48,7 @@ DOCS_CONTENT_SOURCE=legacy DOCS_E2E_PORT=3074 pnpm --filter docs test:e2e \
 
 스킬이 보이지 않으면 지정한 작업 트리인지, 폴더와 frontmatter의 이름이 같은지, 세션이 새 파일을 다시 읽었는지 확인한다. 전역 설치로 문제를 가리거나 다른 checkout의 스킬을 수정하지 않는다.
 
-상류 갱신 시 별도 브랜치에서 새 고정 SHA의 원본 변경·라이선스·실행 파일 및 외부 호출 유무를 먼저 검토한다. 버전 표기가 그대로여도 SHA를 확인한다. 원본 사본과 저장소 포맷 적용 결과를 대조하고 이 표의 출처를 같이 갱신한다. 돌아갈 때는 이전 검토 SHA 사본으로 두되 저장소 지침이나 앱 코드는 바꾸지 않는다.
+상류 갱신 시 별도 브랜치에서 새 고정 SHA의 원본 변경·라이선스·실행 파일 및 외부 호출 유무를 먼저 검토한다. 버전 표기가 그대로여도 SHA를 확인한다. 원본과 저장소의 포맷·예제 보정을 대조하고, 상류에 반영된 보정만 제거한다. 소스 규칙과 통합 가이드를 함께 검증한 뒤 이 표의 출처를 갱신한다. 돌아갈 때는 이전에 검토한 저장소 사본을 사용하되 앱 코드는 바꾸지 않는다.
 
 ## 관련 검증
 

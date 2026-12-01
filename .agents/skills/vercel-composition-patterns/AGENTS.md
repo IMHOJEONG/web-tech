@@ -186,6 +186,16 @@ function Composer({
 ```tsx
 const ComposerContext = createContext<ComposerContextValue | null>(null);
 
+function useComposer() {
+  const composer = use(ComposerContext);
+  if (composer === null) {
+    throw new Error(
+      "Composer components must render inside Composer.Provider.",
+    );
+  }
+  return composer;
+}
+
 function ComposerProvider({ children, state, actions, meta }: ProviderProps) {
   return (
     <ComposerContext value={{ state, actions, meta }}>
@@ -203,7 +213,7 @@ function ComposerInput() {
     state,
     actions: { update },
     meta: { inputRef },
-  } = use(ComposerContext);
+  } = useComposer();
   return (
     <TextInput
       ref={inputRef}
@@ -216,7 +226,7 @@ function ComposerInput() {
 function ComposerSubmit() {
   const {
     actions: { submit },
-  } = use(ComposerContext);
+  } = useComposer();
   return <Button onPress={submit}>Send</Button>;
 }
 
@@ -302,7 +312,7 @@ function ChannelProvider({
   children: React.ReactNode;
 }) {
   const { state, update, submit } = useGlobalChannel(channelId);
-  const inputRef = useRef(null);
+  const inputRef = useRef<TextInput>(null);
 
   return (
     <Composer.Provider
@@ -342,14 +352,16 @@ function Channel({ channelId }: { channelId: string }) {
 
 ```tsx
 // Local state for ephemeral forms
-function ForwardMessageProvider({ children }) {
+function ForwardMessageProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState(initialState);
   const forwardMessage = useForwardMessage();
+  const inputRef = useRef<TextInput>(null);
 
   return (
     <Composer.Provider
       state={state}
       actions={{ update: setState, submit: forwardMessage }}
+      meta={{ inputRef }}
     >
       {children}
     </Composer.Provider>
@@ -357,11 +369,22 @@ function ForwardMessageProvider({ children }) {
 }
 
 // Global synced state for channels
-function ChannelProvider({ channelId, children }) {
+function ChannelProvider({
+  channelId,
+  children,
+}: {
+  channelId: string;
+  children: React.ReactNode;
+}) {
   const { state, update, submit } = useGlobalChannel(channelId);
+  const inputRef = useRef<TextInput>(null);
 
   return (
-    <Composer.Provider state={state} actions={{ update, submit }}>
+    <Composer.Provider
+      state={state}
+      actions={{ update, submit }}
+      meta={{ inputRef }}
+    >
       {children}
     </Composer.Provider>
   );
@@ -414,7 +437,7 @@ interface ComposerActions {
 }
 
 interface ComposerMeta {
-  inputRef: React.RefObject<TextInput>;
+  inputRef: React.RefObject<TextInput | null>;
 }
 
 interface ComposerContextValue {
@@ -424,6 +447,16 @@ interface ComposerContextValue {
 }
 
 const ComposerContext = createContext<ComposerContextValue | null>(null);
+
+function useComposer() {
+  const composer = use(ComposerContext);
+  if (composer === null) {
+    throw new Error(
+      "Composer components must render inside Composer.Provider.",
+    );
+  }
+  return composer;
+}
 ```
 
 **UI components consume the interface, not the implementation:**
@@ -434,7 +467,7 @@ function ComposerInput() {
     state,
     actions: { update },
     meta,
-  } = use(ComposerContext);
+  } = useComposer();
 
   // This component works with ANY provider that implements the interface
   return (
@@ -453,7 +486,7 @@ function ComposerInput() {
 // Provider A: Local state for ephemeral forms
 function ForwardMessageProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState(initialState);
-  const inputRef = useRef(null);
+  const inputRef = useRef<TextInput>(null);
   const submit = useForwardMessage();
 
   return (
@@ -472,7 +505,7 @@ function ForwardMessageProvider({ children }: { children: React.ReactNode }) {
 // Provider B: Global synced state for channels
 function ChannelProvider({ channelId, children }: Props) {
   const { state, update, submit } = useGlobalChannel(channelId);
-  const inputRef = useRef(null);
+  const inputRef = useRef<TextInput>(null);
 
   return (
     <ComposerContext
@@ -541,13 +574,13 @@ function ForwardMessageDialog() {
 function ForwardButton() {
   const {
     actions: { submit },
-  } = use(ComposerContext);
+  } = useComposer();
   return <Button onPress={submit}>Forward</Button>;
 }
 
 // This preview lives OUTSIDE Composer.Frame but can read composer's state!
 function MessagePreview() {
-  const { state } = use(ComposerContext);
+  const { state } = useComposer();
   return <Preview message={state.input} attachments={state.attachments} />;
 }
 ```
@@ -649,7 +682,7 @@ function ForwardMessageDialog() {
 function ForwardMessageProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState(initialState);
   const forwardMessage = useForwardMessage();
-  const inputRef = useRef(null);
+  const inputRef = useRef<TextInput>(null);
 
   return (
     <Composer.Provider
@@ -680,12 +713,13 @@ function ForwardMessageDialog() {
 }
 
 function ForwardButton() {
-  const { actions } = use(Composer.Context);
+  const { actions } = useComposer();
   return <Button onPress={actions.submit}>Forward</Button>;
 }
 ```
 
-The ForwardButton lives outside the Composer.Frame but still has access to the
+The `useComposer` accessor from the compound component example checks that the
+provider is present. The ForwardButton lives outside the Composer.Frame but still has access to the
 
 submit action because it's within the provider. Even though it's a one-off
 
@@ -899,7 +933,7 @@ Use children when composing static structure.
 
 **Impact: MEDIUM**
 
-React 19+ only. Don't use `forwardRef`; use `use()` instead of `useContext()`.
+React 19+ only. Pass `ref` as a prop when appropriate; choose `useContext` or `use` based on how context is read.
 
 ### 4.1 React 19 API Changes
 
@@ -907,7 +941,8 @@ React 19+ only. Don't use `forwardRef`; use `use()` instead of `useContext()`.
 
 > **⚠️ React 19+ only.** Skip this if you're on React 18 or earlier.
 
-In React 19, `ref` is now a regular prop (no `forwardRef` wrapper needed), and `use()` replaces `useContext()`.
+In React 19, a function component can accept `ref` as a prop without a `forwardRef` wrapper.
+Both `useContext(Context)` and `use(Context)` read context; keep existing `useContext` calls unless there is a reason to change them.
 
 **Incorrect: forwardRef in React 19**
 
@@ -928,19 +963,20 @@ function ComposerInput({
 }
 ```
 
-**Incorrect: useContext in React 19**
+**Unconditional context read with the Hook:**
 
 ```tsx
 const value = useContext(MyContext);
 ```
 
-**Correct: use instead of useContext**
+**Alternative context read with `use`:**
 
 ```tsx
 const value = use(MyContext);
 ```
 
-`use()` can also be called conditionally, unlike `useContext()`.
+`use(Context)` can run in conditionals or loops inside a component or Hook.
+Call `useContext(Context)` at the top level. See [React `use`](https://react.dev/reference/react/use#use-context) and [React `useContext`](https://react.dev/reference/react/useContext).
 
 ---
 

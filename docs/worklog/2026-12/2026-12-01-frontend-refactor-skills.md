@@ -17,6 +17,7 @@
 - 검색·Toolbar 후속만 진행했다. 검색은 변경 없이 동일 26개를 다시 통과했다(41.9초, retry 0). [Toolbar 실행 예제](../../runbooks/frontend-refactor-skills.md#예시-toolbar-호출-호환)는 테스트 전용이다. Chromium 모바일·태블릿·데스크톱 12개(15.5초, worker 2, retry 0)에서 새 모드 API와 기존 8가지 불리언 조합 및 생략, 클릭·Enter·Space당 콜백과 폼 제출 1회, 비활성 Tab 순서, 모드 전환 후 버튼 DOM과 포커스 보존을 확인했다. docs 타입 검사와 변경 파일 ESLint도 통과했다.
 - 중간 raw `tsc`는 공용 UI 빌드와 겹쳐 선언 파일이 없는 시점에 실패했다. 공용 UI 빌드 완료 후 `pnpm --filter docs typecheck`를 독립 실행해 통과했다. 검사 설정은 바꾸지 않았다.
 - 원시 결과·비공개 문서·자격 증명은 저장소에 추가하지 않았다. 앱 구조·공개 계약과 공통 설정을 바꾸지 않아 새 ADR은 불필요하다. 재사용 사용법은 스킬과 사용 절차에 두며 같은 내용을 별도 지식 문서로 복제하지 않는다.
+- PR 리뷰에서 확인한 React 예제의 Context null 가드, Provider의 ref 전달, Context 참조와 API 설명을 보정했다. 소스 규칙·통합 가이드에서 발췌한 합성 조합의 TypeScript strict 검사 6개, 두 Provider와 Provider 미설치 경로를 포함한 React 렌더링 단언 10개를 통과했다. 이는 앱 코드 변경이나 전체 상류 예제 검증이 아니다.
 
 ## Open Questions
 

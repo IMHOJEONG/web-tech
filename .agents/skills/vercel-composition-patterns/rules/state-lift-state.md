@@ -82,7 +82,7 @@ function ForwardMessageDialog() {
 function ForwardMessageProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState(initialState);
   const forwardMessage = useForwardMessage();
-  const inputRef = useRef(null);
+  const inputRef = useRef<TextInput>(null);
 
   return (
     <Composer.Provider
@@ -113,12 +113,13 @@ function ForwardMessageDialog() {
 }
 
 function ForwardButton() {
-  const { actions } = use(Composer.Context);
+  const { actions } = useComposer();
   return <Button onPress={actions.submit}>Forward</Button>;
 }
 ```
 
-The ForwardButton lives outside the Composer.Frame but still has access to the
+The `useComposer` accessor from the [compound component example](architecture-compound-components.md)
+checks that the provider is present. The ForwardButton lives outside the Composer.Frame but still has access to the
 submit action because it's within the provider. Even though it's a one-off
 component, it can still access the composer's state and actions from outside the
 UI itself.

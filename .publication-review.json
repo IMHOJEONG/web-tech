@@ -3,7 +3,7 @@
   "entries": [
     {
       "path": "docs/runbooks/frontend-refactor-skills.md",
-      "sha256": "f7918e5aaf7a13ca902b0bf57334e3d58fd784aea3af6354b7c6a13a58f8acef",
+      "sha256": "078aefe11113f90fafe192e8b251b3ff0d7d76da73af70f75f6338bef3b386b4",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-01",
@@ -45,7 +45,7 @@
     },
     {
       "path": "docs/worklog/2026-12/2026-12-01-frontend-refactor-skills.md",
-      "sha256": "3ea3be1b51d5dd9f7fbb352f5f18be2229d20f0bf9e1e7eef150d599d919ebe7",
+      "sha256": "f22c1cc754b8ffdad0e6ece06cdaf700363a25aab668c43d76096c0f35de8bae",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-01",

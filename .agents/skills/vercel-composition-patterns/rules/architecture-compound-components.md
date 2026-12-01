@@ -46,6 +46,16 @@ function Composer({
 ```tsx
 const ComposerContext = createContext<ComposerContextValue | null>(null);
 
+function useComposer() {
+  const composer = use(ComposerContext);
+  if (composer === null) {
+    throw new Error(
+      "Composer components must render inside Composer.Provider.",
+    );
+  }
+  return composer;
+}
+
 function ComposerProvider({ children, state, actions, meta }: ProviderProps) {
   return (
     <ComposerContext value={{ state, actions, meta }}>
@@ -63,7 +73,7 @@ function ComposerInput() {
     state,
     actions: { update },
     meta: { inputRef },
-  } = use(ComposerContext);
+  } = useComposer();
   return (
     <TextInput
       ref={inputRef}
@@ -76,7 +86,7 @@ function ComposerInput() {
 function ComposerSubmit() {
   const {
     actions: { submit },
-  } = use(ComposerContext);
+  } = useComposer();
   return <Button onPress={submit}>Send</Button>;
 }
 

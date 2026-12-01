@@ -26,4 +26,4 @@ context providers.
 ## 4. React 19 APIs (react19)
 
 **Impact:** MEDIUM  
-**Description:** React 19+ only. Don't use `forwardRef`; use `use()` instead of `useContext()`.
+**Description:** React 19+ only. Pass `ref` as a prop when appropriate; choose `useContext` or `use` based on how context is read.

@@ -41,7 +41,7 @@ interface ComposerActions {
 }
 
 interface ComposerMeta {
-  inputRef: React.RefObject<TextInput>;
+  inputRef: React.RefObject<TextInput | null>;
 }
 
 interface ComposerContextValue {
@@ -51,6 +51,16 @@ interface ComposerContextValue {
 }
 
 const ComposerContext = createContext<ComposerContextValue | null>(null);
+
+function useComposer() {
+  const composer = use(ComposerContext);
+  if (composer === null) {
+    throw new Error(
+      "Composer components must render inside Composer.Provider.",
+    );
+  }
+  return composer;
+}
 ```
 
 **UI components consume the interface, not the implementation:**
@@ -61,7 +71,7 @@ function ComposerInput() {
     state,
     actions: { update },
     meta,
-  } = use(ComposerContext);
+  } = useComposer();
 
   // This component works with ANY provider that implements the interface
   return (
@@ -80,7 +90,7 @@ function ComposerInput() {
 // Provider A: Local state for ephemeral forms
 function ForwardMessageProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState(initialState);
-  const inputRef = useRef(null);
+  const inputRef = useRef<TextInput>(null);
   const submit = useForwardMessage();
 
   return (
@@ -99,7 +109,7 @@ function ForwardMessageProvider({ children }: { children: React.ReactNode }) {
 // Provider B: Global synced state for channels
 function ChannelProvider({ channelId, children }: Props) {
   const { state, update, submit } = useGlobalChannel(channelId);
-  const inputRef = useRef(null);
+  const inputRef = useRef<TextInput>(null);
 
   return (
     <ComposerContext
@@ -172,13 +182,13 @@ function ForwardMessageDialog() {
 function ForwardButton() {
   const {
     actions: { submit },
-  } = use(ComposerContext);
+  } = useComposer();
   return <Button onPress={submit}>Forward</Button>;
 }
 
 // This preview lives OUTSIDE Composer.Frame but can read composer's state!
 function MessagePreview() {
-  const { state } = use(ComposerContext);
+  const { state } = useComposer();
   return <Preview message={state.input} attachments={state.attachments} />;
 }
 ```
