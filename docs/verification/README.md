@@ -1,5 +1,7 @@
 # 검증 보고서
 
+- [12-01 프런트엔드 스킬 자동 선택](integration/2026-12-01-frontend-skill-selection.md): 이름 없는 양성·음성 요청과 명시 호출의 실제 스킬 읽기 대조.
+
 - [11-25 Docs·Vuln Radar 초기 JavaScript 비용](performance/2026-11-25-initial-js-cost.md)
 - [11-25 Docs 프로덕션 이미지·한글 폰트 성능](performance/2026-11-25-docs-production-cwv.md)
 

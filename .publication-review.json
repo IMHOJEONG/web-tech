@@ -2,6 +2,62 @@
   "version": 1,
   "entries": [
     {
+      "path": "docs/runbooks/frontend-refactor-skills.md",
+      "sha256": "078aefe11113f90fafe192e8b251b3ff0d7d76da73af70f75f6338bef3b386b4",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-01",
+      "note": "사용자가 스킬 도입과 검색·Toolbar 회귀 검증의 정제 문서·목차 공개를 승인함. 공개 코드와 합성 검사의 조건·집계·한계, 상류 출처·MIT 고지를 검수함. 원시 자료·개인 경로·비밀값·비공개 글은 제외함.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/verification/integration/2026-12-01-frontend-skill-selection.md",
+      "sha256": "4463f985389e738e1a9c4590ae2645dbec62e2ce1cd604d82afbd38534b3ce43",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-01",
+      "note": "사용자가 스킬 도입과 검색·Toolbar 회귀 검증의 정제 문서·목차 공개를 승인함. 공개 코드와 합성 검사의 조건·집계·한계, 상류 출처·MIT 고지를 검수함. 원시 자료·개인 경로·비밀값·비공개 글은 제외함.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2026-12/README.md",
+      "sha256": "161a779770d98d26a15d85934fab1b8f0a76fed55b733461f9abc4659dc8672e",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-01",
+      "note": "사용자가 스킬 도입과 검색·Toolbar 회귀 검증의 정제 문서·목차 공개를 승인함. 공개 코드와 합성 검사의 조건·집계·한계, 상류 출처·MIT 고지를 검수함. 원시 자료·개인 경로·비밀값·비공개 글은 제외함.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2026-12/2026-12-01-frontend-refactor-skills.md",
+      "sha256": "f22c1cc754b8ffdad0e6ece06cdaf700363a25aab668c43d76096c0f35de8bae",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-01",
+      "note": "사용자가 스킬 도입과 검색·Toolbar 회귀 검증의 정제 문서·목차 공개를 승인함. 공개 코드와 합성 검사의 조건·집계·한계, 상류 출처·MIT 고지를 검수함. 원시 자료·개인 경로·비밀값·비공개 글은 제외함.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
       "path": "docs/verification/security/2026-11-20-effect-redos.md",
       "sha256": "75e8c05505ff3fae070433cc705a93d7067ac87bfa3b320434f5e66a093b1348",
       "kind": "document",
@@ -647,11 +703,11 @@
     },
     {
       "path": "docs/verification/README.md",
-      "sha256": "f58492bd28606d397b8fb7fb5b4fc26136f63bce465fa4b6ce81dbccd0c3c94e",
+      "sha256": "48f463238d3b457f4e87cccd6999c8e83a57dd59d79b10e1a1eccdaddf852530",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-11-28",
-      "note": "사용자가 PR #113 검수 후속의 문서·정제 증거 7개와 재현 스크립트 포함 및 푸시를 승인함. 합성 측정 집계·실행 조건·공개 검수 링크와 main에서 가져온 목차 항목을 확인함.",
+      "reviewedOn": "2026-12-01",
+      "note": "사용자가 스킬 도입과 검색·Toolbar 회귀 검증의 정제 문서·목차 공개를 승인함. 공개 코드와 합성 검사의 조건·집계·한계, 상류 출처·MIT 고지를 검수함. 원시 자료·개인 경로·비밀값·비공개 글은 제외함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -1403,11 +1459,11 @@
     },
     {
       "path": "docs/runbooks/README.md",
-      "sha256": "ce29ac28a909af5bdf843383cd034dfd7b37802a352f7f793eec29649dc41b63",
+      "sha256": "e38f759fadf0abefafa0906ddb7e1309c18bdc6c3d8872145a98c4ad8da6c0b7",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-11-25",
-      "note": "사용자가 검토한 CSP 수집기와 정제 검증 기록의 커밋을 요청함. 입력정제·자원예산·373회귀/20HTTP조건·실패와한계·소스해시·ADR/절차/목차를 검수함. 원시보고·서명URL·코드표본·쿠키/IP/UA·개인경로·기존병합후worklog·다음HTTPS작업은 제외함. 푸시·배포·방화벽변경 승인을 추정하지 않음.",
+      "reviewedOn": "2026-12-01",
+      "note": "사용자가 스킬 도입과 검색·Toolbar 회귀 검증의 정제 문서·목차 공개를 승인함. 공개 코드와 합성 검사의 조건·집계·한계, 상류 출처·MIT 고지를 검수함. 원시 자료·개인 경로·비밀값·비공개 글은 제외함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -1501,11 +1557,11 @@
     },
     {
       "path": "docs/worklog/README.md",
-      "sha256": "8c1b372be8eee5a58a335ddd9018a6b5a14f122fd661ebff2e8b26ef51608de8",
+      "sha256": "0544615ea936ccfea38d7cd3636406924bf4752dcd76cbe57eadb79367bb1d2c",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-11-01",
-      "note": "사용자가 KAN58 후속 테스트 1개·문서 6개와 승인 해시 6개 갱신의 공개·커밋·브랜치 푸시를 명시 승인함. 자체 작성한 월별 작업 목차에 11월 링크만 추가하며 원시 자료·초안·비밀값은 제외함. 후속 main 병합·추가 배포는 승인 범위가 아님.",
+      "reviewedOn": "2026-12-01",
+      "note": "사용자가 스킬 도입과 검색·Toolbar 회귀 검증의 정제 문서·목차 공개를 승인함. 공개 코드와 합성 검사의 조건·집계·한계, 상류 출처·MIT 고지를 검수함. 원시 자료·개인 경로·비밀값·비공개 글은 제외함.",
       "checks": {
         "secrets": true,
         "personalData": true,
