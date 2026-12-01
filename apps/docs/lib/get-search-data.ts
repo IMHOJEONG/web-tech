@@ -16,6 +16,7 @@ import { normalizeSearchQuery } from '~/shared/lib/search-query'
 import { getRequestObservation } from '~/lib/request-observation'
 import { createArticleTiming } from '~/lib/article-timing'
 import type { ArticleTimingMeasure } from '~/lib/article-timing.types'
+import { getContentDeliveryMode } from './content-delivery-mode'
 export interface SearchData {
     readonly id: string
     readonly title?: string
@@ -125,7 +126,8 @@ export async function getSearchData(
         : { measure: createArticleTiming(), requestId: null }
     const localDocs = await measure('search-local', getLocalSearchIndex)
     const includeRemote =
-        options.includeRemote ?? shouldIncludeRemoteContentIndex()
+        getContentDeliveryMode() === 'legacy' &&
+        (options.includeRemote ?? shouldIncludeRemoteContentIndex())
     const remoteDocs = includeRemote ? await getRemoteSearchDocs(measure) : []
     const docs = sortByDateDesc(mergeSearchDocs(localDocs, remoteDocs))
     const normalizedKeyword = normalizeSearchQuery(keyword).toLowerCase()

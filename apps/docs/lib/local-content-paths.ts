@@ -1,6 +1,9 @@
 import fs from 'fs'
 import path from 'path'
-import { getPrivateContentRevision } from './content-delivery-mode.ts'
+import {
+    getContentDeliveryMode,
+    getPrivateContentRevision,
+} from './content-delivery-mode.ts'
 
 function hasLocalContentDirectory(root: string) {
     return (
@@ -16,11 +19,28 @@ export function getPrivateContentRoot(root: string, revision: string) {
     return path.join(root, '.generated-content', revision)
 }
 
+export function getSyntheticPreviewRoot(root: string) {
+    return path.join(root, '.generated-content', 'synthetic-preview')
+}
+
 export function resolveLocalContentRoot(
     cwd = process.cwd(),
     revision = getPrivateContentRevision()
 ) {
     const candidates = [cwd, path.join(cwd, 'apps/docs')]
+
+    if (getContentDeliveryMode() === 'synthetic-preview') {
+        const root = candidates
+            .map(getSyntheticPreviewRoot)
+            .find((candidate) =>
+                ['data', 'category'].every((name) =>
+                    fs.existsSync(path.join(candidate, name))
+                )
+            )
+        if (!root)
+            throw new Error('Prepared synthetic Preview content is missing')
+        return root
+    }
 
     if (revision) {
         const root = candidates

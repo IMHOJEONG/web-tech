@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { preparePrivateContent } from './prepare-private-content.ts'
+import { prepareSyntheticPreview } from './prepare-synthetic-preview.ts'
 import { main as validateMetadata } from './validate-content.mjs'
 import { main as validateStyle } from './validate-content-style.mjs'
 
@@ -12,6 +13,7 @@ const nextRequire = createRequire(require.resolve('next/package.json'))
 nextRequire('@next/env').loadEnvConfig(appRoot, false)
 
 try {
+    prepareSyntheticPreview(appRoot, process.env)
     const revision = await preparePrivateContent(appRoot, process.env)
     delete process.env.DOCS_PRIVATE_CONTENT_SSH_KEY
     delete process.env.DOCS_PRIVATE_CONTENT_REVISION

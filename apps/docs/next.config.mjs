@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs'
 import { shikiRehypeOptions } from './lib/shiki-options.js'
 import { getLocalSearchRevision } from './lib/local-search-revision.ts'
 import {
+    assertSyntheticPreviewEnvironment,
     getContentDeliveryMode,
     getPrivateContentRevision,
 } from './lib/content-delivery-mode.ts'
@@ -15,6 +16,9 @@ import { resolveLocalContentRoot } from './lib/local-content-paths.ts'
 const { env } = process
 const appRoot = fileURLToPath(new URL('.', import.meta.url))
 const contentMode = getContentDeliveryMode()
+if (contentMode === 'synthetic-preview') {
+    assertSyntheticPreviewEnvironment(env)
+}
 const contentRevision =
     contentMode === 'private-git'
         ? getPrivateContentRevision({
@@ -36,7 +40,9 @@ if (
 }
 const contentTraceRoot = contentRevision
     ? `./.generated-content/${contentRevision}`
-    : '.'
+    : contentMode === 'synthetic-preview'
+      ? './.generated-content/synthetic-preview'
+      : '.'
 
 function toRemotePattern(value) {
     const trimmedValue = value?.trim()
@@ -115,22 +121,26 @@ const nextConfig = {
             `${contentTraceRoot}/category/**/*.mdx`,
         ],
     },
-    outputFileTracingExcludes: contentRevision
-        ? {
-              '/*': [
-                  './data/**',
-                  './category/**',
-                  './.generated-content/**/ready.json',
-                  './.generated-content/assets.json',
-              ],
-          }
-        : undefined,
+    outputFileTracingExcludes:
+        contentTraceRoot !== '.'
+            ? {
+                  '/*': [
+                      './data/**',
+                      './category/**',
+                      './.generated-content/**/ready.json',
+                      './.generated-content/assets.json',
+                  ],
+              }
+            : undefined,
     headers() {
         return [
             {
                 source: '/:path*',
                 headers: [
                     { key: 'X-Content-Type-Options', value: 'nosniff' },
+                    ...(contentMode === 'synthetic-preview'
+                        ? [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }]
+                        : []),
                     {
                         key: 'Referrer-Policy',
                         value: 'strict-origin-when-cross-origin',

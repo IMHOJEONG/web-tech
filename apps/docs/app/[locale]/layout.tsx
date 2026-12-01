@@ -11,6 +11,7 @@ import { Analytics } from '@vercel/analytics/next'
 import { PerformanceInsights } from '~/widgets/app-shell/ui/performance-insights'
 import { cn } from '@web-tech/ui/lib/utils'
 import { getMetadataBase } from '~/lib/seo'
+import { getContentDeliveryMode } from '~/lib/content-delivery-mode'
 import { mono, notoSansKr, spaceGrotesk } from '~/shared/config/fonts'
 import {
     REACT_GRAB_SCRIPT_SRC,
@@ -92,6 +93,16 @@ export default async function Layout({
                 >
                     <SkipLink label={t('skipToContent')} />
                     <Header />
+                    {getContentDeliveryMode() === 'synthetic-preview' && (
+                        <p
+                            data-testid="synthetic-preview-banner"
+                            className="border-b border-outline-variant bg-surface-container-low px-4 py-2 text-center text-sm text-on-surface-variant"
+                        >
+                            {locale === 'ko'
+                                ? '테스트 콘텐츠 · 실제 발행된 글이 아닙니다.'
+                                : 'Test content · Not published articles.'}
+                        </p>
+                    )}
                     <AppTopLoader />
                     <div className="flex-1 pb-16.25 sm:pb-0">{children}</div>
                     <Footer />

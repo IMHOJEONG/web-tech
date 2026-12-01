@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next'
 import { getSearchData } from '~/lib/get-search-data'
+import { getContentDeliveryMode } from '~/lib/content-delivery-mode'
 import { locales, localizePath } from '~/shared/i18n/locale-path'
 import {
     getSiteUrl,
@@ -38,6 +39,8 @@ function dedupeSitemapEntries(entries: MetadataRoute.Sitemap) {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+    if (getContentDeliveryMode() === 'synthetic-preview') return []
+
     const siteUrl = getSiteUrl()
     const staticEntries = getStaticSitemapEntries(siteUrl).map((entry) => ({
         ...entry,

@@ -133,7 +133,7 @@ type DocsDataOptions = {
 export async function getDocsData(options: DocsDataOptions = {}) {
     const localDocs = getLocalDocsData()
     const includeRemote =
-        getContentDeliveryMode() === 'private-git'
+        getContentDeliveryMode() !== 'legacy'
             ? false
             : (options.includeRemote ?? shouldIncludeRemoteContentIndex())
 
@@ -192,12 +192,16 @@ export async function getDocByRoutePath(
     const localDoc = getLocalDocsData().find((doc) =>
         isDocRouteMatch(doc, routePath)
     )
-    // A Git release is a complete snapshot: misses must not contact NAS.
-    if (getContentDeliveryMode() === 'private-git') {
+    // An isolated snapshot is complete: misses must not contact NAS.
+    const mode = getContentDeliveryMode()
+    if (mode !== 'legacy') {
         logContentSource({
             area: 'detail',
             source: localDoc ? 'local' : 'none',
-            reason: 'private-git-release',
+            reason:
+                mode === 'private-git'
+                    ? 'private-git-release'
+                    : 'synthetic-preview',
             routePath,
             includeRemote: false,
         })
