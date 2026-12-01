@@ -8,11 +8,15 @@ declare global {
         codeFixture: { code: string; remoteHtml: string }
         copiedCode?: string
         codeCopyFails?: boolean
+        unmountCodeFixture: () => void
+        finishCodeCopy?: () => void
     }
 }
 
 const { code, remoteHtml } = window.codeFixture
-createRoot(document.getElementById('fixture')!).render(
+const root = createRoot(document.getElementById('fixture')!)
+window.unmountCodeFixture = () => root.unmount()
+root.render(
     <NextIntlClientProvider
         locale={document.documentElement.lang}
         messages={{}}
