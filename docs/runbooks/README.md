@@ -18,6 +18,8 @@
 
 - [테스트 직접 작성과 IDE 점검 가이드](test-authoring-ide-guide.md)
 
+- [프런트엔드 리팩터링 스킬 사용과 갱신](frontend-refactor-skills.md): 프로젝트 스킬 적용 범위·검색 회귀·외부 버전 검토.
+
 - [저장소 테스트 목록과 실행 경로](repository-test-inventory.md)
 
 - [Node.js CPU 작업과 이벤트 루프 콜백 관측](node-event-loop-cpu-observation.md)
