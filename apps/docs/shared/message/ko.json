@@ -412,6 +412,13 @@
         }
     },
     "docsIndex": {
+        "availability": {
+            "partialTitle": "일부 문서를 불러오지 못했어요",
+            "partialDescription": "지금 읽을 수 있는 문서만 표시하고 있어요.",
+            "unavailableTitle": "문서를 모두 확인할 수 없어요",
+            "unavailableDescription": "일부 문서를 불러오지 못해 결과를 확인할 수 없어요. 잠시 후 다시 시도해 주세요.",
+            "retry": "다시 시도"
+        },
         "discovery": {
             "more": "다른 문서 찾아보기",
             "description": "분류, 태그, 문서 모음으로 찾아보세요.",

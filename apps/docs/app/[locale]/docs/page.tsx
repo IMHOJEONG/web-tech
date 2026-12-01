@@ -7,7 +7,7 @@ import {
     RECOMMENDED_SEARCH_TERMS,
     resolveDocsSearchPageState,
 } from '~/lib/docs-search-page-state'
-import { getSearchData } from '~/lib/get-search-data'
+import { getSearchDataWithAvailability } from '~/lib/get-search-data'
 import { buildPageMetadata } from '~/lib/localized-metadata'
 import { DocsIndex } from '~/widgets/docs-index/ui/docs-index'
 import {
@@ -42,12 +42,12 @@ export default async function Page({ searchParams }: Props) {
 }
 
 async function DocsResults({ request }: { request: DocsIndexRequest }) {
-    const docs = await getSearchData(request.keyword, {
+    const result = await getSearchDataWithAvailability(request.keyword, {
         observeRequest: true,
     })
     const pageState = resolveDocsSearchPageState({
         keyword: request.keyword,
-        docs,
+        ...result,
     })
 
     if (
@@ -66,6 +66,7 @@ async function DocsResults({ request }: { request: DocsIndexRequest }) {
         <DocsIndex
             request={request}
             docs={pageState.docs}
+            limited={pageState.mode === 'limited'}
             recommendations={RECOMMENDED_SEARCH_TERMS}
         />
     )

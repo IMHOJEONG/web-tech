@@ -67,6 +67,31 @@ test('empty and whitespace queries use the same empty collection state', () => {
     }
 })
 
+test('an unavailable source stays distinct from an empty index or a valid search miss', () => {
+    for (const keyword of [undefined, 'react']) {
+        assert.deepEqual(
+            resolveDocsSearchPageState({
+                keyword,
+                docs: [],
+                remoteUnavailable: true,
+            }),
+            { mode: 'limited', docs: [] }
+        )
+    }
+})
+
+test('an unavailable source preserves the matching local results', () => {
+    const docs = [createDoc()]
+    assert.deepEqual(
+        resolveDocsSearchPageState({
+            keyword: 'react',
+            docs,
+            remoteUnavailable: true,
+        }),
+        { mode: 'limited', docs }
+    )
+})
+
 test('whitespace queries still show available documents', () => {
     const docs = [createDoc()]
     const { keyword } = resolveDocsIndexRequest({ q: '   ' })

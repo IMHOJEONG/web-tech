@@ -18,6 +18,7 @@ import { DocsSearchPanel } from './docs-search-panel'
 import { DocsIndexPagination } from './docs-index-pagination'
 import { getMotionOrderStyle } from './docs-index-motion'
 import { DocsIndexDiscovery } from './docs-index-discovery'
+import { DocsIndexAvailability } from './docs-index-availability'
 import {
     journalPageLayout,
     journalListLayout,
@@ -27,12 +28,14 @@ type DocsIndexProps = {
     docs: SearchData[]
     recommendations: readonly string[]
     request: DocsIndexRequest
+    limited?: boolean
 }
 
 export async function DocsIndex({
     docs,
     recommendations,
     request,
+    limited = false,
 }: DocsIndexProps) {
     const t = await getTranslations('docsIndex')
     const { keyword, controls } = request
@@ -77,7 +80,7 @@ export async function DocsIndex({
                                     : 'allDocuments.title'
                             )}
                         </h2>
-                        {!keyword && (
+                        {!keyword && (!limited || visibleDocs.length > 0) && (
                             <p className="mt-2 text-sm text-on-surface-variant">
                                 {t('allDocuments.pageSummary', {
                                     start: pagination.rangeStart,
@@ -87,11 +90,19 @@ export async function DocsIndex({
                             </p>
                         )}
                     </div>
-                    {visibleDocs.length === 0 ? (
-                        <DocsIndexEmptyState
-                            controls={controls}
-                            keyword={keyword}
+                    {limited && (
+                        <DocsIndexAvailability
+                            request={request}
+                            hasResults={visibleDocs.length > 0}
                         />
+                    )}
+                    {visibleDocs.length === 0 ? (
+                        !limited && (
+                            <DocsIndexEmptyState
+                                controls={controls}
+                                keyword={keyword}
+                            />
+                        )
                     ) : (
                         <div className={`${journalListLayout} motion-layout`}>
                             {resultDocs.map((doc, index) => (
@@ -105,7 +116,7 @@ export async function DocsIndex({
                             ))}
                         </div>
                     )}
-                    {!keyword && (
+                    {!keyword && (!limited || visibleDocs.length > 0) && (
                         <DocsIndexPagination
                             pagination={pagination}
                             controls={controls}

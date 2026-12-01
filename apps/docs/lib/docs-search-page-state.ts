@@ -11,6 +11,10 @@ export const RECOMMENDED_SEARCH_TERMS = [
 
 export type DocsSearchPageState =
     | {
+          mode: 'limited'
+          docs: SearchData[]
+      }
+    | {
           mode: 'empty-all-docs'
       }
     | {
@@ -30,10 +34,14 @@ export type DocsSearchPageState =
 export function resolveDocsSearchPageState({
     keyword,
     docs,
+    remoteUnavailable = false,
 }: {
     keyword: string | undefined
     docs: SearchData[]
+    remoteUnavailable?: boolean
 }): DocsSearchPageState {
+    if (remoteUnavailable) return { mode: 'limited', docs }
+
     if (keyword) {
         return docs.length
             ? { mode: 'search-results', keyword, docs }

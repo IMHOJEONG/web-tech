@@ -76,23 +76,24 @@ function normalizeRemoteSearchDoc(doc: Partial<Metadata>): SearchData | null {
     }
 }
 
-async function getRemoteSearchDocs(measure: ArticleTimingMeasure) {
+async function getRemoteSearchDocs(
+    measure: ArticleTimingMeasure
+): Promise<{ docs: SearchData[]; unavailable: boolean }> {
     try {
         const remoteDocs = await measure('search-remote', fetchRemoteDocsData)
 
-        if (!remoteDocs) {
-            return []
+        return {
+            docs: (remoteDocs ?? [])
+                .map(normalizeRemoteSearchDoc)
+                .filter((doc): doc is SearchData => doc !== null),
+            unavailable: false,
         }
-
-        return remoteDocs
-            .map(normalizeRemoteSearchDoc)
-            .filter((doc): doc is SearchData => doc !== null)
     } catch (error) {
         console.warn(
             '[docs] Remote search index unavailable. Searching local docs only.',
             error
         )
-        return []
+        return { docs: [], unavailable: true }
     }
 }
 
@@ -121,6 +122,13 @@ export async function getSearchData(
     keyword?: string,
     options: SearchDataOptions = {}
 ): Promise<SearchData[]> {
+    return (await getSearchDataWithAvailability(keyword, options)).docs
+}
+
+export async function getSearchDataWithAvailability(
+    keyword?: string,
+    options: SearchDataOptions = {}
+) {
     const { measure, requestId } = options.observeRequest
         ? await getRequestObservation()
         : { measure: createArticleTiming(), requestId: null }
@@ -128,7 +136,9 @@ export async function getSearchData(
     const includeRemote =
         getContentDeliveryMode() === 'legacy' &&
         (options.includeRemote ?? shouldIncludeRemoteContentIndex())
-    const remoteDocs = includeRemote ? await getRemoteSearchDocs(measure) : []
+    const { docs: remoteDocs, unavailable: remoteUnavailable } = includeRemote
+        ? await getRemoteSearchDocs(measure)
+        : { docs: [], unavailable: false }
     const docs = sortByDateDesc(mergeSearchDocs(localDocs, remoteDocs))
     const normalizedKeyword = normalizeSearchQuery(keyword).toLowerCase()
 
@@ -139,9 +149,11 @@ export async function getSearchData(
             localDocs.length,
             remoteDocs.length
         ),
-        reason: includeRemote
-            ? 'remote-index-enabled'
-            : 'remote-index-disabled',
+        reason: remoteUnavailable
+            ? 'remote-index-failed-local-fallback'
+            : includeRemote
+              ? 'remote-index-enabled'
+              : 'remote-index-disabled',
         keyword: normalizedKeyword ? '[provided]' : undefined,
         includeRemote,
         localCount: localDocs.length,
@@ -149,9 +161,12 @@ export async function getSearchData(
         totalCount: docs.length,
     })
 
-    if (!normalizedKeyword) {
-        return docs
+    return {
+        docs: normalizedKeyword
+            ? await measure('search-rank', () =>
+                  rankSearchDocs(docs, normalizedKeyword)
+              )
+            : docs,
+        remoteUnavailable,
     }
-
-    return measure('search-rank', () => rankSearchDocs(docs, normalizedKeyword))
 }
