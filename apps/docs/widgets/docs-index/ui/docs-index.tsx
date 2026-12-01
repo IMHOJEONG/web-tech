@@ -1,13 +1,11 @@
 import { MainContent } from '~/shared/ui/main-content'
 import { getTranslations } from 'next-intl/server'
-import { formatSearchKeyword } from '~/feature/search/lib/format-search-keyword'
 import type { SearchData } from '~/lib/get-search-data'
 import {
     applyDocsIndexControls,
     filterDocsIndexControls,
-    resolveDocsIndexControls,
-    type DocsIndexControls,
 } from '../model/docs-index-controls'
+import type { DocsIndexRequest } from '../model/docs-index-request'
 import {
     ALL_DOCS_PAGE_SIZE,
     getPaginationRange,
@@ -28,28 +26,21 @@ import {
 type DocsIndexProps = {
     docs: SearchData[]
     recommendations: readonly string[]
-    currentPage?: number
-    controls?: DocsIndexControls
-    keyword?: string
+    request: DocsIndexRequest
 }
 
 export async function DocsIndex({
     docs,
     recommendations,
-    currentPage = 1,
-    controls,
-    keyword,
+    request,
 }: DocsIndexProps) {
     const t = await getTranslations('docsIndex')
-    const resolved = controls ?? resolveDocsIndexControls({})
-    const activeControls = keyword
-        ? { ...resolved, sort: 'latest' as const }
-        : resolved
+    const { keyword, controls } = request
     const visibleDocs = keyword
-        ? filterDocsIndexControls(docs, activeControls)
-        : applyDocsIndexControls(docs, activeControls)
+        ? filterDocsIndexControls(docs, controls)
+        : applyDocsIndexControls(docs, controls)
     const pagination = getPaginationRange({
-        currentPage,
+        currentPage: request.mode === 'browse' ? request.currentPage : 1,
         pageSize: ALL_DOCS_PAGE_SIZE,
         totalCount: visibleDocs.length,
     })
@@ -63,31 +54,13 @@ export async function DocsIndex({
     return (
         <MainContent className={`${journalPageLayout} motion-layout`}>
             <div className="space-y-5">
-                <DocsSearchPanel
-                    keyword={keyword}
-                    eyebrow={t(keyword ? 'search.eyebrow' : 'index.eyebrow')}
-                    title={
-                        keyword
-                            ? t('search.title', {
-                                  keyword: formatSearchKeyword(keyword),
-                              })
-                            : t('index.title')
-                    }
-                    placeholder={t(
-                        keyword ? 'search.placeholder' : 'index.placeholder'
-                    )}
-                    submitLabel={t(keyword ? 'search.submit' : 'index.submit')}
-                />
+                <DocsSearchPanel keyword={keyword} />
                 <DocsIndexControlsBar
-                    controls={activeControls}
+                    controls={controls}
                     keyword={keyword}
                     resultCount={visibleDocs.length}
-                    showSort={!keyword}
                 />
-                <DocsIndexActiveFilters
-                    controls={activeControls}
-                    keyword={keyword}
-                />
+                <DocsIndexActiveFilters controls={controls} keyword={keyword} />
                 <section
                     aria-labelledby="docs-index-results-title"
                     data-testid="docs-index-results"
@@ -116,7 +89,7 @@ export async function DocsIndex({
                     </div>
                     {visibleDocs.length === 0 ? (
                         <DocsIndexEmptyState
-                            controls={activeControls}
+                            controls={controls}
                             keyword={keyword}
                         />
                     ) : (
@@ -135,13 +108,13 @@ export async function DocsIndex({
                     {!keyword && (
                         <DocsIndexPagination
                             pagination={pagination}
-                            controls={activeControls}
+                            controls={controls}
                         />
                     )}
                 </section>
                 <DocsIndexDiscovery
                     docs={docs}
-                    controls={activeControls}
+                    controls={controls}
                     keyword={keyword}
                     recommendations={recommendations}
                 />

@@ -8,6 +8,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { NextIntlClientProvider } from 'next-intl'
 import { resolveDocsSearchPageState } from './docs-search-page-state.ts'
+import { resolveDocsIndexRequest } from '../widgets/docs-index/model/docs-index-request.ts'
 import type { DocsEmptyPage } from '../widgets/docs-index/ui/docs-empty-page'
 
 test('empty pages render translated landmarks and recovery links', async (t) => {
@@ -67,10 +68,10 @@ test('empty pages render translated landmarks and recovery links', async (t) => 
             await t.test(
                 `${locale}: ${query === undefined ? 'no documents' : JSON.stringify(query)}`,
                 () => {
+                    const { keyword } = resolveDocsIndexRequest({ q: query })
                     const state = resolveDocsSearchPageState({
-                        query,
+                        keyword,
                         docs: [],
-                        searchResults: [],
                     })
                     assert.ok(
                         state.mode === 'empty-all-docs' ||
