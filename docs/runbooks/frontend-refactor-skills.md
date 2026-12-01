@@ -29,6 +29,17 @@ DOCS_CONTENT_SOURCE=legacy DOCS_E2E_PORT=3074 pnpm --filter docs test:e2e \
   --project=chromium-tablet --workers=2 --retries=0
 ```
 
+### 예시: Toolbar 호출 호환
+
+[Toolbar 합성 예제](../../apps/docs/e2e/fixtures/toolbar.tsx)의 신규 호출은 `ModeToolbar mode="edit"`처럼 모드 하나를 지정한다. `disabled`는 모드와 별개다. 기존 `Toolbar`는 플래그가 없으면 버튼만, 여러 플래그가 참이면 기존 순서대로 문구를 렌더링한다. 기존 호출에 모드 우선순위를 임의로 적용하지 않는다.
+
+두 API는 같은 프레임을 사용한다. 신규 API의 모드만 변경하면 문구가 바뀌고 버튼 DOM과 포커스는 유지된다. 버튼의 기존 폼 제출 동작도 보존한다. 이 코드는 예제이며 앱 라우트나 공용 UI 패키지에서 소비하지 않는다.
+
+```sh
+DOCS_CONTENT_SOURCE=legacy DOCS_E2E_PORT=3074 pnpm --filter docs test:e2e \
+  toolbar-composition.spec.ts --workers=2 --retries=0
+```
+
 ## 기대 결과
 
 리뷰 결과에 그대로 둘 동작, 필요한 가장 작은 변경, 통과하거나 미실행인 검사가 드러난다. 검색에서는 URL·뒤로/앞으로 가기, native GET, IME 중 제출 방지, 로딩 상태·Drawer 포커스를 보존한다. 스킬 발견 확인은 모델이 모든 프롬프트에서 자동 선택했거나 코드 품질이 개선됐음을 증명하지 않는다.
