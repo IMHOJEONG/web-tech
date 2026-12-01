@@ -13,7 +13,9 @@ export function prepareSyntheticPreview(
     env: Record<string, string | undefined>
 ) {
     const mode =
-        isDefaultVercelPreview(env) && !env.DOCS_CONTENT_SOURCE?.trim()
+        isDefaultVercelPreview(env) &&
+        !env.DOCS_CONTENT_SOURCE?.trim() &&
+        !env.DOCS_PRIVATE_CONTENT_SSH_KEY
             ? 'synthetic-preview'
             : getContentDeliveryMode(env)
     if (mode !== 'synthetic-preview') return false

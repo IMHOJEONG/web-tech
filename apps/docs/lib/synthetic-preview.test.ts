@@ -39,7 +39,7 @@ test('default Preview generates a separate text-only corpus without touching exi
     assert.throws(() => prepareSyntheticPreview(root, env), { code: 'EEXIST' })
 })
 
-test('local, Production, custom targets and explicit sources retain their normal mode', (t) => {
+test('local, Production, custom, key-enabled and explicit sources retain their normal mode', (t) => {
     const root = testDirectory(t)
     for (const env of [
         {},
@@ -49,6 +49,7 @@ test('local, Production, custom targets and explicit sources retain their normal
             VERCEL_TARGET_ENV: 'production',
         },
         { ...preview, VERCEL_TARGET_ENV: 'staging' },
+        { ...preview, DOCS_PRIVATE_CONTENT_SSH_KEY: 'fixture-only' },
         { ...preview, DOCS_CONTENT_SOURCE: 'private-git' },
         { ...preview, DOCS_CONTENT_SOURCE: 'legacy' },
     ]) {
