@@ -165,6 +165,9 @@ test('failed storage never reports success or destroys the previously saved vers
     await expect(
         page.locator('[data-offline-error-code="storage-quota"]')
     ).toHaveAttribute('data-offline-error-stage', 'storage-write')
+    await expect(
+        page.getByRole('button', { name: '저장본 업데이트', exact: true })
+    ).toBeEnabled()
     expect(await savedHtml(page)).toBe(before)
 })
 
@@ -434,6 +437,9 @@ test('a write followed by a failed confirmation read never says the data was not
         'storage-confirmation'
     )
     await expect(failure).toContainText('저장 결과를 확인하지 못했습니다')
+    await expect(
+        page.getByRole('button', { name: '저장본 업데이트', exact: true })
+    ).toBeEnabled()
     expect(await savedHtml(page)).toContain(
         'write-succeeded-confirmation-failed'
     )

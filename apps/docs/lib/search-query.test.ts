@@ -7,6 +7,7 @@ import {
 } from '../shared/lib/search-query.ts'
 import { buildSearchApiResponse } from './search-api-response.ts'
 import { resolveDocsSearchPageState } from './docs-search-page-state.ts'
+import { resolveDocsIndexRequest } from '../widgets/docs-index/model/docs-index-request.ts'
 
 test('query policy handles missing, repeated, whitespace and composed input', () => {
     assert.equal(normalizeSearchQuery(null), '')
@@ -32,9 +33,8 @@ test('page state, API response and href share the effective query', () => {
     const expected = '한'.repeat(40)
     assert.equal(buildSearchApiResponse([], query).query, expected)
     const state = resolveDocsSearchPageState({
-        query: [query, 'ignored'],
+        keyword: resolveDocsIndexRequest({ q: [query, 'ignored'] }).keyword,
         docs: [],
-        searchResults: [],
     })
     assert.equal(state.mode, 'empty-search')
     if (state.mode === 'empty-search') assert.equal(state.keyword, expected)

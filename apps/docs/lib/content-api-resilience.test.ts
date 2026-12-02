@@ -58,6 +58,7 @@ test('real content selection and search isolate remote failures from local docum
 
     let mode:
         | 'network'
+        | 'index-unavailable'
         | 'body-error'
         | 'empty'
         | 'markup-empty'
@@ -75,6 +76,8 @@ test('real content selection and search isolate remote failures from local docum
         requests.push(url.pathname)
         if (mode === 'network') throw new TypeError('fetch failed')
         if (url.pathname === '/api/posts') {
+            if (mode === 'index-unavailable')
+                return new Response('Unavailable', { status: 502 })
             if (mode === 'bad-json') return new Response('invalid json')
             return Response.json({
                 results:
@@ -146,7 +149,7 @@ test('real content selection and search isolate remote failures from local docum
     const require = createRequire(import.meta.url)
     const bundled = await build({
         stdin: {
-            contents: `export { getDocsData, getDocByRoutePath } from './lib/get-document'; export { getSearchData } from './lib/get-search-data'`,
+            contents: `export { getDocsData, getDocByRoutePath } from './lib/get-document'; export { getSearchData, getSearchDataWithAvailability } from './lib/get-search-data'`,
             resolveDir: fileURLToPath(new URL('..', import.meta.url)),
             loader: 'ts',
         },
@@ -162,6 +165,7 @@ test('real content selection and search isolate remote failures from local docum
             getDocsData(): Promise<Partial<Metadata>[]>
             getDocByRoutePath(path: string): Promise<Partial<Metadata> | null>
             getSearchData(query: string): Promise<{ contentSource: string }[]>
+            getSearchDataWithAvailability: typeof import('./get-search-data').getSearchDataWithAvailability
         },
     }
     new Function('require', 'module', 'exports', bundled.outputFiles[0]!.text)(
@@ -179,8 +183,42 @@ test('real content selection and search isolate remote failures from local docum
     )
     const api = bundledModule.exports
     await t.test(
+        'a failed index retains local matches and never presents an incomplete search as healthy',
+        async () => {
+            mode = 'index-unavailable'
+            requests = []
+            const partial = await api.getSearchDataWithAvailability('react')
+            assert.equal(partial.remoteUnavailable, true)
+            assert.ok(partial.docs.length > 0)
+            assert.ok(
+                partial.docs.every((doc) => doc.contentSource === 'local')
+            )
+            const miss = await api.getSearchDataWithAvailability('nomatchzz928')
+            assert.deepEqual(miss, { docs: [], remoteUnavailable: true })
+            assert.deepEqual(requests, ['/api/posts', '/api/posts'])
+        }
+    )
+    await t.test(
+        'a healthy empty response and intentional local-only mode do not report an outage',
+        async () => {
+            mode = 'missing'
+            requests = []
+            const healthy =
+                await api.getSearchDataWithAvailability('nomatchzz928')
+            assert.deepEqual(healthy, { docs: [], remoteUnavailable: false })
+            mode = 'index-unavailable'
+            const disabled = await api.getSearchDataWithAvailability(
+                'nomatchzz928',
+                { includeRemote: false }
+            )
+            assert.deepEqual(disabled, { docs: [], remoteUnavailable: false })
+            assert.deepEqual(requests, ['/api/posts'])
+        }
+    )
+    await t.test(
         'connection failure keeps both local list and local search usable, without retries',
         async () => {
+            mode = 'network'
             requests = []
             assert.ok((await api.getDocsData()).length > 0)
             assert.ok((await api.getSearchData('react')).length > 0)

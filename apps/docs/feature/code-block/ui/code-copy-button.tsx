@@ -5,6 +5,11 @@ import { useEffect, useState } from 'react'
 import { useLocale } from 'next-intl'
 import { cn } from '@web-tech/ui/lib/utils'
 import { getCodeCopyLabels } from '../lib/code-copy-labels'
+import {
+    copyCodeToClipboard,
+    scheduleCodeCopyReset,
+    type CodeCopyStatus,
+} from '../lib/code-copy'
 
 interface CodeCopyButtonProps {
     code: string
@@ -13,7 +18,7 @@ interface CodeCopyButtonProps {
 
 export function CodeCopyButton({ code, className }: CodeCopyButtonProps) {
     const locale = useLocale()
-    const [status, setStatus] = useState<'idle' | 'copied' | 'error'>('idle')
+    const [status, setStatus] = useState<CodeCopyStatus>('idle')
     const label = getCodeCopyLabels(locale)[status]
 
     useEffect(() => {
@@ -21,26 +26,12 @@ export function CodeCopyButton({ code, className }: CodeCopyButtonProps) {
             return
         }
 
-        const timer = window.setTimeout(() => {
-            setStatus('idle')
-        }, 1600)
-
-        return () => {
-            window.clearTimeout(timer)
-        }
+        return scheduleCodeCopyReset(() => setStatus('idle'))
     }, [status])
 
     const handleCopy = async () => {
-        if (!code.trim()) {
-            return
-        }
-
-        try {
-            await navigator.clipboard.writeText(code)
-            setStatus('copied')
-        } catch {
-            setStatus('error')
-        }
+        const result = await copyCodeToClipboard(code)
+        if (result) setStatus(result)
     }
 
     return (

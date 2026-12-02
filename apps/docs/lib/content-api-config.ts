@@ -40,7 +40,7 @@ function createContentApiConfig(
 }
 
 export function getContentApiConfig() {
-    if (getContentDeliveryMode() === 'private-git') return null
+    if (getContentDeliveryMode() !== 'legacy') return null
     return (
         createContentApiConfig(
             'public',
@@ -97,7 +97,7 @@ export function getContentApiTimeoutMs() {
 }
 
 export function shouldIncludeRemoteContentIndex() {
-    if (getContentDeliveryMode() === 'private-git') return false
+    if (getContentDeliveryMode() !== 'legacy') return false
     const rawValue =
         process.env.BLOG_CONTENT_INCLUDE_REMOTE_INDEX?.trim().toLowerCase()
 

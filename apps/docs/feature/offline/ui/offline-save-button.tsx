@@ -1,24 +1,9 @@
 'use client'
 
-import { useEffect, useState, useSyncExternalStore } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
-import { buildOfflineSnapshot } from '../model/offline-snapshot'
-import {
-    listenForOfflineArticleContext,
-    sendOfflineMessage,
-} from '../model/offline-client'
-import {
-    getOfflineFailure,
-    getOfflineErrorMessageKey,
-    OfflineOperationError,
-    type OfflineFailure,
-} from '../model/offline-error'
+import { getOfflineErrorMessageKey } from '../model/offline-error'
+import { useOfflineSave } from '../model/use-offline-save'
 import { OfflineErrorDetails } from './offline-error-details'
-
-const subscribe = () => () => {}
-const capabilities = () =>
-    window.isSecureContext && 'serviceWorker' in navigator && 'caches' in window
-const serverCapabilities = () => false
 
 export function OfflineSaveButton({
     path,
@@ -29,79 +14,26 @@ export function OfflineSaveButton({
 }) {
     const t = useTranslations('offline')
     const locale = useLocale() === 'en' ? 'en' : 'ko'
-    const supported = useSyncExternalStore(
-        subscribe,
-        capabilities,
-        serverCapabilities
-    )
-    const [saved, setSaved] = useState(false)
-    const [busy, setBusy] = useState(false)
-    const [message, setMessage] = useState('')
-    const [failure, setFailure] = useState<OfflineFailure | null>(null)
-    useEffect(() => {
-        let active = true
-        const stopContext = supported
-            ? listenForOfflineArticleContext(path)
-            : undefined
-        if (supported)
-            void sendOfflineMessage('list')
-                .then((articles) => {
-                    if (active)
-                        setSaved(
-                            articles.some((article) => article.path === path)
-                        )
-                })
-                .catch(() => {})
-        return () => {
-            active = false
-            stopContext?.()
-        }
-    }, [path, supported])
-    async function save() {
-        if (busy || !supported) return
-        setBusy(true)
-        setMessage('')
-        setFailure(null)
-        try {
-            const root = document.querySelector<HTMLElement>(
-                '[data-offline-content]'
-            )
-            if (!root) throw new OfflineOperationError('snapshot', 'snapshot')
-            const snapshot = await buildOfflineSnapshot(root, {
-                path,
-                title,
-                locale,
-            })
-            const articles = await sendOfflineMessage(
-                'save',
-                { snapshot },
-                true
-            )
-            if (!articles.some((article) => article.path === path))
-                throw new OfflineOperationError(
-                    'confirmation',
-                    'storage-confirmation'
-                )
-            setSaved(true)
-            setMessage(
-                snapshot.missingImages
-                    ? t('partial', { count: snapshot.missingImages })
-                    : t('saved')
-            )
-        } catch (error) {
-            const problem = getOfflineFailure(error, 'snapshot')
-            setFailure(problem)
-            setMessage(
-                t(
-                    problem.stage === 'storage-confirmation'
-                        ? 'responseError'
-                        : getOfflineErrorMessageKey(problem.code)
-                )
-            )
-        } finally {
-            setBusy(false)
-        }
+    const { supported, hasSavedCopy, status, save } = useOfflineSave({
+        path,
+        title,
+        locale,
+    })
+    const busy = status.kind === 'saving'
+    const failure = status.kind === 'failed' ? status.failure : null
+    let message = ''
+    if (failure) {
+        message = t(
+            failure.stage === 'storage-confirmation'
+                ? 'responseError'
+                : getOfflineErrorMessageKey(failure.code)
+        )
+    } else if (status.kind === 'saved') {
+        message = status.missingImages
+            ? t('partial', { count: status.missingImages })
+            : t('saved')
     }
+
     return (
         <section
             className="mt-8 border-t border-outline-variant pt-4 text-sm"
@@ -114,7 +46,11 @@ export function OfflineSaveButton({
                     disabled={!supported || busy}
                     className="ds-focus-ring min-h-11 rounded-lg border border-outline-variant bg-surface-container-low px-3 py-2 font-medium text-on-surface transition-colors hover:border-primary/50 disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                    {busy ? t('saving') : saved ? t('update') : t('save')}
+                    {busy
+                        ? t('saving')
+                        : hasSavedCopy
+                          ? t('update')
+                          : t('save')}
                 </button>
                 <a
                     href={`/offline.html?lang=${locale}`}

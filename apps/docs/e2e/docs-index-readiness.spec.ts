@@ -7,6 +7,68 @@ import {
 import { holdDocsIndexCompletion } from './helpers/streamed-docs-index'
 
 for (const locale of ['ko', 'en']) {
+    test(`${locale}: streamed search preserves the same query and filter selections`, async ({
+        page,
+        baseURL,
+    }) => {
+        const target = new URL(
+            `/${locale}/docs?q=++React++&q=ignored&section=web&section=mobile&sort=title&tag=React&collection=react-boundaries&page=2`,
+            baseURL
+        ).href
+        const stream = await holdDocsIndexCompletion(page, target)
+        try {
+            await page.goto(target, { waitUntil: 'commit' })
+            const pending = page.getByTestId('content-pending')
+            const pendingQuery = pending.getByRole('searchbox')
+            await expect(pendingQuery).toBeDisabled()
+            await expect(pendingQuery).toHaveValue('React')
+            const pendingHeading = pending.getByRole('heading', { level: 1 })
+            await expect(pendingHeading).toContainText('React')
+
+            const pendingSelections = pending
+                .getByTestId('docs-index-active-filters')
+                .getByRole('link')
+            await expect(pendingSelections).toHaveCount(3)
+            const pendingLabels = await pendingSelections.allTextContents()
+            const pendingHrefs = await pendingSelections.evaluateAll((links) =>
+                links.map((link) => link.getAttribute('href'))
+            )
+            expect(
+                pendingHrefs.map((href) =>
+                    Object.fromEntries(new URL(href ?? '', target).searchParams)
+                )
+            ).toEqual([
+                { q: 'React', tag: 'react', collection: 'react-boundaries' },
+                { q: 'React', section: 'web', collection: 'react-boundaries' },
+                { q: 'React', section: 'web', tag: 'react' },
+            ])
+            const heading = (await pendingHeading.innerText()).trim()
+
+            stream.release()
+            await expect(pending).toHaveCount(0)
+            await expect(page.getByRole('main')).toHaveCount(1)
+            const ready = readyDocsIndex(page)
+            await expect(ready.getByRole('searchbox')).toBeEnabled()
+            await expect(ready.getByRole('searchbox')).toHaveValue('React')
+            await expect(ready.getByRole('heading', { level: 1 })).toHaveText(
+                heading
+            )
+            const selections = ready
+                .getByTestId('docs-index-active-filters')
+                .getByRole('link')
+            await expect(selections).toHaveText(pendingLabels)
+            for (const [i, href] of pendingHrefs.entries()) {
+                expect(href).not.toBeNull()
+                await expect(selections.nth(i)).toHaveAttribute('href', href!)
+            }
+            await expect(
+                ready.getByTestId('docs-index-results').getByRole('link')
+            ).toHaveCount(2)
+        } finally {
+            await stream.dispose()
+        }
+    })
+
     test(`${locale}: streamed fallback cannot discard typed search text`, async ({
         page,
         baseURL,

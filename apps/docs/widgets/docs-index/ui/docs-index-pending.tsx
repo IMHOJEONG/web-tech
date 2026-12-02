@@ -2,8 +2,7 @@ import { getTranslations } from 'next-intl/server'
 import { MainContent } from '~/shared/ui/main-content'
 import { PendingStatus } from '~/shared/ui/pending-status'
 import { SkeletonBlock } from '~/shared/ui/skeleton-block'
-import { formatSearchKeyword } from '~/feature/search/lib/format-search-keyword'
-import type { DocsIndexControls } from '../model/docs-index-controls'
+import type { DocsIndexRequest } from '../model/docs-index-request'
 import { DocsSearchPanel } from './docs-search-panel'
 import { DocsIndexActiveFilters } from './docs-index-active-filters'
 import { DocsIndexControlsBar } from './docs-index-controls-bar'
@@ -17,16 +16,12 @@ import {
 } from '~/shared/ui/journal-layout'
 
 export async function DocsIndexPending({
-    keyword,
-    controls,
+    request,
 }: {
-    keyword?: string
-    controls: DocsIndexControls
+    request: DocsIndexRequest
 }) {
     const t = await getTranslations('docsIndex')
-    const activeControls = keyword
-        ? { ...controls, sort: 'latest' as const }
-        : controls
+    const { keyword, controls } = request
     return (
         <MainContent
             aria-busy="true"
@@ -36,31 +31,9 @@ export async function DocsIndexPending({
         >
             <PendingStatus />
             <div className="space-y-5">
-                <DocsSearchPanel
-                    disabled
-                    keyword={keyword}
-                    eyebrow={t(keyword ? 'search.eyebrow' : 'index.eyebrow')}
-                    title={
-                        keyword
-                            ? t('search.title', {
-                                  keyword: formatSearchKeyword(keyword),
-                              })
-                            : t('index.title')
-                    }
-                    placeholder={t(
-                        keyword ? 'search.placeholder' : 'index.placeholder'
-                    )}
-                    submitLabel={t(keyword ? 'search.submit' : 'index.submit')}
-                />
-                <DocsIndexControlsBar
-                    controls={activeControls}
-                    keyword={keyword}
-                    showSort={!keyword}
-                />
-                <DocsIndexActiveFilters
-                    controls={activeControls}
-                    keyword={keyword}
-                />
+                <DocsSearchPanel disabled keyword={keyword} />
+                <DocsIndexControlsBar controls={controls} keyword={keyword} />
+                <DocsIndexActiveFilters controls={controls} keyword={keyword} />
                 <section
                     className="space-y-4"
                     data-skeleton-anchor="docs-results"

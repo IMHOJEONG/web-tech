@@ -1,13 +1,11 @@
 import { MainContent } from '~/shared/ui/main-content'
 import { getTranslations } from 'next-intl/server'
-import { formatSearchKeyword } from '~/feature/search/lib/format-search-keyword'
 import type { SearchData } from '~/lib/get-search-data'
 import {
     applyDocsIndexControls,
     filterDocsIndexControls,
-    resolveDocsIndexControls,
-    type DocsIndexControls,
 } from '../model/docs-index-controls'
+import type { DocsIndexRequest } from '../model/docs-index-request'
 import {
     ALL_DOCS_PAGE_SIZE,
     getPaginationRange,
@@ -20,6 +18,7 @@ import { DocsSearchPanel } from './docs-search-panel'
 import { DocsIndexPagination } from './docs-index-pagination'
 import { getMotionOrderStyle } from './docs-index-motion'
 import { DocsIndexDiscovery } from './docs-index-discovery'
+import { DocsIndexAvailability } from './docs-index-availability'
 import {
     journalPageLayout,
     journalListLayout,
@@ -28,28 +27,23 @@ import {
 type DocsIndexProps = {
     docs: SearchData[]
     recommendations: readonly string[]
-    currentPage?: number
-    controls?: DocsIndexControls
-    keyword?: string
+    request: DocsIndexRequest
+    limited?: boolean
 }
 
 export async function DocsIndex({
     docs,
     recommendations,
-    currentPage = 1,
-    controls,
-    keyword,
+    request,
+    limited = false,
 }: DocsIndexProps) {
     const t = await getTranslations('docsIndex')
-    const resolved = controls ?? resolveDocsIndexControls({})
-    const activeControls = keyword
-        ? { ...resolved, sort: 'latest' as const }
-        : resolved
+    const { keyword, controls } = request
     const visibleDocs = keyword
-        ? filterDocsIndexControls(docs, activeControls)
-        : applyDocsIndexControls(docs, activeControls)
+        ? filterDocsIndexControls(docs, controls)
+        : applyDocsIndexControls(docs, controls)
     const pagination = getPaginationRange({
-        currentPage,
+        currentPage: request.mode === 'browse' ? request.currentPage : 1,
         pageSize: ALL_DOCS_PAGE_SIZE,
         totalCount: visibleDocs.length,
     })
@@ -63,31 +57,13 @@ export async function DocsIndex({
     return (
         <MainContent className={`${journalPageLayout} motion-layout`}>
             <div className="space-y-5">
-                <DocsSearchPanel
-                    keyword={keyword}
-                    eyebrow={t(keyword ? 'search.eyebrow' : 'index.eyebrow')}
-                    title={
-                        keyword
-                            ? t('search.title', {
-                                  keyword: formatSearchKeyword(keyword),
-                              })
-                            : t('index.title')
-                    }
-                    placeholder={t(
-                        keyword ? 'search.placeholder' : 'index.placeholder'
-                    )}
-                    submitLabel={t(keyword ? 'search.submit' : 'index.submit')}
-                />
+                <DocsSearchPanel keyword={keyword} />
                 <DocsIndexControlsBar
-                    controls={activeControls}
+                    controls={controls}
                     keyword={keyword}
                     resultCount={visibleDocs.length}
-                    showSort={!keyword}
                 />
-                <DocsIndexActiveFilters
-                    controls={activeControls}
-                    keyword={keyword}
-                />
+                <DocsIndexActiveFilters controls={controls} keyword={keyword} />
                 <section
                     aria-labelledby="docs-index-results-title"
                     data-testid="docs-index-results"
@@ -104,7 +80,7 @@ export async function DocsIndex({
                                     : 'allDocuments.title'
                             )}
                         </h2>
-                        {!keyword && (
+                        {!keyword && (!limited || visibleDocs.length > 0) && (
                             <p className="mt-2 text-sm text-on-surface-variant">
                                 {t('allDocuments.pageSummary', {
                                     start: pagination.rangeStart,
@@ -114,11 +90,19 @@ export async function DocsIndex({
                             </p>
                         )}
                     </div>
-                    {visibleDocs.length === 0 ? (
-                        <DocsIndexEmptyState
-                            controls={activeControls}
-                            keyword={keyword}
+                    {limited && (
+                        <DocsIndexAvailability
+                            request={request}
+                            hasResults={visibleDocs.length > 0}
                         />
+                    )}
+                    {visibleDocs.length === 0 ? (
+                        !limited && (
+                            <DocsIndexEmptyState
+                                controls={controls}
+                                keyword={keyword}
+                            />
+                        )
                     ) : (
                         <div className={`${journalListLayout} motion-layout`}>
                             {resultDocs.map((doc, index) => (
@@ -132,16 +116,16 @@ export async function DocsIndex({
                             ))}
                         </div>
                     )}
-                    {!keyword && (
+                    {!keyword && (!limited || visibleDocs.length > 0) && (
                         <DocsIndexPagination
                             pagination={pagination}
-                            controls={activeControls}
+                            controls={controls}
                         />
                     )}
                 </section>
                 <DocsIndexDiscovery
                     docs={docs}
-                    controls={activeControls}
+                    controls={controls}
                     keyword={keyword}
                     recommendations={recommendations}
                 />

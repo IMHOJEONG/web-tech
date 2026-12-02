@@ -197,6 +197,85 @@ for (const locale of ['ko', 'en']) {
     }
 }
 
+test('repeated copy keeps the existing MDX and remote feedback timing', async ({
+    page,
+}) => {
+    await page.setContent(
+        '<html lang="en"><body><div id="fixture"></div></body></html>'
+    )
+    const time = new Date('2026-01-01T00:00:00Z')
+    await page.clock.install({ time })
+    await page.clock.pauseAt(new Date(time.getTime() + 1000))
+    await page.evaluate(
+        (config) => {
+            window.codeFixture = config
+            Object.defineProperty(navigator, 'clipboard', {
+                configurable: true,
+                value: { writeText: async () => {} },
+            })
+        },
+        { code, remoteHtml }
+    )
+    await page.addScriptTag({ content: bundle })
+
+    const local = page.getByTestId('local').locator('.mdx-code-copy-button')
+    const remote = page.getByTestId('remote').locator('.mdx-code-copy-button')
+    await local.dispatchEvent('click')
+    await remote.dispatchEvent('click')
+    await expect(local).toHaveAttribute('data-copy-state', 'copied')
+    await expect(remote).toHaveAttribute('data-copy-state', 'copied')
+
+    await page.clock.runFor(1000)
+    await local.dispatchEvent('click')
+    await remote.dispatchEvent('click')
+    await page.clock.runFor(650)
+    await expect(local).toHaveAttribute('data-copy-state', 'idle')
+    await expect(remote).toHaveAttribute('data-copy-state', 'copied')
+
+    await page.clock.runFor(1000)
+    await expect(remote).toHaveAttribute('data-copy-state', 'idle')
+})
+
+test('late clipboard completion does not update a detached remote button', async ({
+    page,
+}) => {
+    await page.setContent(
+        '<html lang="en"><body><div id="fixture"></div></body></html>'
+    )
+    await page.evaluate(
+        (config) => {
+            window.codeFixture = config
+            Object.defineProperty(navigator, 'clipboard', {
+                configurable: true,
+                value: {
+                    writeText: () =>
+                        new Promise<void>((resolve) => {
+                            window.finishCodeCopy = resolve
+                        }),
+                },
+            })
+        },
+        { code, remoteHtml }
+    )
+    await page.addScriptTag({ content: bundle })
+
+    const remote = page.getByTestId('remote').locator('.mdx-code-copy-button')
+    const state = await remote.evaluate(async (button: HTMLButtonElement) => {
+        button.click()
+        if (!window.finishCodeCopy) throw new Error('Clipboard was not called')
+        window.unmountCodeFixture()
+        window.finishCodeCopy()
+        await new Promise((resolve) => setTimeout(resolve, 0))
+        return {
+            attached: button.isConnected,
+            status: button.dataset.copyState,
+        }
+    })
+
+    expect(state).toEqual({ attached: false, status: 'idle' })
+    await expect(remote).toHaveCount(0)
+})
+
 test('native disclosure still works with JavaScript disabled', async ({
     browser,
     page,

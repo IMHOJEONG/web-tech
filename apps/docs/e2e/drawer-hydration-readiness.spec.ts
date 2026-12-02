@@ -7,7 +7,7 @@ for (const locale of ['ko', 'en']) {
             locale +
                 ': ' +
                 id +
-                ' waits for hydration before keyboard activation',
+                ' waits for hydration before pointer or keyboard activation',
             async ({ page }) => {
                 await page.setViewportSize({ width: 390, height: 844 })
                 await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -31,7 +31,20 @@ for (const locale of ['ko', 'en']) {
                     const trigger = page.getByTestId(id)
                     await expect(trigger).toBeVisible()
                     await expect(trigger).toBeDisabled()
-                    // The previous unguarded operation completes without opening.
+                    // Locator click waits for readiness; this sends the early pointer input.
+                    const bounds = await trigger.boundingBox()
+                    if (!bounds)
+                        throw new Error('Missing drawer trigger bounds')
+                    await page.mouse.click(
+                        bounds.x + bounds.width / 2,
+                        bounds.y + bounds.height / 2
+                    )
+                    await expect(trigger).toHaveAttribute(
+                        'aria-expanded',
+                        'false'
+                    )
+                    await expect(page.getByRole('dialog')).toHaveCount(0)
+
                     await trigger.press('Enter')
                     await expect(trigger).toHaveAttribute(
                         'aria-expanded',

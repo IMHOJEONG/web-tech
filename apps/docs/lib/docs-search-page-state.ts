@@ -1,5 +1,4 @@
 import type { SearchData } from './get-search-data'
-import { normalizeSearchQuery } from '../shared/lib/search-query.ts'
 
 export const RECOMMENDED_SEARCH_TERMS = [
     'React',
@@ -11,6 +10,10 @@ export const RECOMMENDED_SEARCH_TERMS = [
 ] as const
 
 export type DocsSearchPageState =
+    | {
+          mode: 'limited'
+          docs: SearchData[]
+      }
     | {
           mode: 'empty-all-docs'
       }
@@ -28,36 +31,22 @@ export type DocsSearchPageState =
           docs: SearchData[]
       }
 
-export function resolveDocsSearchPageState(input: {
-    query?: string | readonly string[] | null
+export function resolveDocsSearchPageState({
+    keyword,
+    docs,
+    remoteUnavailable = false,
+}: {
+    keyword: string | undefined
     docs: SearchData[]
-    searchResults: SearchData[]
+    remoteUnavailable?: boolean
 }): DocsSearchPageState {
-    const keyword = normalizeSearchQuery(input.query)
+    if (remoteUnavailable) return { mode: 'limited', docs }
 
-    if (!keyword && input.docs.length === 0) {
-        return {
-            mode: 'empty-all-docs',
-        }
+    if (keyword) {
+        return docs.length
+            ? { mode: 'search-results', keyword, docs }
+            : { mode: 'empty-search', keyword }
     }
 
-    if (keyword && input.searchResults.length === 0) {
-        return {
-            mode: 'empty-search',
-            keyword,
-        }
-    }
-
-    if (!keyword) {
-        return {
-            mode: 'index',
-            docs: input.docs,
-        }
-    }
-
-    return {
-        mode: 'search-results',
-        keyword,
-        docs: input.searchResults,
-    }
+    return docs.length ? { mode: 'index', docs } : { mode: 'empty-all-docs' }
 }

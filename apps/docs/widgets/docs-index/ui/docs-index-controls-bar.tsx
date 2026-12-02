@@ -12,16 +12,15 @@ type DocsIndexControlsBarProps = {
     controls: DocsIndexControls
     keyword?: string
     resultCount?: number
-    showSort?: boolean
 }
 
 export function DocsIndexControlsBar({
     controls,
     keyword,
     resultCount,
-    showSort = true,
 }: DocsIndexControlsBarProps) {
     const t = useTranslations('docsIndex')
+    const showSort = !keyword
 
     return (
         <details

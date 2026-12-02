@@ -4,6 +4,7 @@ import {
     resolveDocsSearchPageState,
     RECOMMENDED_SEARCH_TERMS,
 } from './docs-search-page-state.ts'
+import { resolveDocsIndexRequest } from '../widgets/docs-index/model/docs-index-request.ts'
 import type { SearchData } from './get-search-data'
 
 function createDoc(overrides: Partial<SearchData> = {}): SearchData {
@@ -36,9 +37,8 @@ test('recommended search terms remain fixed for docs search entry points', () =>
 
 test('resolveDocsSearchPageState returns empty-all-docs when base docs index is empty', () => {
     const state = resolveDocsSearchPageState({
-        query: undefined,
+        keyword: undefined,
         docs: [],
-        searchResults: [],
     })
 
     assert.deepEqual(state, {
@@ -48,9 +48,8 @@ test('resolveDocsSearchPageState returns empty-all-docs when base docs index is 
 
 test('resolveDocsSearchPageState returns empty-search when keyword has no matches', () => {
     const state = resolveDocsSearchPageState({
-        query: '  react  ',
-        docs: [createDoc()],
-        searchResults: [],
+        keyword: 'react',
+        docs: [],
     })
 
     assert.deepEqual(state, {
@@ -60,28 +59,53 @@ test('resolveDocsSearchPageState returns empty-search when keyword has no matche
 })
 
 test('empty and whitespace queries use the same empty collection state', () => {
-    for (const query of [undefined, null, '', '   ', '\t\n']) {
+    for (const q of [undefined, '', '   ', '\t\n']) {
+        const { keyword } = resolveDocsIndexRequest({ q })
+        assert.deepEqual(resolveDocsSearchPageState({ keyword, docs: [] }), {
+            mode: 'empty-all-docs',
+        })
+    }
+})
+
+test('an unavailable source stays distinct from an empty index or a valid search miss', () => {
+    for (const keyword of [undefined, 'react']) {
         assert.deepEqual(
-            resolveDocsSearchPageState({ query, docs: [], searchResults: [] }),
-            { mode: 'empty-all-docs' }
+            resolveDocsSearchPageState({
+                keyword,
+                docs: [],
+                remoteUnavailable: true,
+            }),
+            { mode: 'limited', docs: [] }
         )
     }
 })
 
-test('whitespace queries still show available documents', () => {
+test('an unavailable source preserves the matching local results', () => {
     const docs = [createDoc()]
     assert.deepEqual(
-        resolveDocsSearchPageState({ query: '   ', docs, searchResults: [] }),
-        { mode: 'index', docs }
+        resolveDocsSearchPageState({
+            keyword: 'react',
+            docs,
+            remoteUnavailable: true,
+        }),
+        { mode: 'limited', docs }
     )
+})
+
+test('whitespace queries still show available documents', () => {
+    const docs = [createDoc()]
+    const { keyword } = resolveDocsIndexRequest({ q: '   ' })
+    assert.deepEqual(resolveDocsSearchPageState({ keyword, docs }), {
+        mode: 'index',
+        docs,
+    })
 })
 
 test('resolveDocsSearchPageState returns index mode when query is missing', () => {
     const docs = [createDoc()]
     const state = resolveDocsSearchPageState({
-        query: undefined,
+        keyword: undefined,
         docs,
-        searchResults: [],
     })
 
     assert.deepEqual(state, {
@@ -106,9 +130,8 @@ test('resolveDocsSearchPageState returns search-results with ranked docs when ma
     ]
 
     const state = resolveDocsSearchPageState({
-        query: 'react',
-        docs: [],
-        searchResults: rankedDocs,
+        keyword: 'react',
+        docs: rankedDocs,
     })
 
     assert.deepEqual(state, {

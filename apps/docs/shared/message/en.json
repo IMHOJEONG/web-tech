@@ -415,6 +415,13 @@
         }
     },
     "docsIndex": {
+        "availability": {
+            "partialTitle": "Some documents could not be loaded",
+            "partialDescription": "You can still read the documents shown here.",
+            "unavailableTitle": "We couldn't check all documents",
+            "unavailableDescription": "Some documents did not load, so we can't confirm the results. Please try again in a moment.",
+            "retry": "Try again"
+        },
         "discovery": {
             "more": "Explore more documents",
             "description": "Browse by section, tag or reading collection.",

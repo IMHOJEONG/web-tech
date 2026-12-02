@@ -109,14 +109,14 @@ const padding = Array.from({ length: 12 }, (_, i) =>
     4,
   ),
 ).join("\n\n");
-function body(file: string) {
+function body(file: string, includeMedia: boolean) {
   if (file.includes("javascript-event-loop"))
     return `## 이벤트 루프를 보는 이유\n\n호출 스택(call stack): 현재 실행 중인 함수 호출을 관리한다. 동기 코드는 실행 도중에 microtask 때문에 끊기지 않는다.\n\n${padding}\n\n## 실무 체크리스트\n\nSynthetic checklist for JavaScript microtask tests.\n\n${padding}\n\n## 참고\n\nMDN: queueMicrotask와 microtask 처리\n`;
   if (file.includes("server-client-component"))
     return "## 경계를 먼저 정해야 하는 이유\n\n서버 컴포넌트와 클라이언트 컴포넌트는 실행 위치가 다르다.\n\nSynthetic React component example.\n\n## 판단 기준\n\n서버에서 가져온 데이터는 직렬화 가능한 props로 클라이언트에 넘긴다.\n";
   if (file.includes("node-brotli"))
     return `## Synthetic Brotli overview\n\nThis is a regression fixture, not an article or runtime advisory.\n\n${padding}\n\n### 1/2 — 압축할 바이트 만들기\n\n${padding}\n\n\`\`\`ts\n${Array.from({ length: 30 }, (_, i) => `const example${i} = ${i};`).join("\n")}\n\`\`\`\n\n### 2/2 — 복원 결과와 실행 버전 출력\n\n${padding}\n\n\`\`\`diff\n- return false;\n+ return BROTLI_DECODER_ERROR_FORMAT_BLOCK_SWITCH;\n\`\`\`\n\n## Fixture ending\n\n${padding}\n`;
-  if (file.includes("http-response-streaming"))
+  if (includeMedia && file.includes("http-response-streaming"))
     return `## Synthetic image references\n\n${["stages", "completion", "local-architecture", "service-infrastructure"].map((n) => `![Synthetic diagram reference](../../../public/diagrams/http-response-${n}.png)`).join("\n\n")}\n`;
   if (file.includes("critical-rendering"))
     return "## Synthetic resource table\n\n| 리소스 | 초기 화면에 주는 기본 영향 |\n| --- | --- |\n| HTML | DOM 구성의 시작점 |\n| CSS | Synthetic blocking fixture |\n";
@@ -125,7 +125,7 @@ function body(file: string) {
   return "## Synthetic example\n\nDeterministic public test input, not a published blog article.\n";
 }
 
-export function syntheticDocumentSource(file: string) {
+export function syntheticDocumentSource(file: string, includeMedia = true) {
   const entry = syntheticDocuments.find(([name]) => name === file);
   assert.ok(entry, "unknown synthetic document");
   const [, title, slug, tags] = entry;
@@ -133,10 +133,13 @@ export function syntheticDocumentSource(file: string) {
   const summary = file.includes("server-client-component")
     ? "React 기반 앱에서 서버 컴포넌트와 클라이언트 컴포넌트를 나눌 때의 판단 기준을 정리합니다."
     : "Synthetic public regression example.";
-  return `---\nstatus: published\ntitle: ${JSON.stringify(title)}\nslug: ${slug}\nsummary: ${JSON.stringify(summary)}\nthumbnail: /diagrams/http-response-stages.png\ndate: ${date}\nupdatedAt: ${date}\nauthorName: Synthetic CI\nauthorRole: Test fixture\nreadMinutes: 3\ntopicLabel: ${tags.split(",")[0]}\ntags: ${JSON.stringify(tags.split(","))}\n---\n\n${body(file)}`;
+  const thumbnail = includeMedia
+    ? "thumbnail: /diagrams/http-response-stages.png\n"
+    : "";
+  return `---\nstatus: published\ntitle: ${JSON.stringify(title)}\nslug: ${slug}\nsummary: ${JSON.stringify(summary)}\n${thumbnail}date: ${date}\nupdatedAt: ${date}\nauthorName: Synthetic CI\nauthorRole: Test fixture\nreadMinutes: 3\ntopicLabel: ${tags.split(",")[0]}\ntags: ${JSON.stringify(tags.split(","))}\n---\n\n${body(file, includeMedia)}`;
 }
 
-export function writeSyntheticCorpus(appRoot: string) {
+export function writeSyntheticCorpus(appRoot: string, includeMedia = true) {
   appRoot = path.resolve(appRoot);
   for (const name of ["data", "category"])
     assert.equal(
@@ -144,11 +147,11 @@ export function writeSyntheticCorpus(appRoot: string) {
       false,
       "only write into empty fixture roots",
     );
-  writeSyntheticImages(appRoot);
+  if (includeMedia) writeSyntheticImages(appRoot);
   for (const [file] of syntheticDocuments) {
     const target = path.join(appRoot, file);
     fs.mkdirSync(path.dirname(target), { recursive: true });
-    fs.writeFileSync(target, syntheticDocumentSource(file));
+    fs.writeFileSync(target, syntheticDocumentSource(file, includeMedia));
   }
   fs.writeFileSync(
     path.join(appRoot, "category/fe/react/test.mdx"),

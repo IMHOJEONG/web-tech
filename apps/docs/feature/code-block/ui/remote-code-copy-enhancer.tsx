@@ -3,9 +3,13 @@
 import { useEffect } from 'react'
 import { useLocale } from 'next-intl'
 import { getCodeCopyLabels } from '../lib/code-copy-labels'
+import {
+    copyCodeToClipboard,
+    scheduleCodeCopyReset,
+    type CodeCopyStatus,
+} from '../lib/code-copy'
 
 const REMOTE_CODE_COPY_BUTTON_ATTRIBUTE = 'data-remote-code-copy-button'
-const COPIED_RESET_DELAY_MS = 1600
 
 function createRemoteCodeCopyButton(code: string, locale: string) {
     const button = document.createElement('button')
@@ -13,41 +17,25 @@ function createRemoteCodeCopyButton(code: string, locale: string) {
 
     button.type = 'button'
     button.className = 'mdx-code-copy-button mdx-code-copy-button--remote'
-    button.textContent = labels.idle.text
     button.setAttribute(REMOTE_CODE_COPY_BUTTON_ATTRIBUTE, 'true')
-    button.setAttribute('aria-label', labels.idle.announcement)
     button.setAttribute('aria-live', 'polite')
-    button.dataset.copyState = 'idle'
-
-    let resetTimer: number | undefined
-
-    const resetButton = () => {
-        button.textContent = labels.idle.text
-        button.setAttribute('aria-label', labels.idle.announcement)
-        button.dataset.copyState = 'idle'
+    let cancelReset: (() => void) | undefined
+    let active = true
+    const showStatus = (status: CodeCopyStatus) => {
+        button.textContent = labels[status].text
+        button.setAttribute('aria-label', labels[status].announcement)
+        button.dataset.copyState = status
     }
+    showStatus('idle')
 
     const handleClick = async () => {
-        if (!code.trim()) {
-            return
-        }
+        const result = await copyCodeToClipboard(code)
+        if (!active || !result) return
 
-        try {
-            await navigator.clipboard.writeText(code)
-            button.textContent = labels.copied.text
-            button.setAttribute('aria-label', labels.copied.announcement)
-            button.dataset.copyState = 'copied'
-        } catch {
-            button.textContent = labels.error.text
-            button.setAttribute('aria-label', labels.error.announcement)
-            button.dataset.copyState = 'error'
-        }
-
-        if (resetTimer) {
-            window.clearTimeout(resetTimer)
-        }
-
-        resetTimer = window.setTimeout(resetButton, COPIED_RESET_DELAY_MS)
+        showStatus(result)
+        // Each remote copy completion restarts feedback, even for the same status.
+        cancelReset?.()
+        cancelReset = scheduleCodeCopyReset(() => showStatus('idle'))
     }
 
     button.addEventListener('click', handleClick)
@@ -55,10 +43,8 @@ function createRemoteCodeCopyButton(code: string, locale: string) {
     return {
         button,
         cleanup: () => {
-            if (resetTimer) {
-                window.clearTimeout(resetTimer)
-            }
-
+            active = false
+            cancelReset?.()
             button.removeEventListener('click', handleClick)
             button.remove()
         },
