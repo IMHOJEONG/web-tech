@@ -2873,11 +2873,11 @@
     },
     {
       "path": "docs/verification/accessibility/2026-11-21-vuln-radar-feed-pagination-focus.md",
-      "sha256": "edd79d7c9499b9788cec3bde21ec580429a85cba08cbcfc341fc0abb99374872",
+      "sha256": "c8616daf71c80792589a5c223c8eb89159af166b21e1f9f3e09ce041110088c8",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-11-23",
-      "note": "사용자가 현재 현대화 변경의 main PR 준비를 요청한 범위. 기존 로컬 커밋의 정제 기록·앱 자산과 통합 ADR·목차·작업 기록의 최종 bytes를 검수했다. 합성 결과와 과거 사용자 확인·미검증 범위를 구분하며, Noto 공식 OFL 고지를 유지한다. 원시 캡처·trace·실제 응답·인증 값·개인 경로·비공개 글과 다른 작업은 제외한다. Draft PR 전송 범위이며 main 병합·운영 배포 승인은 아니다.",
+      "reviewedOn": "2026-11-28",
+      "note": "사용자가 Desktop의 Feed 페이지 이동 Safari 검증 보고서·정제 증거·작업 기록만 최신 main 기준으로 반영해 공개 PR을 올리도록 요청함. 합성 조건과 관측값, 기록 기준 커밋, VoiceOver 미검증 상태를 대조함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -3069,11 +3069,11 @@
     },
     {
       "path": "docs/verification/artifacts/2026-11-21-vuln-radar-feed-pagination-focus.json",
-      "sha256": "3c392086fa6e9f023194c190579fbd01d53d73f2e986640386157fcbabf5c881",
+      "sha256": "aff01450c12e74c3c1788176d5a1709e6f93d4ee126701ff585d9b50dbe93651",
       "kind": "sanitized-evidence",
       "decision": "public-approved",
-      "reviewedOn": "2026-11-23",
-      "note": "사용자가 현재 현대화 변경의 main PR 준비를 요청한 범위. 기존 로컬 커밋의 정제 기록·앱 자산과 통합 ADR·목차·작업 기록의 최종 bytes를 검수했다. 합성 결과와 과거 사용자 확인·미검증 범위를 구분하며, Noto 공식 OFL 고지를 유지한다. 원시 캡처·trace·실제 응답·인증 값·개인 경로·비공개 글과 다른 작업은 제외한다. Draft PR 전송 범위이며 main 병합·운영 배포 승인은 아니다.",
+      "reviewedOn": "2026-11-28",
+      "note": "사용자가 Desktop의 Feed 페이지 이동 Safari 검증 보고서·정제 증거·작업 기록만 최신 main 기준으로 반영해 공개 PR을 올리도록 요청함. 합성 조건과 관측값, 기록 기준 커밋, VoiceOver 미검증 상태를 대조함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -3377,11 +3377,11 @@
     },
     {
       "path": "docs/worklog/2026-11/2026-11-21-vuln-radar-feed-pagination-focus.md",
-      "sha256": "651aa13792ce2096855d3e687d208d25dc1ef7d4bb391b7d16e09ab15057046c",
+      "sha256": "087e4dc9a90597aa0ea8148b5c39673b4ac0dd34ec5111b406de0e822a9e2843",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-11-23",
-      "note": "사용자가 현재 현대화 변경의 main PR 준비를 요청한 범위. 기존 로컬 커밋의 정제 기록·앱 자산과 통합 ADR·목차·작업 기록의 최종 bytes를 검수했다. 합성 결과와 과거 사용자 확인·미검증 범위를 구분하며, Noto 공식 OFL 고지를 유지한다. 원시 캡처·trace·실제 응답·인증 값·개인 경로·비공개 글과 다른 작업은 제외한다. Draft PR 전송 범위이며 main 병합·운영 배포 승인은 아니다.",
+      "reviewedOn": "2026-11-28",
+      "note": "사용자가 Desktop의 Feed 페이지 이동 Safari 검증 보고서·정제 증거·작업 기록만 최신 main 기준으로 반영해 공개 PR을 올리도록 요청함. 합성 조건과 관측값, 기록 기준 커밋, VoiceOver 미검증 상태를 대조함.",
       "checks": {
         "secrets": true,
         "personalData": true,

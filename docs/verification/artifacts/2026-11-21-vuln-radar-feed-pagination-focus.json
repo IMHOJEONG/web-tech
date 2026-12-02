@@ -149,9 +149,9 @@
     "lint": "passed"
   },
   "unverified": [
-    "native Safari and screen readers",
+    "VoiceOver speech and rotor during pagination",
     "focus on full page request failure",
-    "physical devices",
+    "physical mobile devices",
     "production"
   ],
   "integration": {
@@ -160,5 +160,23 @@
     "hadExistingWorktreeChanges": true,
     "runnerSha256": "d9a9998d5ae5370b1cc277d494e15180eac53e0813160d653b1486d3971a1b70",
     "rawSha256": "7a8bc68bddc469ef302cb574c81b73cd6a5c4d9614686c56b61d699ddf027c97"
+  },
+  "safariFollowUp": {
+    "commit": "872d65f87a37de3bc2e09084f96ebae4c1d32e46",
+    "macOS": "26.6.2",
+    "safari": "26.6.2",
+    "syntheticResults": 31,
+    "pages": 2,
+    "pageTwoDelayMs": 7500,
+    "existingApiClientWorktreeChange": true,
+    "pendingStatus": "새로고침 중...",
+    "bothButtonsDisabledWhilePending": true,
+    "pendingFocus": "disabled 다음",
+    "lastPageStatus": "전체 31건 · 2 / 2 페이지",
+    "lastPageFocus": "disabled 다음",
+    "enterAndSpaceKeptLastPage": true,
+    "firstPageFocusAfterReturn": "disabled 이전",
+    "optionTabAndReverseRoundTrip": true,
+    "voiceOverSpeechAndRotorChecked": false
   }
 }
