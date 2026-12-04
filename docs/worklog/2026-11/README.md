@@ -90,6 +90,8 @@
 
 - [11-17 Hono Dependabot 보완](2026-11-17-hono-advisories.md): PR #95 병합 당시 main CI·Production·Railway·5건 fixed 관측을 보존. 로컬 후속 기록의 공개 검수와 현재 운영 상태 재검증은 별도.
 
+- [11-15 데스크톱 E2E 시간 조사](2026-11-15-desktop-e2e-duration.md): 기존 WIP 보존·기준 유지형 계측과 Draft PR #94의 독립9job 검증. 재시도·자원 차이로 채택 보류, main 미병합·미배포.
+
 - [11-14 검색 Drawer·자동완성](2026-11-14-search-drawer.md): PR #92 main 병합·운영 검증과 새 main 기준 CI 기하 비교 보완. 초안·stash·NAS 유지.
 
 - [11-14 블로그 공통 목차 UI/UX](2026-11-14-article-toc-ux.md): 읽기 위치·계층·모바일 접기와 로컬 회귀. 기존 작업 보존·미푸시.

@@ -1,0 +1,93 @@
+# 잔여 PR 통합과 종료 브랜치 검증
+
+## 대상과 조건
+
+- 2026-12-04 KST. 기준 main은 `00dec4bd1c761b4e04cf9be5f87eb9cf38b22c19`, 통합 브랜치는 `codex/finish-open-prs-20261204`다. 현재 통합 변경은 로컬 미커밋이며 새 원격 CI·병합 성공 기록이 아니다.
+- 사용자가 열린 PR의 반영과 종료 브랜치 정리를 요청했다. 기록 중복3개는 main의 정제본을 유지하고 종료하도록, 고유 변경3개는 최신 main의 통합 PR로 옮긴 뒤 검증·병합 후 원본을 종료하도록 추가 승인했다.
+- Node24.22.1·pnpm12.14.0. 원래 작업 폴더·초안·stash·NAS는 변경하지 않고 별도 checkout에서 준비했다. Git bundle의 복구 가능성을 검증했으며 백업·원시 결과는 Git 밖에만 보관한다.
+
+## 재현 방법
+
+공개 저장소의 기존 head와 main을 대조한다. PR 번호와 실제40자리 head를 고정하고, 열린 PR에 들어 있는 변경과 이후 main에 반영된 같은 기능을 구분한다.
+
+```sh
+gh pr list --repo IMHOJEONG/web-tech --state open \
+  --json number,headRefName,headRefOid,isDraft,mergeable,mergeStateStatus
+git fetch origin --prune
+git diff --name-status origin/main...origin/codex/docs-adr-contract-20261027
+git diff --name-status origin/main...origin/codex/shared-config-approval-20261024
+git diff --name-status origin/main...origin/codex/docs-desktop-e2e-timing-20261115
+
+pnpm install --offline --frozen-lockfile --ignore-scripts
+pnpm --filter @web-tech/ui build
+pnpm test:repo
+pnpm --filter docs typecheck
+git diff --check
+```
+
+공개 원문·환경 파일을 별도 테스트 공간으로 복사하지 않는다. CI 샤드 비교는 기존9개 독립 표본·worker2·동일 retry/timeout·원본 결과 대조를 유지한다. 통합 브랜치도 명시적으로 허용하며 같은 저장소의 PR만 실행한다. 일반 CI의5개 브라우저 suite·집계 gate와 의존성은 변경하지 않는다. 샤드 작업에도 합성 문서 준비를 추가해 비공개 콘텐츠 자격 증명 없이 실행한다.
+
+## 결과와 증거
+
+### 원본 PR별 처리
+
+| PR                                                                                                                                                             | 확인한 범위                                 | 현재 처리                                                                                                                  |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| [#69](https://github.com/IMHOJEONG/web-tech/pull/69)                                                                                                           | 선행 Node 보안 조사·정상 Brotli 진단        | 공식 squash 도구로 main `3d6e409c`에 병합했다. CodeRabbit은 검증된 한도 예외이며 새 리뷰 수행으로 표시하지 않는다.         |
+| [#115](https://github.com/IMHOJEONG/web-tech/pull/115)                                                                                                         | 실제 Safari 페이지 이동 포커스 기록         | main 재계산 중 첫 병합 검사는 중단됐고 CLEAN 확인 뒤 같은 메시지·head를 재검사해 main `00dec4bd`에 병합했다.               |
+| [#70](https://github.com/IMHOJEONG/web-tech/pull/70)·[#72](https://github.com/IMHOJEONG/web-tech/pull/72)·[#73](https://github.com/IMHOJEONG/web-tech/pull/73) | 후속 PR #108의 정제 기록과 대조             | 사용자 승인으로 중복 종료했다. MERGED로 기록하지 않는다. 실제 응답·불필요한 운영 식별자를 옛 원본에서 복원하지 않는다.     |
+| [#66](https://github.com/IMHOJEONG/web-tech/pull/66)                                                                                                           | UTF-8 오프라인 입력 상한·ADR 부분 대체·회귀 | 고유 변경을 통합 후보에 반영했다. 최신 main의 스켈레톤·drawer 준비 조건을 유지하며 중복된 옛 구현으로 덮지 않는다.         |
+| [#75](https://github.com/IMHOJEONG/web-tech/pull/75)                                                                                                           | CODEOWNERS·정책 검사·신원 분리 준비         | 고유 변경을 통합 후보에 반영했다. 서버 ruleset 템플릿은 disabled이며 실제 원격 활성화·키 발급·신원 분리는 수행하지 않는다. |
+| [#94](https://github.com/IMHOJEONG/web-tech/pull/94)                                                                                                           | E2E 계측·독립 샤드 비교·검사 준비 조건      | 고유 변경을 통합 후보에 반영했다. 취소된 과거9개 표본은 성공으로 바꾸지 않으며 새 통합 head에서 재검증해야 한다.           |
+
+### 초기 로컬 검증
+
+| 검사                 | 결과와 범위                                                                                                                                                                               |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 통합 저장소 회귀     | 410개 통과·실패/skip0개. 공통 설정11개·ADR3개·계측 관련19개도 이 실행에 포함되므로 합산하지 않는다.                                                                                       |
+| 통합 docs 타입       | UI build 후 통과. 첫 개별 후보의 타입·라이브러리 검사는 UI dist 누락으로 실패했고 준비 뒤 재검사했다. 기준을 완화하지 않았다.                                                             |
+| 통합 docs 라이브러리 | 419개 통과·실패/skip0개. 개별 #66 후보에서도 같은419개가 통과했으며 두 실행을 고유 테스트838개로 합산하지 않는다.                                                                         |
+| 변경 source lint     | 통합 docs 대상29개 파일의 lint 통과. 통합본 전체 lint·브라우저·build와 원격 CI는 아직 별도 확인 대상이다.                                                                                 |
+| 공개 검사            | 원시 reporter4개를 통계·개수·출처 해시의 파생 집계로 분리했다. 기존 provenance는 역사적 기록과 현재 요약의 해시를 구분했다. 최종 bytes의 공개 검수·해시 갱신 전에는 커밋·푸시하지 않는다. |
+
+### 합성 build와 브라우저 후속 검사
+
+위 표는 통합 직후의 준비 상태다. 이후 Git-free export에서 실제 원문·환경 파일을 제외하고 합성 문서17개로 `pnpm --filter docs build`를 통과했다. 새 원격/NAS·Production 검증이 아니다. 동일 build의 최초 집중 브라우저 실행은146 passed·4 skipped·3 failed·retry0이었다. 실패3건은 모바일 category 기하 측정의 전체 main2개 일치 strict-mode 오류였다.
+
+실패 확인 뒤 기하 측정에 `expectSettledMainLandmark`를 사용하도록 보완했다. pending0·접근 가능한 main1개·visible을 요구하고 기존 결과·폰트·좌표·오차 기준은 유지한다. hidden 완료 사본과 visible main이 공존하는 독립 문서에서 기존 CSS selector의 실패를 대조하고, main 누락·가시 중복·남은 pending도 거절한다. 실제 React root를 교체하거나 `.first()`·고정 대기·retry·timeout 증가로 중복을 숨기지 않는다. 같은 앱 build에서 테스트 source만 교체해 아래 후속 검사를 실행한다. 원시 reporter·trace는 공개하지 않는다.
+
+```sh
+NODE_ENV=production DOCS_CONTENT_SOURCE=legacy DOCS_E2E_PORT=3099 \
+  pnpm --filter docs test:e2e frozen-skeleton.spec.ts \
+  navigation-readiness.spec.ts search-navigation.spec.ts \
+  streamed-article-readiness.spec.ts article-landmark-readiness.spec.ts \
+  main-landmark-readiness.spec.ts page-skeletons.spec.ts \
+  keyboard-accessibility.spec.ts category-localization.spec.ts \
+  --workers=2 --retries=0
+NODE_ENV=production DOCS_CONTENT_SOURCE=legacy \
+  pnpm --filter docs exec playwright test --config playwright.offline.config.ts \
+  snapshot-budget.spec.ts --workers=1 --retries=0
+```
+
+후속 집중 실행은161 passed·4 skipped·실패/flaky0·retry0, 약1.8분이었다. 4개 제외는 기존 플랫폼 조건이며 실패를 제외 처리한 것이 아니다. 새 landmark 회귀12개가 포함된165개 실행이므로 최초153개와 고유 테스트 수로 합산하지 않는다. 앱 build는 동일하고 테스트 source3개만 교체했다. 오프라인 경계 검사는6개 통과·실패/skip/retry0·8.6초였다. ASCII·한글·이모지 각각 한계 미만/정확히 한계/초과를 두 화면에서 확인한18조건이며 초과 시 기존 저장본의 SHA-256 유지도 검사했다. 변경 helper·spec의 타입·lint를 다시 통과했다.
+
+### 병합된 main의 검사 이력
+
+[#69의 main CI](https://github.com/IMHOJEONG/web-tech/actions/runs/46834069346)는 성공했지만 [Documentation](https://github.com/IMHOJEONG/web-tech/actions/runs/46834069360)은 `docs/verification/README.md`의 승인 해시 누락1건으로 실패했다. 이후 [#115의 main CI](https://github.com/IMHOJEONG/web-tech/actions/runs/46836145077)와 [Documentation](https://github.com/IMHOJEONG/web-tech/actions/runs/46836144926)은 성공했다. 후자는 새 차등 범위의 결과이며 앞선 실패가 소급 해결됐다는 뜻이 아니다. 과거 main 이력·검사기를 수정하거나 검사를 우회하지 않는다.
+
+새 통합 브랜치의 원격 시작점은 이미 공개된 main `00dec4bd`만으로 등록했다. 후보 파일은 아직 전송하지 않았다. 새 승인 커밋의 pre-push 범위는 이 고정된 원격 기준점 이후이며 현재 승인 파일·커밋을 실제 검사한다. 이를 전체 과거 main 이력 재검수나 최초 실패 해결로 표시하지 않는다.
+
+## 한계와 후속 작업
+
+- 원격 CI·CodeRabbit·통합 병합·원본 #66·#75·#94 종료·종료 브랜치 삭제는 아직 완료하지 않았다. 로컬 준비와 실제 원격 반영을 구분한다.
+- 원시 reporter·첨부 본문·실제 응답·자격 증명·기존 초안은 새 커밋에 넣지 않는다. 요약을 새 실행이나 원본과 같은 bytes라고 부르지 않는다.
+- 브랜치는 최신 OID와 PR 상태를 재조회한 뒤 삭제한다. main·현재 작업·미반영 변경·배포 참조는 보호한다. 체크아웃 폴더와 미커밋 파일을 함께 제거하지 않는다.
+- 과거 승인 누락의 이력 검사 정책과 최초 공개 ref의 기준점 관리는 별도 후속이다. 이번 통합을 위해 보안 검사·보호 규칙·기존 공통 pipeline을 완화하지 않는다.
+
+## 관련 문서
+
+- [작업 기록](../../worklog/2026-12/2026-12-04-open-pr-consolidation.md)
+- [브랜치 정책](../../process/branch-policy.md)
+- [운영 기록 통합 근거](2026-11-17-open-records-pr-consolidation.md)
+- [공개 검수 정책](../../process/publication-review.md)
+- [Jira KAN-50](https://web-tech-service.atlassian.net/browse/KAN-50)

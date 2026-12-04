@@ -1,5 +1,7 @@
 # 2026-10 작업 기록
 
+- [10-24 공통 설정 승인 게이트와 AI 권한 분리 준비](2026-10-24-shared-config-approval.md)
+
 - [10-31 오프라인 저장 실패 진단](2026-10-31-offline-save-diagnostics.md): KAN-57·기존 Worker 선택 보완·안전한 오류 코드/단계·운영 대조와 로컬 회귀. 미배포.
 
 - [10-31 메인 페이지 저널 정리](2026-10-31-blog-home-journal.md): 소개·최근 글·주제 순서, 공통 미리보기·로딩 재사용, 22개 브라우저 회귀 통과.
@@ -33,6 +35,14 @@
 - [10-28 Node 보안 PR 병합·운영 확인](2026-10-28-node24-security-merge.md): 보류·재개·공식 squash·main CI/이미지 게시/배포 증거. NAS 교체·flaky·rollback 후속 분리, 필터 보존.
 
 - [10-27 Node 24 보안 patch](2026-10-27-node24-security-patch.md): main 별도 브랜치·필터 보존·CI gate·두 backend digest pin·회귀.
+
+- [10-27 모바일 메뉴·카테고리 탐색 검사 동기화](2026-10-27-navigation-readiness.md)
+
+- [10-27 반응형 스켈레톤 검사 격리](2026-10-27-skeleton-hydration-isolation.md)
+
+- [10-27 오프라인 UTF-8 입력 계약 수정](2026-10-27-offline-utf8-input-guard.md)
+
+- [10-27 오프라인 byte 계약 수정과 ADR 부분 대체 연결](2026-10-27-offline-byte-contract-and-adr-followup.md)
 
 - [10-27 검색·응답 제한 PR 결합](2026-10-27-search-response-pr-integration.md): #64 선병합·기존 미커밋 격리·충돌 보존·동일 head 검증 후 후속 PR/공식 squash.
 
