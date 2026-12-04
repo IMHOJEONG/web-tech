@@ -10,6 +10,7 @@ import {
     assertComparable,
     assertInventoryReports,
     assertShardCoverage,
+    assertUnusedLoopbackPort,
     finalAttempts,
     type TimingReport,
 } from './e2e-performance.ts'
@@ -25,14 +26,19 @@ if (
     throw new Error(
         'Use list|run|compare /absolute/private/output [options or report paths]'
     )
-await mkdir(output, { recursive: true, mode: 0o700 })
-const directory = await realpath(output)
-const inside = relative(repository, directory)
-if (
-    !inside ||
-    (!inside.startsWith(`..${sep}`) && inside !== '..' && !isAbsolute(inside))
-)
-    throw new Error('Output must be outside repository')
+async function prepareOutput(): Promise<string> {
+    await mkdir(output!, { recursive: true, mode: 0o700 })
+    const directory = await realpath(output!)
+    const inside = relative(repository, directory)
+    if (
+        !inside ||
+        (!inside.startsWith(`..${sep}`) &&
+            inside !== '..' &&
+            !isAbsolute(inside))
+    )
+        throw new Error('Output must be outside repository')
+    return directory
+}
 
 async function report(file: string): Promise<TimingReport> {
     const bytes = await readFile(file)
@@ -47,6 +53,7 @@ async function report(file: string): Promise<TimingReport> {
 if (mode === 'compare') {
     if (args.length < 2)
         throw new Error('Provide baseline and candidate report paths')
+    await prepareOutput()
     const [baseline, ...parts] = await Promise.all(args.map(report))
     if (baseline!.mode === 'list') {
         assertInventoryReports(baseline!, parts)
@@ -99,12 +106,16 @@ if (mode === 'compare') {
         (shard && !['1/2', '2/2'].includes(shard))
     )
         throw new Error('Invalid benchmark option')
+    if (mode === 'run') await assertUnusedLoopbackPort(Number(port))
+    const directory = await prepareOutput()
     const require = createRequire(import.meta.url)
     const cli = join(
         dirname(require.resolve('@playwright/test/package.json')),
         'cli.js'
     )
     for (let index = 1; index <= Number(repeat); index++) {
+        if (mode === 'run' && index > 1)
+            await assertUnusedLoopbackPort(Number(port))
         const sample = join(directory, String(index))
         await mkdir(sample, { mode: 0o700 })
         const timingFile = join(sample, 'timing.json')

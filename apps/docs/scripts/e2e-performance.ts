@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { createConnection } from 'node:net'
 import type { ArticleMainFailure } from './article-main-diagnostic.ts'
 
 export const phases = [
@@ -152,7 +153,33 @@ export function finalAttempts(report: TimingReport): Map<string, Attempt> {
         final.set(attempt.id, attempt)
     }
     if (final.size !== inventory.size) throw new Error('Incomplete run')
+    if (![...final.values()].some((attempt) => attempt.status === 'passed'))
+        throw new Error('No executed passing tests')
     return final
+}
+
+export async function assertUnusedLoopbackPort(port: number): Promise<void> {
+    await new Promise<void>((resolve, reject) => {
+        const socket = createConnection({ host: '127.0.0.1', port })
+        const finish = (error?: Error) => {
+            socket.destroy()
+            if (error) reject(error)
+            else resolve()
+        }
+        socket.once('connect', () =>
+            finish(new Error(`Benchmark port ${port} is already in use`))
+        )
+        socket.once('error', (error: NodeJS.ErrnoException) =>
+            finish(
+                error.code === 'ECONNREFUSED'
+                    ? undefined
+                    : new Error(`Cannot verify benchmark port ${port}`)
+            )
+        )
+        socket.setTimeout(1000, () =>
+            finish(new Error(`Cannot verify benchmark port ${port}`))
+        )
+    })
 }
 
 export function assertComparable(

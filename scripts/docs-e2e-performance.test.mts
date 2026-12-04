@@ -1,6 +1,16 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
+import { execFile } from "node:child_process";
+import {
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  statSync,
+} from "node:fs";
+import { createServer } from "node:net";
+import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import TimingReporter from "../apps/docs/scripts/e2e-timing-reporter.ts";
@@ -9,6 +19,7 @@ import {
   assertComparable,
   assertInventoryReports,
   assertShardCoverage,
+  assertUnusedLoopbackPort,
   finalAttempts,
   opaqueId,
   phaseFromTitle,
@@ -145,6 +156,65 @@ test("comparison rejects hidden retries, failures, missing results and changed s
   const error = report();
   error.globalErrors = 1;
   assert.throws(() => finalAttempts(error), /Unsuccessful/);
+});
+
+test("execution samples reject empty and skip-only runs but retain mixed results", () => {
+  const skipped = report();
+  for (const attempt of skipped.attempts) attempt.status = "skipped";
+  assert.throws(() => finalAttempts(skipped), /No executed passing tests/);
+  assert.throws(() => finalAttempts(report([])), /No executed passing tests/);
+  assert.throws(() => assertComparable(skipped, [skipped]), /No executed/);
+  const mixed = report();
+  mixed.attempts[0]!.status = "skipped";
+  assert.equal(finalAttempts(mixed).size, 3);
+  assertComparable(mixed, [structuredClone(mixed)]);
+});
+
+test("benchmark refuses an occupied loopback port before creating output", async () => {
+  const server = createServer((socket) => socket.destroy());
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const address = server.address();
+  assert.ok(address && typeof address !== "string");
+  const directory = mkdtempSync(join(tmpdir(), "docs-benchmark-port-"));
+  const output = join(directory, "not-created");
+  const env = { ...process.env };
+  delete env.CI;
+  delete env.NODE_ENV;
+  try {
+    await assert.rejects(
+      assertUnusedLoopbackPort(address.port),
+      /already in use/,
+    );
+    await assert.rejects(
+      promisify(execFile)(
+        process.execPath,
+        [
+          fileURLToPath(
+            new URL("../apps/docs/scripts/measure-e2e.ts", import.meta.url),
+          ),
+          "run",
+          output,
+          "--port",
+          String(address.port),
+        ],
+        { env },
+      ),
+      (error: Error & { stderr?: string }) => {
+        assert.match(
+          error.stderr ?? "",
+          new RegExp(`port ${address.port} is already in use`),
+        );
+        return true;
+      },
+    );
+    assert.equal(existsSync(output), false);
+  } finally {
+    await new Promise<void>((resolve, reject) =>
+      server.close((error) => (error ? reject(error) : resolve())),
+    );
+    rmSync(directory, { recursive: true, force: true });
+  }
+  await assertUnusedLoopbackPort(address.port);
 });
 
 test("reporter strips titles, URLs, errors, attachments and stdout from private output", async () => {
