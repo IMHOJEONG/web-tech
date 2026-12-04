@@ -69,6 +69,9 @@ node apps/docs/scripts/measure-e2e.ts compare "$PRIVATE_RESULTS/worker-check" \
 - 동시 job은 최대3개다. matrix 순서는 회차별로 바꾸지만 스케줄러의 동시 시작·정확한 순서까지 보장하지 않는다. 실제 queue와 job 시작/종료 시각은 GitHub API로 별도 확인한다.
 - 원시 콘솔·HTML report·trace·화면은 runner 임시 경로에만 남고 업로드하지 않는다. 공개 승인한 이 실험에서만 엄격한 스키마로 새로 만든 ID/파일 hash·고정 상태/실패 분류·숫자·도구 버전·자원 등급 집계를 전달한다. 기존 원시 증거 업로드 변수는 활성화하지 않는다. 오류 본문·URL·선택자·응답·사용자 입력은 포함하지 않는다.
 - 집계는 정확히9개 sample·독립 runner hash·동일 SHA/Node/Playwright/CPU/메모리 GiB 등급·기존 판정 계약을 검사한다. 전체 manifest와 샤드 합집합, status·expectedStatus·skip을 대조한다. retry로 통과한 실행도 benchmark 채택 표본에서는 거부하며 원래 CI retry 설정은 유지한다.
+
+runner hash의 입력은 `RUNNER_NAME`이다. [GitHub 공식 변수 설명](https://docs.github.com/en/actions/reference/workflows-and-actions/variables#default-environment-variables)은 저장소·조직 수준 runner 이름이 실행 내에서 중복될 수 있다고 명시한다. 현재 `ubuntu-latest`의 job별 격리와 이름의 비중복은 실험의 가정이며, 서로 다른 hash만으로 물리적 실행기의 독립성을 증명하지 않는다. 이름이 겹치면 유효한 실행도 보수적으로 거부할 수 있다. 고유한 matrix/sample ID로 대체해 검사를 항상 성공시키지 않으며, self-hosted 실행기로 이식할 때 별도 독립성 근거를 검토한다.
+
 - 누락·실패·retry·자료 검증 실패는 집계 실패다. `always()`에서 결과를 확인하되 `continue-on-error`로 통과시키지 않는다. 기준/샤드 명령 시간, 두 샤드의 최댓값과 합계를 함께 기록하며 설치·image·queue를 포함한 end-to-end CI 개선으로 단정하지 않는다.
 - artifact 이름과 다운로드 pattern은 `run_attempt`로 구분한다. 재실행은 전체 workflow를 사용한다. 실패 job만 재실행해 이전 시도의 성공 자료와 섞으면 집계가 누락으로 실패해야 정상이다.
 

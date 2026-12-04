@@ -913,11 +913,11 @@
     },
     {
       "path": "docs/verification/artifacts/README.md",
-      "sha256": "c26a23fc185248ccf41fdac06ded6dd8a9455adf80da7d4a818825b9f19985bd",
+      "sha256": "f2c34100c5956367f01ef72a52ea1c1cbe481a88a65559b30d684eccbd48547d",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-04",
-      "note": "사용자가 최종 86개 파일과 문서·정제 증거 36개 해시 등록·갱신의 공개를 명시 승인함. 원본 PR #66·#75·#94의 고유 변경·합성 검증 집계·실패와 한계·정제 증거와 색인을 검수함. 원시 보고서·첨부 본문·실제 응답·초안·키·NAS 작업은 제외함. CI·리뷰 통과 후 통합 병합과 원본 PR 종료·완료 브랜치 정리는 별도 기존 승인 범위임.",
+      "note": "사용자가 PR #119 리뷰 보완 최종6개 파일과 문서3개 해시 갱신의 공개를 명시 승인함. skip-only/빈 표본 거절·실제 포트 점유 회귀·정제 집계 설명·고정 PR OID 재현·runner 이름 비유일성 한계와 검사 집계를 검수함. 원시 보고서·실제 응답·기존 초안·키·NAS 작업은 제외함. 새 CI·리뷰 통과 후 통합 병합·원본 종료·완료 브랜치 정리는 기존 승인 범위임.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -4091,11 +4091,11 @@
     },
     {
       "path": "docs/runbooks/docs-e2e-performance.md",
-      "sha256": "9d95648d79be4b8853f6852e2c7ab2c35fa638ee8b89af12280fc42dbdaabf4a",
+      "sha256": "4dade3eb66e6bbea5e9c12b59d137cb654721d1480696018d5f57a6be648a0ed",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-11-16",
-      "note": "사용자가 앞선 계측 코드·회귀 검사·독립 CI 샤딩 실험 전용 workflow와 관련 운영 문서 6개만 공개 검수 후 전용 브랜치 커밋·푸시·Draft PR 및 CI 실행하도록 명시 승인함. 직접 작성한 절차·정제 숫자·실패·한계·목차를 검수하고 고정 스키마 합성 집계만 CI에서 공개함. 원시 로그·trace·화면·실제 응답·비밀값·개인 경로·기존 다른 작업·main 병합·Production 배포는 제외함.",
+      "reviewedOn": "2026-12-04",
+      "note": "사용자가 PR #119 리뷰 보완 최종6개 파일과 문서3개 해시 갱신의 공개를 명시 승인함. skip-only/빈 표본 거절·실제 포트 점유 회귀·정제 집계 설명·고정 PR OID 재현·runner 이름 비유일성 한계와 검사 집계를 검수함. 원시 보고서·실제 응답·기존 초안·키·NAS 작업은 제외함. 새 CI·리뷰 통과 후 통합 병합·원본 종료·완료 브랜치 정리는 기존 승인 범위임.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -4399,11 +4399,11 @@
     },
     {
       "path": "docs/verification/integration/2026-12-04-open-pr-consolidation.md",
-      "sha256": "081e4ea73d66502ffc8d8ca641718b0353552effd91dcbbc2c9b1c7226fc4473",
+      "sha256": "c63a5a26e850b73d5e8c797acc350b3d861ecc04ded90fd2eaeacab72669ea02",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-04",
-      "note": "사용자가 최종 86개 파일과 문서·정제 증거 36개 해시 등록·갱신의 공개를 명시 승인함. 원본 PR #66·#75·#94의 고유 변경·합성 검증 집계·실패와 한계·정제 증거와 색인을 검수함. 원시 보고서·첨부 본문·실제 응답·초안·키·NAS 작업은 제외함. CI·리뷰 통과 후 통합 병합과 원본 PR 종료·완료 브랜치 정리는 별도 기존 승인 범위임.",
+      "note": "사용자가 PR #119 리뷰 보완 최종6개 파일과 문서3개 해시 갱신의 공개를 명시 승인함. skip-only/빈 표본 거절·실제 포트 점유 회귀·정제 집계 설명·고정 PR OID 재현·runner 이름 비유일성 한계와 검사 집계를 검수함. 원시 보고서·실제 응답·기존 초안·키·NAS 작업은 제외함. 새 CI·리뷰 통과 후 통합 병합·원본 종료·완료 브랜치 정리는 기존 승인 범위임.",
       "checks": {
         "secrets": true,
         "personalData": true,

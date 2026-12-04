@@ -2,7 +2,7 @@
 
 ## 대상과 조건
 
-- 2026-12-04 KST. 기준 main은 `00dec4bd1c761b4e04cf9be5f87eb9cf38b22c19`, 통합 브랜치는 `codex/finish-open-prs-20261204`다. 현재 통합 변경은 로컬 미커밋이며 새 원격 CI·병합 성공 기록이 아니다.
+- 2026-12-04 KST. 기준 main은 `00dec4bd1c761b4e04cf9be5f87eb9cf38b22c19`, 통합 브랜치는 `codex/finish-open-prs-20261204`다. 초기 검증은 로컬 미커밋 상태의 기록이며 이후 PR 검증과 구분한다. 아래 후속에서 실제 커밋과 원격 검토를 연결한다.
 - 사용자가 열린 PR의 반영과 종료 브랜치 정리를 요청했다. 기록 중복3개는 main의 정제본을 유지하고 종료하도록, 고유 변경3개는 최신 main의 통합 PR로 옮긴 뒤 검증·병합 후 원본을 종료하도록 추가 승인했다.
 - Node24.22.1·pnpm12.14.0. 원래 작업 폴더·초안·stash·NAS는 변경하지 않고 별도 checkout에서 준비했다. Git bundle의 복구 가능성을 검증했으며 백업·원시 결과는 Git 밖에만 보관한다.
 
@@ -14,9 +14,14 @@
 gh pr list --repo IMHOJEONG/web-tech --state open \
   --json number,headRefName,headRefOid,isDraft,mergeable,mergeStateStatus
 git fetch origin --prune
-git diff --name-status origin/main...origin/codex/docs-adr-contract-20261027
-git diff --name-status origin/main...origin/codex/shared-config-approval-20261024
-git diff --name-status origin/main...origin/codex/docs-desktop-e2e-timing-20261115
+git fetch origin refs/pull/66/head refs/pull/75/head refs/pull/94/head
+git cat-file -e 00dec4bd1c761b4e04cf9be5f87eb9cf38b22c19^{commit}
+git cat-file -e da2faecfcd634be392f92359c90b539ca1f0a72c^{commit}
+git cat-file -e fd9443f83583c072f9a5b2326360e8aedb42ad58^{commit}
+git cat-file -e e0f2e951d165f85a05f327fefabe53e347a96f18^{commit}
+git diff --name-status 00dec4bd1c761b4e04cf9be5f87eb9cf38b22c19...da2faecfcd634be392f92359c90b539ca1f0a72c
+git diff --name-status 00dec4bd1c761b4e04cf9be5f87eb9cf38b22c19...fd9443f83583c072f9a5b2326360e8aedb42ad58
+git diff --name-status 00dec4bd1c761b4e04cf9be5f87eb9cf38b22c19...e0f2e951d165f85a05f327fefabe53e347a96f18
 
 pnpm install --offline --frozen-lockfile --ignore-scripts
 pnpm --filter @web-tech/ui build
@@ -24,6 +29,8 @@ pnpm test:repo
 pnpm --filter docs typecheck
 git diff --check
 ```
+
+비교한 원본 head는 #66 `da2faecfcd634be392f92359c90b539ca1f0a72c`, #75 `fd9443f83583c072f9a5b2326360e8aedb42ad58`, #94 `e0f2e951d165f85a05f327fefabe53e347a96f18`이다. 브랜치 삭제 뒤에는 GitHub의 PR head ref를 fetch하고 `cat-file`로 기록된 객체를 확인한다. 현재 ref가 기록된 OID와 다르거나 객체를 얻지 못하면 같은 비교로 간주하지 않는다. 당시 객체는 비공개 복구 bundle에도 보존한다. 통합 PR의 최초 head는 `4c0e6206e5c82589c89d1b5d72d96483a2e7a609`이며 main 병합·운영 배포를 뜻하지 않는다.
 
 공개 원문·환경 파일을 별도 테스트 공간으로 복사하지 않는다. CI 샤드 비교는 기존9개 독립 표본·worker2·동일 retry/timeout·원본 결과 대조를 유지한다. 통합 브랜치도 명시적으로 허용하며 같은 저장소의 PR만 실행한다. 일반 CI의5개 브라우저 suite·집계 gate와 의존성은 변경하지 않는다. 샤드 작업에도 합성 문서 준비를 추가해 비공개 콘텐츠 자격 증명 없이 실행한다.
 
@@ -78,6 +85,12 @@ NODE_ENV=production DOCS_CONTENT_SOURCE=legacy \
 새 통합 브랜치의 원격 시작점은 이미 공개된 main `00dec4bd`만으로 등록했다. 후보 파일은 아직 전송하지 않았다. 새 승인 커밋의 pre-push 범위는 이 고정된 원격 기준점 이후이며 현재 승인 파일·커밋을 실제 검사한다. 이를 전체 과거 main 이력 재검수나 최초 실패 해결로 표시하지 않는다.
 
 ## 한계와 후속 작업
+
+### PR #119 초기 리뷰 후 보완
+
+공개 승인 후 기능·공통 정책·E2E·문서를4개 커밋으로 분리하고 최초 head `4c0e6206e5c82589c89d1b5d72d96483a2e7a609`를 [PR #119](https://github.com/IMHOJEONG/web-tech/pull/119)에 푸시했다. 실제 pre-push 공개 검사와 이 head의 일반 CI는 통과했다. CodeRabbit은 인라인4건과 본문의 runner 이름 가정1건을 지적했다. 기존 리뷰 성공 상태만으로 지적 해결을 간주하지 않는다.
+
+코드 보완은 skip-only/빈 실행 거절과 기존 loopback 서버 점유 시 출력 폴더 생성 전 중단이다. mixed pass/skip은 유지하며 `CI`·retry·timeout·reporter를 바꾸지 않는다. 실제 포트 점유·해제와 CLI 실패/미생성을 대조한 회귀를 포함해 관련13개, 전체 저장소412개가 통과했다. 첫 실행은 sandbox의 listen EPERM으로 실패했고 권한 승인 후 같은 검사로 재실행했다. docs 타입·대상 lint도 통과했다. 문서는 파생 집계와 원본 첨부를 구분하고 원본 OID·객체 조회·runner 이름 비유일성의 한계를 명시한다. 이 보완은 로컬 검증이며 새 head의 원격 CI·리뷰·병합은 아직 아니다. 새 푸시 후 원격9표본 비교를 다시 확인한다.
 
 - 원격 CI·CodeRabbit·통합 병합·원본 #66·#75·#94 종료·종료 브랜치 삭제는 아직 완료하지 않았다. 로컬 준비와 실제 원격 반영을 구분한다.
 - 원시 reporter·첨부 본문·실제 응답·자격 증명·기존 초안은 새 커밋에 넣지 않는다. 요약을 새 실행이나 원본과 같은 bytes라고 부르지 않는다.
