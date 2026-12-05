@@ -7,18 +7,14 @@ import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const backend = createRequire(join(root, "apps/docs-backend/package.json"));
-const { parse } = backend("yaml");
+const { parse, parseAllDocuments } = backend("yaml");
 const { satisfies } = createRequire(
   backend.resolve("@nestjs/cli/package.json"),
 )("semver");
 const config = parse(readFileSync(join(root, "pnpm-workspace.yaml"), "utf8"));
 const radar = createRequire(join(root, "apps/vuln-radar/package.json"));
 const docs = createRequire(join(root, "apps/docs/package.json"));
-const exceptions = {
-  "@vitejs/plugin-react@5.2.0>vite": "1.4.0",
-  "@vitest/mocker@5.0.5>vite": "1.4.0",
-  "vitest@5.0.5>vite": "1.4.0",
-};
+const reviewedVite = "8.4.1";
 
 function manifest(request: NodeJS.Require, name: string) {
   let directory = dirname(request.resolve(name));
@@ -36,51 +32,48 @@ function manifest(request: NodeJS.Require, name: string) {
   throw new Error(`Cannot locate ${name}`);
 }
 
-function assertReviewedCore(name: string, version: string, bundled: string) {
-  assert.equal(name, "@voidzero-dev/vite-plus-core");
-  assert.equal(version, "1.4.0");
-  assert.equal(bundled, "8.3.5");
-}
-
 test("dependency changes retain the reviewed override and peer policy", () => {
   for (const broad of ["postcss", "nanoid", "@babel/core"])
     assert.ok(!(broad in config.overrides));
   assert.equal(config.overrides["nanoid@"], "3.3.20");
   assert.equal(config.overrides["@babel/core@"], "7.29.6");
-  assert.deepEqual(config.peerDependencyRules, { allowedVersions: exceptions });
+  assert.equal(config.peerDependencyRules, undefined);
   assert.deepEqual(config.packageExtensions, {
     "styled-jsx@5.1.6": { peerDependencies: { "@babel/core": "^7.29.6" } },
   });
 });
 
-test("alias exceptions only cover the exact reviewed core and shared module identity", () => {
-  const core = radar("vite/package.json");
-  assertReviewedCore(core.name, core.version, core.bundledVersions.vite);
-  const vp = createRequire(radar.resolve("vite-plus"));
-  for (const [request, name, version] of [
-    [radar, "@vitejs/plugin-react", "5.2.0"],
-    [vp, "@vitest/mocker", "5.0.5"],
-    [vp, "vitest", "5.0.5"],
-  ] as const) {
-    const consumer = createRequire(request.resolve(name));
-    assert.equal(manifest(request, name).version, version);
-    assert.equal(consumer.resolve("vite"), radar.resolve("vite"));
-    assert.ok(
-      satisfies(
-        core.bundledVersions.vite,
-        manifest(request, name).peerDependencies.vite,
-      ),
+test("lockfile resolves reviewed Vite for vuln-radar and excludes Vite+", () => {
+  const documents = parseAllDocuments(
+    readFileSync(join(root, "pnpm-lock.yaml"), "utf8"),
+  );
+  for (const document of documents) assert.deepEqual(document.errors, []);
+  const lock = documents.at(-1).toJSON();
+  const app = lock.importers["apps/vuln-radar"].devDependencies;
+  assert.equal(app.vite.specifier, reviewedVite);
+  assert.equal(app.vite.version.split("(")[0], reviewedVite);
+  assert.equal(app["vite-plus"], undefined);
+  assert.ok(Object.hasOwn(lock.packages, `vite@${reviewedVite}`));
+  for (const name of [
+    ...Object.keys(lock.packages),
+    ...Object.keys(lock.snapshots),
+  ]) {
+    assert.doesNotMatch(
+      name,
+      /(?:^|\()(?:vite-plus|@voidzero-dev\/vite-plus-[^@]+)@/,
     );
   }
 });
 
-test("an unreviewed alias cannot silently inherit the compatibility exception", () => {
-  assert.throws(() => assertReviewedCore("vite", "1.4.0", "8.3.5"));
-  assert.throws(() =>
-    assertReviewedCore("@voidzero-dev/vite-plus-core", "1.4.1", "8.3.5"),
-  );
-  assert.throws(() =>
-    assertReviewedCore("@voidzero-dev/vite-plus-core", "1.4.0", "8.4.0"),
+test("vuln-radar and the React plugin use the same supported Vite module", () => {
+  const vite = radar("vite/package.json");
+  const plugin = "@vitejs/plugin-react";
+  const consumer = createRequire(radar.resolve(plugin));
+  assert.equal(vite.name, "vite");
+  assert.equal(vite.version, reviewedVite);
+  assert.equal(consumer.resolve("vite"), radar.resolve("vite"));
+  assert.ok(
+    satisfies(vite.version, manifest(radar, plugin).peerDependencies.vite),
   );
 });
 
