@@ -1,4 +1,3 @@
-import { spawn } from 'node:child_process'
 import { createWriteStream } from 'node:fs'
 import { mkdir, readFile, realpath, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
@@ -6,6 +5,7 @@ import { arch, platform } from 'node:os'
 import { dirname, isAbsolute, join, relative, sep } from 'node:path'
 import { performance } from 'node:perf_hooks'
 import { fileURLToPath } from 'node:url'
+import { runOwnedProcess } from './e2e-owned-process.ts'
 import {
     acquireBenchmarkLease,
     assertComparable,
@@ -139,40 +139,22 @@ if (mode === 'compare') {
                 flags: 'wx',
                 mode: 0o600,
             })
-            const child = spawn(process.execPath, [cli, ...command], {
-                cwd: app,
-                detached: process.platform !== 'win32',
-                env: {
-                    ...process.env,
-                    DOCS_E2E_REQUIRE_OWN_SERVER: '1',
-                    DOCS_E2E_PORT: port,
-                    DOCS_E2E_TIMING_FILE: timingFile,
-                    DOCS_E2E_TIMING_STEPS: steps === 'on' ? '1' : '0',
-                    DOCS_E2E_TIMING_MODE: mode,
-                },
-                stdio: ['ignore', 'pipe', 'pipe'],
-            })
-            child.stdout.pipe(logs, { end: false })
-            child.stderr.pipe(logs, { end: false })
-            const stop = () => {
-                if (child.pid)
-                    process.kill(
-                        process.platform === 'win32' ? child.pid : -child.pid,
-                        'SIGTERM'
-                    )
-            }
-            process.once('SIGINT', stop)
-            process.once('SIGTERM', stop)
-            const exitCode = await new Promise<number | null>(
-                (resolve, reject) => {
-                    child.once('error', reject)
-                    child.once('close', resolve)
+            const exitCode = await runOwnedProcess(
+                process.execPath,
+                [cli, ...command],
+                {
+                    cwd: app,
+                    log: logs,
+                    env: {
+                        ...process.env,
+                        DOCS_E2E_REQUIRE_OWN_SERVER: '1',
+                        DOCS_E2E_PORT: port,
+                        DOCS_E2E_TIMING_FILE: timingFile,
+                        DOCS_E2E_TIMING_STEPS: steps === 'on' ? '1' : '0',
+                        DOCS_E2E_TIMING_MODE: mode,
+                    },
                 }
-            ).finally(() => {
-                process.removeListener('SIGINT', stop)
-                process.removeListener('SIGTERM', stop)
-                logs.end()
-            })
+            )
             const commandDurationMs = performance.now() - started
             const endedAt = new Date()
             await writeFile(

@@ -1,14 +1,14 @@
 import { createHash } from 'node:crypto'
 import { createConnection } from 'node:net'
-import {
+import fs, {
     closeSync,
+    mkdirSync,
     openSync,
     realpathSync,
     unlinkSync,
-    writeFileSync,
 } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { userInfo } from 'node:os'
+import { dirname, join } from 'node:path'
 import type { ArticleMainFailure } from './article-main-diagnostic.ts'
 
 export const phases = [
@@ -153,6 +153,8 @@ export function finalAttempts(report: TimingReport): Map<string, Attempt> {
         if (!inventory.has(attempt.id) || seen.has(key))
             throw new Error('Unexpected or duplicate attempt')
         seen.add(key)
+        if (attempt.status !== 'passed' && attempt.status !== 'skipped')
+            throw new Error('Failed or retried attempt')
         if (
             attempt.status !== attempt.expectedStatus &&
             attempt.status !== 'skipped'
@@ -191,11 +193,19 @@ export async function assertUnusedLoopbackPort(port: number): Promise<void> {
     })
 }
 
-export function acquireBenchmarkLease(checkout: string): () => void {
-    const file = join(
-        tmpdir(),
+export function benchmarkLeaseFile(checkout: string): string {
+    return join(
+        userInfo().homedir,
+        '.local',
+        'state',
+        'web-tech-benchmarks',
         `docs-e2e-ownership-${opaqueId(realpathSync(checkout))}.lock`
     )
+}
+
+export function acquireBenchmarkLease(checkout: string): () => void {
+    const file = benchmarkLeaseFile(checkout)
+    mkdirSync(dirname(file), { recursive: true, mode: 0o700 })
     let fd: number
     try {
         fd = openSync(file, 'wx', 0o600)
@@ -207,9 +217,22 @@ export function acquireBenchmarkLease(checkout: string): () => void {
         throw new Error('Cannot reserve benchmark checkout')
     }
     try {
-        writeFileSync(fd, JSON.stringify({ pid: process.pid }))
-    } finally {
+        fs.writeFileSync(fd, JSON.stringify({ pid: process.pid }))
         closeSync(fd)
+    } catch {
+        try {
+            closeSync(fd)
+        } catch {
+            /* The first close may already have succeeded. */
+        }
+        try {
+            unlinkSync(file)
+        } catch {
+            throw new Error(
+                'Cannot remove incomplete benchmark lease; manual recovery is required'
+            )
+        }
+        throw new Error('Cannot initialize benchmark lease')
     }
     let released = false
     return () => {

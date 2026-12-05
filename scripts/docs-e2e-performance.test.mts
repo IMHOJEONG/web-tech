@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { execFile } from "node:child_process";
-import {
+import fs, {
   existsSync,
   mkdtempSync,
   readFileSync,
@@ -19,6 +19,7 @@ import { dirname, join } from "node:path";
 import TimingReporter from "../apps/docs/scripts/e2e-timing-reporter.ts";
 import {
   acquireBenchmarkLease,
+  benchmarkLeaseFile,
   apiCategory,
   assertComparable,
   assertInventoryReports,
@@ -174,6 +175,37 @@ test("execution samples reject empty and skip-only runs but retain mixed results
   assertComparable(mixed, [structuredClone(mixed)]);
 });
 
+test("expected failures remain failures for timing admission", () => {
+  const value = report();
+  value.attempts[0]!.status = "failed";
+  value.attempts[0]!.expectedStatus = "failed";
+  assert.throws(() => finalAttempts(value), /Failed or retried attempt/);
+});
+
+test("an owner-record write failure removes only the newly created lease", (context) => {
+  const directory = mkdtempSync(
+    join(tmpdir(), "docs-benchmark-write-failure-"),
+  );
+  const file = benchmarkLeaseFile(directory);
+  const write = context.mock.method(fs, "writeFileSync", () => {
+    throw new Error("synthetic write failure");
+  });
+  try {
+    assert.throws(
+      () => acquireBenchmarkLease(directory),
+      /Cannot initialize benchmark lease/,
+    );
+    write.mock.restore();
+    assert.equal(existsSync(file), false);
+    const release = acquireBenchmarkLease(directory);
+    release();
+  } finally {
+    write.mock.restore();
+    rmSync(file, { force: true });
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
 test("benchmark refuses an occupied loopback port before creating output", async () => {
   const server = createServer((socket) => socket.destroy());
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -227,7 +259,7 @@ test("benchmark refuses an occupied loopback port before creating output", async
 
 test("benchmark server ownership preserves ordinary development and CI contracts", async () => {
   const config = new URL("../apps/docs/playwright.config.ts", import.meta.url);
-  const script = `const { default: config } = await import(process.env.DOCS_BENCH_CONFIG_URL); console.log(JSON.stringify({ reuse: config.webServer.reuseExistingServer, retries: config.retries, timeout: config.timeout, expectTimeout: config.expect.timeout, serverTimeout: config.webServer.timeout }));`;
+  const script = `const { default: config } = await import(process.env.DOCS_BENCH_CONFIG_URL); console.log(JSON.stringify({ reuse: config.webServer.reuseExistingServer, retries: config.retries, timeout: config.timeout, expectTimeout: config.expect.timeout, serverTimeout: config.webServer.timeout, url: config.webServer.url ?? null, readiness: config.webServer.wait?.stdout?.source ?? null }));`;
   for (const [owned, ci, production, reuse, retries] of [
     [false, false, false, true, 0],
     [true, false, false, false, 0],
@@ -237,6 +269,7 @@ test("benchmark server ownership preserves ordinary development and CI contracts
   ] as const) {
     const env = { ...process.env };
     env.DOCS_BENCH_CONFIG_URL = config.href;
+    env.DOCS_E2E_PORT = "3100";
     delete env.CI;
     delete env.NODE_ENV;
     delete env.DOCS_E2E_REQUIRE_OWN_SERVER;
@@ -254,6 +287,8 @@ test("benchmark server ownership preserves ordinary development and CI contracts
       timeout: 30_000,
       expectTimeout: 5_000,
       serverTimeout: 120_000,
+      url: owned ? null : "http://127.0.0.1:3100",
+      readiness: owned ? "Ready in \\d" : null,
     });
   }
   const driver = readFileSync(
@@ -278,6 +313,10 @@ test("checkout ownership rejects concurrent processes and releases on command fa
     ...process.env,
     DOCS_BENCH_HELPER_URL: helper,
     DOCS_BENCH_CHECKOUT: directory,
+    TMPDIR: directory,
+    TMP: directory,
+    TEMP: directory,
+    HOME: directory,
   };
   try {
     assert.throws(() => acquireBenchmarkLease(directory), /already owns/);
@@ -329,7 +368,7 @@ test("a server appearing after both port checks cannot be reused by a benchmark"
     const marker = join(directory, "executed.txt");
     writeFileSync(
       config,
-      `const { default: base } = await import(process.env.DOCS_BENCH_CONFIG_URL); export default { ...base, testDir: ".", testMatch: "synthetic.spec.cjs", webServer: { ...base.webServer, command: "node -e 'process.exit(84)'", url: process.env.DOCS_BENCH_SERVER_URL } };`,
+      `const { default: base } = await import(process.env.DOCS_BENCH_CONFIG_URL); export default { ...base, testDir: ".", testMatch: "synthetic.spec.cjs", webServer: { ...base.webServer, command: "node -e 'process.exit(84)'", ...(base.webServer.url ? { url: process.env.DOCS_BENCH_SERVER_URL } : {}) } };`,
     );
     writeFileSync(
       join(directory, "synthetic.spec.cjs"),
@@ -363,7 +402,7 @@ test("a server appearing after both port checks cannot be reused by a benchmark"
       (error: Error & { stdout?: string; stderr?: string }) => {
         assert.match(
           (error.stdout ?? "") + (error.stderr ?? ""),
-          /already used/,
+          /Exit code: 84/,
         );
         return true;
       },
