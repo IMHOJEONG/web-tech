@@ -23,6 +23,7 @@ import {
     redactInventory,
     sampleIds,
     checkoutRevisionArguments,
+    readBenchmarkMemory,
 } from './e2e-sharding-contract.ts'
 
 const [id, privateRoot, exportRoot, runnerName] = process.argv.slice(2)
@@ -43,6 +44,7 @@ const sourceSha = execFileSync('git', checkoutRevisionArguments(root), {
 }).trim()
 assert.equal(sourceSha, process.env.DOCS_E2E_SOURCE_SHA)
 assert.equal(process.env.CI, 'true')
+const memory = readBenchmarkMemory(totalmem(), process.constrainedMemory())
 const contract = {
     workers: 2 as const,
     retries: config.retries,
@@ -110,7 +112,7 @@ try {
 }
 const require = createRequire(import.meta.url)
 const sample = parsePublicSample({
-    version: 1,
+    version: 2,
     id,
     sourceSha,
     runner: opaqueId(runnerName),
@@ -119,7 +121,7 @@ const sample = parsePublicSample({
         require('@playwright/test/package.json') as { version: string }
     ).version,
     cpuCount: availableParallelism(),
-    memoryBytes: totalmem(),
+    ...memory,
     contract,
     full: redactInventory(full),
     selected: redactInventory(selected),

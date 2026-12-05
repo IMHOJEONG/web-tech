@@ -9,6 +9,24 @@ import {
 } from './e2e-performance.ts'
 
 const hash = z.string().regex(/^[a-f0-9]{64}$/)
+export const benchmarkMemoryLimitBytes = 14 * 1024 ** 3
+
+export function readBenchmarkMemory(
+    hostMemoryBytes: number,
+    constrainedMemoryBytes: number
+) {
+    if (
+        !Number.isSafeInteger(hostMemoryBytes) ||
+        hostMemoryBytes < benchmarkMemoryLimitBytes ||
+        constrainedMemoryBytes !== benchmarkMemoryLimitBytes
+    )
+        throw new Error('Required 14GiB benchmark memory limit is not applied')
+    return {
+        hostMemoryBytes,
+        constrainedMemoryBytes,
+        effectiveMemoryBytes: Math.min(hostMemoryBytes, constrainedMemoryBytes),
+    }
+}
 
 export function checkoutRevisionArguments(workspace: string) {
     const normalized = resolve(workspace)
@@ -77,14 +95,26 @@ export const sampleIds = [
 ] as const
 export const publicSampleSchema = z
     .object({
-        version: z.literal(1),
+        version: z.literal(2),
         id: z.enum(sampleIds),
         sourceSha: z.string().regex(/^[a-f0-9]{40}$/),
         runner: hash,
         node: z.string().regex(/^v24\.\d+\.\d+$/),
         playwright: z.string().regex(/^\d+\.\d+\.\d+$/),
         cpuCount: z.number().int().positive(),
-        memoryBytes: z.number().int().positive(),
+        hostMemoryBytes: z
+            .number()
+            .int()
+            .min(benchmarkMemoryLimitBytes)
+            .max(Number.MAX_SAFE_INTEGER),
+        constrainedMemoryBytes: z
+            .number()
+            .int()
+            .refine((value) => value === benchmarkMemoryLimitBytes),
+        effectiveMemoryBytes: z
+            .number()
+            .int()
+            .refine((value) => value === benchmarkMemoryLimitBytes),
         contract: z
             .object({
                 workers: z.literal(2),
@@ -160,8 +190,8 @@ export function summarizeSamples(input: unknown[], expectedSha: string) {
             sample.node !== first.node ||
             sample.playwright !== first.playwright ||
             sample.cpuCount !== first.cpuCount ||
-            Math.round(sample.memoryBytes / 1024 ** 3) !==
-                Math.round(first.memoryBytes / 1024 ** 3)
+            sample.effectiveMemoryBytes !== first.effectiveMemoryBytes ||
+            sample.constrainedMemoryBytes !== first.constrainedMemoryBytes
         )
             throw new Error('Failed sample or inconsistent environment')
         assertShardCoverage(first.full, [sample.full])
@@ -188,9 +218,14 @@ export function summarizeSamples(input: unknown[], expectedSha: string) {
         }
     })
     return {
-        version: 1,
+        version: 2,
         sourceSha: expectedSha,
         workers: 2,
+        memory: {
+            effectiveBytes: benchmarkMemoryLimitBytes,
+            hostMinBytes: Math.min(...samples.map((s) => s.hostMemoryBytes)),
+            hostMaxBytes: Math.max(...samples.map((s) => s.hostMemoryBytes)),
+        },
         rounds,
         scope: 'command duration only; runner queue, image and install excluded; no automatic CI adoption',
     }

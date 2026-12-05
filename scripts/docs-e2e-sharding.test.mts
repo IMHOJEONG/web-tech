@@ -9,6 +9,8 @@ import {
   sampleIds,
   summarizeSamples,
   checkoutRevisionArguments,
+  benchmarkMemoryLimitBytes,
+  readBenchmarkMemory,
   type PublicSample,
 } from "../apps/docs/scripts/e2e-sharding-contract.ts";
 
@@ -26,14 +28,14 @@ function fixtures(): PublicSample[] {
         ? full.slice(0, 1)
         : full.slice(1);
     return {
-      version: 1,
+      version: 2,
       id,
       sourceSha: sha,
       runner: opaqueId(id),
       node: "v24.22.1",
       playwright: "1.62.1",
       cpuCount: 4,
-      memoryBytes: 16 * 1024 ** 3,
+      ...readBenchmarkMemory(16 * 1024 ** 3, benchmarkMemoryLimitBytes),
       contract: {
         workers: 2,
         retries: 2,
@@ -129,7 +131,7 @@ test("source, independent runner, resource class and unchanged retry/timeout con
       s[1]!.cpuCount = 2;
     },
     (s: PublicSample[]) => {
-      s[1]!.memoryBytes = 8 * 1024 ** 3;
+      s[1]!.effectiveMemoryBytes = 8 * 1024 ** 3;
     },
     (s: PublicSample[]) => {
       s[1]!.node = "v24.22.2";
@@ -147,6 +149,51 @@ test("source, independent runner, resource class and unchanged retry/timeout con
     { ...value.contract, expectTimeout: 10000 },
   ])
     assert.throws(() => parsePublicSample({ ...value, contract }));
+});
+
+test("v2 requires an applied exact memory cap and never reinterprets legacy host-memory samples", () => {
+  for (const host of [15.33, 15.61]) {
+    const observed = readBenchmarkMemory(
+      Math.floor(host * 1024 ** 3),
+      benchmarkMemoryLimitBytes,
+    );
+    assert.equal(observed.effectiveMemoryBytes, benchmarkMemoryLimitBytes);
+    assert.equal(observed.hostMemoryBytes, Math.floor(host * 1024 ** 3));
+  }
+  for (const limit of [
+    0,
+    -1,
+    NaN,
+    Infinity,
+    13 * 1024 ** 3,
+    15 * 1024 ** 3,
+    benchmarkMemoryLimitBytes + 1,
+  ])
+    assert.throws(
+      () => readBenchmarkMemory(16 * 1024 ** 3, limit),
+      /not applied/,
+    );
+  for (const host of [0, NaN, Infinity, benchmarkMemoryLimitBytes - 1])
+    assert.throws(
+      () => readBenchmarkMemory(host, benchmarkMemoryLimitBytes),
+      /not applied/,
+    );
+  const legacy = { ...fixtures()[0]!, version: 1, memoryBytes: 16 * 1024 ** 3 };
+  assert.throws(() => parsePublicSample(legacy));
+  const mixed = fixtures();
+  mixed[0]!.hostMemoryBytes = Math.floor(15.33 * 1024 ** 3);
+  const summary = summarizeSamples(mixed, sha);
+  assert.equal(summary.version, 2);
+  assert.equal(summary.memory.effectiveBytes, benchmarkMemoryLimitBytes);
+  assert.equal(summary.memory.hostMinBytes, mixed[0]!.hostMemoryBytes);
+  assert.throws(() => summarizeSamples([legacy, ...mixed.slice(1)], sha));
+  for (const field of ["effectiveMemoryBytes", "constrainedMemoryBytes"])
+    assert.throws(() =>
+      parsePublicSample({
+        ...mixed[0],
+        [field]: benchmarkMemoryLimitBytes + 1,
+      }),
+    );
 });
 
 test("public summary accepts only allowlisted counters and hashes, never raw diagnostics", () => {
@@ -245,6 +292,11 @@ test("experiment workflow pins independent jobs and leaves the existing CI matri
     workflow.jobs.sample.container.image,
     existing.jobs["docs-browser"].container.image,
   );
+  for (const job of ["preflight", "sample"])
+    assert.equal(
+      workflow.jobs[job].container.options,
+      "--init --ipc=host --memory=14g --memory-swap=14g",
+    );
   assert.ok(
     workflow.jobs.sample.if.includes("codex/docs-desktop-e2e-timing-20261115"),
   );
@@ -263,6 +315,18 @@ test("experiment workflow pins independent jobs and leaves the existing CI matri
     (step: any) => step.run === "pnpm install --frozen-lockfile",
   );
   assert.ok(prepare >= 0 && install > prepare);
+  const memoryCheck = workflow.jobs.sample.steps.findIndex(
+    (step: any) => step.name === "Verify effective benchmark memory limit",
+  );
+  const measurement = workflow.jobs.sample.steps.findIndex(
+    (step: any) => step.id === "measure",
+  );
+  assert.ok(memoryCheck > install && memoryCheck < measurement);
+  assert.ok(
+    workflow.jobs.sample.steps[memoryCheck].run.includes(
+      "process.constrainedMemory()",
+    ),
+  );
   assert.deepEqual(workflow.permissions, { contents: "read" });
   assert.equal(workflow.on.pull_request_target, undefined);
   assert.equal(workflow.jobs.sample["continue-on-error"], undefined);
