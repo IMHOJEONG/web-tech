@@ -65,12 +65,12 @@ node apps/docs/scripts/measure-e2e.ts compare "$PRIVATE_RESULTS/worker-check" \
 
 - PR head SHA를 모든 job에서 동일하게 checkout한다. 공식 Playwright 이미지 digest·Node 보안 pin·frozen lockfile·기존 pnpm cache를 유지하고 `.next`는 공유하지 않는다.
 - 같은 이미지의 사전검사 job에서 정규화한 실제 checkout 경로와 정확한 head SHA 읽기를 먼저 확인한다. 컨테이너 UID가 다른 경우에도 SHA 조회 명령 한 번에만 해당 경로를 허용한다. 특히 Git2.43의 경로 끝 `/` 비교 차이를 정규화하며 전역 Git 설정·전체 경로 허용은 사용하지 않는다. 준비 실패에서는9개 측정을 시작하지 않는다.
-- 기준 전체와 shard1/2·2/2를 각각3회, 총9개 독립 `ubuntu-latest` job에서 실행한다. worker2·CI retry2·timeout30초·expect5초·서버 준비120초·기존 케이스별120초 예외·trace 계약은 그대로다.
+- 기준 전체와 shard1/2·2/2를 각각3회, 총9개 독립 `ubuntu-24.04` job에서 실행한다. 2026-12-05 사용자 승인으로 실험 호스트 OS만 고정했다. worker2·CI retry2·timeout30초·expect5초·서버 준비120초·기존 케이스별120초 예외·trace 계약은 그대로다. 일반 CI와 고정 Playwright 컨테이너 이미지는 변경하지 않는다.
 - 동시 job은 최대3개다. matrix 순서는 회차별로 바꾸지만 스케줄러의 동시 시작·정확한 순서까지 보장하지 않는다. 실제 queue와 job 시작/종료 시각은 GitHub API로 별도 확인한다.
 - 원시 콘솔·HTML report·trace·화면은 runner 임시 경로에만 남고 업로드하지 않는다. 공개 승인한 이 실험에서만 엄격한 스키마로 새로 만든 ID/파일 hash·고정 상태/실패 분류·숫자·도구 버전·자원 등급 집계를 전달한다. 기존 원시 증거 업로드 변수는 활성화하지 않는다. 오류 본문·URL·선택자·응답·사용자 입력은 포함하지 않는다.
 - 집계는 정확히9개 sample·독립 runner hash·동일 SHA/Node/Playwright/CPU/메모리 GiB 등급·기존 판정 계약을 검사한다. 전체 manifest와 샤드 합집합, status·expectedStatus·skip을 대조한다. retry로 통과한 실행도 benchmark 채택 표본에서는 거부하며 원래 CI retry 설정은 유지한다.
 
-runner hash의 입력은 `RUNNER_NAME`이다. [GitHub 공식 변수 설명](https://docs.github.com/en/actions/reference/workflows-and-actions/variables#default-environment-variables)은 저장소·조직 수준 runner 이름이 실행 내에서 중복될 수 있다고 명시한다. 현재 `ubuntu-latest`의 job별 격리와 이름의 비중복은 실험의 가정이며, 서로 다른 hash만으로 물리적 실행기의 독립성을 증명하지 않는다. 이름이 겹치면 유효한 실행도 보수적으로 거부할 수 있다. 고유한 matrix/sample ID로 대체해 검사를 항상 성공시키지 않으며, self-hosted 실행기로 이식할 때 별도 독립성 근거를 검토한다.
+runner hash의 입력은 `RUNNER_NAME`이다. [GitHub 공식 변수 설명](https://docs.github.com/en/actions/reference/workflows-and-actions/variables#default-environment-variables)은 저장소·조직 수준 runner 이름이 실행 내에서 중복될 수 있다고 명시한다. 현재 고정 OS의 job별 격리와 이름의 비중복은 실험의 가정이며, 서로 다른 hash만으로 물리적 실행기의 독립성을 증명하지 않는다. 이름이 겹치면 유효한 실행도 보수적으로 거부할 수 있다. 고유한 matrix/sample ID로 대체해 검사를 항상 성공시키지 않으며, self-hosted 실행기로 이식할 때 별도 독립성 근거를 검토한다. OS 고정도 동일한 실제 CPU·메모리를 보장하지 않으므로 기존 자원 등급 gate를 유지한다. 서로 다른 자원이나 재시도 표본을 좋은 수치만 골라 합치지 않는다.
 
 - 누락·실패·retry·자료 검증 실패는 집계 실패다. `always()`에서 결과를 확인하되 `continue-on-error`로 통과시키지 않는다. 기준/샤드 명령 시간, 두 샤드의 최댓값과 합계를 함께 기록하며 설치·image·queue를 포함한 end-to-end CI 개선으로 단정하지 않는다.
 - artifact 이름과 다운로드 pattern은 `run_attempt`로 구분한다. 재실행은 전체 workflow를 사용한다. 실패 job만 재실행해 이전 시도의 성공 자료와 섞으면 집계가 누락으로 실패해야 정상이다.

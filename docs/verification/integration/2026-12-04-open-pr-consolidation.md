@@ -92,7 +92,28 @@ NODE_ENV=production DOCS_CONTENT_SOURCE=legacy \
 
 코드 보완은 skip-only/빈 실행 거절과 기존 loopback 서버 점유 시 출력 폴더 생성 전 중단이다. mixed pass/skip은 유지하며 `CI`·retry·timeout·reporter를 바꾸지 않는다. 실제 포트 점유·해제와 CLI 실패/미생성을 대조한 회귀를 포함해 관련13개, 전체 저장소412개가 통과했다. 첫 실행은 sandbox의 listen EPERM으로 실패했고 권한 승인 후 같은 검사로 재실행했다. docs 타입·대상 lint도 통과했다. 문서는 파생 집계와 원본 첨부를 구분하고 원본 OID·객체 조회·runner 이름 비유일성의 한계를 명시한다. 이 보완은 로컬 검증이며 새 head의 원격 CI·리뷰·병합은 아직 아니다. 새 푸시 후 원격9표본 비교를 다시 확인한다.
 
-- 원격 CI·CodeRabbit·통합 병합·원본 #66·#75·#94 종료·종료 브랜치 삭제는 아직 완료하지 않았다. 로컬 준비와 실제 원격 반영을 구분한다.
+### 2026-12-05 원격 샤드 후속
+
+보완 head `3e8832ca460b8362b480b796e6a09eeeeecb6807`의 [일반 CI](https://github.com/IMHOJEONG/web-tech/actions/runs/47351085633)·[문서](https://github.com/IMHOJEONG/web-tech/actions/runs/47351085737)·공통 설정 정책과 두 앱의 프리뷰는 통과했다. 인라인4건은 수정 커밋을 답변하고 해결 상태를 재조회한다. 후속 CodeRabbit은 공식 App347564·동일 head·check145103533252의 `Review rate limited` NEUTRAL이며 새 리뷰 수행으로 기록하지 않는다.
+
+[샤드 실험47351085580](https://github.com/IMHOJEONG/web-tech/actions/runs/47351085580)은 실패를 유지한다. 9개 합성 숫자 집계 모두 남았으며4표본이 재시도 후 통과해 eligible=false였다. 실패 위치는 셸 메뉴 검사65행, 저널 URL 검사28행과 키보드 검사의 위치 없는 other 분류였다. Node·Playwright·CPU4개는 같지만 메모리 GiB 등급15·16도 혼용됐다. 단순 재실행·재시도 허용·자원 오차 확대는 하지 않는다.
+
+같은 Git-free 합성 export의 새 개발 서버에서 저널·키보드·셸3파일을 worker2·retry0·5회 반복했다. 최초55개는48통과·5기존 제외·2실패였으며 저널의 한국어 light/dark 첫 탐색이 URL assertion5초에 걸렸다. 기존 `followLink`의 탐색 완료 계약을 사용하고, 셸은 전체 CSS main 대신 pending0·단일 접근 가능한 main을 검사한다. 본문 준비는 loading 제거와 단일 visible body를 요구하며, 숨겨진 스트리밍 사본의 strict 오류 대조·가시 중복 거절 회귀를 추가했다. 실제 앱 코드는 변경하지 않았다. 키보드의 원격 other 실패 원인은 원시 결과를 보관하지 않아 확정하지 못했고, 로컬 반복에서는 재현되지 않았다. 관련 준비 조건 보완만으로 그 원인을 확정 해결했다고 주장하지 않는다.
+
+사용자는 샤드 실험의 호스트만 `ubuntu-24.04`로 고정하도록 승인했다. 일반 CI·컨테이너 이미지·9표본·기존 자원/retry/timeout 계약은 유지한다. OS 고정은 하드웨어 일치 보장이 아니며 새 head의 원격 gate를 다시 확인해야 한다. 추가 source 타입·lint·샤드/키보드 계약8개와 전체 저장소412개가 통과했다. 보완 후 동일 합성 개발 환경의6파일·5회 실행은95통과·5기존 제외·실패/flaky/재시도0, 약3.2분이었다. 새 독립 회귀45개가 포함된100개이므로 최초55개와 고유 수로 합산하지 않는다. 후속 원격 결과 전에는 병합·원본 종료·브랜치 삭제를 하지 않는다.
+
+같은6파일을 모바일·태블릿에서 추가 실행해40개 통과·실패/제외/재시도0·약1.4분도 확인했다. 각 화면의 검색·셸·목차와 가시 중복 거절을 검사했으며 실제 단말·다른 브라우저·새 원격9표본의 성공을 뜻하지 않는다. 아래 명령의 project만 `chromium-mobile`, `chromium-tablet`로 지정하고 repeat를 생략한 실행이다.
+
+```sh
+NODE_ENV=development DOCS_CONTENT_SOURCE=legacy DOCS_E2E_PORT=3099 \
+  pnpm --filter docs test:e2e journal-design.spec.ts \
+  keyboard-accessibility.spec.ts shell-active-navigation.spec.ts \
+  article-landmark-readiness.spec.ts streamed-article-readiness.spec.ts \
+  main-landmark-readiness.spec.ts --project=chromium-desktop \
+  --workers=2 --retries=0 --repeat-each=5
+```
+
+- 통합 병합·원본 #66·#75·#94 종료·종료 브랜치 삭제는 아직 완료하지 않았다. 검증한 head와 실제 main 반영을 구분한다.
 - 원시 reporter·첨부 본문·실제 응답·자격 증명·기존 초안은 새 커밋에 넣지 않는다. 요약을 새 실행이나 원본과 같은 bytes라고 부르지 않는다.
 - 브랜치는 최신 OID와 PR 상태를 재조회한 뒤 삭제한다. main·현재 작업·미반영 변경·배포 참조는 보호한다. 체크아웃 폴더와 미커밋 파일을 함께 제거하지 않는다.
 - 과거 승인 누락의 이력 검사 정책과 최초 공개 ref의 기준점 관리는 별도 후속이다. 이번 통합을 위해 보안 검사·보호 규칙·기존 공통 pipeline을 완화하지 않는다.

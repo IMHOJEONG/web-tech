@@ -4091,11 +4091,11 @@
     },
     {
       "path": "docs/runbooks/docs-e2e-performance.md",
-      "sha256": "4dade3eb66e6bbea5e9c12b59d137cb654721d1480696018d5f57a6be648a0ed",
+      "sha256": "9519863da269b31fd9f193bc93fb69fa0a0414350fb63d743475227cab22e1af",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-04",
-      "note": "사용자가 PR #119 리뷰 보완 최종6개 파일과 문서3개 해시 갱신의 공개를 명시 승인함. skip-only/빈 표본 거절·실제 포트 점유 회귀·정제 집계 설명·고정 PR OID 재현·runner 이름 비유일성 한계와 검사 집계를 검수함. 원시 보고서·실제 응답·기존 초안·키·NAS 작업은 제외함. 새 CI·리뷰 통과 후 통합 병합·원본 종료·완료 브랜치 정리는 기존 승인 범위임.",
+      "reviewedOn": "2026-12-05",
+      "note": "사용자가 PR #119 후속 최종9개 파일과 문서2개 해시 갱신의 추가 공개를 명시 승인함. 승인된 실험 Ubuntu24.04 고정·탐색/main/visible body 준비 회귀·원격 실패와 메모리 등급 혼용·로컬 검증 집계·키보드 최초 원인 미확정 한계를 검수함. 기존 자원/retry/timeout 기준은 유지하며 원시 보고서·실제 응답·초안·키·stash·NAS 작업은 제외함. 새 CI·리뷰 통과 후 병합·원본 PR 종료·완료 브랜치 정리는 사용자 요청 범위임.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -4399,11 +4399,11 @@
     },
     {
       "path": "docs/verification/integration/2026-12-04-open-pr-consolidation.md",
-      "sha256": "c63a5a26e850b73d5e8c797acc350b3d861ecc04ded90fd2eaeacab72669ea02",
+      "sha256": "859df8485d8763fc7fd8efd38a58fc7c9335deb343b7ed780e9debd2de2389e1",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-04",
-      "note": "사용자가 PR #119 리뷰 보완 최종6개 파일과 문서3개 해시 갱신의 공개를 명시 승인함. skip-only/빈 표본 거절·실제 포트 점유 회귀·정제 집계 설명·고정 PR OID 재현·runner 이름 비유일성 한계와 검사 집계를 검수함. 원시 보고서·실제 응답·기존 초안·키·NAS 작업은 제외함. 새 CI·리뷰 통과 후 통합 병합·원본 종료·완료 브랜치 정리는 기존 승인 범위임.",
+      "reviewedOn": "2026-12-05",
+      "note": "사용자가 PR #119 후속 최종9개 파일과 문서2개 해시 갱신의 추가 공개를 명시 승인함. 승인된 실험 Ubuntu24.04 고정·탐색/main/visible body 준비 회귀·원격 실패와 메모리 등급 혼용·로컬 검증 집계·키보드 최초 원인 미확정 한계를 검수함. 기존 자원/retry/timeout 기준은 유지하며 원시 보고서·실제 응답·초안·키·stash·NAS 작업은 제외함. 새 CI·리뷰 통과 후 병합·원본 PR 종료·완료 브랜치 정리는 사용자 요청 범위임.",
       "checks": {
         "secrets": true,
         "personalData": true,
