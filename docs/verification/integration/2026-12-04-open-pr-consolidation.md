@@ -127,6 +127,28 @@ NODE_ENV=development DOCS_CONTENT_SOURCE=legacy DOCS_E2E_PORT=3099 \
 
 관련17개와 전체 저장소416개·docs 타입·대상 lint가 통과했다. 회귀 작성 중 import 오류1회는 수정 후 같은 기준으로 재검사했다. 로컬 Docker daemon이 실행 중이지 않아 실제 컨테이너14GiB 검증은 실행하지 못했고, 이를 위해 기존 컨테이너·NAS·Docker 설정을 시작/변경하지 않았다. 실제 Linux 한도와 새 head의9표본·CI·리뷰 성공은 후속 원격 검증 대상이다. 현 로컬 결과를 main 반영·운영 배포로 기록하지 않는다.
 
+### version2 원격 결과와 실제 검색 제출 결함
+
+승인15개는 `e41be31e`·`b20e0f25`·`86dc4d76`·`b95c3b77`로 나눠 푸시했다. CodeQL #43은 합성 테스트의 JavaScript 문자열 보간을 지적했다. 추가 승인1개를 `5c0bf83ed775d5df901770fbfa8eb30eae53a663`로 푸시해 코드와 환경 변수 데이터를 분리했고, 해당 instance의 `fixed`·리뷰 자동 해결과 최신 CodeQL 성공을 확인했다. 관련17개와 타입 검사는 통과했다. sandbox loopback 제한에 따른 EPERM2개는 명시적 권한으로 같은17개를 다시 검사해 구분했다.
+
+그 head의 [일반 CI47511545010](https://github.com/IMHOJEONG/web-tech/actions/runs/47511545010)·문서·정책·보안·프리뷰는 성공했다. CodeRabbit145647735588은 공식 App347564·동일 head·정확한 quota 제목/summary의 NEUTRAL로 새 리뷰 수행이 아니다. 기존 스레드6개는 모두 해결됐으며 이 예외가 실패한 독립 검사를 무시할 근거는 아니다.
+
+[실험47511544944](https://github.com/IMHOJEONG/web-tech/actions/runs/47511544944)의9개 version2 표본 모두 CPU4·실제 constrained/effective `15032385536` bytes였다.8개는 eligible이고 r2-baseline은 한국어 입력 보존 검사의30초 timeout 뒤 retry1이 통과해 거절됐다. 호스트 총량은 별도 보존한다. 앞선 `b95c3b77` 실행47510822456의 성공 표본을 가져와 이 실패를 대체하지 않았다. 실제 메모리 한도 확인과 전체 실험 성공은 별개다.
+
+로컬 Git-free 합성 사본에서 JavaScript만 차단해 통제했다. 최종 HTML의 입력이 enabled일 때 `React`를 입력하고 hydration을 해제하면 화면 값은 남지만 React 초기 상태는 비어 있어 Enter 후 URL이 `/ko/docs`에 남았다. 입력이 사라진다는 최초 가설은 부정됐고, 화면 값과 제출 상태의 불일치를 확인했다. 같은 조건의 올바른 검색 이동 회귀는 수정 전30초 timeout으로 실패했다. 이 통제 재현이 원격 당시 실행의 정확한 동일 원인을 확정하는 것은 아니다. 원격 정제 자료에는 세부 대기 위치가 없었다.
+
+제출 훅이 state만 읽던 부분을 `new FormData(event.currentTarget).get('q')`로 바꿨다. 문자열만 기존 정규화 함수에 넘기고 state를 동기화한다. 조합 중/중복 제출 차단·40 code point·대소문자·native GET·헤더/본문 계약은 유지한다. 입력을 hydration 전 disabled로 바꿔 무자바스크립트 폼을 막거나 timeout/retry를 늘리지 않았다. ADR-0007 유지에 해당하며 새 입력 정책이 아니다.
+
+수정 후 데스크톱·모바일의 한국어/영어 검색·streamed fallback·IME·native GET40개가 실패/skip/flaky/retry0으로 통과했다. 새 지연 hydration 회귀는 데스크톱·모바일·태블릿의 두 언어를5회씩 실행해30개 모두 통과했다. 각각 약62.8초·48.0초이며 재시도0이다. 타입·변경 lint도 통과했다. 새 head 원격 결과는 후속 확인 대상이며 병합·배포 완료로 기록하지 않는다.
+
+```bash
+# 공개 원문/환경 파일이 없는 합성 사본에서 실행한다.
+DOCS_E2E_REQUIRE_OWN_SERVER=1 DOCS_E2E_PORT=3099 \
+  pnpm --filter docs test:e2e docs-index-readiness.spec.ts \
+  search-navigation.spec.ts --project=chromium-desktop \
+  --project=chromium-mobile --workers=2 --retries=0
+```
+
 - 통합 병합·원본 #66·#75·#94 종료·종료 브랜치 삭제는 아직 완료하지 않았다. 검증한 head와 실제 main 반영을 구분한다.
 - 원시 reporter·첨부 본문·실제 응답·자격 증명·기존 초안은 새 커밋에 넣지 않는다. 요약을 새 실행이나 원본과 같은 bytes라고 부르지 않는다.
 - 브랜치는 최신 OID와 PR 상태를 재조회한 뒤 삭제한다. main·현재 작업·미반영 변경·배포 참조는 보호한다. 체크아웃 폴더와 미커밋 파일을 함께 제거하지 않는다.

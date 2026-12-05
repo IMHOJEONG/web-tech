@@ -4399,11 +4399,11 @@
     },
     {
       "path": "docs/verification/integration/2026-12-04-open-pr-consolidation.md",
-      "sha256": "fb8a9c880c1053bd3a01565ec2383c2caa8c6db7c1436383ebe165370627be54",
+      "sha256": "cc35c10db991d86bdb9d8e8634a75a52c1d004c1a1732ec235bd7bd8ed654d71",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-05",
-      "note": "사용자가 PR #119 후속 최종15개 파일과 문서5개 해시 등록·갱신의 공개를 명시 승인함. 승인한14GiB 실효 자원 version2·이전 표본 분리·서버 소유권/원자적 lease·검색 탐색 보완·관련 회귀 집계와 Docker/실제 CI 미검증 범위를 검수함. 원시 결과·응답·키·초안·stash·NAS 작업은 제외함. 새 CI·리뷰 통과 후 통합 병합·원본 종료·완료 브랜치 정리는 사용자 요청 범위임.",
+      "note": "사용자가 검수 목록 pr119-search-hydration-public-20261205.md의 최종5개 파일과 문서3개 해시 갱신 요청에 공개 ㄱ으로 명시 승인함. 실제 FormData 검색 제출·JavaScript 지연 합성 회귀·수정 전30초 실패와 수정 후40개/반복30개 통과·원격14GiB 확인/실험 재시도 실패·CodeQL 해소와 미확정 원인 경계를 검수함. 원시 자료·응답·키·초안·stash·NAS·다른 새 작업은 제외함. 최신 CI·리뷰 통과 후 기존 승인대로 병합·완료 브랜치 정리를 진행함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -4497,11 +4497,11 @@
     },
     {
       "path": "docs/worklog/2026-12/2026-12-04-open-pr-consolidation.md",
-      "sha256": "65fc7796ad6461bc40d0a8a19ed92dffc8efd92e761cd435fe27036fbe291807",
+      "sha256": "8e3a723bc2c1084c40915e0778bce9400d6d2317af91d5e094fadc9b866b9ce1",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-05",
-      "note": "사용자가 PR #119 후속 최종15개 파일과 문서5개 해시 등록·갱신의 공개를 명시 승인함. 승인한14GiB 실효 자원 version2·이전 표본 분리·서버 소유권/원자적 lease·검색 탐색 보완·관련 회귀 집계와 Docker/실제 CI 미검증 범위를 검수함. 원시 결과·응답·키·초안·stash·NAS 작업은 제외함. 새 CI·리뷰 통과 후 통합 병합·원본 종료·완료 브랜치 정리는 사용자 요청 범위임.",
+      "note": "사용자가 검수 목록 pr119-search-hydration-public-20261205.md의 최종5개 파일과 문서3개 해시 갱신 요청에 공개 ㄱ으로 명시 승인함. 실제 FormData 검색 제출·JavaScript 지연 합성 회귀·수정 전30초 실패와 수정 후40개/반복30개 통과·원격14GiB 확인/실험 재시도 실패·CodeQL 해소와 미확정 원인 경계를 검수함. 원시 자료·응답·키·초안·stash·NAS·다른 새 작업은 제외함. 최신 CI·리뷰 통과 후 기존 승인대로 병합·완료 브랜치 정리를 진행함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -4511,11 +4511,11 @@
     },
     {
       "path": "docs/architecture/adr-0040-e2e-benchmark-resource-contract.md",
-      "sha256": "ca4e24078b932933b083a48c65612542aa0e4d7d36920e02a587b6580421804e",
+      "sha256": "b5e3167d8cfe4e24ad97dc89e3c7e017e2c92447de9382f0b5a113ba4dbdb258",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-05",
-      "note": "사용자가 PR #119 후속 최종15개 파일과 문서5개 해시 등록·갱신의 공개를 명시 승인함. 승인한14GiB 실효 자원 version2·이전 표본 분리·서버 소유권/원자적 lease·검색 탐색 보완·관련 회귀 집계와 Docker/실제 CI 미검증 범위를 검수함. 원시 결과·응답·키·초안·stash·NAS 작업은 제외함. 새 CI·리뷰 통과 후 통합 병합·원본 종료·완료 브랜치 정리는 사용자 요청 범위임.",
+      "note": "사용자가 검수 목록 pr119-search-hydration-public-20261205.md의 최종5개 파일과 문서3개 해시 갱신 요청에 공개 ㄱ으로 명시 승인함. 실제 FormData 검색 제출·JavaScript 지연 합성 회귀·수정 전30초 실패와 수정 후40개/반복30개 통과·원격14GiB 확인/실험 재시도 실패·CodeQL 해소와 미확정 원인 경계를 검수함. 원시 자료·응답·키·초안·stash·NAS·다른 새 작업은 제외함. 최신 CI·리뷰 통과 후 기존 승인대로 병합·완료 브랜치 정리를 진행함.",
       "checks": {
         "secrets": true,
         "personalData": true,

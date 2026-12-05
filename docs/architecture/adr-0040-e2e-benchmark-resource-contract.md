@@ -3,7 +3,7 @@
 ## 상태와 범위
 
 - 상태: 적용 중
-- 대상: PR #119의 별도 Docs E2E 샤드 실험·로컬 계측 CLI. 로컬 구현·합성 검사 범위이며 main·실제 14GiB CI 적용은 미확인.
+- 대상: PR #119의 별도 Docs E2E 샤드 실험·로컬 계측 CLI. head `5c0bf83e`의9개 Linux 표본에서 실제14GiB를 확인했다. 실험은 검색 재시도1표본으로 실패했으며 main 반영·최종 실험 성공은 미확인. [실행 결과](../verification/integration/2026-12-04-open-pr-consolidation.md)를 구분한다.
 - 결정일: 2026-12-05
 - 최종 검토: 2026-12-05
 - 추적: [KAN-50 후속](https://web-tech-service.atlassian.net/browse/KAN-50), [PR #119](https://github.com/IMHOJEONG/web-tech/pull/119).

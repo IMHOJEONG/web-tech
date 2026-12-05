@@ -18,15 +18,16 @@
 - 기준 main `00dec4bd`, 별도 `codex/finish-open-prs-20261204`. #69·#115의 실제 MERGED와 #70·#72·#73의 CLOSED를 구분한다.
 - 통합 저장소410개·docs 라이브러리419개·타입·대상 lint·합성 production build가 통과했다. UI dist 준비 전 실패와 집중 브라우저 최초3건 실패는 보존했다. 보완 뒤 집중161 passed·4 skipped·실패0, 별도 오프라인 경계6개가 retry0으로 통과했다. 개별 실행과 전체 고유 테스트 수를 합산하지 않는다.
 - #69 직후의 문서 승인 해시 누락과 이후 main의 차등 CI 성공을 구분한다. 과거 결과를 지우거나 공통 검사 정책을 완화하지 않는다.
-- 기존 작업 폴더·초안·stash·NAS·공개되지 않은 자료는 보존한다. 초기 후보는 미커밋 상태였으며 명시 승인 후 PR #119의 d080abe0까지 푸시했다. 이후 서버 소유권·version2 보완은 아직 로컬이며 최종 bytes의 공개 승인을 임의로 생성하지 않는다.
+- 기존 작업 폴더·초안·stash·NAS·공개되지 않은 자료는 보존한다. 후속15개와 CodeQL 합성 테스트1개는 각각 명시 승인 후 작업 단위로5c0bf83e까지 푸시했다. 새 bytes의 공개 승인을 이전 승인으로 대체하지 않는다.
 - 진행 기록은 [Jira KAN-50의 별도 후속 표](https://web-tech-service.atlassian.net/browse/KAN-50?focusedCommentId=10042)와 [Confluence 댓글](https://web-tech-service.atlassian.net/wiki/pages/65817?focusedCommentId=24936449)에 연결한다. 기존10월의 완료 기록과 이번 통합의 미완료 범위를 구분한다.
 - ADR-0015의 byte 계약과 ADR-0022의 준비/강제화 경계를 유지한다. 단순 통합을 새 설계 결정으로 복제하지 않는다. 같은 주제의 브랜치·공개 경계 지침을 재사용하며 별도 빈 지식 문서를 만들지 않는다.
-- 새 실효 자원/서버 소유권 회귀17개·전체 저장소416개·타입·대상 lint가 통과했다. 검색 준비 조건40개 반복도 retry0으로 통과했으며 native details hydration 경고 관측은 별도 한계로 남겼다. Docker daemon 미실행으로 실제14GiB 컨테이너 확인은 CI 대기다.
-- 지식 승격: 상한과 예약, 호스트 총량과 실효 한도, 사전 관측과 소유권의 차이는 별도 재사용 주제다. 기존 Confluence 주제 검색 후 공개 원본이 반영되면 개념 문서를 연결한다. 현재 진행 댓글만으로 지식 문서화를 완료했다고 표시하지 않는다.
+- 새 실효 자원/서버 소유권 회귀17개·전체 저장소416개·타입·대상 lint가 통과했다. 실제14GiB는5c0bf83e의 원격9표본에서 확인했지만 입력 보존1건이30초 timeout 뒤 재시도해 실험은 실패했다. 일반 CI 성공·실험 실패·quota NEUTRAL을 구분한다. native details hydration 경고도 별도 한계다.
+- JavaScript 지연 통제로 화면 입력과 React state 불일치·Enter 무이동을 재현했다. 입력 소실 가설은 부정됐고 원격 당시 동일 원인은 아직 확정하지 않았다. 제출 시 실제 FormData를 읽도록 보완해 데스크톱/모바일 검색40개·세 화면 반복30개·타입·lint가 실패/재시도0으로 통과했다. native GET·IME·기존 정규화와 retry/timeout은 유지한다.
+- 지식 승격: 기존 주제를 검색한 뒤 [자원 한도와 서버 소유권](https://web-tech-service.atlassian.net/wiki/pages/25296907)을 상위 학습 페이지 하위에 생성했다. 개념·사례·판단·한계·원본 링크와 본문을 재조회했다. 실행 댓글만으로 지식 문서화를 대체하지 않는다.
 
 ## Open Questions
 
-후속 보완의 최종 공개 승인·version2 원격 CI·리뷰가 남아 있다. 취소된 과거 샤드 실험·version1의 자원/재시도 실패와 최초 main 문서 실패를 성공으로 대체하지 않는다. 원격 승인 규칙 활성화·실제 GitHub App 신원 분리는 별도 과제다.
+검색 hydration 보완의 최종 공개 승인·새 head의 원격 CI·리뷰가 남아 있다. 취소된 과거 실험·version1/2의 실패와 최초 main 문서 실패를 성공으로 대체하지 않는다. 원격 승인 규칙 활성화·실제 GitHub App 신원 분리는 별도 과제다.
 
 ## Next
 
