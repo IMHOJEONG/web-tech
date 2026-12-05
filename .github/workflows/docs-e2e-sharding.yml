@@ -20,7 +20,7 @@ jobs:
   preflight:
     if: (github.head_ref == 'codex/docs-desktop-e2e-timing-20261115' || github.head_ref == 'codex/finish-open-prs-20261204') && github.event.pull_request.head.repo.full_name == github.repository
     name: E2E sharding checkout preflight
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 3
     container:
       image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
@@ -42,7 +42,7 @@ jobs:
     if: (github.head_ref == 'codex/docs-desktop-e2e-timing-20261115' || github.head_ref == 'codex/finish-open-prs-20261204') && github.event.pull_request.head.repo.full_name == github.repository
     name: E2E shard probe (${{ matrix.id }})
     needs: preflight
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     container:
       image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
@@ -105,7 +105,7 @@ jobs:
     if: ${{ always() && !cancelled() && needs.sample.result != 'skipped' }}
     needs: sample
     timeout-minutes: 10
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:

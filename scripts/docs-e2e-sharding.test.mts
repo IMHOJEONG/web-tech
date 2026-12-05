@@ -239,7 +239,8 @@ test("experiment workflow pins independent jobs and leaves the existing CI matri
     existing.jobs["docs-browser"].container.image,
   );
   assert.equal(workflow.jobs.sample.strategy["max-parallel"], 3);
-  assert.equal(workflow.jobs.sample["runs-on"], "ubuntu-latest");
+  for (const job of ["preflight", "sample", "compare"])
+    assert.equal(workflow.jobs[job]["runs-on"], "ubuntu-24.04");
   assert.equal(
     workflow.jobs.sample.container.image,
     existing.jobs["docs-browser"].container.image,
