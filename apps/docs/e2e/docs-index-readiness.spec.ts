@@ -8,6 +8,38 @@ import { holdDocsIndexCompletion } from './helpers/streamed-docs-index'
 import { followLink, followNavigation } from './helpers/follow-link'
 
 for (const locale of ['ko', 'en']) {
+    test(`${locale}: search submits the visible value typed before hydration`, async ({
+        page,
+    }) => {
+        let releaseScripts = () => {}
+        const scriptsReady = new Promise<void>((resolve) => {
+            releaseScripts = resolve
+        })
+        await page.route('**/*', async (route) => {
+            if (route.request().resourceType() === 'script') await scriptsReady
+            await route.continue()
+        })
+        try {
+            await page.goto(`/${locale}/docs`, { waitUntil: 'commit' })
+            await expect(page.getByTestId('content-pending')).toHaveCount(0)
+            const input = page.getByRole('main').getByRole('searchbox')
+            await expect(input).toBeEnabled()
+            const trigger = page.getByTestId('mobile-nav-drawer-trigger')
+            await expect(trigger).toBeDisabled()
+            await input.fill('React')
+            await expect(input).toHaveValue('React')
+            releaseScripts()
+            await expect(trigger).toBeEnabled()
+            await followNavigation(page, `/${locale}/docs?q=React`, () =>
+                input.press('Enter')
+            )
+            await expect(input).toHaveValue('React')
+        } finally {
+            releaseScripts()
+            if (!page.isClosed()) await page.unrouteAll({ behavior: 'wait' })
+        }
+    })
+
     test(`${locale}: streamed search preserves the same query and filter selections`, async ({
         page,
         baseURL,
