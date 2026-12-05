@@ -227,7 +227,7 @@ test("benchmark refuses an occupied loopback port before creating output", async
 
 test("benchmark server ownership preserves ordinary development and CI contracts", async () => {
   const config = new URL("../apps/docs/playwright.config.ts", import.meta.url);
-  const script = `const { default: config } = await import(${JSON.stringify(config.href)}); console.log(JSON.stringify({ reuse: config.webServer.reuseExistingServer, retries: config.retries, timeout: config.timeout, expectTimeout: config.expect.timeout, serverTimeout: config.webServer.timeout }));`;
+  const script = `const { default: config } = await import(process.env.DOCS_BENCH_CONFIG_URL); console.log(JSON.stringify({ reuse: config.webServer.reuseExistingServer, retries: config.retries, timeout: config.timeout, expectTimeout: config.expect.timeout, serverTimeout: config.webServer.timeout }));`;
   for (const [owned, ci, production, reuse, retries] of [
     [false, false, false, true, 0],
     [true, false, false, false, 0],
@@ -236,6 +236,7 @@ test("benchmark server ownership preserves ordinary development and CI contracts
     [false, false, true, false, 0],
   ] as const) {
     const env = { ...process.env };
+    env.DOCS_BENCH_CONFIG_URL = config.href;
     delete env.CI;
     delete env.NODE_ENV;
     delete env.DOCS_E2E_REQUIRE_OWN_SERVER;
@@ -272,15 +273,20 @@ test("checkout ownership rejects concurrent processes and releases on command fa
     "../apps/docs/scripts/e2e-performance.ts",
     import.meta.url,
   ).href;
-  const script = `const { acquireBenchmarkLease } = await import(${JSON.stringify(helper)}); const release = acquireBenchmarkLease(${JSON.stringify(directory)}); release();`;
+  const script = `const { acquireBenchmarkLease } = await import(process.env.DOCS_BENCH_HELPER_URL); const release = acquireBenchmarkLease(process.env.DOCS_BENCH_CHECKOUT); release();`;
+  const env = {
+    ...process.env,
+    DOCS_BENCH_HELPER_URL: helper,
+    DOCS_BENCH_CHECKOUT: directory,
+  };
   try {
     assert.throws(() => acquireBenchmarkLease(directory), /already owns/);
     await assert.rejects(
-      promisify(execFile)(process.execPath, [
-        "--input-type=module",
-        "-e",
-        script,
-      ]),
+      promisify(execFile)(
+        process.execPath,
+        ["--input-type=module", "-e", script],
+        { env },
+      ),
       (error: Error & { stderr?: string }) => {
         assert.match(error.stderr ?? "", /already owns/);
         return true;
@@ -288,11 +294,11 @@ test("checkout ownership rejects concurrent processes and releases on command fa
     );
     release();
     release();
-    await promisify(execFile)(process.execPath, [
-      "--input-type=module",
-      "-e",
-      script,
-    ]);
+    await promisify(execFile)(
+      process.execPath,
+      ["--input-type=module", "-e", script],
+      { env },
+    );
   } finally {
     release();
     rmSync(directory, { recursive: true, force: true });
@@ -323,13 +329,20 @@ test("a server appearing after both port checks cannot be reused by a benchmark"
     const marker = join(directory, "executed.txt");
     writeFileSync(
       config,
-      `import base from ${JSON.stringify(new URL("../apps/docs/playwright.config.ts", import.meta.url).href)}; export default { ...base, testDir: ${JSON.stringify(directory)}, testMatch: "synthetic.spec.cjs", webServer: { ...base.webServer, command: "node -e 'process.exit(84)'", url: "http://127.0.0.1:${address.port}" } };`,
+      `const { default: base } = await import(process.env.DOCS_BENCH_CONFIG_URL); export default { ...base, testDir: ".", testMatch: "synthetic.spec.cjs", webServer: { ...base.webServer, command: "node -e 'process.exit(84)'", url: process.env.DOCS_BENCH_SERVER_URL } };`,
     );
     writeFileSync(
       join(directory, "synthetic.spec.cjs"),
-      `const { test } = require(${JSON.stringify(require.resolve("@playwright/test"))}); test("synthetic server ownership control", () => require("node:fs").writeFileSync(${JSON.stringify(marker)}, "executed"));`,
+      `const { test } = require(process.env.DOCS_BENCH_TEST_RUNNER_PATH); test("synthetic server ownership control", () => require("node:fs").writeFileSync(process.env.DOCS_BENCH_MARKER_PATH, "executed"));`,
     );
     const env = { ...process.env };
+    env.DOCS_BENCH_CONFIG_URL = new URL(
+      "../apps/docs/playwright.config.ts",
+      import.meta.url,
+    ).href;
+    env.DOCS_BENCH_SERVER_URL = `http://127.0.0.1:${address.port}`;
+    env.DOCS_BENCH_TEST_RUNNER_PATH = require.resolve("@playwright/test");
+    env.DOCS_BENCH_MARKER_PATH = marker;
     delete env.CI;
     delete env.NODE_ENV;
     env.DOCS_E2E_REQUIRE_OWN_SERVER = "1";
