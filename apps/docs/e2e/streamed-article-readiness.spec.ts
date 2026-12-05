@@ -23,6 +23,6 @@ test('hidden body and an error shell never qualify as completed article readines
         '<main role="alert">Synthetic unavailable</main>',
     ]) {
         await page.setContent(html)
-        await assert.rejects(() => waitForArticleBody(page), /toBeVisible/)
+        await assert.rejects(() => waitForArticleBody(page), /toHaveCount/)
     }
 })

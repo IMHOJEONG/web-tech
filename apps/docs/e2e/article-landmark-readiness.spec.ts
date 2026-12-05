@@ -45,3 +45,20 @@ test('completed article still rejects duplicate accessible main landmarks', asyn
         (error) => actualMainCount(error) === 2
     )
 })
+
+test('article readiness excludes hidden streamed bodies but rejects visible duplicates', async ({
+    page,
+}) => {
+    await page.setContent(
+        '<main><div class="mdx-wrapper">Visible body</div></main><div hidden><div class="mdx-wrapper">Streamed copy</div></div>'
+    )
+    await expect(page.locator('.mdx-wrapper')).toHaveCount(2)
+    await expect(page.locator('.mdx-wrapper').isVisible()).rejects.toThrow(
+        /strict mode violation/
+    )
+    await waitForArticleBody(page)
+    await page.setContent(
+        '<main><div class="mdx-wrapper">One</div><div class="mdx-wrapper">Two</div></main>'
+    )
+    await expect(waitForArticleBody(page)).rejects.toThrow()
+})

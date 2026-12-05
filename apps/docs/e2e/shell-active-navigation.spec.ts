@@ -1,4 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
+import { expectSettledMainLandmark } from './helpers/main-landmark'
+import { waitForArticleBody } from './helpers/article-ready'
 
 async function expectActiveSection(
     page: Page,
@@ -60,9 +62,8 @@ for (const locale of ['ko', 'en']) {
                     new RegExp(`/${locale}/docs${path}$`)
                 )
             }
-            await expect(
-                page.locator(section === 'docs' ? 'main' : '.mdx-wrapper')
-            ).toBeVisible()
+            await expectSettledMainLandmark(page)
+            if (section !== 'docs') await waitForArticleBody(page)
             await expectActiveSection(page, locale, section)
         }
 
