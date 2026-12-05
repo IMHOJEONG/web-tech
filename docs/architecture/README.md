@@ -6,6 +6,10 @@
 
 ## ADR 상태
 
+- [ADR-0040: E2E 실험의 실효 자원과 서버 소유권](adr-0040-e2e-benchmark-resource-contract.md): 로컬 적용. 승인된14GiB version2 계약·기존 표본 분리·CLI의 동시 실행과 서버 재사용 거절. 실제 제한 적용·main 반영은 후속 CI 확인 전이다.
+
+- [ADR-0022: 공통 설정 승인과 AI 신원 분리](adr-0022-shared-configuration-approval.md): 적용 중. 로컬 소유권·회귀 준비, main/원격 강제화·전용 신원은 미완료.
+
 - [ADR-0038: 정제된 CSP 보고 수집기](adr-0038-csp-report-collector.md): 로컬 적용. 공통 처리·정보 보관 경계·요청 예산이며 원격 배포와 정책 헤더 연결 전.
 
 - [ADR-0037: CodeRabbit 파일 수 제한 예외](adr-0037-coderabbit-file-limit-exception.md): PR 브랜치 적용. 공식 App·동일 head·PR 파일 수와 정확한 제한 응답의 상관 검증.
@@ -72,7 +76,7 @@
 
 - [ADR-0010: 웹 푸시 초대 세션과 WAF 활성화 게이트](adr-0010-web-push-invitation-and-waf-gate.md): 적용 중. 코드 접근 제한 반영, Production WAF 게시·검증은 미완료.
 
-- [ADR-0009: 선택형 웹 푸시 실험](adr-0009-docs-web-push-experiment.md): 적용 중. 기본 비활성화 MVP, 실제 기기 수신·NAS 활성화는 미검증.
+- [ADR-0009: 선택형 웹 푸시 실험](adr-0009-docs-web-push-experiment.md): 적용 중. Worker의 fetch·오프라인 캐시 책임만 ADR-0015로 부분 대체했다. 구독·저장·발송과 기본 비활성화는 유지하며 실제 기기 수신·NAS 활성화는 미검증.
 
 - [ADR-0008: 요청별 증거로 스트림 종료 판정](adr-0008-request-lifecycle-observability.md): 제안. 로컬 fixture·앱 부분 계측·UI/전송 검사 분리 반영, 전체 운영 종료 판정은 미완료.
 

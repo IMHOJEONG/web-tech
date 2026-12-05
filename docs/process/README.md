@@ -1,5 +1,7 @@
 # 협업과 문서 작성 규칙
 
+- [공통 설정의 사람 승인](shared-configuration-approval.md): CODEOWNERS·서버 ruleset·AI 신원 분리와 활성화 조건.
+
 - [공개 Git·블로그 업로드 검수](publication-review.md): 비공개 기본 보관, 파일 해시 검수와 중간 커밋 검사, 사람 승인·NAS 경계의 한계.
 
 - [ADR 작성과 상태 관리](adr-management.md)

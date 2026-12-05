@@ -1,5 +1,11 @@
 # 운영 및 재현 절차
 
+- [AI 신원 분리와 공통 설정 승인](ai-github-identity-isolation.md): App 최소 권한·관리자 환경 격리·bootstrap·규칙 활성화·복구.
+
+- [pnpm 툴체인 업그레이드와 서명 검증](pnpm-toolchain-upgrade.md)
+
+- [Docs E2E 계측·성능 대조](docs-e2e-performance.md): 검사 범위·상태를 유지하는 단계 계측, 샤드·worker 비교와 비공개 증거 관리.
+
 - [CSP 보고 수집기 실행·활성화 전 점검](csp-report-collector.md)
 
 - [비공개 Git 콘텐츠 전환과 복구](docs-private-git-content.md): 검수된 고정 발행본·Vercel 전환·이전 배포 복구, 일반 PR과 비밀정보 분리.

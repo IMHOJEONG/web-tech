@@ -1,4 +1,6 @@
 import { expect, test } from '@playwright/test'
+import { expectSettledMainLandmark } from './helpers/main-landmark'
+import { followLink, followNavigation } from './helpers/follow-link'
 
 for (const locale of ['ko', 'en']) {
     for (const theme of ['light', 'dark']) {
@@ -11,7 +13,8 @@ for (const locale of ['ko', 'en']) {
             )
             await page.emulateMedia({ reducedMotion: 'reduce' })
             await page.goto(`/${locale}`)
-            const introduction = page.getByTestId('landing-introduction')
+            const main = await expectSettledMainLandmark(page)
+            const introduction = main.getByTestId('landing-introduction')
             await expect(
                 introduction.getByRole('heading', { level: 1 })
             ).toHaveText(
@@ -26,8 +29,10 @@ for (const locale of ['ko', 'en']) {
                 introduction.locator('.ds-button-primary')
             ).toHaveAttribute('href', `/${locale}/docs`)
 
-            const recent = page.getByTestId('landing-latest-notes')
-            const topics = page.getByTestId('landing-topics')
+            const recent = main.getByTestId('landing-latest-notes')
+            const topics = main.getByTestId('landing-topics')
+            await expect(recent).toBeVisible()
+            await expect(topics).toBeVisible()
             const cards = recent.locator('li > a')
             await expect(cards).toHaveCount(4)
             await expect(recent.getByText('OPEN', { exact: true })).toHaveCount(
@@ -49,10 +54,15 @@ for (const locale of ['ko', 'en']) {
             const first = cards.first()
             const href = (await first.getAttribute('href'))!
             await first.focus()
-            await first.press('Enter')
+            await followNavigation(page, href, () => first.press('Enter'))
             await expect(page).toHaveURL(new URL(href, page.url()).href)
             await page.goBack()
-            await topics.getByRole('link', { name: /Backend/ }).click()
+            await expectSettledMainLandmark(page)
+            await followLink(
+                page,
+                topics.getByRole('link', { name: /Backend/ }),
+                `/${locale}/docs?section=backend`
+            )
             await expect(page).toHaveURL(
                 new RegExp(`/${locale}/docs\\?section=backend$`)
             )
@@ -71,6 +81,7 @@ test('home remains inside narrow and intermediate viewports', async ({
 }) => {
     test.skip(page.viewportSize()!.width !== 1280, 'Run width sweep once.')
     await page.goto('/en')
+    await expectSettledMainLandmark(page)
     await expect(
         page.getByTestId('landing-latest-notes').locator('li > a').first()
     ).toBeVisible()

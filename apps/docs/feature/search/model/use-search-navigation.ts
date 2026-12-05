@@ -18,7 +18,11 @@ export function useSearchNavigation(
         event.preventDefault()
         if (input.composing.current || isPending) return 'blocked'
 
-        const query = normalizeSearchQuery(input.keyword)
+        // Hydration or browser autofill can leave React state behind the visible value.
+        const value = new FormData(event.currentTarget).get('q')
+        const query = normalizeSearchQuery(
+            typeof value === 'string' ? value : ''
+        )
         input.setKeyword(query)
         const targetHref = getSearchHref(query)
         const params = searchParams.toString()

@@ -28,7 +28,9 @@ export default defineConfig({
                 : 'pnpm dev:e2e',
         url: baseURL,
         reuseExistingServer:
-            process.env.NODE_ENV !== 'production' && !process.env.CI,
+            process.env.DOCS_E2E_REQUIRE_OWN_SERVER !== '1' &&
+            process.env.NODE_ENV !== 'production' &&
+            !process.env.CI,
         timeout: 120_000,
         env: {
             BLOG_CONTENT_INCLUDE_REMOTE_INDEX: 'false',
