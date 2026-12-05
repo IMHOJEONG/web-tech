@@ -1,5 +1,14 @@
 import { createHash } from 'node:crypto'
 import { createConnection } from 'node:net'
+import {
+    closeSync,
+    openSync,
+    realpathSync,
+    unlinkSync,
+    writeFileSync,
+} from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import type { ArticleMainFailure } from './article-main-diagnostic.ts'
 
 export const phases = [
@@ -180,6 +189,34 @@ export async function assertUnusedLoopbackPort(port: number): Promise<void> {
             finish(new Error(`Cannot verify benchmark port ${port}`))
         )
     })
+}
+
+export function acquireBenchmarkLease(checkout: string): () => void {
+    const file = join(
+        tmpdir(),
+        `docs-e2e-ownership-${opaqueId(realpathSync(checkout))}.lock`
+    )
+    let fd: number
+    try {
+        fd = openSync(file, 'wx', 0o600)
+    } catch (error) {
+        if ((error as NodeJS.ErrnoException).code === 'EEXIST')
+            throw new Error(
+                'A benchmark already owns this checkout; verify its process before recovering a stale lease'
+            )
+        throw new Error('Cannot reserve benchmark checkout')
+    }
+    try {
+        writeFileSync(fd, JSON.stringify({ pid: process.pid }))
+    } finally {
+        closeSync(fd)
+    }
+    let released = false
+    return () => {
+        if (released) return
+        unlinkSync(file)
+        released = true
+    }
 }
 
 export function assertComparable(

@@ -7,14 +7,18 @@ import {
   readFileSync,
   rmSync,
   statSync,
+  writeFileSync,
 } from "node:fs";
 import { createServer } from "node:net";
+import { createServer as createHttpServer } from "node:http";
+import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import TimingReporter from "../apps/docs/scripts/e2e-timing-reporter.ts";
 import {
+  acquireBenchmarkLease,
   apiCategory,
   assertComparable,
   assertInventoryReports,
@@ -215,6 +219,154 @@ test("benchmark refuses an occupied loopback port before creating output", async
     rmSync(directory, { recursive: true, force: true });
   }
   await assertUnusedLoopbackPort(address.port);
+  const releaseAfterRejectedCommand = acquireBenchmarkLease(
+    fileURLToPath(new URL("..", import.meta.url)),
+  );
+  releaseAfterRejectedCommand();
+});
+
+test("benchmark server ownership preserves ordinary development and CI contracts", async () => {
+  const config = new URL("../apps/docs/playwright.config.ts", import.meta.url);
+  const script = `const { default: config } = await import(${JSON.stringify(config.href)}); console.log(JSON.stringify({ reuse: config.webServer.reuseExistingServer, retries: config.retries, timeout: config.timeout, expectTimeout: config.expect.timeout, serverTimeout: config.webServer.timeout }));`;
+  for (const [owned, ci, production, reuse, retries] of [
+    [false, false, false, true, 0],
+    [true, false, false, false, 0],
+    [false, true, false, false, 2],
+    [true, true, false, false, 2],
+    [false, false, true, false, 0],
+  ] as const) {
+    const env = { ...process.env };
+    delete env.CI;
+    delete env.NODE_ENV;
+    delete env.DOCS_E2E_REQUIRE_OWN_SERVER;
+    if (owned) env.DOCS_E2E_REQUIRE_OWN_SERVER = "1";
+    if (ci) env.CI = "true";
+    if (production) env.NODE_ENV = "production";
+    const result = await promisify(execFile)(
+      process.execPath,
+      ["--input-type=module", "-e", script],
+      { env },
+    );
+    assert.deepEqual(JSON.parse(result.stdout), {
+      reuse,
+      retries,
+      timeout: 30_000,
+      expectTimeout: 5_000,
+      serverTimeout: 120_000,
+    });
+  }
+  const driver = readFileSync(
+    new URL("../apps/docs/scripts/measure-e2e.ts", import.meta.url),
+    "utf8",
+  );
+  assert.match(
+    driver,
+    /\.\.\.process\.env,\s*DOCS_E2E_REQUIRE_OWN_SERVER: '1'/,
+  );
+});
+
+test("checkout ownership rejects concurrent processes and releases on command failure", async () => {
+  const directory = mkdtempSync(join(tmpdir(), "docs-benchmark-lease-"));
+  const release = acquireBenchmarkLease(directory);
+  const helper = new URL(
+    "../apps/docs/scripts/e2e-performance.ts",
+    import.meta.url,
+  ).href;
+  const script = `const { acquireBenchmarkLease } = await import(${JSON.stringify(helper)}); const release = acquireBenchmarkLease(${JSON.stringify(directory)}); release();`;
+  try {
+    assert.throws(() => acquireBenchmarkLease(directory), /already owns/);
+    await assert.rejects(
+      promisify(execFile)(process.execPath, [
+        "--input-type=module",
+        "-e",
+        script,
+      ]),
+      (error: Error & { stderr?: string }) => {
+        assert.match(error.stderr ?? "", /already owns/);
+        return true;
+      },
+    );
+    release();
+    release();
+    await promisify(execFile)(process.execPath, [
+      "--input-type=module",
+      "-e",
+      script,
+    ]);
+  } finally {
+    release();
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test("a server appearing after both port checks cannot be reused by a benchmark", async () => {
+  const server = createHttpServer((_request, response) =>
+    response.end("synthetic"),
+  );
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const address = server.address();
+  assert.ok(address && typeof address !== "string");
+  const directory = mkdtempSync(join(tmpdir(), "docs-benchmark-race-"));
+  try {
+    await new Promise<void>((resolve, reject) =>
+      server.close((error) => (error ? reject(error) : resolve())),
+    );
+    await assertUnusedLoopbackPort(address.port);
+    await assertUnusedLoopbackPort(address.port);
+    await new Promise<void>((resolve) =>
+      server.listen(address.port, "127.0.0.1", resolve),
+    );
+    const require = createRequire(
+      new URL("../apps/docs/package.json", import.meta.url),
+    );
+    const config = join(directory, "playwright.config.mjs");
+    const marker = join(directory, "executed.txt");
+    writeFileSync(
+      config,
+      `import base from ${JSON.stringify(new URL("../apps/docs/playwright.config.ts", import.meta.url).href)}; export default { ...base, testDir: ${JSON.stringify(directory)}, testMatch: "synthetic.spec.cjs", webServer: { ...base.webServer, command: "node -e 'process.exit(84)'", url: "http://127.0.0.1:${address.port}" } };`,
+    );
+    writeFileSync(
+      join(directory, "synthetic.spec.cjs"),
+      `const { test } = require(${JSON.stringify(require.resolve("@playwright/test"))}); test("synthetic server ownership control", () => require("node:fs").writeFileSync(${JSON.stringify(marker)}, "executed"));`,
+    );
+    const env = { ...process.env };
+    delete env.CI;
+    delete env.NODE_ENV;
+    env.DOCS_E2E_REQUIRE_OWN_SERVER = "1";
+    const cli = join(
+      dirname(require.resolve("@playwright/test/package.json")),
+      "cli.js",
+    );
+    const args = [
+      cli,
+      "test",
+      "--config",
+      config,
+      "--project=chromium-desktop",
+      "--reporter=line",
+    ];
+    await assert.rejects(
+      promisify(execFile)(process.execPath, args, { env }),
+      (error: Error & { stdout?: string; stderr?: string }) => {
+        assert.match(
+          (error.stdout ?? "") + (error.stderr ?? ""),
+          /already used/,
+        );
+        return true;
+      },
+    );
+    assert.equal(existsSync(marker), false);
+    delete env.DOCS_E2E_REQUIRE_OWN_SERVER;
+    await promisify(execFile)(process.execPath, args, { env });
+    assert.equal(readFileSync(marker, "utf8"), "executed");
+    assert.equal(server.listening, true);
+  } finally {
+    if (server.listening)
+      await new Promise<void>((resolve, reject) =>
+        server.close((error) => (error ? reject(error) : resolve())),
+      );
+    rmSync(directory, { recursive: true, force: true });
+  }
 });
 
 test("reporter strips titles, URLs, errors, attachments and stdout from private output", async () => {
