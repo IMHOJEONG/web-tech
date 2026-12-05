@@ -16,12 +16,19 @@ const backend = local("docs-backend");
 const yaml = backend("yaml");
 const semver = docs("next/dist/compiled/semver");
 const floors = {
-  glob: ">=14.0.2 <15",
-  minimatch: ">=11.0.1 <12",
+  "cross-spawn": ">=7.1.1 <8",
+  glob: ">=14.0.6 <15",
+  minimatch: ">=11.0.8 <12",
   seroval: ">=1.6.11 <2",
   qs: ">=6.16.1 <7",
+  terser: ">=5.51.3 <6",
+  ws: ">=8.23.0 <9",
   "@hono/node-server": ">=2.1.3 <3",
 };
+const scopedOverrides = new Map([
+  ["cross-spawn", "cross-spawn@^7"],
+  ["terser", "terser@^5"],
+]);
 const isBetterAuthPackage = (key: string) =>
   /^(?:better-auth@|@better-auth\/)/.test(key);
 
@@ -41,7 +48,7 @@ function version(request: NodeJS.Require, name: string): string {
   throw new Error(`Missing package: ${name}`);
 }
 
-test("November advisory floors reject vulnerable releases and prereleases in every locked copy", () => {
+test("advisory floors reject vulnerable releases and prereleases in every locked copy", () => {
   const workspace = yaml.parse(
     readFileSync(join(root, "pnpm-workspace.yaml"), "utf8"),
   );
@@ -53,7 +60,10 @@ test("November advisory floors reject vulnerable releases and prereleases in eve
     const minimum = semver.minVersion(range).version;
     assert.equal(semver.satisfies(`${minimum}-rc.1`, range), false);
     assert.ok(
-      semver.subset(workspace.overrides[name], range),
+      semver.subset(
+        workspace.overrides[scopedOverrides.get(name) ?? name],
+        range,
+      ),
       `${name}: unsafe override`,
     );
     const copies = Object.keys(lock.packages).filter((key) =>
