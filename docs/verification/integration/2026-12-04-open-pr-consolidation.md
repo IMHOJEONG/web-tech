@@ -113,6 +113,20 @@ NODE_ENV=development DOCS_CONTENT_SOURCE=legacy DOCS_E2E_PORT=3099 \
   --workers=2 --retries=0 --repeat-each=5
 ```
 
+### 14GiB version2와 동시 실행 보완
+
+추가9개 공개 승인 후 `42b33e89`·`b38a398f`·`d080abe0ceb30c162e1467e5f5e85169e70f6198`로 회귀·실험 OS·문서를 분리 푸시했다. 그 head의 [일반 CI47507324867](https://github.com/IMHOJEONG/web-tech/actions/runs/47507324867)와 문서·정책·프리뷰는 통과했다. 새 CodeRabbit은 서버 시작 전 포트 사전검사만으로 동시 CLI의 공유를 막지 못한다는 추가1건을 지적했다. 해결 전에는 병합하지 않는다.
+
+[실험47507324890](https://github.com/IMHOJEONG/web-tech/actions/runs/47507324890)의9개 version1 숫자 표본은8개 eligible이고1개가 재시도로 거절됐다. source·CPU4개는 같지만 메모리 등급15·16 혼용도 남았다. 실패는 `docs-index-readiness.spec.ts`91행의 검색 제출 URL assertion이었으며 retry1은 통과했다. 실패한 표본을 성공으로 재분류하거나 다른 실행의 성공 표본으로 대체하지 않는다.
+
+이전과 같은 원격 기대값을 유지하며 검색 제출·정렬에도 탐색 완료 대기를 분리했다. Git-free 합성 개발 환경의 해당8개 검사·5회 실행은40개 통과·실패/제외/flaky/재시도0·약59.9초였다. 입력 보존·streamed fallback·필터 선택의 기존 판정은 유지한다. 서버 로그에 native details의 open attribute hydration 경고도 관측해, 이 통과가 콘솔 경고 부재를 입증하지 않는다고 명시한다.
+
+로컬 CLI에는 checkout별 원자적 lease와 벤치마크 전용 서버 비재사용 flag를 함께 적용했다. 별도 프로세스의 같은 checkout 선점 거절, 해제 후 재실행, 실패 명령 후 해제와 두 포트 사전검사 뒤 외부 서버가 생기는 대조를 검사했다. 일반 개발은 기존 서버 재사용을 유지하고, 벤치마크 모드만 실제 Playwright에서 거절했다. CI·production의 retry/timeout 기본값은 그대로다.
+
+사용자는 2026-12-05 실험 컨테이너를14GiB로 제한하고 실제 적용된 한도로 비교하는 새 계약을 승인했다. [ADR-0040](../../architecture/adr-0040-e2e-benchmark-resource-contract.md)에 최대 한도와 예약의 차이, version1 결과 보존·version2 혼합 거절·lease 복구 경계를 남겼다. 일반 CI·유료 runner·NAS는 변경하지 않았다. 런타임 관측0/미확인·1바이트 차이·부족한 호스트·이전 표본 혼합은 모두 거절한다.
+
+관련17개와 전체 저장소416개·docs 타입·대상 lint가 통과했다. 회귀 작성 중 import 오류1회는 수정 후 같은 기준으로 재검사했다. 로컬 Docker daemon이 실행 중이지 않아 실제 컨테이너14GiB 검증은 실행하지 못했고, 이를 위해 기존 컨테이너·NAS·Docker 설정을 시작/변경하지 않았다. 실제 Linux 한도와 새 head의9표본·CI·리뷰 성공은 후속 원격 검증 대상이다. 현 로컬 결과를 main 반영·운영 배포로 기록하지 않는다.
+
 - 통합 병합·원본 #66·#75·#94 종료·종료 브랜치 삭제는 아직 완료하지 않았다. 검증한 head와 실제 main 반영을 구분한다.
 - 원시 reporter·첨부 본문·실제 응답·자격 증명·기존 초안은 새 커밋에 넣지 않는다. 요약을 새 실행이나 원본과 같은 bytes라고 부르지 않는다.
 - 브랜치는 최신 OID와 PR 상태를 재조회한 뒤 삭제한다. main·현재 작업·미반영 변경·배포 참조는 보호한다. 체크아웃 폴더와 미커밋 파일을 함께 제거하지 않는다.

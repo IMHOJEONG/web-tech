@@ -647,11 +647,11 @@
     },
     {
       "path": "docs/architecture/README.md",
-      "sha256": "7c58c0b9ab632a7b53d09959e77dc03318198cd712743ecf94bf47df77dd2597",
+      "sha256": "36956931a96e94f4f28ad391e5a910eef4ad7e7f88defc04c29fd95eb947b1c7",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-04",
-      "note": "사용자가 최종 86개 파일과 문서·정제 증거 36개 해시 등록·갱신의 공개를 명시 승인함. 원본 PR #66·#75·#94의 고유 변경·합성 검증 집계·실패와 한계·정제 증거와 색인을 검수함. 원시 보고서·첨부 본문·실제 응답·초안·키·NAS 작업은 제외함. CI·리뷰 통과 후 통합 병합과 원본 PR 종료·완료 브랜치 정리는 별도 기존 승인 범위임.",
+      "reviewedOn": "2026-12-05",
+      "note": "사용자가 PR #119 후속 최종15개 파일과 문서5개 해시 등록·갱신의 공개를 명시 승인함. 승인한14GiB 실효 자원 version2·이전 표본 분리·서버 소유권/원자적 lease·검색 탐색 보완·관련 회귀 집계와 Docker/실제 CI 미검증 범위를 검수함. 원시 결과·응답·키·초안·stash·NAS 작업은 제외함. 새 CI·리뷰 통과 후 통합 병합·원본 종료·완료 브랜치 정리는 사용자 요청 범위임.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -4091,11 +4091,11 @@
     },
     {
       "path": "docs/runbooks/docs-e2e-performance.md",
-      "sha256": "9519863da269b31fd9f193bc93fb69fa0a0414350fb63d743475227cab22e1af",
+      "sha256": "54d96493fa068ecb983ce203798c33ae51137d47ee2d952af04384940e521cc3",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-05",
-      "note": "사용자가 PR #119 후속 최종9개 파일과 문서2개 해시 갱신의 추가 공개를 명시 승인함. 승인된 실험 Ubuntu24.04 고정·탐색/main/visible body 준비 회귀·원격 실패와 메모리 등급 혼용·로컬 검증 집계·키보드 최초 원인 미확정 한계를 검수함. 기존 자원/retry/timeout 기준은 유지하며 원시 보고서·실제 응답·초안·키·stash·NAS 작업은 제외함. 새 CI·리뷰 통과 후 병합·원본 PR 종료·완료 브랜치 정리는 사용자 요청 범위임.",
+      "note": "사용자가 PR #119 후속 최종15개 파일과 문서5개 해시 등록·갱신의 공개를 명시 승인함. 승인한14GiB 실효 자원 version2·이전 표본 분리·서버 소유권/원자적 lease·검색 탐색 보완·관련 회귀 집계와 Docker/실제 CI 미검증 범위를 검수함. 원시 결과·응답·키·초안·stash·NAS 작업은 제외함. 새 CI·리뷰 통과 후 통합 병합·원본 종료·완료 브랜치 정리는 사용자 요청 범위임.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -4399,11 +4399,11 @@
     },
     {
       "path": "docs/verification/integration/2026-12-04-open-pr-consolidation.md",
-      "sha256": "859df8485d8763fc7fd8efd38a58fc7c9335deb343b7ed780e9debd2de2389e1",
+      "sha256": "fb8a9c880c1053bd3a01565ec2383c2caa8c6db7c1436383ebe165370627be54",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-05",
-      "note": "사용자가 PR #119 후속 최종9개 파일과 문서2개 해시 갱신의 추가 공개를 명시 승인함. 승인된 실험 Ubuntu24.04 고정·탐색/main/visible body 준비 회귀·원격 실패와 메모리 등급 혼용·로컬 검증 집계·키보드 최초 원인 미확정 한계를 검수함. 기존 자원/retry/timeout 기준은 유지하며 원시 보고서·실제 응답·초안·키·stash·NAS 작업은 제외함. 새 CI·리뷰 통과 후 병합·원본 PR 종료·완료 브랜치 정리는 사용자 요청 범위임.",
+      "note": "사용자가 PR #119 후속 최종15개 파일과 문서5개 해시 등록·갱신의 공개를 명시 승인함. 승인한14GiB 실효 자원 version2·이전 표본 분리·서버 소유권/원자적 lease·검색 탐색 보완·관련 회귀 집계와 Docker/실제 CI 미검증 범위를 검수함. 원시 결과·응답·키·초안·stash·NAS 작업은 제외함. 새 CI·리뷰 통과 후 통합 병합·원본 종료·완료 브랜치 정리는 사용자 요청 범위임.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -4497,11 +4497,25 @@
     },
     {
       "path": "docs/worklog/2026-12/2026-12-04-open-pr-consolidation.md",
-      "sha256": "a12107cd0ac523f83b7db741a6321e0a889dfc2a1dba973c6342013846fc1567",
+      "sha256": "65fc7796ad6461bc40d0a8a19ed92dffc8efd92e761cd435fe27036fbe291807",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-04",
-      "note": "사용자가 최종 86개 파일과 문서·정제 증거 36개 해시 등록·갱신의 공개를 명시 승인함. 원본 PR #66·#75·#94의 고유 변경·합성 검증 집계·실패와 한계·정제 증거와 색인을 검수함. 원시 보고서·첨부 본문·실제 응답·초안·키·NAS 작업은 제외함. CI·리뷰 통과 후 통합 병합과 원본 PR 종료·완료 브랜치 정리는 별도 기존 승인 범위임.",
+      "reviewedOn": "2026-12-05",
+      "note": "사용자가 PR #119 후속 최종15개 파일과 문서5개 해시 등록·갱신의 공개를 명시 승인함. 승인한14GiB 실효 자원 version2·이전 표본 분리·서버 소유권/원자적 lease·검색 탐색 보완·관련 회귀 집계와 Docker/실제 CI 미검증 범위를 검수함. 원시 결과·응답·키·초안·stash·NAS 작업은 제외함. 새 CI·리뷰 통과 후 통합 병합·원본 종료·완료 브랜치 정리는 사용자 요청 범위임.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/architecture/adr-0040-e2e-benchmark-resource-contract.md",
+      "sha256": "ca4e24078b932933b083a48c65612542aa0e4d7d36920e02a587b6580421804e",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-05",
+      "note": "사용자가 PR #119 후속 최종15개 파일과 문서5개 해시 등록·갱신의 공개를 명시 승인함. 승인한14GiB 실효 자원 version2·이전 표본 분리·서버 소유권/원자적 lease·검색 탐색 보완·관련 회귀 집계와 Docker/실제 CI 미검증 범위를 검수함. 원시 결과·응답·키·초안·stash·NAS 작업은 제외함. 새 CI·리뷰 통과 후 통합 병합·원본 종료·완료 브랜치 정리는 사용자 요청 범위임.",
       "checks": {
         "secrets": true,
         "personalData": true,
