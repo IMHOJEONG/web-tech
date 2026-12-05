@@ -107,6 +107,33 @@ test("failed, missing, duplicate and retried samples are never silently ranked",
   }
 });
 
+test("a mixed shard reaches and rejects changed skip outcomes", () => {
+  const values = fixtures();
+  values[2]!.attempts[1]!.status = "passed";
+  assert.throws(
+    () => summarizeSamples(values, sha),
+    /Changed skip or expected status/,
+  );
+});
+
+test("baseline outcomes and expected status remain identical across rounds", () => {
+  for (const field of ["status", "expectedStatus"] as const) {
+    const values = fixtures();
+    for (const id of ["r2-baseline", "r2-shard-2"]) {
+      const sample = values.find((value) => value.id === id)!;
+      const third = sample.attempts.find(
+        (value) => value.id === sample.full[2]!.id,
+      )!;
+      if (field === "status") third.status = "passed";
+      else third.expectedStatus = "failed";
+    }
+    assert.throws(
+      () => summarizeSamples(values, sha),
+      /Changed skip or expected status/,
+    );
+  }
+});
+
 test("source, independent runner, resource class and unchanged retry/timeout contract are required", () => {
   assert.deepEqual(checkoutRevisionArguments("/__w/project/project"), [
     "-c",
@@ -301,7 +328,7 @@ test("experiment workflow pins independent jobs and leaves the existing CI matri
     workflow.jobs.sample.if.includes("codex/docs-desktop-e2e-timing-20261115"),
   );
   const branchGate =
-    "(github.head_ref == 'codex/docs-desktop-e2e-timing-20261115' || github.head_ref == 'codex/finish-open-prs-20261204') && github.event.pull_request.head.repo.full_name == github.repository";
+    "((github.head_ref == 'codex/docs-desktop-e2e-timing-20261115' && github.event.pull_request.draft) || (github.head_ref == 'codex/finish-open-prs-20261204' && github.event.pull_request.number == 119)) && github.event.pull_request.head.repo.full_name == github.repository";
   assert.equal(workflow.jobs.preflight.if, branchGate);
   assert.equal(workflow.jobs.sample.if, branchGate);
   assert.deepEqual(workflow.env, {

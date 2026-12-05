@@ -197,12 +197,15 @@ export function summarizeSamples(input: unknown[], expectedSha: string) {
         assertShardCoverage(first.full, [sample.full])
         finalAttempts(timingFromSample(sample))
     }
+    const reference = samples.find((sample) => sample.id === 'r1-baseline')!
+    const referenceReport = timingFromSample(reference)
     const rounds = [1, 2, 3].map((round) => {
         const baseline = samples.find((s) => s.id === `r${round}-baseline`)!
         const shards = [1, 2].map(
             (shard) => samples.find((s) => s.id === `r${round}-shard-${shard}`)!
         )
         assertShardCoverage(baseline.full, [baseline.selected])
+        assertComparable(referenceReport, [timingFromSample(baseline)])
         assertComparable(
             timingFromSample(baseline),
             shards.map(timingFromSample)

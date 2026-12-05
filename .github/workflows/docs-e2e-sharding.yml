@@ -18,7 +18,7 @@ env:
 
 jobs:
   preflight:
-    if: (github.head_ref == 'codex/docs-desktop-e2e-timing-20261115' || github.head_ref == 'codex/finish-open-prs-20261204') && github.event.pull_request.head.repo.full_name == github.repository
+    if: ((github.head_ref == 'codex/docs-desktop-e2e-timing-20261115' && github.event.pull_request.draft) || (github.head_ref == 'codex/finish-open-prs-20261204' && github.event.pull_request.number == 119)) && github.event.pull_request.head.repo.full_name == github.repository
     name: E2E sharding checkout preflight
     runs-on: ubuntu-24.04
     timeout-minutes: 3
@@ -39,7 +39,7 @@ jobs:
           test "$actual" = "$EXPECTED_SOURCE_SHA"
 
   sample:
-    if: (github.head_ref == 'codex/docs-desktop-e2e-timing-20261115' || github.head_ref == 'codex/finish-open-prs-20261204') && github.event.pull_request.head.repo.full_name == github.repository
+    if: ((github.head_ref == 'codex/docs-desktop-e2e-timing-20261115' && github.event.pull_request.draft) || (github.head_ref == 'codex/finish-open-prs-20261204' && github.event.pull_request.number == 119)) && github.event.pull_request.head.repo.full_name == github.repository
     name: E2E shard probe (${{ matrix.id }})
     needs: preflight
     runs-on: ubuntu-24.04
