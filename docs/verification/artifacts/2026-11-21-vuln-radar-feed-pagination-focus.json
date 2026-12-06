@@ -150,7 +150,7 @@
   },
   "unverified": [
     "VoiceOver speech and rotor during pagination",
-    "focus on full page request failure",
+    "full page request failure outside the synthetic HTTP 503 scenario",
     "physical mobile devices",
     "production"
   ],
@@ -177,6 +177,185 @@
     "enterAndSpaceKeptLastPage": true,
     "firstPageFocusAfterReturn": "disabled 이전",
     "optionTabAndReverseRoundTrip": true,
+    "voiceOverSpeechAndRotorChecked": false
+  },
+  "pageFailureFollowUp": {
+    "date": "2026-12-06",
+    "timezone": "Asia/Seoul",
+    "sourceCommit": "4c987dea5fe30fec327ddecb9bac2106cd13879f",
+    "environment": "Vite production preview with same-origin synthetic Feed responses in Playwright",
+    "syntheticResults": 31,
+    "pageSize": 25,
+    "viewportHeight": 850,
+    "secondPageStatusSequence": [503, 503, 200],
+    "before": {
+      "visiblePageOneCards": 25,
+      "focusedButton": "다음"
+    },
+    "pending": {
+      "urlPage": "2",
+      "pageOneCardsInDom": 25,
+      "visiblePageOneCards": 0,
+      "focusedButton": "다음",
+      "buttonAriaDisabled": true
+    },
+    "afterFailure": {
+      "urlPage": "2",
+      "visiblePageOneCards": 0,
+      "pageOneCardsInDom": 0,
+      "paginationVisible": false,
+      "activeElement": "BODY",
+      "errorVisible": true
+    },
+    "retry": {
+      "keyboardStepsToRetry": 1,
+      "retryButtonUnmountedDuringRequest": true,
+      "recoveredPageStatus": "전체 31건 · 2 / 2 페이지",
+      "visiblePageTwoCards": 6,
+      "activeElementAfterRecovery": "BODY"
+    },
+    "keyboardScenarios": [
+      {
+        "engine": "chromium",
+        "browserVersion": "151.0.7922.34",
+        "width": 390,
+        "navigationKey": "Tab",
+        "retryKey": "Space"
+      },
+      {
+        "engine": "chromium",
+        "browserVersion": "151.0.7922.34",
+        "width": 1280,
+        "navigationKey": "Tab",
+        "retryKey": "Enter"
+      },
+      {
+        "engine": "firefox",
+        "browserVersion": "153.0",
+        "width": 390,
+        "navigationKey": "Tab",
+        "retryKey": "Space"
+      },
+      {
+        "engine": "firefox",
+        "browserVersion": "153.0",
+        "width": 1280,
+        "navigationKey": "Tab",
+        "retryKey": "Enter"
+      },
+      {
+        "engine": "webkit",
+        "browserVersion": "26.5",
+        "width": 390,
+        "navigationKey": "Alt+Tab",
+        "retryKey": "Space"
+      },
+      {
+        "engine": "webkit",
+        "browserVersion": "26.5",
+        "width": 1280,
+        "navigationKey": "Alt+Tab",
+        "retryKey": "Enter"
+      }
+    ],
+    "voiceOverSpeechAndRotorChecked": false
+  },
+  "pageRecoveryFollowUp": {
+    "date": "2026-12-06",
+    "timezone": "Asia/Seoul",
+    "baseCommit": "f52fdf9feeeea488649199e1ae5cadddb96a7fa9",
+    "environment": "Modified local Vite production preview, synthetic same-origin Feed responses, Playwright engines",
+    "sourceSha256": {
+      "apps/vuln-radar/src/pages/feed/ui/feed-page.tsx": "f5a16d1b3f12f556a8dd696756d195392a4fcc2035f4b24a316ea06731ea443d",
+      "apps/vuln-radar/src/pages/feed/ui/feed-pagination.tsx": "cf664f43bb34ec8dd63c4c9d2f894561fb0f1f18b31fefade64b4c68934b67da",
+      "apps/vuln-radar/src/shared/i18n/messages.ts": "e13e4c597f9133117dd03df4eb289f22bcb9c7712e8918cea18ed700c9226622"
+    },
+    "secondPageStatusSequence": [503, 503, 200],
+    "outcome": {
+      "pageOneVisibleCardsWhilePending": 25,
+      "pageOneVisibleCardsAfterFailure": 25,
+      "pageAfterFailure": 1,
+      "focusedButtonAfterFailure": "다음",
+      "navigationKeyPressesToRetry": 1,
+      "focusDuringManualRetry": "다시 시도",
+      "duplicateRequestsDuringPending": 0,
+      "recoveredPage": 2,
+      "pageTwoVisibleCards": 6,
+      "focusAfterRecovery": "다음",
+      "recoveredNextUnavailable": true,
+      "browserBackAndForwardPassed": true,
+      "reverseTabToPreviousPassed": true
+    },
+    "scenarios": [
+      {
+        "engine": "chromium",
+        "browserVersion": "151.0.7922.34",
+        "width": 390,
+        "height": 850,
+        "navigationKey": "Tab",
+        "retryKey": "Space"
+      },
+      {
+        "engine": "chromium",
+        "browserVersion": "151.0.7922.34",
+        "width": 1280,
+        "height": 850,
+        "navigationKey": "Tab",
+        "retryKey": "Enter"
+      },
+      {
+        "engine": "firefox",
+        "browserVersion": "153.0",
+        "width": 390,
+        "height": 850,
+        "navigationKey": "Tab",
+        "retryKey": "Space"
+      },
+      {
+        "engine": "firefox",
+        "browserVersion": "153.0",
+        "width": 1280,
+        "height": 850,
+        "navigationKey": "Tab",
+        "retryKey": "Enter"
+      },
+      {
+        "engine": "webkit",
+        "browserVersion": "26.5",
+        "width": 390,
+        "height": 850,
+        "navigationKey": "Alt+Tab",
+        "retryKey": "Space"
+      },
+      {
+        "engine": "webkit",
+        "browserVersion": "26.5",
+        "width": 1280,
+        "height": 850,
+        "navigationKey": "Alt+Tab",
+        "retryKey": "Enter"
+      }
+    ],
+    "additionalChromiumScenarios": [
+      {
+        "scenario": "retry-again-and-move-focus",
+        "requests": 5,
+        "passed": true,
+        "version": "151.0.7922.34"
+      },
+      {
+        "scenario": "cancel-on-search-change",
+        "requests": 1,
+        "passed": true,
+        "version": "151.0.7922.34"
+      },
+      {
+        "scenario": "server-clamps-page",
+        "requests": 1,
+        "passed": true,
+        "version": "151.0.7922.34"
+      }
+    ],
     "voiceOverSpeechAndRotorChecked": false
   }
 }

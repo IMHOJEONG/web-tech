@@ -101,11 +101,11 @@
     },
     {
       "path": "docs/worklog/2026-12/README.md",
-      "sha256": "b465282e6ef4e08e51775a8af1f597b67ecf8c7115b0848110acdc814023a22f",
+      "sha256": "54a24960330c1aee9996605a5b68d1140428f47b1bc775736940f7a5c8b81276",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-06",
-      "note": "사용자가 검증된 프록시 운영 문서와 전체 구성도의 Git 커밋·푸시를 요청함. 공개 호스트·정제된 운영 결과·문서 상대 링크를 대조했고 비밀값, 개인 경로, 원시 로그·본문은 포함하지 않음.",
+      "note": "사용자가 Feed 페이지 이동 실패 복구와 관련된 문서·정제 증거 8개를 승인함. 합성 HTTP 503 조건, 브라우저 관측 및 미검증 범위를 대조함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -773,11 +773,11 @@
     },
     {
       "path": "docs/verification/README.md",
-      "sha256": "ba7d62ea17d89f60e874e5ff7f828176654b5be0b509dc559a3b8f9ea2f876fa",
+      "sha256": "24ee561e021a85181d22de323be80dfb567fa35d5c6464b3bfec154bb06dae06",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-06",
-      "note": "사용자가 검증된 프록시 운영 문서와 전체 구성도의 Git 커밋·푸시를 요청함. 공개 호스트·정제된 운영 결과·문서 상대 링크를 대조했고 비밀값, 개인 경로, 원시 로그·본문은 포함하지 않음.",
+      "note": "사용자가 Feed 페이지 이동 실패 복구와 관련된 문서·정제 증거 8개를 승인함. 합성 HTTP 503 조건, 브라우저 관측 및 미검증 범위를 대조함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -983,11 +983,11 @@
     },
     {
       "path": "docs/verification/artifacts/README.md",
-      "sha256": "da5ff6a8ad59360c60ad9b59d456c33e1d8194cebe495a3e1202caac0a83a05a",
+      "sha256": "8b4cbf993e2715907f751893775a46f517ddeb17c1888698f6e69a122580f90d",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-11-25",
-      "note": "사용자가 초기 JavaScript·Docs 하이드레이션 검증, PR #112 작업 기록, 계획과 목차를 포함한 문서·정제 증거 9개를 현재 브랜치의 로컬 커밋에 포함하도록 명시 승인함. 합성·공개 페이지의 집계와 검증 범위, 공개 CI 및 작업 기록 연결을 확인함.",
+      "reviewedOn": "2026-12-06",
+      "note": "사용자가 Feed 페이지 이동 실패 복구와 관련된 문서·정제 증거 8개를 승인함. 합성 HTTP 503 조건, 브라우저 관측 및 미검증 범위를 대조함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -997,11 +997,11 @@
     },
     {
       "path": "docs/architecture/adr-0029-vuln-radar-feed-search.md",
-      "sha256": "6e6fa4bc895a0980dd4de75f1cd2a467df5d908ae7f035bce69be1faa96485d7",
+      "sha256": "e37c56c71aa7f97a22ccd2ad7b390179389b80245f152c88ba82086b78d14344",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-11-11",
-      "note": "사용자가 CI 보완과 미커밋 운영 기록의 커밋·푸시·PR을 승인함. 배포 식별자·정제된 검증 요약만 포함하고 원시 응답·로그·개인정보·비밀값을 제외함.",
+      "reviewedOn": "2026-12-06",
+      "note": "사용자가 Feed 페이지 이동 실패 복구와 관련된 문서·정제 증거 8개를 승인함. 합성 HTTP 503 조건, 브라우저 관측 및 미검증 범위를 대조함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -2943,11 +2943,11 @@
     },
     {
       "path": "docs/verification/accessibility/2026-11-21-vuln-radar-feed-pagination-focus.md",
-      "sha256": "c8616daf71c80792589a5c223c8eb89159af166b21e1f9f3e09ce041110088c8",
+      "sha256": "a1faddccee721c9ee8392afdf8139210f93927b5cc3f25c99705dddda5d806fa",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-11-28",
-      "note": "사용자가 Desktop의 Feed 페이지 이동 Safari 검증 보고서·정제 증거·작업 기록만 최신 main 기준으로 반영해 공개 PR을 올리도록 요청함. 합성 조건과 관측값, 기록 기준 커밋, VoiceOver 미검증 상태를 대조함.",
+      "reviewedOn": "2026-12-06",
+      "note": "사용자가 Feed 페이지 이동 실패 복구와 관련된 문서·정제 증거 8개를 승인함. 합성 HTTP 503 조건, 브라우저 관측 및 미검증 범위를 대조함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -3139,11 +3139,11 @@
     },
     {
       "path": "docs/verification/artifacts/2026-11-21-vuln-radar-feed-pagination-focus.json",
-      "sha256": "aff01450c12e74c3c1788176d5a1709e6f93d4ee126701ff585d9b50dbe93651",
+      "sha256": "accb0ad61775638be448297e4fb6e6ec1963b8c3f55d34e9457d181c7042a0e1",
       "kind": "sanitized-evidence",
       "decision": "public-approved",
-      "reviewedOn": "2026-11-28",
-      "note": "사용자가 Desktop의 Feed 페이지 이동 Safari 검증 보고서·정제 증거·작업 기록만 최신 main 기준으로 반영해 공개 PR을 올리도록 요청함. 합성 조건과 관측값, 기록 기준 커밋, VoiceOver 미검증 상태를 대조함.",
+      "reviewedOn": "2026-12-06",
+      "note": "사용자가 Feed 페이지 이동 실패 복구와 관련된 문서·정제 증거 8개를 승인함. 합성 HTTP 503 조건, 브라우저 관측 및 미검증 범위를 대조함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -4152,6 +4152,34 @@
       "decision": "public-approved",
       "reviewedOn": "2026-11-28",
       "note": "사용자가 PR #113 검수 후속의 문서·정제 증거 7개와 재현 스크립트 포함 및 푸시를 승인함. 합성 측정 집계·실행 조건·공개 검수 링크와 main에서 가져온 목차 항목을 확인함.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/runbooks/vuln-radar-local-integration-verification.md",
+      "sha256": "66409632a9753d7489f12e0f5ef1d772fb7b000e8537efc3a748963660fdc3ad",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-06",
+      "note": "사용자가 Feed 페이지 이동 실패 복구와 관련된 문서·정제 증거 8개를 승인함. 합성 HTTP 503 조건, 브라우저 관측 및 미검증 범위를 대조함.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2026-12/2026-12-06-feed-pagination-failure.md",
+      "sha256": "98912a1e0b3b51817d113d2db2ee9ec006dab537ff467be2d184815f644eb044",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-06",
+      "note": "사용자가 Feed 페이지 이동 실패 복구와 관련된 문서·정제 증거 8개를 승인함. 합성 HTTP 503 조건, 브라우저 관측 및 미검증 범위를 대조함.",
       "checks": {
         "secrets": true,
         "personalData": true,

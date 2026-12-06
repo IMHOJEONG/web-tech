@@ -34,7 +34,7 @@
 
 - [11-22 MDX 본문 이미지](performance/2026-11-22-docs-article-images.md) — 지연 요청·종횡비·반응형 선택, 세 엔진 비교.
 
-- [11-21 Feed 페이지 이동 포커스](accessibility/2026-11-21-vuln-radar-feed-pagination-focus.md): 로딩·경계 페이지의 키보드 포커스와 중복 요청 방지 검증.
+- [11-21 Feed 페이지 이동 포커스](accessibility/2026-11-21-vuln-radar-feed-pagination-focus.md): 로딩·경계 페이지의 키보드 포커스와 HTTP 503 뒤 목록 유지·재시도·포커스 복구 검증.
 
 - [11-21 Feed hover 모션](accessibility/2026-11-21-vuln-radar-feed-hover-motion.md): 세 엔진·두 폭·두 모션 설정에서 카드와 버튼 비교.
 

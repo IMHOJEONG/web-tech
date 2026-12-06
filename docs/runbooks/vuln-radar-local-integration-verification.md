@@ -2,7 +2,7 @@
 
 ## 목적과 준비 조건
 
-최신 main의 프론트·백엔드 read API를 운영 DB와 분리해서 검사한다. 실제 PostgreSQL·Nest·프록시·Chromium을 연결하며 HTTP 응답을 mock으로 바꾸지 않는다. 외부 취약점 수집 자체의 검증은 아니다.
+최신 main의 프론트·백엔드 read API를 운영 DB와 분리해서 검사한다. 실제 PostgreSQL·Nest·프록시·Chromium을 연결한다. Feed 페이지 이동 실패 회귀에서는 브라우저의 2페이지 요청 두 건에만 HTTP 503을 주입하고, 키보드로 재시도한 요청은 실제 프록시와 API로 보낸다. 외부 취약점 수집 자체는 검증 범위 밖이다.
 
 - Node 24·저장소 pnpm 버전과 전체 workspace 의존성이 필요하다.
 - Docker daemon과 로컬 postgres:16-alpine 이미지가 필요하다. 도구는 pull=never이므로 이미지를 자동 다운로드하지 않는다.

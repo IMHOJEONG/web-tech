@@ -1303,6 +1303,71 @@ async function main() {
                 (item: { cveId: string }) => !seen.has(item.cveId),
               ),
             );
+            await check(
+              "Feed page request failure keeps results and restores focus after keyboard retry",
+              async () => {
+                const recovery = await page();
+                let pageTwoRequests = 0;
+                try {
+                  await recovery.route(
+                    (url) =>
+                      url.pathname === "/api/backend/feed/search" &&
+                      url.searchParams.get("page") === "2",
+                    async (route) => {
+                      pageTwoRequests++;
+                      if (pageTwoRequests <= 2) {
+                        await route.fulfill({
+                          status: 503,
+                          json: { message: "Synthetic page request failure" },
+                        });
+                        return;
+                      }
+                      await route.continue();
+                    },
+                  );
+                  await recovery.goto(frontendOrigin + "/feed");
+                  const pages = recovery.getByRole("navigation", {
+                    name: "검색 결과 페이지",
+                  });
+                  const next = pages.getByRole("button", {
+                    name: "다음",
+                    exact: true,
+                  });
+                  const firstItem = recovery.getByText(first.items[0].cveId, {
+                    exact: true,
+                  });
+                  await expect(firstItem).toBeVisible();
+                  const firstPageUrl = recovery.url();
+                  await next.focus();
+                  await recovery.keyboard.press("Enter");
+                  const retry = recovery.getByRole("button", {
+                    name: "다시 시도",
+                    exact: true,
+                  });
+                  await expect(retry).toBeVisible({ timeout: 10_000 });
+                  await expect(firstItem).toBeVisible();
+                  await expect(pages).toContainText("1 / 2");
+                  await expect(recovery).toHaveURL(firstPageUrl);
+                  await expect(next).toBeFocused();
+                  assert.equal(pageTwoRequests, 2);
+
+                  await recovery.keyboard.press("Tab");
+                  await expect(retry).toBeFocused();
+                  await recovery.keyboard.press("Enter");
+                  await expect(pages).toContainText("2 / 2");
+                  await expect(recovery).toHaveURL(/page=2/);
+                  await expect(
+                    recovery.getByText(second.items[0].cveId, { exact: true }),
+                  ).toBeVisible();
+                  await expect(next).toBeFocused();
+                  await expect(next).toBeDisabled();
+                  await expect(retry).toHaveCount(0);
+                  assert.equal(pageTwoRequests, 3);
+                } finally {
+                  await recovery.close();
+                }
+              },
+            );
             const outside = await api("feed/search?q=" + ids.beta, true);
             assert.equal(outside.pagination.total, 1);
             assert.equal(outside.items[0].cveId, ids.beta);

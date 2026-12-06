@@ -1,6 +1,12 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { type ReactNode, useEffect } from "react";
-import { useNavigate, useSearch } from "@tanstack/react-router";
+import {
+  keepPreviousData,
+  queryOptions,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import { useLocation, useNavigate, useSearch } from "@tanstack/react-router";
+import type { FeedSearch } from "@/shared/api/feed-search";
 import { useDebounce } from "use-debounce";
 import { searchFeed } from "@/shared/api/radar";
 import { runtimeConfig } from "@/shared/config/runtime";
@@ -14,14 +20,35 @@ import { FeedVulnerabilityCard } from "./feed-vulnerability-card";
 
 const FEED_REFRESH_INTERVAL_MS = 60_000;
 
+interface PageChange {
+  from: string;
+  page: number;
+  trigger: HTMLButtonElement;
+  keepRetryVisible: boolean;
+}
+
+function feedQueryOptions(request: FeedSearch) {
+  return queryOptions({
+    queryKey: ["radar", "feed", "search", request],
+    queryFn: ({ signal }) => searchFeed(request, signal),
+  });
+}
+
 export function FeedPage() {
   const { formatDateTime, t } = useI18n();
   const search = useSearch({ from: "/feed" });
   const navigate = useNavigate({ from: "/feed" });
+  const queryClient = useQueryClient();
+  const location = useLocation({ select: (current) => current.href });
   const [debouncedQuery] = useDebounce(search.q, 300);
+  const [pageChange, setPageChange] = useState<PageChange | null>(null);
+  const pageRetryButton = useRef<HTMLButtonElement>(null);
+  const activePageChange = pageChange?.from === location ? pageChange : null;
+  if (pageChange && !activePageChange) setPageChange(null);
   const request = { ...search, q: debouncedQuery };
   const filters: FeedFilters = { ...search, query: search.q };
   const setFilters = (next: FeedFilters) => {
+    setPageChange(null);
     void navigate({
       search: searchWithFilters(next),
       replace: next.query !== filters.query,
@@ -29,11 +56,64 @@ export function FeedPage() {
     });
   };
   const feedQuery = useQuery({
-    queryKey: ["radar", "feed", "search", request],
-    queryFn: ({ signal }) => searchFeed(request, signal),
+    ...feedQueryOptions(request),
     placeholderData: keepPreviousData,
     refetchInterval: FEED_REFRESH_INTERVAL_MS,
   });
+
+  const requestedPage = useQuery({
+    ...feedQueryOptions({
+      ...request,
+      page: activePageChange?.page ?? search.page,
+    }),
+    enabled: activePageChange !== null,
+  });
+  const pageChangeBusy =
+    activePageChange !== null &&
+    (requestedPage.isFetching || !requestedPage.isError);
+  const loadedPage =
+    requestedPage.isSuccess && !requestedPage.isFetching
+      ? requestedPage.data
+      : undefined;
+
+  // The URL and the rendered list continue to represent the loaded page until
+  // a requested page has successfully entered the query cache.
+  useEffect(() => {
+    if (!activePageChange || !loadedPage) return;
+
+    if (document.activeElement === pageRetryButton.current) {
+      activePageChange.trigger.focus();
+    }
+    const page = loadedPage.pagination.page;
+    if (page !== activePageChange.page) {
+      // The server may clamp a stale page count after the result set shrinks.
+      const { queryKey } = feedQueryOptions({ ...search, page });
+      queryClient.setQueryData(queryKey, loadedPage);
+    }
+    void navigate({
+      search: { ...search, page },
+      replace: page === search.page,
+      resetScroll: false,
+    }).then(() => {
+      setPageChange((current) =>
+        current === activePageChange ? null : current,
+      );
+    });
+  }, [activePageChange, loadedPage, navigate, queryClient, search]);
+
+  function retryPageChange() {
+    if (!activePageChange || pageChangeBusy) return;
+    setPageChange({ ...activePageChange, keepRetryVisible: true });
+    void requestedPage.refetch({ cancelRefetch: false });
+  }
+
+  function changePage(page: number, trigger: HTMLButtonElement) {
+    if (activePageChange?.page === page) {
+      retryPageChange();
+      return;
+    }
+    setPageChange({ from: location, page, trigger, keepRetryVisible: false });
+  }
 
   useEffect(() => {
     const effectivePage = feedQuery.data?.pagination.page;
@@ -173,10 +253,34 @@ export function FeedPage() {
 
       <FeedPagination
         pagination={pagination}
-        busy={updatingResults || feedQuery.isFetching}
-        statusLabel={updatingResults ? t("common.refreshing") : pageStatus}
-        onPageChange={(page) => void navigate({ search: { ...search, page } })}
+        busy={updatingResults || feedQuery.isFetching || pageChangeBusy}
+        statusLabel={
+          updatingResults || pageChangeBusy
+            ? t("common.refreshing")
+            : pageStatus
+        }
+        onPageChange={changePage}
       />
+
+      {activePageChange &&
+        (requestedPage.isError || activePageChange.keepRetryVisible) && (
+          <aside className="flex flex-col gap-3 rounded-sm border border-radar-warning/35 bg-radar-warning/10 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <p role="status" className="text-sm leading-6 text-radar-warning">
+              {pageChangeBusy
+                ? t("common.refreshing")
+                : t("feed.pageChangeError", { page: activePageChange.page })}
+            </p>
+            <button
+              ref={pageRetryButton}
+              type="button"
+              aria-disabled={pageChangeBusy}
+              onClick={retryPageChange}
+              className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-sm border border-radar-warning/40 px-3 text-sm text-radar-warning transition hover:bg-radar-warning/10 aria-disabled:cursor-wait aria-disabled:opacity-60"
+            >
+              {t("common.retry")}
+            </button>
+          </aside>
+        )}
 
       <div
         className={updatingResults ? "contents invisible" : "contents"}
