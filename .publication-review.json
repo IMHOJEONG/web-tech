@@ -4091,11 +4091,11 @@
     },
     {
       "path": "docs/runbooks/docs-e2e-performance.md",
-      "sha256": "fc51ed042bde9214ba442a2db39828a5c2b6a1fa35525c5201f348904ba1f097",
+      "sha256": "9ac0b543bbf0aa9cd3f23a0481acf6668a324187ba8ab53ae9efa841acef74ec",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-05",
-      "note": "사용자가 검수 목록 pr119-twelve-final-public-20261205.md의 최종13개 파일과 문서4개 해시 갱신을 명시 승인함. PR119 한정 ready 예외·기존 Draft 제한·실제 Next stdout 준비·고정 OS계정 lease/불완전 파일 정리·로그 오류 자식 회수/flush·예상 실패 및 회차 간 상태/skip 거절·재현 조건을 검수함. 관련28개·저장소427개·세 화면88통과/2기존 제외·실제 CLI203통과/19기존 제외와 미검증 원격 범위를 구분함. 원시 자료·응답·키·실제 홈/PID·초안·stash·NAS·다른 작업은 제외함. 새 CI·리뷰 통과 후 기존 승인대로 병합·원본 종료·완료 브랜치 정리를 진행함.",
+      "reviewedOn": "2026-12-06",
+      "note": "사용자가 검수 목록 pr119-safe-lease-public-review-20261206.md의 최종8개 파일과 문서4개 해시 갱신을 명시 승인함. 비정상 실행의 lease 유지·수동 복구 경계·과거 합성 사본과 커밋의 대응/정확 재현 한계·최종 source 해시·개발 서버 모드를 검수함. 관련35개·저장소434개·타입/lint·최종 실제 Chromium CLI203통과/19기존 제외·재시도0·정상 lease 해제/포트 종료와 새 head 원격 검증 대기를 구분함. 원시 로그·실제 응답·키·PID/홈·초안·stash·NAS·다른 작업은 제외함. 새 CI·리뷰 통과 후 기존 승인대로 병합·원본 PR 종료·완료 브랜치 정리를 진행함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -4399,11 +4399,11 @@
     },
     {
       "path": "docs/verification/integration/2026-12-04-open-pr-consolidation.md",
-      "sha256": "d708792eb7154d3dd97c9b7e5472910e4d19cb6a44d8b29f22fb159bed33225c",
+      "sha256": "a2f7a86753d8d32a8f4b24c6032d5e812801cc1c190fc30f4243c8c896cb3d9d",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-05",
-      "note": "사용자가 검수 목록 pr119-twelve-final-public-20261205.md의 최종13개 파일과 문서4개 해시 갱신을 명시 승인함. PR119 한정 ready 예외·기존 Draft 제한·실제 Next stdout 준비·고정 OS계정 lease/불완전 파일 정리·로그 오류 자식 회수/flush·예상 실패 및 회차 간 상태/skip 거절·재현 조건을 검수함. 관련28개·저장소427개·세 화면88통과/2기존 제외·실제 CLI203통과/19기존 제외와 미검증 원격 범위를 구분함. 원시 자료·응답·키·실제 홈/PID·초안·stash·NAS·다른 작업은 제외함. 새 CI·리뷰 통과 후 기존 승인대로 병합·원본 종료·완료 브랜치 정리를 진행함.",
+      "reviewedOn": "2026-12-06",
+      "note": "사용자가 검수 목록 pr119-safe-lease-public-review-20261206.md의 최종8개 파일과 문서4개 해시 갱신을 명시 승인함. 비정상 실행의 lease 유지·수동 복구 경계·과거 합성 사본과 커밋의 대응/정확 재현 한계·최종 source 해시·개발 서버 모드를 검수함. 관련35개·저장소434개·타입/lint·최종 실제 Chromium CLI203통과/19기존 제외·재시도0·정상 lease 해제/포트 종료와 새 head 원격 검증 대기를 구분함. 원시 로그·실제 응답·키·PID/홈·초안·stash·NAS·다른 작업은 제외함. 새 CI·리뷰 통과 후 기존 승인대로 병합·원본 PR 종료·완료 브랜치 정리를 진행함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -4497,11 +4497,11 @@
     },
     {
       "path": "docs/worklog/2026-12/2026-12-04-open-pr-consolidation.md",
-      "sha256": "fa25cf27f1c05054424f5ed6948d8153db24d39f512fe8aefc954ce1e66a563a",
+      "sha256": "db336c6ace193a584235ef5870bbc3a4c207d7124cfeab1f771117820d9ae2e7",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-05",
-      "note": "사용자가 검수 목록 pr119-twelve-final-public-20261205.md의 최종13개 파일과 문서4개 해시 갱신을 명시 승인함. PR119 한정 ready 예외·기존 Draft 제한·실제 Next stdout 준비·고정 OS계정 lease/불완전 파일 정리·로그 오류 자식 회수/flush·예상 실패 및 회차 간 상태/skip 거절·재현 조건을 검수함. 관련28개·저장소427개·세 화면88통과/2기존 제외·실제 CLI203통과/19기존 제외와 미검증 원격 범위를 구분함. 원시 자료·응답·키·실제 홈/PID·초안·stash·NAS·다른 작업은 제외함. 새 CI·리뷰 통과 후 기존 승인대로 병합·원본 종료·완료 브랜치 정리를 진행함.",
+      "reviewedOn": "2026-12-06",
+      "note": "사용자가 검수 목록 pr119-safe-lease-public-review-20261206.md의 최종8개 파일과 문서4개 해시 갱신을 명시 승인함. 비정상 실행의 lease 유지·수동 복구 경계·과거 합성 사본과 커밋의 대응/정확 재현 한계·최종 source 해시·개발 서버 모드를 검수함. 관련35개·저장소434개·타입/lint·최종 실제 Chromium CLI203통과/19기존 제외·재시도0·정상 lease 해제/포트 종료와 새 head 원격 검증 대기를 구분함. 원시 로그·실제 응답·키·PID/홈·초안·stash·NAS·다른 작업은 제외함. 새 CI·리뷰 통과 후 기존 승인대로 병합·원본 PR 종료·완료 브랜치 정리를 진행함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -4511,11 +4511,11 @@
     },
     {
       "path": "docs/architecture/adr-0040-e2e-benchmark-resource-contract.md",
-      "sha256": "2e98e06d246acf33fc12895ade8616b9128d4a729e88350a7e12a5119fa4c499",
+      "sha256": "508ac703fb6590bf80f0f71d9d4c2046ae7af739a6f600d2b79c38779c70de79",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-05",
-      "note": "사용자가 검수 목록 pr119-twelve-final-public-20261205.md의 최종13개 파일과 문서4개 해시 갱신을 명시 승인함. PR119 한정 ready 예외·기존 Draft 제한·실제 Next stdout 준비·고정 OS계정 lease/불완전 파일 정리·로그 오류 자식 회수/flush·예상 실패 및 회차 간 상태/skip 거절·재현 조건을 검수함. 관련28개·저장소427개·세 화면88통과/2기존 제외·실제 CLI203통과/19기존 제외와 미검증 원격 범위를 구분함. 원시 자료·응답·키·실제 홈/PID·초안·stash·NAS·다른 작업은 제외함. 새 CI·리뷰 통과 후 기존 승인대로 병합·원본 종료·완료 브랜치 정리를 진행함.",
+      "reviewedOn": "2026-12-06",
+      "note": "사용자가 검수 목록 pr119-safe-lease-public-review-20261206.md의 최종8개 파일과 문서4개 해시 갱신을 명시 승인함. 비정상 실행의 lease 유지·수동 복구 경계·과거 합성 사본과 커밋의 대응/정확 재현 한계·최종 source 해시·개발 서버 모드를 검수함. 관련35개·저장소434개·타입/lint·최종 실제 Chromium CLI203통과/19기존 제외·재시도0·정상 lease 해제/포트 종료와 새 head 원격 검증 대기를 구분함. 원시 로그·실제 응답·키·PID/홈·초안·stash·NAS·다른 작업은 제외함. 새 CI·리뷰 통과 후 기존 승인대로 병합·원본 PR 종료·완료 브랜치 정리를 진행함.",
       "checks": {
         "secrets": true,
         "personalData": true,

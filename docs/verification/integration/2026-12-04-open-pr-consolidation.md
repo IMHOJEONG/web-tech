@@ -145,13 +145,13 @@ NODE_ENV=development DOCS_CONTENT_SOURCE=legacy DOCS_E2E_PORT=3099 \
 ```bash
 # 공개 원문/환경 파일이 없는 합성 사본에서 실행한다.
 # 위 합성 사본 준비 후 해당 사본의 저장소 루트가 시작 위치다.
-DOCS_CONTENT_SOURCE=legacy DOCS_E2E_REQUIRE_OWN_SERVER=1 DOCS_E2E_PORT=3099 \
+NODE_ENV=development DOCS_CONTENT_SOURCE=legacy DOCS_E2E_REQUIRE_OWN_SERVER=1 DOCS_E2E_PORT=3099 \
   pnpm --filter docs test:e2e docs-index-readiness.spec.ts \
   search-navigation.spec.ts --project=chromium-desktop \
   --project=chromium-mobile --workers=2 --retries=0
 
 # 새 지연 hydration 회귀: 2언어 × 3화면 × 5회 = 30개.
-DOCS_CONTENT_SOURCE=legacy DOCS_E2E_REQUIRE_OWN_SERVER=1 DOCS_E2E_PORT=3099 \
+NODE_ENV=development DOCS_CONTENT_SOURCE=legacy DOCS_E2E_REQUIRE_OWN_SERVER=1 DOCS_E2E_PORT=3099 \
   pnpm --filter docs test:e2e docs-index-readiness.spec.ts \
   --grep 'search submits the visible' --project=chromium-desktop \
   --project=chromium-mobile --project=chromium-tablet \
@@ -166,7 +166,27 @@ DOCS_CONTENT_SOURCE=legacy DOCS_E2E_REQUIRE_OWN_SERVER=1 DOCS_E2E_PORT=3099 \
 
 baseline 명령 시간은 약266~291초, 각 회차 shard 최댓값은 약150~157초로 명령 구간만 약41~46% 감소했다. shard 합계는 약299~312초였다. queue·image·install을 포함한 전체 CI 향상이나 물리 자원 완전 일치·일반 CI 자동 채택으로 해석하지 않는다.
 
-지연된 재리뷰12건은 사용자 승인으로 같은 PR에서 보완한다. 다음은 새 로컬 변경의 검사 결과이며 아직 푸시·새 CI·main 반영 전이다.
+지연된 재리뷰12건은 사용자 승인으로 같은 PR에서 보완했다. 다음은 당시 미커밋 사본의 검사 결과이며, 뒤의 커밋·원격 실행과 구분한다.
+
+당시 준비 기준은 `863036c4b9cbc663dfc533688843f4bfd5a86b8b`였고, Git-free 합성 사본에 `playwright.config.ts`와 CLI 모듈4개를 덮어 검사했다. 남아 있는 사본의 해당5개 bytes는 이후 `e6650ff90effd126a8826db1a28b8e5e288e4499`의 같은 파일과 모두 일치했다. 원문 디렉터리를 제외한 앱의 TS/JS/JSON/CSS576개도 그 커밋과 바이트 대조해 차이가 없었다. 당시 전체 Git tree OID·생성 파일·모든 cache 상태를 보존한 것은 아니므로 그 실행의 전체 작업 트리를 정확히 재현할 수 있다고 주장하지 않는다. 같은 소스 조건을 다시 준비하려면 아래 커밋부터 [Git-free 합성 사본 절차](../../runbooks/docs-private-content-ci.md)를 적용한다. 이 대조가 후속 `97ad7c43`의 close 고장 경로까지 당시 실행했다는 뜻은 아니다.
+
+```bash
+# 원본 코드 checkout 루트에서 먼저 대상 객체를 확인한다.
+git fetch origin refs/pull/119/head
+git cat-file -e 'e6650ff90effd126a8826db1a28b8e5e288e4499^{commit}'
+FIXTURE=$(mktemp -d)
+chmod 700 "$FIXTURE"
+git archive --format=tar e6650ff90effd126a8826db1a28b8e5e288e4499 | \
+  tar -xf - -C "$FIXTURE" \
+    --exclude='apps/docs/data' --exclude='apps/docs/category' \
+    --exclude='*/.env' --exclude='*/.env.*' --exclude='.env*' \
+    --exclude='*/.next' --exclude='*/.vercel' --exclude='*/node_modules' \
+    --exclude='apps/docs/public/diagrams/http-response-*.png' \
+    --exclude='apps/docs/public/diagrams/tcp-socket-endpoints.png'
+cd "$FIXTURE"
+# 위에 링크한 절차의 corpus 생성·frozen 설치·UI build부터 이어서 실행한다.
+# 실제 원문·환경 파일은 복사하지 않는다. 아래 명령은 이 합성 사본 루트다.
+```
 
 - 기존 실험 브랜치는 Draft만, 통합 예외는 정확한 브랜치와 PR #119만 허용하도록 workflow/절차를 맞췄다. 다른 ready PR·fork로 예외를 넓히지 않는다.
 - 실제 Playwright1.62.1 구현과 설치된 배포본에서 URL/출력 준비가 `Promise.race`임을 대조했다. 소유 모드에서는 `url` 없이 실행한 Next 명령의 stdout만 기다린다. 외부 HTTP 서버가 있어도 소유 명령의 실패를 성공으로 바꾸지 않는 대조와 일반 개발 재사용 대조를 유지했다.
@@ -178,7 +198,7 @@ baseline 명령 시간은 약266~291초, 각 회차 shard 최댓값은 약150~15
 
 ```bash
 # 시작 위치: 위 절차로 준비한 합성 사본의 저장소 루트.
-DOCS_CONTENT_SOURCE=legacy DOCS_E2E_REQUIRE_OWN_SERVER=1 DOCS_E2E_PORT=3099 \
+NODE_ENV=development DOCS_CONTENT_SOURCE=legacy DOCS_E2E_REQUIRE_OWN_SERVER=1 DOCS_E2E_PORT=3099 \
   pnpm --filter docs test:e2e docs-index-readiness.spec.ts \
   root-landing-journal.spec.ts main-landmark-readiness.spec.ts \
   search-navigation.spec.ts --project=chromium-desktop \
@@ -191,9 +211,34 @@ node --test scripts/docs-e2e-performance.test.mts \
 # 시작 위치: 합성 사본 루트. mktemp는 저장소 밖 경로를 반환해야 한다.
 OUTPUT=$(mktemp -d)
 chmod 700 "$OUTPUT"
-DOCS_CONTENT_SOURCE=legacy node apps/docs/scripts/measure-e2e.ts \
+NODE_ENV=development DOCS_CONTENT_SOURCE=legacy node apps/docs/scripts/measure-e2e.ts \
   run "$OUTPUT" --port 3099 --workers 2 --project chromium-desktop
 ```
+
+이 구역의 브라우저 실행은 개발 서버였다. production을 상속하지 않도록 명령에 모드를 고정했고, Node와 pnpm 둘 다 PATH에서 확인해야 한다. production 대조는 별도의 같은 source 합성 사본에서 build를 선행한 뒤 명시적으로 실행한다. 당시 사본과 후속 검증을 동일한 실행이라고 합치지 않는다.
+
+### 2026-12-06 추가 재리뷰3건과 안전 우선 잠금
+
+추가13개·문서4개 해시와 후속 close 보완2개를 승인받아 `19d56e6b`·`e6650ff9`·`b5b66af0`·`97ad7c436f242e2568f653f45e8dc44480c76c79`으로 나눠 푸시했다. 이 head의 [일반 CI47606316413](https://github.com/IMHOJEONG/web-tech/actions/runs/47606316413)·[실험47606316456](https://github.com/IMHOJEONG/web-tech/actions/runs/47606316456)·공식 CodeRabbit 실행을 포함한34개 체크는 성공했다.9개 version2 표본의 실제14GiB·222 ID·회차 간 상태/skip·retry0을 다시 집계했다. baseline 약281~287초·shard 최댓값 약150~220초로 명령 시간만 약23~48% 감소했다. 전체 CI 개선이나 새 후속 코드의 성공으로 대체하지 않는다.
+
+재리뷰에서는 별도 프로세스 그룹의 Chromium 잔존 가능성과 위 로컬 source/모드 식별3건이 남았다. 설치된 Playwright1.62.1의 브라우저 launcher가 POSIX에서 `detached: true`를 쓰는 점을 대조했다. 합성 자식에서 부모를 종료해도 분리된 자식이 살아 있고 새 계측이 lease를 얻는 경우를 재현했다. 이는 실제 Chromium의 같은 고장을 재현했다는 뜻은 아니다.
+
+사용자가 승인한 안전 우선 보완은 프로세스 호출 이후 오류·취소·nonzero·결과 검증 실패에서 lease를 유지한다. 직접 자식 close를 전체 브라우저 종료로 간주하지 않고, 기존 서버나 추측한 다른 그룹을 종료하지 않는다. 정상 전체 완료와 자식 호출 전 검사 실패만 자동 해제한다. 실제 실행 부재 확인 뒤 수동 복구가 필요하다는 비용과 범위는 [ADR-0040](../../architecture/adr-0040-e2e-benchmark-resource-contract.md)에 반영했다.
+
+이번 로컬 회귀의 기준은 `97ad7c436f242e2568f653f45e8dc44480c76c79`와 다음4개 변경 source의 SHA-256 조합이다. 파일을 추가로 고치면 같은 검증 대상으로 취급하지 않는다. 최종 commit/원격 실행과 연결하기 전에는 미커밋 검증임을 유지한다.
+
+| 변경 source                               | SHA-256                                                            |
+| ----------------------------------------- | ------------------------------------------------------------------ |
+| `apps/docs/scripts/e2e-owned-process.ts`  | `70ed36947326c9b091eb12fcf8dd425a016e970be9fb34f5a2f7225947464b74` |
+| `apps/docs/scripts/measure-e2e.ts`        | `c5bdb3cf78b2c30ad879bac5db40ead3daabbb7aa5e04e503a3105edf958263c` |
+| `scripts/docs-e2e-owned-process.test.mts` | `e4516e1ad9dd45de75bec1dea889d86e7f6ccdc040861174a04273bf8a492025` |
+| `scripts/docs-e2e-performance.test.mts`   | `4bf9be422d44d6481481954756830bb553a40f7bab8e5cbf6b1dd2e2b84f0a9d` |
+
+이 최종 source의 관련35개·저장소434개가 실패/skip/retry0으로 통과했다. 정상·실행 전 오류·nonzero·spawn/flush 오류·결과 검증 실패·SIGTERM 뒤 소유자 종료와 별도 그룹 자식 잔존을 대조했다. docs/대상 테스트 타입·대상 lint도 통과했다. 합성 분리 자식이 살아 있는 동안 다음 lease 획득이 거절되는지 확인했고, 테스트에서 직접 만든 자식의 신원을 확인해 정리했다. 실제 Chromium의 강제 종료 잔존까지 이 단위 검사로 입증한 것은 아니다.
+
+실제 CLI 첫 대조는 로컬 PATH에서 pnpm을 누락해 서버 시작 전 exit127로 실패했고 새 wrapper가 lease를 유지했다. 실패 로그·command 결과는 보존했다. 해당 PID 종료·합성 checkout 프로세스 부재·전용 포트 종료·서버 시작 전 실패 위치를 확인한 뒤 그 테스트 lease만 수동 복구했다. Node24와 pnpm을 함께 확인한 새 출력 경로의 전체 CLI 재검사는 중간 wrapper(`e2e-owned-process.ts` SHA-256 `71c46bc8d68d63a00ad2853108c5188ca0c7b30fc7e094d2d1e1b13c6368e398`)에서 시작했다. 결과 검증 실패까지 유지하도록 최종 보완한 위 source와 같은 bytes라고 부르지 않으며, 그 실행으로 최종 source의 전체 E2E 성공을 주장하지 않는다. 최종 bytes의 새 head 원격 검증은 후속 확인 대상이다.
+
+그 뒤 최종 runtime source를 같은 Git-free 합성 사본에 반영하고 별도 새 출력 경로에서 위 개발 모드의 전체 CLI를 다시 실행했다. 현재 앱 TS/JS/JSON/CSS576개와 실행 사본의 bytes가 일치함을 대조했다.222 ID/attempt·203통과/19기존 플랫폼 제외·실패/재시도0·명령 약238.7초로 정상 완료했고 로그 finish 뒤 lease 해제와3099 포트 종료도 확인했다. 앞선 중간 wrapper203통과·약275.2초와 실패 exit127을 덮어쓰거나 같은 표본으로 합치지 않았다. 이는 정상 전체 완료의 자동 해제를 확인하는 로컬 단일 표본이며 실제 Chromium의 강제 종료 잔존이나 원격9표본 성공을 대신하지 않는다. 최종 source의 원격 실행·main 병합은 아직 별도다.
 
 - 통합 병합·원본 #66·#75·#94 종료·종료 브랜치 삭제는 아직 완료하지 않았다. 검증한 head와 실제 main 반영을 구분한다.
 - 원시 reporter·첨부 본문·실제 응답·자격 증명·기존 초안은 새 커밋에 넣지 않는다. 요약을 새 실행이나 원본과 같은 bytes라고 부르지 않는다.

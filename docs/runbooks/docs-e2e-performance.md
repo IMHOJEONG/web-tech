@@ -18,6 +18,7 @@
 pnpm install --frozen-lockfile
 pnpm --filter @web-tech/docs-content-contract build
 pnpm --filter @web-tech/ui build
+export NODE_ENV=development
 export PRIVATE_RESULTS="$(mktemp -d "${TMPDIR:-/tmp}/docs-e2e.XXXXXX")"
 
 # 전체 3개 화면 목록과 두 샤드의 합집합·중복 검사. 서버는 실행하지 않는다.
@@ -49,6 +50,8 @@ node apps/docs/scripts/measure-e2e.ts compare "$PRIVATE_RESULTS/worker-check" \
 ```
 
 `--port` 기본값은 3078, `--project`는 chromium-desktop이다. 모바일·태블릿 또는 all을 명시할 수 있다. `--repeat`는 최대 3회다. 비교 명령의 candidate 여러 개는 반복 샘플이 아니라 **서로 다른 샤드**다. 반복 샘플은 각각 baseline과 비교한다.
+
+위 명령은 개발 서버 모드를 명시한다. `node`와 `pnpm`이 모두 PATH에서 확인돼야 한다. shell의 `NODE_ENV=production`을 우연히 상속해 준비하지 않은 `next start`를 실행하지 않는다. production을 별도 대조하려면 같은 합성 source에서 `pnpm --filter docs build`를 먼저 완료하고 `NODE_ENV=production`을 명시해 다른 출력 경로에 기록한다. 준비·warm 상태가 다른 결과를 같은 표본으로 합치지 않는다.
 
 `--steps off`에서도 같은 custom reporter가 API 집계를 수행한다. 따라서 on/off 대조는 `test.step` 구간 계측 비용을 보기 위한 것이며 reporter 전체 비용을 분리하는 실험은 아니다. 단계 계측은 `DOCS_E2E_TIMING_STEPS=1`일 때만 활성화되고 기본 테스트 실행에는 reporter를 추가하지 않는다.
 
@@ -93,11 +96,13 @@ runner hash의 입력은 `RUNNER_NAME`이다. [GitHub 공식 변수 설명](http
 
 같은 OS 계정에서 같은 checkout이 이미 사용 중이면 CLI는 출력 샘플을 만들기 전에 실패한다. lease는 `os.userInfo().homedir` 아래 `.local/state/web-tech-benchmarks/docs-e2e-ownership-<정규화 checkout 경로 SHA-256>.lock`에 둔다. `TMPDIR`·`TMP`·`TEMP`·`HOME` 환경 변수가 달라도 같은 계정·checkout은 같은 파일을 사용한다. 계정 정보 조회/디렉터리 생성 실패에서 임시 폴더로 우회하지 않는다. 서로 다른 OS 계정의 동시 실행이나 악의적인 같은 계정 프로세스에 대한 보안 격리를 보장하지 않는다. 공유 checkout은 한 계정에서만 계측하고 다른 계정은 별도 checkout을 사용한다.
 
-소유자 PID 기록·초기 close 실패 시 자신이 막 만든 불완전 lock만 제거하고 실패한다. 제거 자체도 실패하면 수동 복구 필요 오류를 유지한다. 정상/일반 실패는 `finally`에서 lease를 해제하지만 SIGKILL 등 강제 종료는 남을 수 있다. PID가 비었거나 손상됐으면 이를 실행 부재로 간주하지 않는다. 해당 계정의 실제 프로세스와 checkout의 다른 계측이 모두 종료됐는지 확인한 뒤에만 복구한다. 시간 경과만으로 지우거나 살아 있는 lease를 탈취하지 않는다. lock·PID·실제 홈 경로는 공개 artifact에 올리지 않는다.
+소유자 PID 기록·초기 close 실패 시 자신이 막 만든 불완전 lock만 제거하고 실패한다. 제거 자체도 실패하면 수동 복구 필요 오류를 유지한다. 자식을 호출하기 전의 검사 실패와 전체 정상 완료는 lease를 해제한다. 자식 호출 이후 오류·취소·nonzero·결과 검증 실패는 `checkout lease retained` 오류와 함께 잠금을 유지한다. 같은 작업에서 오류를 잡거나 다시 성공 명령을 실행해 이 상태를 지우지 않는다. SIGKILL·비정상 세션 종료도 잠금을 남길 수 있다.
+
+복구는 해당 실행의 비공개 로그·프로세스 식별자·브라우저 profile·서버 포트를 대조해 해당 계정의 브라우저·서버·checkout 사용이 모두 끝났는지 확인한 뒤 사용자가 수행한다. 소유자 PID의 종료·빈 포트 하나·시간 경과만으로는 충분하지 않다. PID가 비었거나 손상돼도 실행 부재로 간주하지 않는다. 실행의 소유권을 확인할 수 없으면 복구하지 않고 다른 checkout을 사용한다. 살아 있는 lease의 탈취나 다른 작업 프로세스의 종료는 금지한다. lock·PID·실제 홈 경로는 공개 artifact에 올리지 않는다.
 
 벤치마크의 Playwright 준비 조건은 실행한 Next 명령의 stdout `Ready in` 신호만 사용한다. 1.62.1의 `url`과 `wait`는 AND가 아니라 먼저 만족한 쪽이 이기므로 소유 모드에서는 `url`을 함께 설정하지 않는다. 일반 개발은 기존 URL 재사용 경로를 유지한다. 포트 사전검사는 유지하되 예약·프로세스 인증으로 주장하지 않는다. 소유 명령이 준비되지 않고 종료되면 외부 HTTP 서버의 응답으로 성공시키지 않는다.
 
-비공개 로그의 open/write/final flush 오류는 실행 실패다. 도구가 시작한 자식 프로세스 그룹에만 종료를 요청하고2초 뒤에도 닫히지 않으면 강제 종료한 뒤 close를 기다린다. 그 전에 lease를 해제하지 않으며 성공도 로그 finish 이후에만 반환한다.2초는 실패 정리용 유예이며 E2E timeout/retry 변경이 아니다. 기존 서버·다른 프로세스 그룹은 종료하지 않는다.
+비공개 로그의 open/write/final flush 오류는 실행 실패다. 도구가 시작한 자식 프로세스 그룹에만 종료를 요청하고2초 뒤에도 닫히지 않으면 강제 종료한 뒤 직접 자식의 close를 기다린다. Playwright의 Chromium은 별도 프로세스 그룹일 수 있으므로 이 close를 전체 브라우저 종료의 증거로 쓰지 않는다. 비정상 실행은 lease를 유지해 중첩 계측을 막는다. 정상 성공은 로그 finish와 전체 작업 완료 이후에만 반환한다.2초는 실패 정리용 유예이며 E2E timeout/retry 변경이 아니다. 기존 서버·다른 프로세스 그룹은 종료하지 않는다.
 
 공개 CI 표본의 version2와 로컬 비공개 `timing.json`의 version1은 다른 형식이다. 과거 공개 version1 표본은 당시 source로 대조하며 현재 parser에 이름만 바꿔 넣지 않는다. 실제14GiB 제한을 확인하지 못하면 CI는 실패를 유지하고 설정·kernel/Node 관측을 조사한다. 원시 환경 값이나 전체 로그를 공개하지 않는다.
 
