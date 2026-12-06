@@ -12,6 +12,8 @@
 - 옛 reporter 복사본4개는 원본을 Git 밖에 보존하고 파생 집계로 분리했다. [검증 보고서](../../verification/integration/2026-12-04-open-pr-consolidation.md)에 PR별 처리·실패·범위·실행 명령을 모았다.
 - 통합 후 발견한 category 기하 측정의 hidden main 중복 선택을 접근 가능한 main의 유일성·pending 제거로 보완하고 독립 문서의 양성·음성 회귀를 추가했다. 실제 앱의 React root·오차·timeout·retry는 바꾸지 않았다.
 - 2026-12-05 후속으로 서버 동시 실행 거절·독립 서버 강제·검색 제출의 탐색 완료 대기를 보완했다. 사용자 승인14GiB 실효 한도를 새 공개 표본 version2로 분리하고 과거 version1 실패를 보존한다. 결정은 [ADR-0040](../../architecture/adr-0040-e2e-benchmark-resource-contract.md)에 정리했다.
+- 검색 hydration 보완5개와 홈 준비 테스트2개를 각각 공개 승인받아863036c4까지 푸시했다. 이 head의 일반 CI·9표본 실험은 성공했고 지연된 재리뷰12건은 사용자 승인으로 같은 PR에서 보완한다.
+- 재리뷰는 소유 서버의 stdout 준비·고정 OS 계정 lease·불완전 PID 파일 정리·로그 실패의 자식 회수/flush·회차 간 상태/예상 실패 거절·혼합 skip 회귀를 보완했다. Draft 범위와 PR #119 예외·합성 사본/명령 절차도 실제 계약에 맞췄다. 일반 CI·retry/timeout·공개 경계는 유지한다.
 
 ## Notes
 
@@ -24,10 +26,12 @@
 - 새 실효 자원/서버 소유권 회귀17개·전체 저장소416개·타입·대상 lint가 통과했다. 실제14GiB는5c0bf83e의 원격9표본에서 확인했지만 입력 보존1건이30초 timeout 뒤 재시도해 실험은 실패했다. 일반 CI 성공·실험 실패·quota NEUTRAL을 구분한다. native details hydration 경고도 별도 한계다.
 - JavaScript 지연 통제로 화면 입력과 React state 불일치·Enter 무이동을 재현했다. 입력 소실 가설은 부정됐고 원격 당시 동일 원인은 아직 확정하지 않았다. 제출 시 실제 FormData를 읽도록 보완해 데스크톱/모바일 검색40개·세 화면 반복30개·타입·lint가 실패/재시도0으로 통과했다. native GET·IME·기존 정규화와 retry/timeout은 유지한다.
 - 지식 승격: 기존 주제를 검색한 뒤 [자원 한도와 서버 소유권](https://web-tech-service.atlassian.net/wiki/pages/25296907)을 상위 학습 페이지 하위에 생성했다. 개념·사례·판단·한계·원본 링크와 본문을 재조회했다. 실행 댓글만으로 지식 문서화를 대체하지 않는다.
+- 검색의 화면 값/React state 불일치는 기존 [스트리밍 준비 지식](https://web-tech-service.atlassian.net/wiki/pages/23199794)에 후속 구역으로 연결하고 재조회했다. 새 생명주기/준비 조건과 계정 경계는 새 원본 푸시 후 기존 지식 페이지를 갱신하며 미푸시 source 링크를 만들지 않는다.
+- 재리뷰 최종 로컬 계약28개·저장소427개·타입·대상 lint가 통과했다. 새 합성 사본의 stdout 준비 모드로 세 화면88통과/2기존 제외·실패/재시도0을 확인했다. 실제 CLI 전체 데스크톱도222 ID·203통과/19기존 제외·retry0으로 완료했고 로그 finish·lease 해제·포트 종료를 확인했다. store 선택으로 offline 설치가 한 번 실패했고 기존 store의 복사 설치로 재검사했다. 새 head의 원격 검증·공개 승인은 별도로 남아 있다.
 
 ## Open Questions
 
-검색 hydration 보완의 최종 공개 승인·새 head의 원격 CI·리뷰가 남아 있다. 취소된 과거 실험·version1/2의 실패와 최초 main 문서 실패를 성공으로 대체하지 않는다. 원격 승인 규칙 활성화·실제 GitHub App 신원 분리는 별도 과제다.
+재리뷰12건 보완의 최종 공개 승인·새 head의 원격 CI·리뷰가 남아 있다.863036c4의 성공과 후속 미커밋 검증은 별개다. 취소된 과거 실험·version1/2의 실패와 최초 main 문서 실패를 성공으로 대체하지 않는다. 원격 승인 규칙 활성화·실제 GitHub App 신원 분리는 별도 과제다.
 
 ## Next
 

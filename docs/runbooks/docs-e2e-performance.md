@@ -62,7 +62,7 @@ node apps/docs/scripts/measure-e2e.ts compare "$PRIVATE_RESULTS/worker-check" \
 
 ### 독립 GitHub CI 실험
 
-실험 전용 `Docs E2E Sharding Experiment`는 승인한 `codex/docs-desktop-e2e-timing-20261115`의 같은 저장소 Draft PR에만 실행한다. 기존 `CI`의 모바일·태블릿·데스크톱·article·CRP matrix와 종합 Test gate는 그대로 둔다. 실험 workflow를 main의 필수 검사로 활성화하거나 Production 배포를 실행하지 않는다.
+실험 전용 `Docs E2E Sharding Experiment`는 같은 저장소의 승인 경로 두 개에만 실행한다. 기존 `codex/docs-desktop-e2e-timing-20261115`는 Draft PR만 허용한다. 사용자 승인으로 통합한 `codex/finish-open-prs-20261204`는 정확히 PR #119일 때 Draft/ready 모두 허용한다. ready인 다른 PR·다른 번호/브랜치·fork에는 이 예외를 적용하지 않는다. 기존 `CI`의 모바일·태블릿·데스크톱·article·CRP matrix와 종합 Test gate는 그대로 둔다. 실험 workflow를 main의 필수 검사로 활성화하거나 Production 배포를 실행하지 않는다.
 
 - PR head SHA를 모든 job에서 동일하게 checkout한다. 공식 Playwright 이미지 digest·Node 보안 pin·frozen lockfile·기존 pnpm cache를 유지하고 `.next`는 공유하지 않는다.
 - 같은 이미지의 사전검사 job에서 정규화한 실제 checkout 경로와 정확한 head SHA 읽기를 먼저 확인한다. 컨테이너 UID가 다른 경우에도 SHA 조회 명령 한 번에만 해당 경로를 허용한다. 특히 Git2.43의 경로 끝 `/` 비교 차이를 정규화하며 전역 Git 설정·전체 경로 허용은 사용하지 않는다. 준비 실패에서는9개 측정을 시작하지 않는다.
@@ -70,7 +70,7 @@ node apps/docs/scripts/measure-e2e.ts compare "$PRIVATE_RESULTS/worker-check" \
 - 동시 job은 최대3개다. matrix 순서는 회차별로 바꾸지만 스케줄러의 동시 시작·정확한 순서까지 보장하지 않는다. 실제 queue와 job 시작/종료 시각은 GitHub API로 별도 확인한다.
 - 원시 콘솔·HTML report·trace·화면은 runner 임시 경로에만 남고 업로드하지 않는다. 공개 승인한 이 실험에서만 엄격한 스키마로 새로 만든 ID/파일 hash·고정 상태/실패 분류·숫자·도구 버전·자원 등급 집계를 전달한다. 기존 원시 증거 업로드 변수는 활성화하지 않는다. 오류 본문·URL·선택자·응답·사용자 입력은 포함하지 않는다.
 - version2 sample은 컨테이너의 `--memory=14g --memory-swap=14g`와 실제 `process.constrainedMemory()`의 정확한14GiB를 요구한다. 호스트 총량은 `hostMemoryBytes`로 따로 보존하고 `constrainedMemoryBytes`·`effectiveMemoryBytes`로 실효 자원을 비교한다. 제한0/미확인/불일치는 표본 실행 전 실패한다. 버전1의 호스트 GiB 비교 결과를 버전2로 재해석하거나 혼합하지 않는다.
-- 집계는 정확히9개 sample·독립 runner hash·동일 SHA/Node/Playwright/CPU/실효 한도·기존 판정 계약을 검사한다. 전체 manifest와 샤드 합집합, status·expectedStatus·skip을 대조한다. retry로 통과한 실행도 benchmark 채택 표본에서는 거부하며 원래 CI retry 설정은 유지한다.
+- 집계는 정확히9개 sample·독립 runner hash·동일 SHA/Node/Playwright/CPU/실효 한도·기존 판정 계약을 검사한다. 전체 manifest와 샤드 합집합, status·expectedStatus·skip을 대조한다. 첫 회차 baseline과 다른 회차 baseline의 판정도 같아야 한다. 예상된 실패(`failed`/`expectedStatus: failed`)와 retry 통과도 benchmark 채택 표본에서는 거부하며 원래 CI retry 설정은 유지한다.
 
 runner hash의 입력은 `RUNNER_NAME`이다. [GitHub 공식 변수 설명](https://docs.github.com/en/actions/reference/workflows-and-actions/variables#default-environment-variables)은 저장소·조직 수준 runner 이름이 실행 내에서 중복될 수 있다고 명시한다. 현재 고정 OS의 job별 격리와 이름의 비중복은 실험의 가정이며, 서로 다른 hash만으로 물리적 실행기의 독립성을 증명하지 않는다. 이름이 겹치면 유효한 실행도 보수적으로 거부할 수 있다. 고유한 matrix/sample ID로 대체해 검사를 항상 성공시키지 않으며, self-hosted 실행기로 이식할 때 별도 독립성 근거를 검토한다. OS 고정도 동일한 실제 CPU·메모리를 보장하지 않는다. 버전1의 엄격한 자원 gate 실패는 보존하며, 승인된 버전2의 한도 통제와 이전 결과를 섞지 않는다. 메모리 상한은 예약량·물리 자원 완전 일치 보장이 아니다.
 
@@ -91,7 +91,13 @@ runner hash의 입력은 `RUNNER_NAME`이다. [GitHub 공식 변수 설명](http
 
 사용한 포트에 다른 서버가 있거나 소스가 바뀌면 비교를 중단한다. 기존 서버·작업 트리·stash는 유지하고, 새 조건으로 샘플을 분리한다. `.next` 삭제를 워밍 상태 초기화의 자동 수단으로 사용하지 않는다. 실험 프로세스 종료는 해당 도구가 시작한 프로세스 그룹에 한정한다.
 
-같은 checkout이 이미 사용 중이면 CLI는 출력 샘플을 만들기 전에 실패한다. 정상/실패 종료는 lease를 해제한다. SIGKILL 등으로 남은 경우에는 사용자 임시 폴더의 `docs-e2e-ownership-<checkout 경로 SHA-256>.lock`에서 PID를 확인하고, 그 프로세스와 해당 checkout의 다른 계측이 실제 종료됐는지 확인한 뒤에만 수동 복구한다. 시간 경과만으로 lock을 지우거나 살아 있는 실행의 lease를 탈취하지 않는다. lock·PID는 공개 artifact에 올리지 않는다.
+같은 OS 계정에서 같은 checkout이 이미 사용 중이면 CLI는 출력 샘플을 만들기 전에 실패한다. lease는 `os.userInfo().homedir` 아래 `.local/state/web-tech-benchmarks/docs-e2e-ownership-<정규화 checkout 경로 SHA-256>.lock`에 둔다. `TMPDIR`·`TMP`·`TEMP`·`HOME` 환경 변수가 달라도 같은 계정·checkout은 같은 파일을 사용한다. 계정 정보 조회/디렉터리 생성 실패에서 임시 폴더로 우회하지 않는다. 서로 다른 OS 계정의 동시 실행이나 악의적인 같은 계정 프로세스에 대한 보안 격리를 보장하지 않는다. 공유 checkout은 한 계정에서만 계측하고 다른 계정은 별도 checkout을 사용한다.
+
+소유자 PID 기록·초기 close 실패 시 자신이 막 만든 불완전 lock만 제거하고 실패한다. 제거 자체도 실패하면 수동 복구 필요 오류를 유지한다. 정상/일반 실패는 `finally`에서 lease를 해제하지만 SIGKILL 등 강제 종료는 남을 수 있다. PID가 비었거나 손상됐으면 이를 실행 부재로 간주하지 않는다. 해당 계정의 실제 프로세스와 checkout의 다른 계측이 모두 종료됐는지 확인한 뒤에만 복구한다. 시간 경과만으로 지우거나 살아 있는 lease를 탈취하지 않는다. lock·PID·실제 홈 경로는 공개 artifact에 올리지 않는다.
+
+벤치마크의 Playwright 준비 조건은 실행한 Next 명령의 stdout `Ready in` 신호만 사용한다. 1.62.1의 `url`과 `wait`는 AND가 아니라 먼저 만족한 쪽이 이기므로 소유 모드에서는 `url`을 함께 설정하지 않는다. 일반 개발은 기존 URL 재사용 경로를 유지한다. 포트 사전검사는 유지하되 예약·프로세스 인증으로 주장하지 않는다. 소유 명령이 준비되지 않고 종료되면 외부 HTTP 서버의 응답으로 성공시키지 않는다.
+
+비공개 로그의 open/write/final flush 오류는 실행 실패다. 도구가 시작한 자식 프로세스 그룹에만 종료를 요청하고2초 뒤에도 닫히지 않으면 강제 종료한 뒤 close를 기다린다. 그 전에 lease를 해제하지 않으며 성공도 로그 finish 이후에만 반환한다.2초는 실패 정리용 유예이며 E2E timeout/retry 변경이 아니다. 기존 서버·다른 프로세스 그룹은 종료하지 않는다.
 
 공개 CI 표본의 version2와 로컬 비공개 `timing.json`의 version1은 다른 형식이다. 과거 공개 version1 표본은 당시 source로 대조하며 현재 parser에 이름만 바꿔 넣지 않는다. 실제14GiB 제한을 확인하지 못하면 CI는 실패를 유지하고 설정·kernel/Node 관측을 조사한다. 원시 환경 값이나 전체 로그를 공개하지 않는다.
 

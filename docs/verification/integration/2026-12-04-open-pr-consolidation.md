@@ -59,7 +59,7 @@ git diff --check
 
 ### 합성 build와 브라우저 후속 검사
 
-위 표는 통합 직후의 준비 상태다. 이후 Git-free export에서 실제 원문·환경 파일을 제외하고 합성 문서17개로 `pnpm --filter docs build`를 통과했다. 새 원격/NAS·Production 검증이 아니다. 동일 build의 최초 집중 브라우저 실행은146 passed·4 skipped·3 failed·retry0이었다. 실패3건은 모바일 category 기하 측정의 전체 main2개 일치 strict-mode 오류였다.
+위 표는 통합 직후의 준비 상태다. 재현 시 공개 저장소 루트에서 먼저 [합성 사본 준비 절차](../../runbooks/docs-private-content-ci.md#기대-결과)의 Git-free export·17문서 corpus 생성·의존성/UI 준비를 수행하고 그 임시 사본의 루트로 이동한다. 원본 checkout에서 hosted 교체 명령을 실행하지 않는다. 이후 실제 원문·환경 파일을 제외한 합성 사본에서 `DOCS_CONTENT_SOURCE=legacy pnpm --filter docs build`를 통과했다. 새 원격/NAS·Production 검증이 아니다. 동일 build의 최초 집중 브라우저 실행은146 passed·4 skipped·3 failed·retry0이었다. 실패3건은 모바일 category 기하 측정의 전체 main2개 일치 strict-mode 오류였다.
 
 실패 확인 뒤 기하 측정에 `expectSettledMainLandmark`를 사용하도록 보완했다. pending0·접근 가능한 main1개·visible을 요구하고 기존 결과·폰트·좌표·오차 기준은 유지한다. hidden 완료 사본과 visible main이 공존하는 독립 문서에서 기존 CSS selector의 실패를 대조하고, main 누락·가시 중복·남은 pending도 거절한다. 실제 React root를 교체하거나 `.first()`·고정 대기·retry·timeout 증가로 중복을 숨기지 않는다. 같은 앱 build에서 테스트 source만 교체해 아래 후속 검사를 실행한다. 원시 reporter·trace는 공개하지 않는다.
 
@@ -106,6 +106,7 @@ NODE_ENV=production DOCS_CONTENT_SOURCE=legacy \
 
 ```sh
 NODE_ENV=development DOCS_CONTENT_SOURCE=legacy DOCS_E2E_PORT=3099 \
+  DOCS_E2E_REQUIRE_OWN_SERVER=1 \
   pnpm --filter docs test:e2e journal-design.spec.ts \
   keyboard-accessibility.spec.ts shell-active-navigation.spec.ts \
   article-landmark-readiness.spec.ts streamed-article-readiness.spec.ts \
@@ -143,10 +144,55 @@ NODE_ENV=development DOCS_CONTENT_SOURCE=legacy DOCS_E2E_PORT=3099 \
 
 ```bash
 # 공개 원문/환경 파일이 없는 합성 사본에서 실행한다.
-DOCS_E2E_REQUIRE_OWN_SERVER=1 DOCS_E2E_PORT=3099 \
+# 위 합성 사본 준비 후 해당 사본의 저장소 루트가 시작 위치다.
+DOCS_CONTENT_SOURCE=legacy DOCS_E2E_REQUIRE_OWN_SERVER=1 DOCS_E2E_PORT=3099 \
   pnpm --filter docs test:e2e docs-index-readiness.spec.ts \
   search-navigation.spec.ts --project=chromium-desktop \
   --project=chromium-mobile --workers=2 --retries=0
+
+# 새 지연 hydration 회귀: 2언어 × 3화면 × 5회 = 30개.
+DOCS_CONTENT_SOURCE=legacy DOCS_E2E_REQUIRE_OWN_SERVER=1 DOCS_E2E_PORT=3099 \
+  pnpm --filter docs test:e2e docs-index-readiness.spec.ts \
+  --grep 'search submits the visible' --project=chromium-desktop \
+  --project=chromium-mobile --project=chromium-tablet \
+  --repeat-each=5 --workers=2 --retries=0
+```
+
+### 홈 준비 보완의 성공과 재리뷰12건
+
+추가 승인5개는 `99a6bb9a`·`afacf34e`, 최신 main의 보안 패치는 `fa1bdff5` merge로 가져왔다. 그 head의 일반 CI47519084959는 성공했지만 실험47519084953은 한국어/light 홈 좌표40행의 other 실패 뒤 retry1 통과로 실패했다. 숨겨진 완료 section의 testid/카드 수가 있어도 boundingBox는 null인 독립 문서 대조를 추가하고 기존 main 준비/탐색 helper를 재사용했다. 원격 원시 예외 본문이 없어 당시 구체 예외를 확정하지 않았다. 세 화면 반복84통과/6기존 제외와 최종 bytes13통과/2기존 제외는 모두 retry0이었다. 이 테스트2개도 추가 승인 후 `863036c4b9cbc663dfc533688843f4bfd5a86b8b`로 커밋·푸시했다.
+
+`863036c4`의 [일반 CI47520836791](https://github.com/IMHOJEONG/web-tech/actions/runs/47520836791)와 [실험47520836767](https://github.com/IMHOJEONG/web-tech/actions/runs/47520836767)은 성공했다.9개 표본 모두 실제14GiB·CPU4·같은 source/도구였다. baseline의222 ID와 shard 합집합·최종 상태·기존 skip이3회 모두 같고 retry가 없었다. 강화한 회차 간 비교기로도 같은 공개 수치를 별도로 확인했다. 이는 후속 코드의 실제 실행 성공을 대신하지 않는다.
+
+baseline 명령 시간은 약266~291초, 각 회차 shard 최댓값은 약150~157초로 명령 구간만 약41~46% 감소했다. shard 합계는 약299~312초였다. queue·image·install을 포함한 전체 CI 향상이나 물리 자원 완전 일치·일반 CI 자동 채택으로 해석하지 않는다.
+
+지연된 재리뷰12건은 사용자 승인으로 같은 PR에서 보완한다. 다음은 새 로컬 변경의 검사 결과이며 아직 푸시·새 CI·main 반영 전이다.
+
+- 기존 실험 브랜치는 Draft만, 통합 예외는 정확한 브랜치와 PR #119만 허용하도록 workflow/절차를 맞췄다. 다른 ready PR·fork로 예외를 넓히지 않는다.
+- 실제 Playwright1.62.1 구현과 설치된 배포본에서 URL/출력 준비가 `Promise.race`임을 대조했다. 소유 모드에서는 `url` 없이 실행한 Next 명령의 stdout만 기다린다. 외부 HTTP 서버가 있어도 소유 명령의 실패를 성공으로 바꾸지 않는 대조와 일반 개발 재사용 대조를 유지했다.
+- 같은 OS 계정의 정규화 checkout lease를 OS 계정 홈의 고정 상태 경로로 옮겼다. 다른 TMP/HOME 환경의 자식도 같은 lease를 거절하며, PID 쓰기 실패에서는 생성한 불완전 파일을 제거한 뒤 재실행할 수 있음을 검사했다. 다른 OS 계정의 공유 checkout은 지원 범위가 아니다.
+- 예상된 실패도 timing 표본에서 거절한다. 회차 내 shard의 passing case를 남긴 skip 변경은 정확한 비교 오류로 거절하고, 다른 회차 baseline/샤드가 함께 바뀌어도 첫 baseline과의 상태·expectedStatus 비교에서 실패시킨다.
+- 로그 생명주기는 별도 재사용 helper로 분리했다. 실제 파일 open 실패·쓰기 오류에서 소유 자식의 TERM/강제 종료·회수를 확인한 뒤 lease가 해제되며, 정상 종료와 final flush 실패·spawn 실패·nonzero exit도 대조했다. log finish 전에 성공을 반환하지 않는다. 최종 관련28개와 전체 저장소427개·docs 타입·대상 lint는 통과했다. 개별 테스트의 임시 타입 검사 명령은 Node 타입 명시 누락으로 한 번 실패했고 같은 입력에 `--types node`를 지정해 통과했다. 별도 타입 설정·의존성은 바꾸지 않았다.
+- 새 Git-free 사본에서 실제 Next stdout 준비 조건으로 검색·홈·스트리밍·native GET88개가 통과했고 기존 플랫폼 제외2개·실패/flaky/retry0이었다. 첫 offline 설치는 다른 store 선택으로 실패했으며 기존 store를 명시한 copy/offline/ignore-scripts 설치로 재검사했다. 원문·키·환경 파일은 복사하지 않았다.
+- 같은 새 사본에서 수정한 계측 CLI로 전체 데스크톱을 실행해222 ID/attempt·203통과/19기존 제외·실패/재시도0·명령 약214.2초를 확인했다. CLI는 로그 완료 뒤 성공을 반환했으며 해당 checkout의 lease가 없어지고 전용3099 포트가 닫힌 것을 확인했다. 단일 로컬 표본은 원격9개 대조나 일반 CI 도입 증거가 아니다.
+
+```bash
+# 시작 위치: 위 절차로 준비한 합성 사본의 저장소 루트.
+DOCS_CONTENT_SOURCE=legacy DOCS_E2E_REQUIRE_OWN_SERVER=1 DOCS_E2E_PORT=3099 \
+  pnpm --filter docs test:e2e docs-index-readiness.spec.ts \
+  root-landing-journal.spec.ts main-landmark-readiness.spec.ts \
+  search-navigation.spec.ts --project=chromium-desktop \
+  --project=chromium-mobile --project=chromium-tablet --workers=2 --retries=0
+
+# 코드 checkout 루트. 출력은 저장소 밖의 새 비공개 절대 경로를 사용한다.
+node --test scripts/docs-e2e-performance.test.mts \
+  scripts/docs-e2e-sharding.test.mts scripts/docs-e2e-owned-process.test.mts
+
+# 시작 위치: 합성 사본 루트. mktemp는 저장소 밖 경로를 반환해야 한다.
+OUTPUT=$(mktemp -d)
+chmod 700 "$OUTPUT"
+DOCS_CONTENT_SOURCE=legacy node apps/docs/scripts/measure-e2e.ts \
+  run "$OUTPUT" --port 3099 --workers 2 --project chromium-desktop
 ```
 
 - 통합 병합·원본 #66·#75·#94 종료·종료 브랜치 삭제는 아직 완료하지 않았다. 검증한 head와 실제 main 반영을 구분한다.
