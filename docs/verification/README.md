@@ -3,6 +3,7 @@
 - [12-04 잔여 PR 통합과 종료 브랜치](integration/2026-12-04-open-pr-consolidation.md): 두 PR 병합·정제 중복3개 종료, 세 고유 작업의 main 기준 통합과 검증·미완료 범위.
 
 - [10-24 공통 설정 소유권·승인 정책](security/2026-10-24-shared-config-approval.md): 정책11개·저장소119개·타입 검사, 원격/신원 분리 미적용 경계.
+- [12-05 HEAP-FORGE 공개 도메인 경계](deployment/2026-12-05-heap-forge-domain-edge.md): 루트·이미지 HTTP 200, API 502 단일 표본. 원본 원인 미확인.
 
 - [12-01 프런트엔드 스킬 자동 선택](integration/2026-12-01-frontend-skill-selection.md): 이름 없는 양성·음성 요청과 명시 호출의 실제 스킬 읽기 대조.
 

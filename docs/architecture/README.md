@@ -4,11 +4,14 @@
 
 [전체 문서 안내](../README.md)
 
+- [web-tech 전체 아키텍처](web-tech-system-overview.md): HEAP-FORGE·Vuln Radar, 빌드·데이터·배포 경계를 한 그림으로 정리.
+
 ## ADR 상태
 
 - [ADR-0040: E2E 실험의 실효 자원과 서버 소유권](adr-0040-e2e-benchmark-resource-contract.md): 로컬 적용. 승인된14GiB version2 계약·기존 표본 분리·CLI의 동시 실행과 서버 재사용 거절. 실제 제한 적용·main 반영은 후속 CI 확인 전이다.
 
 - [ADR-0022: 공통 설정 승인과 AI 신원 분리](adr-0022-shared-configuration-approval.md): 적용 중. 로컬 소유권·회귀 준비, main/원격 강제화·전용 신원은 미완료.
+- [ADR-0039: HEAP-FORGE 호스트별 프록시 경계](adr-0039-heap-forge-host-proxy-boundaries.md): 루트는 Vercel 직접 연결, API·이미지는 Cloudflare 프록시 유지.
 
 - [ADR-0038: 정제된 CSP 보고 수집기](adr-0038-csp-report-collector.md): 로컬 적용. 공통 처리·정보 보관 경계·요청 예산이며 원격 배포와 정책 헤더 연결 전.
 
