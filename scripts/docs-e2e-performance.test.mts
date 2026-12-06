@@ -182,25 +182,41 @@ test("expected failures remain failures for timing admission", () => {
   assert.throws(() => finalAttempts(value), /Failed or retried attempt/);
 });
 
-test("an owner-record write failure removes only the newly created lease", (context) => {
+test("lease initialization failures close once and remove only the newly created lease", (context) => {
   const directory = mkdtempSync(
     join(tmpdir(), "docs-benchmark-write-failure-"),
   );
   const file = benchmarkLeaseFile(directory);
-  const write = context.mock.method(fs, "writeFileSync", () => {
-    throw new Error("synthetic write failure");
-  });
+  const realClose = fs.closeSync;
   try {
-    assert.throws(
-      () => acquireBenchmarkLease(directory),
-      /Cannot initialize benchmark lease/,
-    );
-    write.mock.restore();
-    assert.equal(existsSync(file), false);
-    const release = acquireBenchmarkLease(directory);
-    release();
+    for (const fault of ["write", "close"] as const) {
+      let closeCalls = 0;
+      const write =
+        fault === "write"
+          ? context.mock.method(fs, "writeFileSync", () => {
+              throw new Error("synthetic write failure");
+            })
+          : undefined;
+      const close = context.mock.method(fs, "closeSync", (fd: number) => {
+        closeCalls++;
+        realClose(fd);
+        if (fault === "close") throw new Error("synthetic post-close failure");
+      });
+      try {
+        assert.throws(
+          () => acquireBenchmarkLease(directory),
+          /Cannot initialize benchmark lease/,
+        );
+        assert.equal(closeCalls, 1);
+      } finally {
+        write?.mock.restore();
+        close.mock.restore();
+      }
+      assert.equal(existsSync(file), false);
+      const release = acquireBenchmarkLease(directory);
+      release();
+    }
   } finally {
-    write.mock.restore();
     rmSync(file, { force: true });
     rmSync(directory, { recursive: true, force: true });
   }

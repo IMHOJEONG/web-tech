@@ -1,12 +1,6 @@
 import { createHash } from 'node:crypto'
 import { createConnection } from 'node:net'
-import fs, {
-    closeSync,
-    mkdirSync,
-    openSync,
-    realpathSync,
-    unlinkSync,
-} from 'node:fs'
+import fs, { mkdirSync, openSync, realpathSync, unlinkSync } from 'node:fs'
 import { userInfo } from 'node:os'
 import { dirname, join } from 'node:path'
 import type { ArticleMainFailure } from './article-main-diagnostic.ts'
@@ -216,15 +210,18 @@ export function acquireBenchmarkLease(checkout: string): () => void {
             )
         throw new Error('Cannot reserve benchmark checkout')
     }
+    let initializationFailed = false
     try {
         fs.writeFileSync(fd, JSON.stringify({ pid: process.pid }))
-        closeSync(fd)
     } catch {
-        try {
-            closeSync(fd)
-        } catch {
-            /* The first close may already have succeeded. */
-        }
+        initializationFailed = true
+    }
+    try {
+        fs.closeSync(fd)
+    } catch {
+        initializationFailed = true
+    }
+    if (initializationFailed) {
         try {
             unlinkSync(file)
         } catch {
