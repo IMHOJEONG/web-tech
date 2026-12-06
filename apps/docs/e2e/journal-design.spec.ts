@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { followLink } from './helpers/follow-link'
 
 for (const locale of ['ko', 'en']) {
     for (const theme of ['light', 'dark']) {
@@ -24,7 +25,7 @@ for (const locale of ['ko', 'en']) {
                 'href',
                 `/${locale}/docs?section=backend`
             )
-            await backend.click()
+            await followLink(page, backend, `/${locale}/docs?section=backend`)
             await expect(page).toHaveURL(
                 new RegExp(`/${locale}/docs\\?section=backend$`)
             )

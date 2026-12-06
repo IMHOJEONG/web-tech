@@ -1,0 +1,52 @@
+{
+  "kind": "derived-playwright-summary",
+  "sourceReportSha256": "3580f49ed800d6c3f28fe6ad0aed7c94d8dbd7b29efa11478b7733b6ecb12a17",
+  "sourceReportBytes": 130596,
+  "stats": {
+    "startTime": "2026-10-27T01:03:07.181Z",
+    "duration": 93936.66399999999,
+    "expected": 69,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "projects": {
+    "chromium-mobile": {
+      "passed": 23,
+      "skipped": 0,
+      "failed": 0,
+      "retries": 0
+    },
+    "chromium-tablet": {
+      "passed": 23,
+      "skipped": 0,
+      "failed": 0,
+      "retries": 0
+    },
+    "chromium-desktop": {
+      "passed": 23,
+      "skipped": 0,
+      "failed": 0,
+      "retries": 0
+    }
+  },
+  "cases": 69,
+  "resultAttempts": 69,
+  "nonzeroRetryAttempts": 0,
+  "attachmentReferences": 66,
+  "publication": {
+    "reviewedOn": "2026-12-04",
+    "rawResultsIncluded": false,
+    "attachmentBodiesIncluded": false,
+    "newExecution": false,
+    "omitted": [
+      "config",
+      "suites",
+      "individual results",
+      "error messages",
+      "stdout/stderr",
+      "attachment bodies",
+      "paths"
+    ]
+  }
+}

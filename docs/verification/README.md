@@ -1,5 +1,8 @@
 # 검증 보고서
 
+- [12-04 잔여 PR 통합과 종료 브랜치](integration/2026-12-04-open-pr-consolidation.md): 두 PR 병합·정제 중복3개 종료, 세 고유 작업의 main 기준 통합과 검증·미완료 범위.
+
+- [10-24 공통 설정 소유권·승인 정책](security/2026-10-24-shared-config-approval.md): 정책11개·저장소119개·타입 검사, 원격/신원 분리 미적용 경계.
 - [12-05 HEAP-FORGE 공개 도메인 경계](deployment/2026-12-05-heap-forge-domain-edge.md): 루트·이미지 HTTP 200, API 502 단일 표본. 원본 원인 미확인.
 
 - [12-01 프런트엔드 스킬 자동 선택](integration/2026-12-01-frontend-skill-selection.md): 이름 없는 양성·음성 요청과 명시 호출의 실제 스킬 읽기 대조.
@@ -81,6 +84,8 @@
 
 - [11-17 Hono Dependabot 5건](security/2026-11-17-hono-advisories.md): patch 전후 11개 대조 후 PR #95 main·세 서비스 배포·HTTP 표본·5건 fixed의 과거 확인. 기존 deepmerge Low·당시 NAS 미교체와 새 운영 검증 아님을 구분.
 
+- [11-15 데스크톱 E2E 시간 조사·계측](performance/2026-11-15-desktop-e2e-duration.md): 기존 CI·로컬 계측과 독립9job·artifact 재검증. 반복 재시도·자원 차이로 샤딩 채택 보류, 준비 실패·절전 영향 보존.
+
 - [11-14 검색 Drawer·자동완성](accessibility/2026-11-14-search-drawer.md): 로컬·PR #92 검증과 main/Production 운영 결과. main CI의 미세 기하 비교 실패 및 후속 로컬 검사를 구분.
 
 - [11-14 본문 공통 목차 UI/UX](accessibility/2026-11-14-article-toc-ux.md): 현재 위치·계층·접기·앵커/포커스의 로컬 회귀. 운영 반영과 구분.
@@ -130,6 +135,12 @@
 - [10-28 diff 코드 블록](accessibility/2026-10-28-diff-code-block.md): Node315·브라우저22, 두 테마·실제 MDX/Shiki·원격·고대비·JS 비활성, 운영 미검증.
 
 - [10-27 Node 24 보안 patch·CI·Docker](security/2026-10-27-node24-security-patch.md): pin/floor·amd64 회귀와 10-28 보류·재개·main CI/GHCR/배포의 역사적 후속 증거. 현재 운영 확인과 구분.
+
+- [10-27 모바일 메뉴·카테고리 탐색 준비 시점](accessibility/2026-10-27-navigation-readiness.md): disabled Enter·RSC 응답 보류 음성 대조, 관련90개·전체372개 무재시도 통과. 원본 정제본·해시 연결, 미푸시.
+
+- [10-27 스켈레톤 hydration 격리](accessibility/2026-10-27-skeleton-hydration-isolation.md): CI 재시도7건·실제 hydration 제거·빈 스타일 오판 재현, 별도 문서와 음성 대조·225개 무재시도 통과. 원격 후속 미검증.
+
+- [10-27 오프라인 byte 계약과 ADR 후속 관계](governance/2026-10-27-offline-byte-contract-and-adr-followup.md): 수정 전 실패·UTF-8 경계·저장본 보존, 부분 대체·작업 지침 연결. 로컬 검증·미배포.
 
 - [10-27 검색·응답 제한/Content-Type 결합](integration/2026-10-27-search-response-pr-integration.md): PR #64 병합·HTML 헤더의 budget 이후 설정·상한/JSON 오류 결합·원래 미커밋 보존, 이후 CI/배포는 별도 기록.
 
