@@ -5,9 +5,8 @@ import { arch, platform } from 'node:os'
 import { dirname, isAbsolute, join, relative, sep } from 'node:path'
 import { performance } from 'node:perf_hooks'
 import { fileURLToPath } from 'node:url'
-import { runOwnedProcess } from './e2e-owned-process.ts'
+import { runOwnedProcess, withBenchmarkLease } from './e2e-owned-process.ts'
 import {
-    acquireBenchmarkLease,
     assertComparable,
     assertInventoryReports,
     assertShardCoverage,
@@ -107,9 +106,7 @@ if (mode === 'compare') {
         (shard && !['1/2', '2/2'].includes(shard))
     )
         throw new Error('Invalid benchmark option')
-    const releaseCheckout =
-        mode === 'run' ? acquireBenchmarkLease(repository) : () => {}
-    try {
+    const measure = async (runProcess: typeof runOwnedProcess) => {
         if (mode === 'run') await assertUnusedLoopbackPort(Number(port))
         const directory = await prepareOutput()
         const require = createRequire(import.meta.url)
@@ -139,7 +136,7 @@ if (mode === 'compare') {
                 flags: 'wx',
                 mode: 0o600,
             })
-            const exitCode = await runOwnedProcess(
+            const exitCode = await runProcess(
                 process.execPath,
                 [cli, ...command],
                 {
@@ -202,7 +199,7 @@ if (mode === 'compare') {
                 })
             )
         }
-    } finally {
-        releaseCheckout()
     }
+    if (mode === 'run') await withBenchmarkLease(repository, measure)
+    else await measure(runOwnedProcess)
 }

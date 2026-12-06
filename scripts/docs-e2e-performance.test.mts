@@ -317,7 +317,7 @@ test("benchmark server ownership preserves ordinary development and CI contracts
   );
 });
 
-test("checkout ownership rejects concurrent processes and releases on command failure", async () => {
+test("checkout ownership rejects concurrent processes until explicit release", async () => {
   const directory = mkdtempSync(join(tmpdir(), "docs-benchmark-lease-"));
   const release = acquireBenchmarkLease(directory);
   const helper = new URL(

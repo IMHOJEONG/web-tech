@@ -1,6 +1,7 @@
 import { spawn, type ChildProcess } from 'node:child_process'
 import type { Writable } from 'node:stream'
 import { finished } from 'node:stream/promises'
+import { acquireBenchmarkLease } from './e2e-performance.ts'
 
 export async function runOwnedProcess(
     command: string,
@@ -95,5 +96,42 @@ export async function runOwnedProcess(
         if (!log.destroyed && !log.writableEnded) log.end()
         await logFinished
         log.removeListener('error', onLogError)
+    }
+}
+
+export async function withBenchmarkLease<T>(
+    checkout: string,
+    action: (run: typeof runOwnedProcess) => Promise<T>
+): Promise<T> {
+    const release = acquireBenchmarkLease(checkout)
+    let processReady = true
+    let started = false
+    let completed = false
+    const run: typeof runOwnedProcess = async (...args) => {
+        if (!processReady)
+            throw new Error(
+                'Previous benchmark process has not completed normally'
+            )
+        // A runner's close does not prove its detached browsers have exited.
+        processReady = false
+        started = true
+        const code = await runOwnedProcess(...args)
+        if (code === 0) processReady = true
+        return code
+    }
+    const retainedLeaseError = () =>
+        new Error(
+            'Benchmark process did not complete normally; checkout lease retained. Verify owned browser and server processes have exited before manual recovery.'
+        )
+    try {
+        const result = await action(run)
+        if (!processReady) throw retainedLeaseError()
+        completed = true
+        return result
+    } catch (error) {
+        if (started) throw retainedLeaseError()
+        throw error
+    } finally {
+        if (!started || completed) release()
     }
 }
