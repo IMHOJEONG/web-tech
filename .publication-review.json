@@ -4091,11 +4091,11 @@
     },
     {
       "path": "docs/runbooks/docs-e2e-performance.md",
-      "sha256": "9ac0b543bbf0aa9cd3f23a0481acf6668a324187ba8ab53ae9efa841acef74ec",
+      "sha256": "8313aa36f3739478ec5a649d52c80e525e6caafbabe3a3cc1d27d4dcaaf0b594",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-06",
-      "note": "사용자가 검수 목록 pr119-safe-lease-public-review-20261206.md의 최종8개 파일과 문서4개 해시 갱신을 명시 승인함. 비정상 실행의 lease 유지·수동 복구 경계·과거 합성 사본과 커밋의 대응/정확 재현 한계·최종 source 해시·개발 서버 모드를 검수함. 관련35개·저장소434개·타입/lint·최종 실제 Chromium CLI203통과/19기존 제외·재시도0·정상 lease 해제/포트 종료와 새 head 원격 검증 대기를 구분함. 원시 로그·실제 응답·키·PID/홈·초안·stash·NAS·다른 작업은 제외함. 새 CI·리뷰 통과 후 기존 승인대로 병합·원본 PR 종료·완료 브랜치 정리를 진행함.",
+      "note": "사용자가 검수 목록 pr119-error-cause-public-review-20261206.md의 최종6개 파일과 문서4개 해시 갱신을 명시 승인함. 원래 오류의 cause 보존·동일성 회귀·runner 성공을 신뢰하는 정상 자동 해제의 한계·검증 source35451985의 고정 export/hash/합성 corpus/개발 모드 재현 명령을 검수함. 후속 source의35개·434개·타입/lint·문서/포맷과 실제 export/hash3개 대조를 구분하고 기존203개 실행을 후속 source의 E2E로 대체하지 않음. lease/CI/timeout/retry/메모리/공개 집계 정책은 유지함. 원시 로그·응답·키·개인 PID/홈·초안·stash·NAS·다른 작업은 제외함. 새 CI·리뷰 통과 후 기존 승인대로 병합·원본 종료·완료 브랜치 정리를 진행함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -4399,11 +4399,11 @@
     },
     {
       "path": "docs/verification/integration/2026-12-04-open-pr-consolidation.md",
-      "sha256": "a2f7a86753d8d32a8f4b24c6032d5e812801cc1c190fc30f4243c8c896cb3d9d",
+      "sha256": "402e2614525375ad630a81c389320747c587d21728f731581e60793156015637",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-06",
-      "note": "사용자가 검수 목록 pr119-safe-lease-public-review-20261206.md의 최종8개 파일과 문서4개 해시 갱신을 명시 승인함. 비정상 실행의 lease 유지·수동 복구 경계·과거 합성 사본과 커밋의 대응/정확 재현 한계·최종 source 해시·개발 서버 모드를 검수함. 관련35개·저장소434개·타입/lint·최종 실제 Chromium CLI203통과/19기존 제외·재시도0·정상 lease 해제/포트 종료와 새 head 원격 검증 대기를 구분함. 원시 로그·실제 응답·키·PID/홈·초안·stash·NAS·다른 작업은 제외함. 새 CI·리뷰 통과 후 기존 승인대로 병합·원본 PR 종료·완료 브랜치 정리를 진행함.",
+      "note": "사용자가 검수 목록 pr119-error-cause-public-review-20261206.md의 최종6개 파일과 문서4개 해시 갱신을 명시 승인함. 원래 오류의 cause 보존·동일성 회귀·runner 성공을 신뢰하는 정상 자동 해제의 한계·검증 source35451985의 고정 export/hash/합성 corpus/개발 모드 재현 명령을 검수함. 후속 source의35개·434개·타입/lint·문서/포맷과 실제 export/hash3개 대조를 구분하고 기존203개 실행을 후속 source의 E2E로 대체하지 않음. lease/CI/timeout/retry/메모리/공개 집계 정책은 유지함. 원시 로그·응답·키·개인 PID/홈·초안·stash·NAS·다른 작업은 제외함. 새 CI·리뷰 통과 후 기존 승인대로 병합·원본 종료·완료 브랜치 정리를 진행함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -4497,11 +4497,11 @@
     },
     {
       "path": "docs/worklog/2026-12/2026-12-04-open-pr-consolidation.md",
-      "sha256": "db336c6ace193a584235ef5870bbc3a4c207d7124cfeab1f771117820d9ae2e7",
+      "sha256": "76a9d5da2f0b66ab896ddf5ca4776614b2634d9c3a9c01ff794498f28a7249a0",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-06",
-      "note": "사용자가 검수 목록 pr119-safe-lease-public-review-20261206.md의 최종8개 파일과 문서4개 해시 갱신을 명시 승인함. 비정상 실행의 lease 유지·수동 복구 경계·과거 합성 사본과 커밋의 대응/정확 재현 한계·최종 source 해시·개발 서버 모드를 검수함. 관련35개·저장소434개·타입/lint·최종 실제 Chromium CLI203통과/19기존 제외·재시도0·정상 lease 해제/포트 종료와 새 head 원격 검증 대기를 구분함. 원시 로그·실제 응답·키·PID/홈·초안·stash·NAS·다른 작업은 제외함. 새 CI·리뷰 통과 후 기존 승인대로 병합·원본 PR 종료·완료 브랜치 정리를 진행함.",
+      "note": "사용자가 검수 목록 pr119-error-cause-public-review-20261206.md의 최종6개 파일과 문서4개 해시 갱신을 명시 승인함. 원래 오류의 cause 보존·동일성 회귀·runner 성공을 신뢰하는 정상 자동 해제의 한계·검증 source35451985의 고정 export/hash/합성 corpus/개발 모드 재현 명령을 검수함. 후속 source의35개·434개·타입/lint·문서/포맷과 실제 export/hash3개 대조를 구분하고 기존203개 실행을 후속 source의 E2E로 대체하지 않음. lease/CI/timeout/retry/메모리/공개 집계 정책은 유지함. 원시 로그·응답·키·개인 PID/홈·초안·stash·NAS·다른 작업은 제외함. 새 CI·리뷰 통과 후 기존 승인대로 병합·원본 종료·완료 브랜치 정리를 진행함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -4511,11 +4511,11 @@
     },
     {
       "path": "docs/architecture/adr-0040-e2e-benchmark-resource-contract.md",
-      "sha256": "508ac703fb6590bf80f0f71d9d4c2046ae7af739a6f600d2b79c38779c70de79",
+      "sha256": "f210abd5ee5d4359138af67375a328d95b982837f9c373749645fd5283e3d8c0",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-06",
-      "note": "사용자가 검수 목록 pr119-safe-lease-public-review-20261206.md의 최종8개 파일과 문서4개 해시 갱신을 명시 승인함. 비정상 실행의 lease 유지·수동 복구 경계·과거 합성 사본과 커밋의 대응/정확 재현 한계·최종 source 해시·개발 서버 모드를 검수함. 관련35개·저장소434개·타입/lint·최종 실제 Chromium CLI203통과/19기존 제외·재시도0·정상 lease 해제/포트 종료와 새 head 원격 검증 대기를 구분함. 원시 로그·실제 응답·키·PID/홈·초안·stash·NAS·다른 작업은 제외함. 새 CI·리뷰 통과 후 기존 승인대로 병합·원본 PR 종료·완료 브랜치 정리를 진행함.",
+      "note": "사용자가 검수 목록 pr119-error-cause-public-review-20261206.md의 최종6개 파일과 문서4개 해시 갱신을 명시 승인함. 원래 오류의 cause 보존·동일성 회귀·runner 성공을 신뢰하는 정상 자동 해제의 한계·검증 source35451985의 고정 export/hash/합성 corpus/개발 모드 재현 명령을 검수함. 후속 source의35개·434개·타입/lint·문서/포맷과 실제 export/hash3개 대조를 구분하고 기존203개 실행을 후속 source의 E2E로 대체하지 않음. lease/CI/timeout/retry/메모리/공개 집계 정책은 유지함. 원시 로그·응답·키·개인 PID/홈·초안·stash·NAS·다른 작업은 제외함. 새 CI·리뷰 통과 후 기존 승인대로 병합·원본 종료·완료 브랜치 정리를 진행함.",
       "checks": {
         "secrets": true,
         "personalData": true,

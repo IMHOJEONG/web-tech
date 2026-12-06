@@ -225,6 +225,8 @@ NODE_ENV=development DOCS_CONTENT_SOURCE=legacy node apps/docs/scripts/measure-e
 
 사용자가 승인한 안전 우선 보완은 프로세스 호출 이후 오류·취소·nonzero·결과 검증 실패에서 lease를 유지한다. 직접 자식 close를 전체 브라우저 종료로 간주하지 않고, 기존 서버나 추측한 다른 그룹을 종료하지 않는다. 정상 전체 완료와 자식 호출 전 검사 실패만 자동 해제한다. 실제 실행 부재 확인 뒤 수동 복구가 필요하다는 비용과 범위는 [ADR-0040](../../architecture/adr-0040-e2e-benchmark-resource-contract.md)에 반영했다.
 
+정상 전체 완료는 runner exit0·로그 finish·결과 검증 성공에 의존한다. 모든 분리 브라우저/후손의 종료를 직접 확인하는 구현은 아니다. 아래 정상 CLI에서 관측한 lease 해제·빈 포트도 모든 브라우저 부재의 증명이 아니다.
+
 이번 로컬 회귀의 기준은 `97ad7c436f242e2568f653f45e8dc44480c76c79`와 다음4개 변경 source의 SHA-256 조합이다. 파일을 추가로 고치면 같은 검증 대상으로 취급하지 않는다. 최종 commit/원격 실행과 연결하기 전에는 미커밋 검증임을 유지한다.
 
 | 변경 source                               | SHA-256                                                            |
@@ -239,6 +241,62 @@ NODE_ENV=development DOCS_CONTENT_SOURCE=legacy node apps/docs/scripts/measure-e
 실제 CLI 첫 대조는 로컬 PATH에서 pnpm을 누락해 서버 시작 전 exit127로 실패했고 새 wrapper가 lease를 유지했다. 실패 로그·command 결과는 보존했다. 해당 PID 종료·합성 checkout 프로세스 부재·전용 포트 종료·서버 시작 전 실패 위치를 확인한 뒤 그 테스트 lease만 수동 복구했다. Node24와 pnpm을 함께 확인한 새 출력 경로의 전체 CLI 재검사는 중간 wrapper(`e2e-owned-process.ts` SHA-256 `71c46bc8d68d63a00ad2853108c5188ca0c7b30fc7e094d2d1e1b13c6368e398`)에서 시작했다. 결과 검증 실패까지 유지하도록 최종 보완한 위 source와 같은 bytes라고 부르지 않으며, 그 실행으로 최종 source의 전체 E2E 성공을 주장하지 않는다. 최종 bytes의 새 head 원격 검증은 후속 확인 대상이다.
 
 그 뒤 최종 runtime source를 같은 Git-free 합성 사본에 반영하고 별도 새 출력 경로에서 위 개발 모드의 전체 CLI를 다시 실행했다. 현재 앱 TS/JS/JSON/CSS576개와 실행 사본의 bytes가 일치함을 대조했다.222 ID/attempt·203통과/19기존 플랫폼 제외·실패/재시도0·명령 약238.7초로 정상 완료했고 로그 finish 뒤 lease 해제와3099 포트 종료도 확인했다. 앞선 중간 wrapper203통과·약275.2초와 실패 exit127을 덮어쓰거나 같은 표본으로 합치지 않았다. 이는 정상 전체 완료의 자동 해제를 확인하는 로컬 단일 표본이며 실제 Chromium의 강제 종료 잔존이나 원격9표본 성공을 대신하지 않는다. 최종 source의 원격 실행·main 병합은 아직 별도다.
+
+#### 203개 CLI 검증 대상의 고정 source 재현
+
+앞의 `e6650ff9` export는 이전12건 보완의 사본 조건이다.203개 정상 CLI 검증에 대응하는 source는 이후 공개한 `3545198540c9171a0522e4d5455e32706a78b91e`이며 아래처럼 **새 합성 사본**을 준비한다. 기존 사본이나 원본 checkout을 덮어쓰지 않는다. 준비 조건은 Node24.22.1·pnpm12.14.0이 모두 PATH에 있고 Chromium·Bash·tar가 있는 POSIX 환경이다. 시작 위치는 공개 코드 저장소 루트다. 아래 hash는 그 역사적 검증 source를 확인하며, 뒤의 `cause` 후속 수정과 같은 bytes라고 부르지 않는다.
+
+```bash
+set -euo pipefail
+SOURCE_REF=3545198540c9171a0522e4d5455e32706a78b91e
+git fetch origin refs/pull/119/head
+git cat-file -e "$SOURCE_REF^{commit}"
+FIXTURE=$(mktemp -d)
+chmod 700 "$FIXTURE"
+git archive --format=tar "$SOURCE_REF" | tar -xf - -C "$FIXTURE" \
+  --exclude='apps/docs/data' --exclude='apps/docs/category' \
+  --exclude='*/.env' --exclude='*/.env.*' --exclude='.env*' \
+  --exclude='*/.next' --exclude='*/.vercel' --exclude='*/node_modules' \
+  --exclude='apps/docs/public/diagrams/http-response-*.png' \
+  --exclude='apps/docs/public/diagrams/tcp-socket-endpoints.png'
+cd "$FIXTURE"
+
+# 설치/실행 전에 고정 runtime bytes를 확인한다. 불일치는 즉시 실패한다.
+node --input-type=module <<'NODE'
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+const expected = {
+  'e2e-owned-process.ts': '70ed36947326c9b091eb12fcf8dd425a016e970be9fb34f5a2f7225947464b74',
+  'measure-e2e.ts': 'c5bdb3cf78b2c30ad879bac5db40ead3daabbb7aa5e04e503a3105edf958263c',
+  'e2e-performance.ts': 'd085b78d7a81057f27e5d16f5cfa2badb543756c8e0fcb59cf73545acd14f850',
+};
+for (const [file, digest] of Object.entries(expected)) {
+  const actual = createHash('sha256').update(readFileSync(`apps/docs/scripts/${file}`)).digest('hex');
+  assert.equal(actual, digest, file);
+}
+NODE
+
+export DOCS_CONTENT_SOURCE=legacy
+node --input-type=module -e 'import {writeSyntheticCorpus} from "./scripts/prepare-ci-docs-content.mts"; console.info({documents:writeSyntheticCorpus("apps/docs")});'
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm --filter @web-tech/docs-content-contract build
+pnpm --filter @web-tech/ui build
+OUTPUT=$(mktemp -d)
+chmod 700 "$OUTPUT"
+NODE_ENV=development node apps/docs/scripts/measure-e2e.ts \
+  run "$OUTPUT" --port 3099 --workers 2 --project chromium-desktop
+```
+
+17문서 합성 corpus·runtime hash가 맞는지 확인하고3099 포트는 사전에 비워 둔다. 원문·환경 파일은 가져오지 않으며 hosted 환경 변수를 위조하지 않는다. 같은 source 재현 명령이지 cache·호스트 부하나 같은 경과 시간까지 보장하는 명령은 아니다.
+
+#### main 동기화와 원인 오류 보존 후속
+
+최종8개는 `35451985`·`daf08635`로 승인·푸시했다. 그 사이 별도 PR #121이 main의 `f52fdf9feeeea488649199e1ae5cadddb96a7fa9`에 병합돼 GitHub가 DIRTY로 판정하고 일반 CI·샤드 실험을 생성하지 않았다. 추가 승인한 결합 목차4개·해시4개를 `7060a749a0eecc166f08701806cea72cec9f0013` merge로 반영했다. 기존8개 bytes·main의 새 문서6개는 그 commit에서 보존했으며 런타임 변경은 없다.
+
+`daf08635`의 CodeRabbit 실행은 성공했지만 원인 진단 보존·정상 해제의 신뢰 경계·위 source 재현 명령3건이 추가됐다. 후속 로컬 수정은 lease 경고의 `cause`에 원래 오류 객체를 연결하고 회귀에서 객체 동일성을 확인한다. 이전434개·203개 실행을 이 후속 bytes의 검증으로 대체하지 않는다. 후속 회귀·새 head CI·리뷰와 실제 main 반영은 별도로 확인한다.
+
+후속 검사는 `7060a749a0eecc166f08701806cea72cec9f0013` 기준에 runtime helper SHA-256 `fd4cca01648b753d6e7aabf948eb0686bfa0139680483c05aa6b9f67a83f20ef`와 해당 회귀 SHA-256 `9ffbfb933ad8623e5ee21afb272702288a537e26afa69f50abcc335779f90972`를 적용한 source다. 관련35개·저장소434개·docs/대상 테스트 타입·대상 lint가 새로 통과했고 원래 오류 객체의 동일성을 확인했다. 문서의 고정-ref export·제외 조건·runtime hash3개 확인 블록도 실제 문서에서 추출해 실행했다. 이 명령 검사는 source 준비·hash 확인까지만 실행했으며, 의존성 설치·전체203개 E2E를 후속 helper에서 다시 돌렸다는 뜻은 아니다. 후속 공개 승인·커밋·새 원격 실행은 아직 별도다.
 
 - 통합 병합·원본 #66·#75·#94 종료·종료 브랜치 삭제는 아직 완료하지 않았다. 검증한 head와 실제 main 반영을 구분한다.
 - 원시 reporter·첨부 본문·실제 응답·자격 증명·기존 초안은 새 커밋에 넣지 않는다. 요약을 새 실행이나 원본과 같은 bytes라고 부르지 않는다.
