@@ -1,5 +1,7 @@
 # 운영 및 재현 절차
 
+- [HEAP-FORGE DNS·프록시 운영과 장애 점검](heap-forge-domain-edge-operations.md): 루트·API·이미지별 기준, DNS/TLS/HTTP 점검과 복구.
+
 - [CSP 보고 수집기 실행·활성화 전 점검](csp-report-collector.md)
 
 - [비공개 Git 콘텐츠 전환과 복구](docs-private-git-content.md): 검수된 고정 발행본·Vercel 전환·이전 배포 복구, 일반 PR과 비밀정보 분리.

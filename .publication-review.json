@@ -2,6 +2,76 @@
   "version": 1,
   "entries": [
     {
+      "path": "docs/architecture/adr-0039-heap-forge-host-proxy-boundaries.md",
+      "sha256": "a2eb85a5de80707eaf2fde56500b79113e286eb27e24fae42360f5f66879b1dd",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-06",
+      "note": "사용자가 검증된 프록시 운영 문서와 전체 구성도의 Git 커밋·푸시를 요청함. 공개 호스트·정제된 운영 결과·문서 상대 링크를 대조했고 비밀값, 개인 경로, 원시 로그·본문은 포함하지 않음.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/architecture/web-tech-system-overview.md",
+      "sha256": "f3966e0c917a38b6d710bd33d7d9c8cef0e87beda658fdd36ada1577195cd5fd",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-06",
+      "note": "사용자가 검증된 프록시 운영 문서와 전체 구성도의 Git 커밋·푸시를 요청함. 공개 호스트·정제된 운영 결과·문서 상대 링크를 대조했고 비밀값, 개인 경로, 원시 로그·본문은 포함하지 않음.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/runbooks/heap-forge-domain-edge-operations.md",
+      "sha256": "c44314c204c3a5e87afd1b029caf458e61c361eadbd085c8b7469835edaf5e9a",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-06",
+      "note": "사용자가 검증된 프록시 운영 문서와 전체 구성도의 Git 커밋·푸시를 요청함. 공개 호스트·정제된 운영 결과·문서 상대 링크를 대조했고 비밀값, 개인 경로, 원시 로그·본문은 포함하지 않음.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/verification/deployment/2026-12-05-heap-forge-domain-edge.md",
+      "sha256": "b5c68cacdde9bcb1a69eaf38ad4316ea722d5a1dcd6ae7fa1bbe498975487f3b",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-06",
+      "note": "사용자가 검증된 프록시 운영 문서와 전체 구성도의 Git 커밋·푸시를 요청함. 공개 호스트·정제된 운영 결과·문서 상대 링크를 대조했고 비밀값, 개인 경로, 원시 로그·본문은 포함하지 않음.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2026-12/2026-12-05-heap-forge-domain-edge.md",
+      "sha256": "026b1e8a5e317bb3575c37f4ba32b24cd459d090f9f83f0d8153d71d4ba28fe3",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-06",
+      "note": "사용자가 검증된 프록시 운영 문서와 전체 구성도의 Git 커밋·푸시를 요청함. 공개 호스트·정제된 운영 결과·문서 상대 링크를 대조했고 비밀값, 개인 경로, 원시 로그·본문은 포함하지 않음.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
       "path": "docs/runbooks/frontend-refactor-skills.md",
       "sha256": "078aefe11113f90fafe192e8b251b3ff0d7d76da73af70f75f6338bef3b386b4",
       "kind": "document",
@@ -31,11 +101,11 @@
     },
     {
       "path": "docs/worklog/2026-12/README.md",
-      "sha256": "161a779770d98d26a15d85934fab1b8f0a76fed55b733461f9abc4659dc8672e",
+      "sha256": "b465282e6ef4e08e51775a8af1f597b67ecf8c7115b0848110acdc814023a22f",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-01",
-      "note": "사용자가 스킬 도입과 검색·Toolbar 회귀 검증의 정제 문서·목차 공개를 승인함. 공개 코드와 합성 검사의 조건·집계·한계, 상류 출처·MIT 고지를 검수함. 원시 자료·개인 경로·비밀값·비공개 글은 제외함.",
+      "reviewedOn": "2026-12-06",
+      "note": "사용자가 검증된 프록시 운영 문서와 전체 구성도의 Git 커밋·푸시를 요청함. 공개 호스트·정제된 운영 결과·문서 상대 링크를 대조했고 비밀값, 개인 경로, 원시 로그·본문은 포함하지 않음.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -647,11 +717,11 @@
     },
     {
       "path": "docs/architecture/README.md",
-      "sha256": "1e3be69ea3e9767d3cb28c54e7e13f33ea099da63ad596923c09b0f43a4390f7",
+      "sha256": "13e6057df595c0337838bbf1ec8c37a9e45be278d63f8e3e37dce6235e309465",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-11-25",
-      "note": "사용자가 검토한 CSP 수집기와 정제 검증 기록의 커밋을 요청함. 입력정제·자원예산·373회귀/20HTTP조건·실패와한계·소스해시·ADR/절차/목차를 검수함. 원시보고·서명URL·코드표본·쿠키/IP/UA·개인경로·기존병합후worklog·다음HTTPS작업은 제외함. 푸시·배포·방화벽변경 승인을 추정하지 않음.",
+      "reviewedOn": "2026-12-06",
+      "note": "사용자가 검증된 프록시 운영 문서와 전체 구성도의 Git 커밋·푸시를 요청함. 공개 호스트·정제된 운영 결과·문서 상대 링크를 대조했고 비밀값, 개인 경로, 원시 로그·본문은 포함하지 않음.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -703,11 +773,11 @@
     },
     {
       "path": "docs/verification/README.md",
-      "sha256": "48f463238d3b457f4e87cccd6999c8e83a57dd59d79b10e1a1eccdaddf852530",
+      "sha256": "ba7d62ea17d89f60e874e5ff7f828176654b5be0b509dc559a3b8f9ea2f876fa",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-01",
-      "note": "사용자가 스킬 도입과 검색·Toolbar 회귀 검증의 정제 문서·목차 공개를 승인함. 공개 코드와 합성 검사의 조건·집계·한계, 상류 출처·MIT 고지를 검수함. 원시 자료·개인 경로·비밀값·비공개 글은 제외함.",
+      "reviewedOn": "2026-12-06",
+      "note": "사용자가 검증된 프록시 운영 문서와 전체 구성도의 Git 커밋·푸시를 요청함. 공개 호스트·정제된 운영 결과·문서 상대 링크를 대조했고 비밀값, 개인 경로, 원시 로그·본문은 포함하지 않음.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -1459,11 +1529,11 @@
     },
     {
       "path": "docs/runbooks/README.md",
-      "sha256": "e38f759fadf0abefafa0906ddb7e1309c18bdc6c3d8872145a98c4ad8da6c0b7",
+      "sha256": "865738f9650ffd0d69df12f4b81a2a9fb5326c16e98789fc344ab842b3aab097",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-01",
-      "note": "사용자가 스킬 도입과 검색·Toolbar 회귀 검증의 정제 문서·목차 공개를 승인함. 공개 코드와 합성 검사의 조건·집계·한계, 상류 출처·MIT 고지를 검수함. 원시 자료·개인 경로·비밀값·비공개 글은 제외함.",
+      "reviewedOn": "2026-12-06",
+      "note": "사용자가 검증된 프록시 운영 문서와 전체 구성도의 Git 커밋·푸시를 요청함. 공개 호스트·정제된 운영 결과·문서 상대 링크를 대조했고 비밀값, 개인 경로, 원시 로그·본문은 포함하지 않음.",
       "checks": {
         "secrets": true,
         "personalData": true,
