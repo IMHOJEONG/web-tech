@@ -1,5 +1,7 @@
 # 검증 보고서
 
+- [12-05 HEAP-FORGE 공개 도메인 경계](deployment/2026-12-05-heap-forge-domain-edge.md): 루트·이미지 HTTP 200, API 502 단일 표본. 원본 원인 미확인.
+
 - [12-01 프런트엔드 스킬 자동 선택](integration/2026-12-01-frontend-skill-selection.md): 이름 없는 양성·음성 요청과 명시 호출의 실제 스킬 읽기 대조.
 
 - [11-25 Docs·Vuln Radar 초기 JavaScript 비용](performance/2026-11-25-initial-js-cost.md)
