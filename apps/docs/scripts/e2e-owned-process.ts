@@ -119,9 +119,10 @@ export async function withBenchmarkLease<T>(
         if (code === 0) processReady = true
         return code
     }
-    const retainedLeaseError = () =>
+    const retainedLeaseError = (cause?: unknown) =>
         new Error(
-            'Benchmark process did not complete normally; checkout lease retained. Verify owned browser and server processes have exited before manual recovery.'
+            'Benchmark process did not complete normally; checkout lease retained. Verify owned browser and server processes have exited before manual recovery.',
+            { cause }
         )
     try {
         const result = await action(run)
@@ -129,7 +130,7 @@ export async function withBenchmarkLease<T>(
         completed = true
         return result
     } catch (error) {
-        if (started) throw retainedLeaseError()
+        if (started) throw retainedLeaseError(error)
         throw error
     } finally {
         if (!started || completed) release()

@@ -277,6 +277,7 @@ test("a caught nonzero process cannot clear uncertainty with another run", async
 
 test("a post-process sample error also keeps the lease for manual recovery", async () => {
   const directory = mkdtempSync(join(tmpdir(), "docs-owned-result-error-"));
+  const diagnosis = new Error("synthetic sample validation failure");
   try {
     await assert.rejects(
       withBenchmarkLease(directory, async (run) => {
@@ -288,9 +289,13 @@ test("a post-process sample error also keeps the lease for manual recovery", asy
           }),
           0,
         );
-        throw new Error("synthetic sample validation failure");
+        throw diagnosis;
       }),
-      /checkout lease retained/,
+      (error: Error) => {
+        assert.match(error.message, /checkout lease retained/);
+        assert.equal(error.cause, diagnosis);
+        return true;
+      },
     );
     assert.throws(() => acquireBenchmarkLease(directory), /already owns/);
   } finally {
