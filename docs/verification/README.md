@@ -1,5 +1,7 @@
 # 검증 보고서
 
+- [12-05 HEAP-FORGE 공개 도메인 경계](deployment/2026-12-05-heap-forge-domain-edge.md): 루트·이미지 HTTP 200, API 502 단일 표본. 원본 원인 미확인.
+
 - [12-01 프런트엔드 스킬 자동 선택](integration/2026-12-01-frontend-skill-selection.md): 이름 없는 양성·음성 요청과 명시 호출의 실제 스킬 읽기 대조.
 
 - [11-25 Docs·Vuln Radar 초기 JavaScript 비용](performance/2026-11-25-initial-js-cost.md)
@@ -144,6 +146,8 @@
 - [10-27 Node 런타임 보안 선행 조사](security/2026-10-27-node-runtime-security-review.md): 패치 이전 관측·정상 Brotli 진단과 한계, 후속 PR #68의 결과와 구분.
 - [10-25 나머지 의존성 보안 경고 10건](security/2026-10-25-remaining-advisories.md): main 기반 분리 패치·16개 신규 회귀·production 문서154개 성공. 감사13→3, Next는 PR #60에 유지·미배포.
 - [10-25 Next.js Critical 우선 패치](security/2026-10-25-next-critical.md): Next/MDX 16.4.3·Critical 0·잔여 10건, 보안/함수 캐시·production E2E와 종료 증거 호환 보완. 작업별 커밋, 운영 미배포.
+
+- [10-27 Node 런타임 보안 선행 조사](security/2026-10-27-node-runtime-security-review.md): 패치 이전의 관측·정상 Brotli 진단, 후속 PR #68과 시점 구분.
 
 - [10-24 PR #59 기준선 리뷰 수정·회귀](integration/2026-10-24-pr59-baseline-fixes.md): 명시 ref·고정 SHA 공유, 실제 커밋 후 회귀 9개·전체129개, 원래 그래프/Babel 대조 재현과 정리 실패/후속 성공 보존.
 

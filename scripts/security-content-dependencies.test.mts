@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -89,28 +89,46 @@ test("sanitize-html does not emit noscript discard content or unsafe refresh URL
   );
 });
 
-test("Vite retains the reviewed launch-editor patch lane, including the Vite+ experiment", async () => {
+test("Vite's published distribution only includes patched copies of reviewed packages", async () => {
   const metadata = radar("vite/package.json");
   const { version } = await import(pathToFileURL(radar.resolve("vite")).href);
-  if (metadata.name === "@voidzero-dev/vite-plus-core") {
-    assert.equal(metadata.version, "1.4.0");
-    assert.equal(version, "8.3.5");
-    assert.equal(metadata.bundledVersions.vite, version);
-    const source = readFileSync(
-      join(dirname(radar.resolve("vite")), "chunks/node.js"),
-      "utf8",
+  assert.equal(metadata.name, "vite");
+  assert.equal(version, "8.4.1");
+  assert.equal(metadata.version, version);
+
+  const { satisfies } = docs("next/dist/compiled/semver");
+  const floors = new Map([
+    ["cross-spawn", ">=7.1.1"],
+    ["glob", ">=14.0.6"],
+    ["launch-editor", ">=2.14.2"],
+    ["minimatch", ">=11.0.8"],
+    ["terser", ">=5.51.3"],
+    ["ws", ">=8.23.0"],
+  ]);
+  const dist = join(dirname(radar.resolve("vite/package.json")), "dist");
+  const inventoried = new Set<string>();
+  for (const entry of readdirSync(dist, {
+    recursive: true,
+    withFileTypes: true,
+  })) {
+    if (!entry.isFile() || !/\.[cm]?js$/.test(entry.name)) continue;
+    const source = readFileSync(join(entry.parentPath, entry.name), "utf8");
+    const markers = source.matchAll(
+      /node_modules\/\.pnpm\/(cross-spawn|glob|launch-editor|minimatch|terser|ws)@([^/()\s]+)\//g,
     );
-    assert.match(
-      source,
-      /launch-editor@2\.14\.2\//,
-      "The reviewed core must retain the patched bundled editor",
-    );
-    return;
+    for (const [, name, bundledVersion] of markers) {
+      inventoried.add(name);
+      assert.ok(
+        satisfies(bundledVersion, floors.get(name)),
+        `${name}@${bundledVersion} in ${entry.name}`,
+      );
+    }
   }
-  const [major, minor, patch] = version.split(".").map(Number);
-  assert.equal(major, 8);
-  assert.equal(minor, 2);
-  assert.ok(patch >= 4, "Vite must include the three launch-editor fixes");
+  assert.ok(
+    inventoried.has("launch-editor"),
+    "bundled editor was not inventoried",
+  );
+  assert.ok(inventoried.has("ws"), "bundled WebSocket was not inventoried");
 });
 
 test("Prisma's Hono static adapter does not decode past prefix authentication", async () => {
