@@ -31,11 +31,11 @@
     },
     {
       "path": "docs/worklog/2026-12/README.md",
-      "sha256": "ad4bd0b2c706331ca78bad1aafab764713f047ce840d6b4cbf7c69b722cf4f5a",
+      "sha256": "6429044dfd1a7de98e31df1926286b49d8da78fc6973ce8ac44bccfc16f45c2c",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-06",
-      "note": "사용자가 검수 목록 pr119-main-sync-public-review-20261206.md의 결합 목차4개와 승인 해시4개 갱신·최신 main 동기화를 명시 승인함. PR119의 기존 목차/ADR 부분 대체 상태와 main PR121의 새 도메인 문서 링크를 함께 보존한 자동 union·포맷 후보를 검수함. 기존 최종8개 bytes와 main의 공개 문서6개는 유지하고 코드·설정·원문·키·초안·stash·NAS·다른 작업은 변경하지 않음. 새 head CI·리뷰 통과 뒤 기존 승인대로 병합·원본 종료·완료 브랜치 정리를 진행함.",
+      "reviewedOn": "2026-12-07",
+      "note": "사용자가 최종 10개 파일과 문서 6개 해시의 공개·분리 커밋·푸시·main 대상 PR 생성을 명시 승인함. 훅 설치의 정제 조건·집계·실패와 한계·공식 출처·목차 링크를 검수했으며 비밀값, 원시 결과, 개인 경로, 초안·NAS 자료를 포함하지 않음.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -703,11 +703,11 @@
     },
     {
       "path": "docs/verification/README.md",
-      "sha256": "813255dbb982a894fcb3246cc62bf5fd5e04bc59cdc1142c1fb69e2f7ee654d3",
+      "sha256": "69d7d2d664fe2789dcc695824fcd9c30d54ab47baf7d4f568c7ba6f3dc95a0ef",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-06",
-      "note": "사용자가 검수 목록 pr119-main-sync-public-review-20261206.md의 결합 목차4개와 승인 해시4개 갱신·최신 main 동기화를 명시 승인함. PR119의 기존 목차/ADR 부분 대체 상태와 main PR121의 새 도메인 문서 링크를 함께 보존한 자동 union·포맷 후보를 검수함. 기존 최종8개 bytes와 main의 공개 문서6개는 유지하고 코드·설정·원문·키·초안·stash·NAS·다른 작업은 변경하지 않음. 새 head CI·리뷰 통과 뒤 기존 승인대로 병합·원본 종료·완료 브랜치 정리를 진행함.",
+      "reviewedOn": "2026-12-07",
+      "note": "사용자가 최종 10개 파일과 문서 6개 해시의 공개·분리 커밋·푸시·main 대상 PR 생성을 명시 승인함. 훅 설치의 정제 조건·집계·실패와 한계·공식 출처·목차 링크를 검수했으며 비밀값, 원시 결과, 개인 경로, 초안·NAS 자료를 포함하지 않음.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -1459,11 +1459,11 @@
     },
     {
       "path": "docs/runbooks/README.md",
-      "sha256": "c739951b08c7fda4772fdc6ce37a51d7e2e18e046d73307d43d408031bedd80a",
+      "sha256": "d3356c2e8fbfb203f50a74a406a65a5872aa41cccbb8a9aa156c0c9c4a6624b6",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-06",
-      "note": "사용자가 검수 목록 pr119-main-sync-public-review-20261206.md의 결합 목차4개와 승인 해시4개 갱신·최신 main 동기화를 명시 승인함. PR119의 기존 목차/ADR 부분 대체 상태와 main PR121의 새 도메인 문서 링크를 함께 보존한 자동 union·포맷 후보를 검수함. 기존 최종8개 bytes와 main의 공개 문서6개는 유지하고 코드·설정·원문·키·초안·stash·NAS·다른 작업은 변경하지 않음. 새 head CI·리뷰 통과 뒤 기존 승인대로 병합·원본 종료·완료 브랜치 정리를 진행함.",
+      "reviewedOn": "2026-12-07",
+      "note": "사용자가 최종 10개 파일과 문서 6개 해시의 공개·분리 커밋·푸시·main 대상 PR 생성을 명시 승인함. 훅 설치의 정제 조건·집계·실패와 한계·공식 출처·목차 링크를 검수했으며 비밀값, 원시 결과, 개인 경로, 초안·NAS 자료를 포함하지 않음.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -4586,6 +4586,48 @@
       "decision": "public-approved",
       "reviewedOn": "2026-12-06",
       "note": "사용자가 검증된 프록시 운영 문서와 전체 구성도의 Git 커밋·푸시를 요청함. 공개 호스트·정제된 운영 결과·문서 상대 링크를 대조했고 비밀값, 개인 경로, 원시 로그·본문은 포함하지 않음.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/runbooks/git-hooks-worktree.md",
+      "sha256": "52ced90a245ca623480a09c94cd1cb9af04ad3593f415af93752820c5921b504",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-07",
+      "note": "사용자가 최종 10개 파일과 문서 6개 해시의 공개·분리 커밋·푸시·main 대상 PR 생성을 명시 승인함. 훅 설치의 정제 조건·집계·실패와 한계·공식 출처·목차 링크를 검수했으며 비밀값, 원시 결과, 개인 경로, 초안·NAS 자료를 포함하지 않음.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/verification/integration/2026-12-06-git-hooks-worktree.md",
+      "sha256": "22f4bf87ac0d247dc18264e7cddd2d1962ed1c3fb9e653e45ef8e504c0d5e806",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-07",
+      "note": "사용자가 최종 10개 파일과 문서 6개 해시의 공개·분리 커밋·푸시·main 대상 PR 생성을 명시 승인함. 훅 설치의 정제 조건·집계·실패와 한계·공식 출처·목차 링크를 검수했으며 비밀값, 원시 결과, 개인 경로, 초안·NAS 자료를 포함하지 않음.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2026-12/2026-12-06-git-hooks-worktree.md",
+      "sha256": "cbc90c097192f39f7b60dd540b6ddac4e1b1c1696a9f2c84e754b1942dc3d0b0",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-07",
+      "note": "사용자가 최종 10개 파일과 문서 6개 해시의 공개·분리 커밋·푸시·main 대상 PR 생성을 명시 승인함. 훅 설치의 정제 조건·집계·실패와 한계·공식 출처·목차 링크를 검수했으며 비밀값, 원시 결과, 개인 경로, 초안·NAS 자료를 포함하지 않음.",
       "checks": {
         "secrets": true,
         "personalData": true,

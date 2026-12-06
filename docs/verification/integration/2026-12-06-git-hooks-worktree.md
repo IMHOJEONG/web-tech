@@ -1,0 +1,62 @@
+# linked worktree의 Git 훅 설치 오류와 회귀 검증
+
+## 대상과 조건
+
+- 검증일: 2026-12-06, Asia/Seoul.
+- 기준 main: `a6180ae52451d2c2f39ec994958abf693604782a`.
+- 수정: `codex/fix-worktree-hook-install-20261206`의 작업 트리. 최초 실행 시 미커밋이었으며 아래 결과는 로컬 검증 범위입니다. 후속 커밋·PR의 CI와 main·배포 결과를 대신하지 않습니다.
+- 환경: macOS, Node.js 24.22.1, pnpm 12.14.0, Git 2.52.0.
+- 대상: `simple-git-hooks` 2.13.1 → 2.14.0, 루트 catalog/lockfile과 새 TypeScript 회귀.
+- 관련 정책: ADR-0022 유지. 검사 명령·승인 게이트·Git config·skip/retry 정책은 변경하지 않습니다.
+
+## 재현 방법
+
+기존 공용 Git 훅을 수정하지 않도록 의존성 갱신은 lifecycle 없이 수행했습니다. 자동 생성 lockfile diff는 해당 패키지의 catalog/importer/integrity/snapshot만 바뀌었는지 확인했습니다.
+
+```sh
+mise exec -- pnpm install --lockfile-only --ignore-scripts
+mise exec -- pnpm install --frozen-lockfile --ignore-scripts
+mise exec -- node --test scripts/git-hooks-worktree.test.mts
+mise exec -- pnpm typecheck:toolchain
+mise exec -- node scripts/shared-config-policy.mts --check
+mise exec -- pnpm test:repo
+git diff --check
+```
+
+`--ignore-scripts`는 이번 의존성 설치에서 기존 공유 훅을 보존하기 위한 옵션입니다. 제품의 `prepare`를 제거하거나 훅 검사를 우회하도록 변경한 것이 아닙니다. 테스트는 루트와 동일한 `simple-git-hooks` lifecycle 명령을 임시 저장소에서 실제 실행합니다.
+
+과거 버전 재현은 로컬에 남은 2.13.1 CLI와 별도 `git init`·`git worktree add --detach` 합성 저장소를 사용했습니다. 내용은 `pre-commit: exit 1`뿐이며 실제 Git 데이터·초안은 복제하지 않았습니다. 재현 스크립트와 원시 출력은 저장소 밖 비공개 위치에 유지합니다.
+
+## 결과와 증거
+
+| 대상                           | 관측                                                                                          | 판정      |
+| ------------------------------ | --------------------------------------------------------------------------------------------- | --------- |
+| 2.13.1 linked 기본 경로        | `.git/hooks` 생성에서 `ENOTDIR`, 훅 파일 없음, CLI 종료 코드 0                                | 오류 재현 |
+| 2.14.0 root 설정               | 기존 publication·format·문서·commitlint 명령 유지, 정확한 설정으로 실행 파일 3개 생성         | 통과      |
+| 일반 checkout 3조건            | 기본·로컬 상대·로컬 절대 hooksPath에서 설치·재설치·실행 권한·삭제                             | 통과      |
+| linked worktree 3조건          | 같은 3조건 통과, 기본은 공통 Git 디렉터리의 hooks 사용, `.git` 연결 파일·local config 불변    | 통과      |
+| 실제 Git commit                | 설치된 commitlint가 잘못된 메시지를 거절, 합성 pre-commit 거절 시 HEAD 불변, 정상 메시지 허용 | 통과      |
+| 실제 로컬 Git push             | 합성 pre-push 거절 시 bare 원격 ref 미생성, 해제 후 정확한 HEAD 전송                          | 통과      |
+| 훅 전용 suite                  | 8개 통과, 실패·skip 0                                                                         | 통과      |
+| 도구 TypeScript·공통 설정 정책 | 타입 검사와 CODEOWNERS/보호 경로 일치                                                         | 통과      |
+
+처음 테스트 하네스에서 빈 `show-ref`의 종료 코드와 macOS 임시 경로의 canonical 이름을 잘못 기대해 별도 실패가 있었습니다. 이를 고친 뒤 테스트를 다시 실행했습니다. 이 하네스 실패를 의존성 수정으로 해결된 제품 오류처럼 집계하지 않습니다.
+
+전체 회귀의 샌드박스 실행은 기존 loopback 서버의 `listen EPERM`과 OS 계정 상태 경로 접근 제한으로 실패했습니다. 정상 로컬 권한에서 동일한 `pnpm test:repo`를 다시 실행한 결과 444개 통과, 실패·취소·skip 0개였습니다. 최초 제한 실패를 성공으로 바꾸거나 기대값을 완화하지 않았습니다.
+
+최종 변경 10개에 대해 미추적 파일까지 포함한 작업 트리 view를 기존 `check-documentation.mjs`의 `validate`에 전달해 새 문서 구조·상대 링크·목차 연결 오류 0개를 확인했습니다. 미커밋 변경이므로 `--base origin/main`의 커밋된 delta만 검사한 결과로 대체하지 않았습니다. 대상 파일의 Prettier 검사와 `git diff --check`도 통과했습니다.
+
+## 한계와 후속 작업
+
+- 실제 저장소의 공유 훅은 덮어쓰지 않았습니다. 설치·제거·commit·push는 임시 합성 저장소에서만 검증했습니다.
+- commitlint는 실제 설치 버전을 사용하지만 pre-commit/pre-push의 실패 주입은 합성 probe입니다. 원본 publication·format·문서 검사기의 연결은 별도 정확한 설정 검사와 기존 저장소 회귀로 확인합니다.
+- 전역/`--worktree` hooksPath, Git 상대 gitdir, Windows·Linux 실행은 이번 로컬 검사 범위 밖입니다. 사용자 config를 자동 덮어쓰지 않습니다.
+- 기존 초안·stash·NAS 작업을 이동·정리하거나 실제 원격으로 테스트 커밋을 push하지 않습니다.
+- 오류를 로그만 출력하고 0으로 종료할 수 있는 상위 CLI 특성은 바꾸지 않았습니다. 재현·회귀에서 출력·실제 파일·Git 실행 결과를 함께 확인합니다.
+- 커밋·푸시·main 병합·CI·운영 배포는 별도 승인과 검증이 필요합니다.
+
+## 관련 문서
+
+- [점검·복구 절차](../../runbooks/git-hooks-worktree.md)
+- [작업 기록](../../worklog/2026-12/2026-12-06-git-hooks-worktree.md)
+- [공식 수정 PR](https://github.com/toplenboren/simple-git-hooks/pull/149)

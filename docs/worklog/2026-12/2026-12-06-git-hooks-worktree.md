@@ -1,0 +1,32 @@
+# linked worktree 훅 설치 ENOTDIR 수정
+
+## Summary
+
+PR #119 정리 중 관측한 `prepare` 경고를 조사했습니다. 설치된 2.13.1이 worktree의 `.git` 연결 파일 아래에 `hooks` 디렉터리를 만들려던 문제를 재현하고, 공식 수정 2.14.0으로 갱신했습니다. 아래 결과는 12-06 최초 로컬 검증 시점의 기록입니다. 당시 커밋·푸시·배포는 하지 않았으며, 12-07 후속 요청의 원격 진행 상태는 연결한 Jira·Confluence 기록으로 구분합니다.
+
+## Changed
+
+- catalog와 lockfile의 `simple-git-hooks`만 갱신했습니다. 새 관리 도구나 자체 경로 우회 코드를 추가하지 않았습니다.
+- 일반/linked 환경과 기본/로컬 상대/로컬 절대 훅 경로의 실제 Git 회귀를 추가하고 toolchain 타입 검사에 연결했습니다.
+- [반복 점검 절차](../../runbooks/git-hooks-worktree.md)와 [실행 결과·한계](../../verification/integration/2026-12-06-git-hooks-worktree.md)를 분리했습니다.
+
+## Notes
+
+- 루트 `prepare`와 세 훅 명령, publication·commitlint·포맷·문서 검사 계약은 유지합니다. `test:repo`의 기존 glob을 통해 새 회귀가 실행됩니다. CI 파일 변경은 없습니다.
+- 설치는 lifecycle 없이 수행하고 실제 훅 설치/삭제는 합성 저장소에 한정했습니다. 기존 공유 훅·stash·초안·NAS checkout을 고치거나 옮기지 않습니다.
+- ADR 검토: ADR-0022의 공통 설정 승인·원격 강제화 경계를 유지하는 버그 수정입니다. 새 ADR을 만들거나 기존 승인 규칙을 완화하지 않습니다.
+- 지식 승격: `.git`의 파일/디렉터리 차이, 공통 훅의 공유 범위, CLI 종료 코드와 실제 설치 성공의 차이는 재사용할 판단 기준으로 Confluence 주제 지식에 분리 기록합니다. 기록 완료 여부는 실제 도구 재조회로 확인합니다.
+- 작업 기록은 [KAN-50 후속 댓글](https://web-tech-service.atlassian.net/browse/KAN-50?focusedCommentId=10180)과 [Confluence 후속 기록](https://web-tech-service.atlassian.net/wiki/pages/65817?focusedCommentId=25297041)에 3열 표로 저장·재조회했습니다. 독립 버그 생성 여부는 사용자 선택 대기이며 기존 이슈의 완료 상태·과거 댓글은 유지했습니다.
+- [훅 설치 성공 확인 지식](https://web-tech-service.atlassian.net/wiki/pages/25264221)은 별도 게시·재조회했고 상위 학습 페이지에 탐색 링크를 추가했습니다. 원격에 없는 로컬 문서 링크는 만들지 않았습니다.
+- 검사 결과: 훅 전용 8개·저장소 전체 444개·toolchain 타입·포맷·문서 구조 검사를 통과했습니다. 다른 worktree 56곳과 stash 1개·원격 설정의 전후 불변을 확인했습니다.
+- 공통 AGENTS/CLAUDE 변경은 없습니다. 새 문서의 공개 승인 기록을 임의 생성하지 않습니다.
+
+## Open Questions
+
+- 공식 CLI의 오류 종료 코드와 전역/`--worktree` config 범위는 별도 개선 후보입니다. 이번 기본 경로 버그 수정의 완료로 포함하지 않습니다.
+
+## Next
+
+- 2026-12-07 사용자 요청에 따라 수정·회귀와 문서를 별도 커밋하고 main 대상 PR의 CI·CodeRabbit을 확인할 예정입니다. 이 요청은 main 병합·운영 배포 승인이 아니며 기존 초안·stash·NAS 작업을 제외합니다.
+- 변경 파일 검수·공개 승인 후 요청받은 범위만 커밋·푸시하고 PR에서 Linux CI와 최신 리뷰를 확인합니다.
+- main 반영 전 실제 저장소의 공유 훅 재설치가 필요하면 기존 사용자 훅·다른 worktree에 미칠 영향을 먼저 검토합니다.
