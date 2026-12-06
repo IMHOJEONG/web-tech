@@ -21,6 +21,21 @@ type Review = {
   reviewedOn: string;
   note: string;
 };
+const historicalVerificationIndexReview = {
+  commit: "3d6e409c6eac303c02c7fa7371b7d13f46642b4a",
+  path: "docs/verification/README.md",
+  sha256: "4b3b50a0d5608c89d8455e2bf94b43f21ef6df1cbdecf545159f6f3b8caa96ae",
+  kind: "document",
+  reviewedOn: "2026-12-06",
+  note: "KAN-53: the user approved this published verification index snapshot after reviewing the added link to the Node runtime review.",
+} as const;
+
+export function historicalReviewsForCommit(commit: string): Review[] {
+  return commit === historicalVerificationIndexReview.commit
+    ? [historicalVerificationIndexReview]
+    : [];
+}
+
 export type Finding = { fileId: string; rule: string; commit?: string };
 export const digest = (value: string | Buffer) =>
   createHash("sha256").update(value).digest("hex");
@@ -179,7 +194,10 @@ function checkSnapshot(cwd: string, ref: string, paths: string[]): Finding[] {
   const issues: Finding[] = [];
   let reviews: Review[] = [];
   try {
-    reviews = readReviews(blob(cwd, ref, REVIEW_FILE));
+    reviews = [
+      ...readReviews(blob(cwd, ref, REVIEW_FILE)),
+      ...historicalReviewsForCommit(ref),
+    ];
   } catch {
     issues.push(finding(REVIEW_FILE, "invalid-review-manifest"));
   }

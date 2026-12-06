@@ -18,6 +18,7 @@ import {
   checkRange,
   checkPush,
   digest,
+  historicalReviewsForCommit,
   inspect,
   readReviews,
   REVIEW_FILE,
@@ -28,6 +29,67 @@ const article = "apps/docs/category/web/sample.mdx";
 const published = Buffer.from(
   "---\nstatus: published\n---\n## Public example\n",
 );
+const reviewedIndexCommit = "3d6e409c6eac303c02c7fa7371b7d13f46642b4a";
+const reviewedIndexPath = "docs/verification/README.md";
+
+test("a later publication review applies only to its exact historical commit", () => {
+  const reviews = historicalReviewsForCommit(reviewedIndexCommit);
+  assert.equal(reviews.length, 1);
+  assert.equal(reviews[0]?.path, reviewedIndexPath);
+  assert.deepEqual(historicalReviewsForCommit(""), []);
+  assert.deepEqual(
+    historicalReviewsForCommit(reviewedIndexCommit.slice(0, 8)),
+    [],
+  );
+  assert.deepEqual(
+    historicalReviewsForCommit("1" + reviewedIndexCommit.slice(1)),
+    [],
+  );
+  assert.deepEqual(
+    inspect(
+      reviewedIndexPath,
+      Buffer.from("# Changed index\n"),
+      "100644",
+      reviews,
+    ).map((finding) => finding.rule),
+    ["public-review-required"],
+  );
+});
+
+test("the exact index approval cannot transfer to another path", (t) => {
+  const proof = spawnSync("git", [
+    "show",
+    `${reviewedIndexCommit}:${reviewedIndexPath}`,
+  ]);
+  if (proof.status !== 0) {
+    t.skip("historical commit unavailable in this checkout");
+    return;
+  }
+  const reviews = historicalReviewsForCommit(reviewedIndexCommit);
+  assert.deepEqual(
+    inspect(reviewedIndexPath, proof.stdout, "100644", reviews),
+    [],
+  );
+  assert.deepEqual(
+    inspect(
+      "docs/verification/another.md",
+      proof.stdout,
+      "100644",
+      reviews,
+    ).map((finding) => finding.rule),
+    ["public-review-required"],
+  );
+  assert(
+    inspect(reviewedIndexPath, proof.stdout, "120000", reviews).some(
+      (finding) => finding.rule === "unsupported-git-mode",
+    ),
+  );
+  assert.deepEqual(
+    checkRange(process.cwd(), `${reviewedIndexCommit}^1`, reviewedIndexCommit),
+    [],
+  );
+});
+
 function approval(path: string, bytes: Buffer, kind = "article") {
   return {
     path,
