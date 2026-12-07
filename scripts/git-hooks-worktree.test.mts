@@ -19,6 +19,7 @@ import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL("..", import.meta.url));
 const require = createRequire(import.meta.url);
 const hooksModule = require.resolve("simple-git-hooks");
+const hooksCli = path.join(path.dirname(hooksModule), "cli.js");
 const commitlintCli = path.join(
   path.dirname(require.resolve("@commitlint/cli/package.json")),
   "cli.js",
@@ -34,8 +35,10 @@ function fixture(t: { after(fn: () => void): void }, linked: boolean) {
     mkdtempSync(path.join(os.tmpdir(), "git-hooks-worktree-")),
   );
   t.after(() => rmSync(directory, { recursive: true, force: true }));
-  const primary = path.join(directory, "main checkout");
-  const checkout = linked ? path.join(directory, "linked checkout") : primary;
+  const primary = path.join(directory, "main ' $(printf injected) ; checkout");
+  const checkout = linked
+    ? path.join(directory, "linked ' $(printf injected) ; checkout")
+    : primary;
   const home = path.join(directory, "home");
   const template = path.join(directory, "template");
   mkdirSync(home);
@@ -57,16 +60,21 @@ function fixture(t: { after(fn: () => void): void }, linked: boolean) {
       process.env.PATH,
     ].join(path.delimiter),
   });
-  function run(command: string, args: string[], cwd = checkout) {
-    return spawnSync(command, args, {
-      cwd,
-      env,
-      encoding: "utf8",
-      timeout: 30_000,
-    });
+  const options = (cwd: string) => ({
+    cwd,
+    env,
+    encoding: "utf8" as const,
+    shell: false as const,
+    timeout: 30_000,
+  });
+  function gitResult(args: string[], cwd = checkout) {
+    return spawnSync("git", args, options(cwd));
+  }
+  function node(args: string[], cwd = checkout) {
+    return spawnSync(process.execPath, args, options(cwd));
   }
   function git(args: string[], cwd = checkout) {
-    const result = run("git", args, cwd);
+    const result = gitResult(args, cwd);
     assert.equal(result.status, 0, result.stdout + result.stderr);
     return result.stdout.trim();
   }
@@ -77,7 +85,24 @@ function fixture(t: { after(fn: () => void): void }, linked: boolean) {
   git(["commit", "--quiet", "--allow-empty", "-m", "initial fixture"], primary);
   if (linked)
     git(["worktree", "add", "--quiet", "--detach", checkout], primary);
-  return { directory, primary, checkout, run, git };
+  const uninstallScript = path.join(checkout, "remove-hooks.cjs");
+  writeFileSync(
+    uninstallScript,
+    `require(process.argv[2]).removeHooks(process.cwd()).catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
+`,
+  );
+  return {
+    directory,
+    primary,
+    checkout,
+    node,
+    git,
+    gitResult,
+    uninstallScript,
+  };
 }
 
 test("root lifecycle keeps all publication, format, documentation and message gates", () => {
@@ -97,7 +122,7 @@ test("the exact repository hook commands install in a linked worktree without ch
     path.join(f.checkout, "package.json"),
     JSON.stringify({ "simple-git-hooks": manifest["simple-git-hooks"] }),
   );
-  const result = f.run("sh", ["-c", manifest.scripts.prepare]);
+  const result = f.node([hooksCli]);
   assert.equal(result.status, 0, result.stdout + result.stderr);
   assert.doesNotMatch(result.stdout + result.stderr, /ENOTDIR|\[ERROR\]/);
   for (const name of hookNames) {
@@ -152,9 +177,9 @@ if(fs.existsSync('block-'+name))process.exit(1);
           },
         }),
       );
-      // Execute the unchanged lifecycle command against an isolated real Git repo.
+      // Invoke prepare's official CLI without an intermediate shell.
       const install = () => {
-        const result = f.run("sh", ["-c", manifest.scripts.prepare]);
+        const result = f.node([hooksCli]);
         assert.equal(result.status, 0, result.stdout + result.stderr);
         assert.doesNotMatch(result.stdout + result.stderr, /ENOTDIR|\[ERROR\]/);
       };
@@ -184,7 +209,7 @@ if(fs.existsSync('block-'+name))process.exit(1);
       }
 
       const initial = f.git(["rev-parse", "HEAD"]);
-      const badMessage = f.run("git", [
+      const badMessage = f.gitResult([
         "commit",
         "--quiet",
         "--allow-empty",
@@ -200,7 +225,7 @@ if(fs.existsSync('block-'+name))process.exit(1);
       const blockCommit = path.join(f.checkout, "block-pre-commit");
       writeFileSync(blockCommit, "synthetic rejection");
       assert.notEqual(
-        f.run("git", [
+        f.gitResult([
           "commit",
           "--quiet",
           "--allow-empty",
@@ -230,7 +255,7 @@ if(fs.existsSync('block-'+name))process.exit(1);
         "fixture",
         "HEAD:refs/heads/verified",
       ];
-      assert.notEqual(f.run("git", pushArgs).status, 0);
+      assert.notEqual(f.gitResult(pushArgs).status, 0);
       assert.equal(
         f.git(["--git-dir", remote, "for-each-ref", "refs/heads"]),
         "",
@@ -252,11 +277,7 @@ if(fs.existsSync('block-'+name))process.exit(1);
         assert.ok(events.some((e) => e.name === name));
       assert.ok(events.every((e) => e.cwd === f.checkout));
 
-      const uninstall = f.run(process.execPath, [
-        "-e",
-        "require(process.argv[1]).removeHooks(process.cwd()).catch(e=>{console.error(e);process.exitCode=1})",
-        hooksModule,
-      ]);
+      const uninstall = f.node([f.uninstallScript, hooksModule]);
       assert.equal(uninstall.status, 0, uninstall.stderr);
       for (const file of paths) assert.equal(existsSync(file), false);
     });
