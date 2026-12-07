@@ -31,11 +31,11 @@
     },
     {
       "path": "docs/worklog/2026-12/README.md",
-      "sha256": "ad4bd0b2c706331ca78bad1aafab764713f047ce840d6b4cbf7c69b722cf4f5a",
+      "sha256": "2c2603ec17895c5d3e23135898a0a40bc9e3c6c379957d3ae39b835473ec419a",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-06",
-      "note": "사용자가 검수 목록 pr119-main-sync-public-review-20261206.md의 결합 목차4개와 승인 해시4개 갱신·최신 main 동기화를 명시 승인함. PR119의 기존 목차/ADR 부분 대체 상태와 main PR121의 새 도메인 문서 링크를 함께 보존한 자동 union·포맷 후보를 검수함. 기존 최종8개 bytes와 main의 공개 문서6개는 유지하고 코드·설정·원문·키·초안·stash·NAS·다른 작업은 변경하지 않음. 새 head CI·리뷰 통과 뒤 기존 승인대로 병합·원본 종료·완료 브랜치 정리를 진행함.",
+      "reviewedOn": "2026-12-07",
+      "note": "PR #123 자동 새로고침·수동 재시도 경합의 정제 검증과 문서 변경을 사용자가 파일별로 공개 승인함. 기존 공개 목차의 main 변경을 보존함. 비밀값·개인 환경 경로·원시 자료는 제외함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -703,11 +703,11 @@
     },
     {
       "path": "docs/verification/README.md",
-      "sha256": "813255dbb982a894fcb3246cc62bf5fd5e04bc59cdc1142c1fb69e2f7ee654d3",
+      "sha256": "3b50fda66d42a5b0f3d1b3bfcdbe2ba33c4965fdb24409124d07e4a84b8029b9",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-06",
-      "note": "사용자가 검수 목록 pr119-main-sync-public-review-20261206.md의 결합 목차4개와 승인 해시4개 갱신·최신 main 동기화를 명시 승인함. PR119의 기존 목차/ADR 부분 대체 상태와 main PR121의 새 도메인 문서 링크를 함께 보존한 자동 union·포맷 후보를 검수함. 기존 최종8개 bytes와 main의 공개 문서6개는 유지하고 코드·설정·원문·키·초안·stash·NAS·다른 작업은 변경하지 않음. 새 head CI·리뷰 통과 뒤 기존 승인대로 병합·원본 종료·완료 브랜치 정리를 진행함.",
+      "reviewedOn": "2026-12-07",
+      "note": "PR #123 자동 새로고침·수동 재시도 경합의 정제 검증과 문서 변경을 사용자가 파일별로 공개 승인함. 기존 공개 목차의 main 변경을 보존함. 비밀값·개인 환경 경로·원시 자료는 제외함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -913,11 +913,11 @@
     },
     {
       "path": "docs/verification/artifacts/README.md",
-      "sha256": "f2c34100c5956367f01ef72a52ea1c1cbe481a88a65559b30d684eccbd48547d",
+      "sha256": "602f53324f7bdd4155ffe723179e959fa06ab6336fb4088244bc1f8f4a98e9b9",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-04",
-      "note": "사용자가 PR #119 리뷰 보완 최종6개 파일과 문서3개 해시 갱신의 공개를 명시 승인함. skip-only/빈 표본 거절·실제 포트 점유 회귀·정제 집계 설명·고정 PR OID 재현·runner 이름 비유일성 한계와 검사 집계를 검수함. 원시 보고서·실제 응답·기존 초안·키·NAS 작업은 제외함. 새 CI·리뷰 통과 후 통합 병합·원본 종료·완료 브랜치 정리는 기존 승인 범위임.",
+      "reviewedOn": "2026-12-07",
+      "note": "PR #123 자동 새로고침·수동 재시도 경합의 정제 검증과 문서 변경을 사용자가 파일별로 공개 승인함. 기존 공개 목차의 main 변경을 보존함. 비밀값·개인 환경 경로·원시 자료는 제외함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -927,11 +927,11 @@
     },
     {
       "path": "docs/architecture/adr-0029-vuln-radar-feed-search.md",
-      "sha256": "6e6fa4bc895a0980dd4de75f1cd2a467df5d908ae7f035bce69be1faa96485d7",
+      "sha256": "e37c56c71aa7f97a22ccd2ad7b390179389b80245f152c88ba82086b78d14344",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-11-11",
-      "note": "사용자가 CI 보완과 미커밋 운영 기록의 커밋·푸시·PR을 승인함. 배포 식별자·정제된 검증 요약만 포함하고 원시 응답·로그·개인정보·비밀값을 제외함.",
+      "reviewedOn": "2026-12-06",
+      "note": "사용자가 Feed 페이지 이동 실패 복구와 관련된 문서·정제 증거 8개를 승인함. 합성 HTTP 503 조건, 브라우저 관측 및 미검증 범위를 대조함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -2873,11 +2873,11 @@
     },
     {
       "path": "docs/verification/accessibility/2026-11-21-vuln-radar-feed-pagination-focus.md",
-      "sha256": "c8616daf71c80792589a5c223c8eb89159af166b21e1f9f3e09ce041110088c8",
+      "sha256": "8aa378936e5d9ed7e4f30b6115f4584aa9a2247a70641acf3507beeedc9af743",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-11-28",
-      "note": "사용자가 Desktop의 Feed 페이지 이동 Safari 검증 보고서·정제 증거·작업 기록만 최신 main 기준으로 반영해 공개 PR을 올리도록 요청함. 합성 조건과 관측값, 기록 기준 커밋, VoiceOver 미검증 상태를 대조함.",
+      "reviewedOn": "2026-12-07",
+      "note": "PR #123 자동 새로고침·수동 재시도 경합의 정제 검증과 문서 변경을 사용자가 파일별로 공개 승인함. 기존 공개 목차의 main 변경을 보존함. 비밀값·개인 환경 경로·원시 자료는 제외함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -3069,11 +3069,11 @@
     },
     {
       "path": "docs/verification/artifacts/2026-11-21-vuln-radar-feed-pagination-focus.json",
-      "sha256": "aff01450c12e74c3c1788176d5a1709e6f93d4ee126701ff585d9b50dbe93651",
+      "sha256": "c3f7a29939476a923080a528cb40e5b856426faadaf3bb6f99c94dc09b0e0b0b",
       "kind": "sanitized-evidence",
       "decision": "public-approved",
-      "reviewedOn": "2026-11-28",
-      "note": "사용자가 Desktop의 Feed 페이지 이동 Safari 검증 보고서·정제 증거·작업 기록만 최신 main 기준으로 반영해 공개 PR을 올리도록 요청함. 합성 조건과 관측값, 기록 기준 커밋, VoiceOver 미검증 상태를 대조함.",
+      "reviewedOn": "2026-12-07",
+      "note": "PR #123 자동 새로고침·수동 재시도 경합의 정제 검증과 문서 변경을 사용자가 파일별로 공개 승인함. 기존 공개 목차의 main 변경을 보존함. 비밀값·개인 환경 경로·원시 자료는 제외함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -4586,6 +4586,34 @@
       "decision": "public-approved",
       "reviewedOn": "2026-12-06",
       "note": "사용자가 검증된 프록시 운영 문서와 전체 구성도의 Git 커밋·푸시를 요청함. 공개 호스트·정제된 운영 결과·문서 상대 링크를 대조했고 비밀값, 개인 경로, 원시 로그·본문은 포함하지 않음.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/runbooks/vuln-radar-local-integration-verification.md",
+      "sha256": "64786f3e3218c772a626bf18e311bf2c56f12796848e8c587028455d38ef0e6d",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-07",
+      "note": "PR #123 자동 새로고침·수동 재시도 경합의 정제 검증과 문서 변경을 사용자가 파일별로 공개 승인함. 기존 공개 목차의 main 변경을 보존함. 비밀값·개인 환경 경로·원시 자료는 제외함.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2026-12/2026-12-06-feed-pagination-failure.md",
+      "sha256": "0d031fc48d21d5a0ff147637e54a75edd195929220a7493f85a41f727099068e",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-07",
+      "note": "PR #123 자동 새로고침·수동 재시도 경합의 정제 검증과 문서 변경을 사용자가 파일별로 공개 승인함. 기존 공개 목차의 main 변경을 보존함. 비밀값·개인 환경 경로·원시 자료는 제외함.",
       "checks": {
         "secrets": true,
         "personalData": true,

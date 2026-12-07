@@ -158,6 +158,8 @@ export const messages = {
     "feed.filterSeverity": "심각도",
     "feed.filterKevOnly": "KEV만",
     "feed.pagination": "검색 결과 페이지",
+    "feed.pageChangeError":
+      "{{page}}페이지를 불러오지 못했습니다. 현재 페이지 결과를 표시합니다.",
     "feed.pageStatus": "전체 {{total}}건 · {{page}} / {{pages}} 페이지",
     "feed.previous": "이전",
     "feed.next": "다음",
@@ -401,6 +403,8 @@ export const messages = {
     "feed.filterSeverity": "Severity",
     "feed.filterKevOnly": "KEV only",
     "feed.pagination": "Search result pages",
+    "feed.pageChangeError":
+      "Page {{page}} could not be loaded. Showing results from the current page.",
     "feed.pageStatus": "{{total}} results · Page {{page}} of {{pages}}",
     "feed.previous": "Previous",
     "feed.next": "Next",

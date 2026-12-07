@@ -33,7 +33,7 @@
 
 - [11-22 MDX 본문 이미지](2026-11-22-docs-article-images.json) — 소스 해시와 브라우저 전후 관측.
 
-- [11-21 Feed 페이지 이동 포커스](2026-11-21-vuln-radar-feed-pagination-focus.json): [검증 보고서](../accessibility/2026-11-21-vuln-radar-feed-pagination-focus.md)의 브라우저 전후와 소스 해시.
+- [11-21 Feed 페이지 이동 포커스](2026-11-21-vuln-radar-feed-pagination-focus.json): [검증 보고서](../accessibility/2026-11-21-vuln-radar-feed-pagination-focus.md)의 브라우저 전후·소스 해시, HTTP 503 복구와 자동 새로고침 경합 결과.
 
 - [11-21 Feed hover 모션](2026-11-21-vuln-radar-feed-hover-motion.json): [검증 보고서](../accessibility/2026-11-21-vuln-radar-feed-hover-motion.md)의 이동 거리와 색상 피드백.
 
