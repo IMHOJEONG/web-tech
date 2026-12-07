@@ -4609,11 +4609,11 @@
     },
     {
       "path": "docs/verification/integration/2026-12-06-git-hooks-worktree.md",
-      "sha256": "22f4bf87ac0d247dc18264e7cddd2d1962ed1c3fb9e653e45ef8e504c0d5e806",
+      "sha256": "3ec6044df227f230904ac486999da7020cc085e44ec2d90d4c479908cd2b9415",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-07",
-      "note": "사용자가 최종 10개 파일과 문서 6개 해시의 공개·분리 커밋·푸시·main 대상 PR 생성을 명시 승인함. 훅 설치의 정제 조건·집계·실패와 한계·공식 출처·목차 링크를 검수했으며 비밀값, 원시 결과, 개인 경로, 초안·NAS 자료를 포함하지 않음.",
+      "note": "사용자가 PR124 CodeQL44 보완의 최종 테스트1개·정제 문서2개와 문서 해시2개 갱신의 추가 공개·분리 커밋·푸시·재검증을 명시 승인함. 실제 SARIF의 정제 경로·로컬444개 통과·원격 해소 미확정 경계를 검수했으며 원시 SARIF, 토큰, 개인 경로, 초안·stash·NAS 자료는 포함하지 않음.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -4623,11 +4623,11 @@
     },
     {
       "path": "docs/worklog/2026-12/2026-12-06-git-hooks-worktree.md",
-      "sha256": "cbc90c097192f39f7b60dd540b6ddac4e1b1c1696a9f2c84e754b1942dc3d0b0",
+      "sha256": "1224378c5493f695aed8ac3aa19c7f3a51371276f464b33e7227c24c88a77428",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-07",
-      "note": "사용자가 최종 10개 파일과 문서 6개 해시의 공개·분리 커밋·푸시·main 대상 PR 생성을 명시 승인함. 훅 설치의 정제 조건·집계·실패와 한계·공식 출처·목차 링크를 검수했으며 비밀값, 원시 결과, 개인 경로, 초안·NAS 자료를 포함하지 않음.",
+      "note": "사용자가 PR124 CodeQL44 보완의 최종 테스트1개·정제 문서2개와 문서 해시2개 갱신의 추가 공개·분리 커밋·푸시·재검증을 명시 승인함. 실제 SARIF의 정제 경로·로컬444개 통과·원격 해소 미확정 경계를 검수했으며 원시 SARIF, 토큰, 개인 경로, 초안·stash·NAS 자료는 포함하지 않음.",
       "checks": {
         "secrets": true,
         "personalData": true,

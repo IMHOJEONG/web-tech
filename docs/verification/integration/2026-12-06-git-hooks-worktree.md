@@ -23,7 +23,7 @@ mise exec -- pnpm test:repo
 git diff --check
 ```
 
-`--ignore-scripts`는 이번 의존성 설치에서 기존 공유 훅을 보존하기 위한 옵션입니다. 제품의 `prepare`를 제거하거나 훅 검사를 우회하도록 변경한 것이 아닙니다. 테스트는 루트와 동일한 `simple-git-hooks` lifecycle 명령을 임시 저장소에서 실제 실행합니다.
+`--ignore-scripts`는 이번 의존성 설치에서 기존 공유 훅을 보존하기 위한 옵션입니다. 제품의 `prepare`를 제거하거나 훅 검사를 우회하도록 변경한 것이 아닙니다. 최초 `ef3a1a08`의 테스트는 루트와 동일한 `simple-git-hooks` lifecycle 명령을 임시 저장소의 셸에서 실행했습니다. 아래 CodeQL 후속에서는 같은 공식 CLI를 Node argv로 직접 실행하도록 바꿉니다.
 
 과거 버전 재현은 로컬에 남은 2.13.1 CLI와 별도 `git init`·`git worktree add --detach` 합성 저장소를 사용했습니다. 내용은 `pre-commit: exit 1`뿐이며 실제 Git 데이터·초안은 복제하지 않았습니다. 재현 스크립트와 원시 출력은 저장소 밖 비공개 위치에 유지합니다.
 
@@ -46,6 +46,17 @@ git diff --check
 
 최종 변경 10개에 대해 미추적 파일까지 포함한 작업 트리 view를 기존 `check-documentation.mjs`의 `validate`에 전달해 새 문서 구조·상대 링크·목차 연결 오류 0개를 확인했습니다. 미커밋 변경이므로 `--base origin/main`의 커밋된 delta만 검사한 결과로 대체하지 않았습니다. 대상 파일의 Prettier 검사와 `git diff --check`도 통과했습니다.
 
+### 2026-12-07 · CodeQL #44 후속 보완
+
+PR #124의 최초 head `ef3a1a08`은 CI·실제 CodeRabbit을 포함한 체크 24개가 성공했지만 CodeQL #44가 별도 미해결 스레드에 남았습니다. 분석 2328163867의 SARIF에서 임시 경로 → `git init`/`worktree add`의 argv → `sh -c`도 처리하는 공통 `run` 함수 경로를 확인했습니다. 이 분석 결과를 실제 운영 악용 관측이나 단순 오탐으로 단정하지 않습니다.
+
+- 임의 실행 파일을 받는 공통 실행 함수를 없애고 리터럴 `git` 실행과 `process.execPath` 실행을 분리했습니다. 두 경로는 `shell: false`와 별도 argv를 사용합니다.
+- 설치는 `prepare`가 가리키는 공식 `cli.js`를 직접 실행합니다. 삭제용 API도 임시 `.cjs` 파일을 Node argv로 호출하여 `sh -c`와 Node `-e` 실행 문자열을 제거했습니다. 루트 `prepare`와 실제 훅의 검사 명령은 그대로입니다.
+- 일반/linked 경로 모두 공백·작은따옴표·`$(printf injected)`·세미콜론을 포함하도록 했습니다. 이 문자열이 셸 구문이 아니라 실제 디렉터리명으로 유지된 상태에서 설치·삭제·commitlint 거절·commit/push 차단과 정상 전송을 검사합니다.
+- 최종 보완 코드의 `pnpm test:repo`는 444개 통과, 실패·취소·skip 0개입니다. 이 안에 기존 전용 8개가 모두 포함되며 toolchain 타입 검사도 통과했습니다.
+
+이 결과는 로컬 보완 검증입니다. 실제 경고 해소는 새 원격 head의 CodeQL 분석·경고 인스턴스와 리뷰 스레드로 다시 확인해야 합니다. 경고를 dismiss하거나 검사 규칙·기대값·retry/timeout을 완화하지 않았습니다. 원시 SARIF는 비공개 임시 위치에 두고 공개 문서에는 규칙·분석 식별자·정제 경로와 한계만 남깁니다.
+
 ## 한계와 후속 작업
 
 - 실제 저장소의 공유 훅은 덮어쓰지 않았습니다. 설치·제거·commit·push는 임시 합성 저장소에서만 검증했습니다.
@@ -60,3 +71,5 @@ git diff --check
 - [점검·복구 절차](../../runbooks/git-hooks-worktree.md)
 - [작업 기록](../../worklog/2026-12/2026-12-06-git-hooks-worktree.md)
 - [공식 수정 PR](https://github.com/toplenboren/simple-git-hooks/pull/149)
+- [CodeQL #44의 실제 리뷰](https://github.com/IMHOJEONG/web-tech/pull/124#discussion_r4817421998)
+- [CodeQL 공식 환경값 기반 셸 명령 규칙](https://codeql.github.com/codeql-query-help/javascript/js-shell-command-injection-from-environment/)
