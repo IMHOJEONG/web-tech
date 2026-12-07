@@ -57,6 +57,27 @@ PR #124의 최초 head `ef3a1a08`은 CI·실제 CodeRabbit을 포함한 체크 2
 
 이 결과는 로컬 보완 검증입니다. 실제 경고 해소는 새 원격 head의 CodeQL 분석·경고 인스턴스와 리뷰 스레드로 다시 확인해야 합니다. 경고를 dismiss하거나 검사 규칙·기대값·retry/timeout을 완화하지 않았습니다. 원시 SARIF는 비공개 임시 위치에 두고 공개 문서에는 규칙·분석 식별자·정제 경로와 한계만 남깁니다.
 
+### 2026-12-07 · 최신 main과의 로컬 통합
+
+기존 head `bc2d15f3`에 고정한 main `135567bf91606adf50e4d36113913b45ccd520b8`을 `git merge --no-commit --no-ff`로 병합했습니다. 실제 충돌은 `.publication-review.json`과 12월 worklog 목차 두 곳입니다. 승인 기록은 경로별 3-way 비교로 양쪽의 독립 변경을 보존했고, 목차는 훅 수정과 Feed 복구 항목을 모두 유지했습니다. 검증 목차는 자동 병합됐지만 결합된 bytes가 달라져 두 목차 모두 새 공개 승인 대상입니다. 기존 승인 해시를 결합본의 승인으로 재사용하지 않습니다.
+
+저장소 루트에서 Node.js 24.22.1·pnpm 12.14.0으로 다음 명령을 실행했습니다. 기준 head·main과 충돌 정리 뒤의 미커밋 작업 트리를 구분하며, 원격 CI 결과로 대신하지 않습니다.
+
+```sh
+pnpm test:repo
+pnpm typecheck:toolchain
+node scripts/shared-config-policy.mts --check
+git diff --check
+```
+
+- 전체 회귀 444개 통과, 실패·취소·skip 0개입니다. linked worktree 훅 전용 8개도 포함합니다. 최초 샌드박스 실행은 loopback·OS 상태 경로 접근 제한으로 실패했고, 같은 명령을 정상 로컬 권한으로 다시 실행했습니다.
+- toolchain 타입·공통 설정 정책 검사가 통과했습니다. 훅·게이트·timeout/retry나 테스트 기대값은 바꾸지 않았습니다.
+- 추가로 실행한 `pnpm exec tsc -p tsconfig.vuln-integration.json`은 이 checkout에 생성된 Prisma 클라이언트가 없어 TS2307로 실패했습니다. 이 결과를 제품 회귀 실패나 통합 검증 성공으로 바꾸지 않습니다. Docker·DB를 사용하는 실제 Vuln Radar 통합 검증은 실행하지 않았습니다.
+- main에서만 바뀐 파일 10개와 기존 PR의 코드·설정·절차 6개는 각각 원래 source bytes와 일치했습니다. 두 기록의 기존 본문도 보존됐고 양쪽 목차 항목의 유지를 확인했습니다. 결합본의 문서 구조·상대 링크 검사는 오류 0개, 변경 파일의 Prettier·diff 검사도 통과했습니다.
+- 이번 동기화 전후 다른 worktree 56곳의 HEAD·파일·status·index와 stash 1개 OID/순서, remote 설정, 공유 훅 16개 해시/모드가 일치했습니다. 원시 보존 인벤토리는 공개하지 않습니다.
+- 공개 검사는 최종 문서 4개의 `public-review-required`만 남았습니다. 기존 승인 기록 333개는 경로별 독립 변경을 보존한 상태이며, 이 보고서·작업 기록과 결합 목차 2개의 새 bytes는 사용자 공개 승인 전입니다. 이 단계에서 해시를 임의 갱신하거나 검사 실패를 면제하지 않습니다.
+- 이 단계는 로컬 충돌 정리입니다. 병합 커밋·푸시와 그 새 head의 CI·CodeRabbit·CodeQL은 공개 승인 후 별도로 확인해야 합니다. PR의 main 병합·운영 배포는 이번 요청 범위가 아닙니다.
+
 ## 한계와 후속 작업
 
 - 실제 저장소의 공유 훅은 덮어쓰지 않았습니다. 설치·제거·commit·push는 임시 합성 저장소에서만 검증했습니다.

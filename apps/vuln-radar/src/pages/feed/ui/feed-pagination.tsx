@@ -9,7 +9,7 @@ export function FeedPagination({
   pagination: { page: number; totalPages: number };
   busy: boolean;
   statusLabel: string;
-  onPageChange: (page: number) => void;
+  onPageChange: (page: number, trigger: HTMLButtonElement) => void;
 }) {
   const { t } = useI18n();
   const { page, totalPages } = pagination;
@@ -30,8 +30,9 @@ export function FeedPagination({
           type="button"
           aria-disabled={previousUnavailable}
           tabIndex={previousUnavailable ? -1 : undefined}
-          onClick={() => {
-            if (!previousUnavailable) onPageChange(page - 1);
+          onClick={(event) => {
+            if (!previousUnavailable)
+              onPageChange(page - 1, event.currentTarget);
           }}
         >
           {t("feed.previous")}
@@ -41,8 +42,8 @@ export function FeedPagination({
           type="button"
           aria-disabled={nextUnavailable}
           tabIndex={nextUnavailable ? -1 : undefined}
-          onClick={() => {
-            if (!nextUnavailable) onPageChange(page + 1);
+          onClick={(event) => {
+            if (!nextUnavailable) onPageChange(page + 1, event.currentTarget);
           }}
         >
           {t("feed.next")}
