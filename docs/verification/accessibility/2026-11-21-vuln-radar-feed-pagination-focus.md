@@ -46,9 +46,20 @@
 
 앱 단위 테스트 36개와 타입 검사·린트·프로덕션 빌드가 통과했다. PostgreSQL·Nest 통합 실행기에 회귀 조건을 추가했고 TypeScript 검사에 통과했다. 로컬 Docker 데몬이 정지 중이어서 통합 실행기 전체는 실행하지 않았다. [수정본의 정제 증거](../artifacts/2026-11-21-vuln-radar-feed-pagination-focus.json)
 
+### 자동 새로고침과 수동 재시도가 겹칠 때
+
+2026-12-07 KST, [PR #123](https://github.com/IMHOJEONG/web-tech/pull/123)의 이전 head `7755bdb1`에서 자동 새로고침이 3페이지 수동 재시도를 끊는 현상을 확인했다. 최신 main `a6180ae5` 위의 수정본은 `pnpm --filter vuln-radar build`로 빌드해 로컬 Vite Preview에서 검사했다. Chromium 151.0.7922.34·Firefox 153.0·WebKit 26.5의 1280×850px에서 각 한 번 실행했다.
+
+1. 2페이지를 연 뒤 `다음`에 포커스를 두고 Enter를 누른다. 3페이지 초기 요청과 자동 재시도에는 HTTP 503을 반환한다.
+2. Tab 계열 키로 `다시 시도`에 이동한다. 브라우저 시계를 54초 앞당긴 후 Enter로 재시도하고, 응답을 보류한 채 6초 더 진행한다. 8초 API 타임아웃을 넘기지 않으면서 기존 60초 폴링 시점을 통과하도록 시간을 나눈다.
+3. 이때 2페이지가 새로고침되면 서버는 1페이지로 보정된 결과를 반환하도록 설정했다. 세 엔진 모두 해당 요청 없이 2페이지 주소·목록과 `다시 시도` 포커스를 유지했으며 3페이지 요청은 취소되지 않았다.
+4. 3페이지 HTTP 200을 반환하면 주소·목록이 3페이지로 갱신되고 포커스가 `다음`으로 복구됐다. 시계를 다시 60초 진행해 3페이지 자동 새로고침이 재개되는 것도 확인했다.
+
+기존 HTTP 503 복구 여섯 조건과 Chromium 추가 세 조건도 다시 실행했다. 통합 실행기에는 같은 경합을 검사하는 조건을 추가했다. Docker 데몬이 실행 중이 아니어서 DB를 포함한 전체 실행은 하지 않았다. [경합의 정제 증거](../artifacts/2026-11-21-vuln-radar-feed-pagination-focus.json) · [통합 검증 절차](../../runbooks/vuln-radar-local-integration-verification.md)
+
 ## 한계와 후속 작업
 
-실제 VoiceOver 발화와 로터, 모바일 실기기, HTTP 503 외의 실패 조건과 운영 환경은 미검증이다. 12월 6일 검증의 WebKit은 Playwright 엔진이다.
+실제 VoiceOver 발화와 로터, 모바일 실기기, HTTP 503 외의 실패 조건과 운영 환경은 미검증이다. 12월 6~7일 검증의 WebKit은 Playwright 엔진이다. 12월 7일 변경의 실제 Safari도 미검증이다.
 
 ## 관련 문서
 

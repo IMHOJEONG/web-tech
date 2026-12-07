@@ -2,76 +2,6 @@
   "version": 1,
   "entries": [
     {
-      "path": "docs/architecture/adr-0039-heap-forge-host-proxy-boundaries.md",
-      "sha256": "a2eb85a5de80707eaf2fde56500b79113e286eb27e24fae42360f5f66879b1dd",
-      "kind": "document",
-      "decision": "public-approved",
-      "reviewedOn": "2026-12-06",
-      "note": "사용자가 검증된 프록시 운영 문서와 전체 구성도의 Git 커밋·푸시를 요청함. 공개 호스트·정제된 운영 결과·문서 상대 링크를 대조했고 비밀값, 개인 경로, 원시 로그·본문은 포함하지 않음.",
-      "checks": {
-        "secrets": true,
-        "personalData": true,
-        "rights": true,
-        "publicIntent": true
-      }
-    },
-    {
-      "path": "docs/architecture/web-tech-system-overview.md",
-      "sha256": "f3966e0c917a38b6d710bd33d7d9c8cef0e87beda658fdd36ada1577195cd5fd",
-      "kind": "document",
-      "decision": "public-approved",
-      "reviewedOn": "2026-12-06",
-      "note": "사용자가 검증된 프록시 운영 문서와 전체 구성도의 Git 커밋·푸시를 요청함. 공개 호스트·정제된 운영 결과·문서 상대 링크를 대조했고 비밀값, 개인 경로, 원시 로그·본문은 포함하지 않음.",
-      "checks": {
-        "secrets": true,
-        "personalData": true,
-        "rights": true,
-        "publicIntent": true
-      }
-    },
-    {
-      "path": "docs/runbooks/heap-forge-domain-edge-operations.md",
-      "sha256": "c44314c204c3a5e87afd1b029caf458e61c361eadbd085c8b7469835edaf5e9a",
-      "kind": "document",
-      "decision": "public-approved",
-      "reviewedOn": "2026-12-06",
-      "note": "사용자가 검증된 프록시 운영 문서와 전체 구성도의 Git 커밋·푸시를 요청함. 공개 호스트·정제된 운영 결과·문서 상대 링크를 대조했고 비밀값, 개인 경로, 원시 로그·본문은 포함하지 않음.",
-      "checks": {
-        "secrets": true,
-        "personalData": true,
-        "rights": true,
-        "publicIntent": true
-      }
-    },
-    {
-      "path": "docs/verification/deployment/2026-12-05-heap-forge-domain-edge.md",
-      "sha256": "b5c68cacdde9bcb1a69eaf38ad4316ea722d5a1dcd6ae7fa1bbe498975487f3b",
-      "kind": "document",
-      "decision": "public-approved",
-      "reviewedOn": "2026-12-06",
-      "note": "사용자가 검증된 프록시 운영 문서와 전체 구성도의 Git 커밋·푸시를 요청함. 공개 호스트·정제된 운영 결과·문서 상대 링크를 대조했고 비밀값, 개인 경로, 원시 로그·본문은 포함하지 않음.",
-      "checks": {
-        "secrets": true,
-        "personalData": true,
-        "rights": true,
-        "publicIntent": true
-      }
-    },
-    {
-      "path": "docs/worklog/2026-12/2026-12-05-heap-forge-domain-edge.md",
-      "sha256": "026b1e8a5e317bb3575c37f4ba32b24cd459d090f9f83f0d8153d71d4ba28fe3",
-      "kind": "document",
-      "decision": "public-approved",
-      "reviewedOn": "2026-12-06",
-      "note": "사용자가 검증된 프록시 운영 문서와 전체 구성도의 Git 커밋·푸시를 요청함. 공개 호스트·정제된 운영 결과·문서 상대 링크를 대조했고 비밀값, 개인 경로, 원시 로그·본문은 포함하지 않음.",
-      "checks": {
-        "secrets": true,
-        "personalData": true,
-        "rights": true,
-        "publicIntent": true
-      }
-    },
-    {
       "path": "docs/runbooks/frontend-refactor-skills.md",
       "sha256": "078aefe11113f90fafe192e8b251b3ff0d7d76da73af70f75f6338bef3b386b4",
       "kind": "document",
@@ -101,11 +31,11 @@
     },
     {
       "path": "docs/worklog/2026-12/README.md",
-      "sha256": "54a24960330c1aee9996605a5b68d1140428f47b1bc775736940f7a5c8b81276",
+      "sha256": "2c2603ec17895c5d3e23135898a0a40bc9e3c6c379957d3ae39b835473ec419a",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-06",
-      "note": "사용자가 Feed 페이지 이동 실패 복구와 관련된 문서·정제 증거 8개를 승인함. 합성 HTTP 503 조건, 브라우저 관측 및 미검증 범위를 대조함.",
+      "reviewedOn": "2026-12-07",
+      "note": "PR #123 자동 새로고침·수동 재시도 경합의 정제 검증과 문서 변경을 사용자가 파일별로 공개 승인함. 기존 공개 목차의 main 변경을 보존함. 비밀값·개인 환경 경로·원시 자료는 제외함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -717,11 +647,11 @@
     },
     {
       "path": "docs/architecture/README.md",
-      "sha256": "13e6057df595c0337838bbf1ec8c37a9e45be278d63f8e3e37dce6235e309465",
+      "sha256": "5da307f68e46cada1b188d711685e508737eb3c9de4d38333e690f57d0e5058f",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-06",
-      "note": "사용자가 검증된 프록시 운영 문서와 전체 구성도의 Git 커밋·푸시를 요청함. 공개 호스트·정제된 운영 결과·문서 상대 링크를 대조했고 비밀값, 개인 경로, 원시 로그·본문은 포함하지 않음.",
+      "note": "사용자가 검수 목록 pr119-main-sync-public-review-20261206.md의 결합 목차4개와 승인 해시4개 갱신·최신 main 동기화를 명시 승인함. PR119의 기존 목차/ADR 부분 대체 상태와 main PR121의 새 도메인 문서 링크를 함께 보존한 자동 union·포맷 후보를 검수함. 기존 최종8개 bytes와 main의 공개 문서6개는 유지하고 코드·설정·원문·키·초안·stash·NAS·다른 작업은 변경하지 않음. 새 head CI·리뷰 통과 뒤 기존 승인대로 병합·원본 종료·완료 브랜치 정리를 진행함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -773,11 +703,11 @@
     },
     {
       "path": "docs/verification/README.md",
-      "sha256": "24ee561e021a85181d22de323be80dfb567fa35d5c6464b3bfec154bb06dae06",
+      "sha256": "3b50fda66d42a5b0f3d1b3bfcdbe2ba33c4965fdb24409124d07e4a84b8029b9",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-06",
-      "note": "사용자가 Feed 페이지 이동 실패 복구와 관련된 문서·정제 증거 8개를 승인함. 합성 HTTP 503 조건, 브라우저 관측 및 미검증 범위를 대조함.",
+      "reviewedOn": "2026-12-07",
+      "note": "PR #123 자동 새로고침·수동 재시도 경합의 정제 검증과 문서 변경을 사용자가 파일별로 공개 승인함. 기존 공개 목차의 main 변경을 보존함. 비밀값·개인 환경 경로·원시 자료는 제외함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -815,11 +745,11 @@
     },
     {
       "path": "docs/worklog/2026-11/README.md",
-      "sha256": "557c08bc945c073136249ede70c2d10a02489ad1cb486a8b23d19105347daa0f",
+      "sha256": "44068576398e652c5a71a52d32a9db69701f5ffbbaaed4969d55c2076e8200a9",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-11-28",
-      "note": "사용자가 PR #113 검수 후속의 문서·정제 증거 7개와 재현 스크립트 포함 및 푸시를 승인함. 합성 측정 집계·실행 조건·공개 검수 링크와 main에서 가져온 목차 항목을 확인함.",
+      "reviewedOn": "2026-12-04",
+      "note": "사용자가 최종 86개 파일과 문서·정제 증거 36개 해시 등록·갱신의 공개를 명시 승인함. 원본 PR #66·#75·#94의 고유 변경·합성 검증 집계·실패와 한계·정제 증거와 색인을 검수함. 원시 보고서·첨부 본문·실제 응답·초안·키·NAS 작업은 제외함. CI·리뷰 통과 후 통합 병합과 원본 PR 종료·완료 브랜치 정리는 별도 기존 승인 범위임.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -983,11 +913,11 @@
     },
     {
       "path": "docs/verification/artifacts/README.md",
-      "sha256": "8b4cbf993e2715907f751893775a46f517ddeb17c1888698f6e69a122580f90d",
+      "sha256": "602f53324f7bdd4155ffe723179e959fa06ab6336fb4088244bc1f8f4a98e9b9",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-06",
-      "note": "사용자가 Feed 페이지 이동 실패 복구와 관련된 문서·정제 증거 8개를 승인함. 합성 HTTP 503 조건, 브라우저 관측 및 미검증 범위를 대조함.",
+      "reviewedOn": "2026-12-07",
+      "note": "PR #123 자동 새로고침·수동 재시도 경합의 정제 검증과 문서 변경을 사용자가 파일별로 공개 승인함. 기존 공개 목차의 main 변경을 보존함. 비밀값·개인 환경 경로·원시 자료는 제외함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -1529,11 +1459,11 @@
     },
     {
       "path": "docs/runbooks/README.md",
-      "sha256": "865738f9650ffd0d69df12f4b81a2a9fb5326c16e98789fc344ab842b3aab097",
+      "sha256": "c739951b08c7fda4772fdc6ce37a51d7e2e18e046d73307d43d408031bedd80a",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-06",
-      "note": "사용자가 검증된 프록시 운영 문서와 전체 구성도의 Git 커밋·푸시를 요청함. 공개 호스트·정제된 운영 결과·문서 상대 링크를 대조했고 비밀값, 개인 경로, 원시 로그·본문은 포함하지 않음.",
+      "note": "사용자가 검수 목록 pr119-main-sync-public-review-20261206.md의 결합 목차4개와 승인 해시4개 갱신·최신 main 동기화를 명시 승인함. PR119의 기존 목차/ADR 부분 대체 상태와 main PR121의 새 도메인 문서 링크를 함께 보존한 자동 union·포맷 후보를 검수함. 기존 최종8개 bytes와 main의 공개 문서6개는 유지하고 코드·설정·원문·키·초안·stash·NAS·다른 작업은 변경하지 않음. 새 head CI·리뷰 통과 뒤 기존 승인대로 병합·원본 종료·완료 브랜치 정리를 진행함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -1655,11 +1585,11 @@
     },
     {
       "path": "docs/runbooks/docs-offline-reading.md",
-      "sha256": "253c002733b996a0faf3ce0aa874f84a8fc6f2dd6d2f2654b76d81127a1d670e",
+      "sha256": "d6dc307eb758b2ac106a8d7d5d2a4edbbca0b4c565018ee04981cd48611ed253",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-11-12",
-      "note": "사용자가 CI 보완·검증 문서의 커밋·푸시·PR을 승인함. 이미지 내 Python 표준 ZIP 검사 준비 조건과 실패 유지 절차만 보완하고 원시 자료·비밀값·개인정보는 제외함. main 병합·운영 배포는 하지 않음.",
+      "reviewedOn": "2026-12-04",
+      "note": "사용자가 최종 86개 파일과 문서·정제 증거 36개 해시 등록·갱신의 공개를 명시 승인함. 원본 PR #66·#75·#94의 고유 변경·합성 검증 집계·실패와 한계·정제 증거와 색인을 검수함. 원시 보고서·첨부 본문·실제 응답·초안·키·NAS 작업은 제외함. CI·리뷰 통과 후 통합 병합과 원본 PR 종료·완료 브랜치 정리는 별도 기존 승인 범위임.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -1739,11 +1669,11 @@
     },
     {
       "path": "docs/process/README.md",
-      "sha256": "f05a46f771e2ce0a851a3404e77e0046220695caecaed82e30077b4c6e720213",
+      "sha256": "f1fa9e9e23dfaef9355483f82a6f22133ec936c005f0df14734343357631df2b",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-10-30",
-      "note": "사용자 10-30 커밋·푸시 요청 범위. 공개 검수 절차의 목차 링크만 추가하며 실제 개인 자료·토큰·원시 로그가 없음.",
+      "reviewedOn": "2026-12-04",
+      "note": "사용자가 최종 86개 파일과 문서·정제 증거 36개 해시 등록·갱신의 공개를 명시 승인함. 원본 PR #66·#75·#94의 고유 변경·합성 검증 집계·실패와 한계·정제 증거와 색인을 검수함. 원시 보고서·첨부 본문·실제 응답·초안·키·NAS 작업은 제외함. CI·리뷰 통과 후 통합 병합과 원본 PR 종료·완료 브랜치 정리는 별도 기존 승인 범위임.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -1781,11 +1711,11 @@
     },
     {
       "path": "docs/worklog/2026-10/README.md",
-      "sha256": "b4286b2d106578511125954f958b699fd4fd2cd57a8286b1fc5ed6e9c2d6cf34",
+      "sha256": "4a8d6a3a6a6cd901be173d35c04f4a0ecdf28e5cd72e36e45f4aa20eed0ba96d",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-11-22",
-      "note": "사용자가 정리한 승인 커밋의 작업별 통합·푸시·PR/CI 검증과 기존 목차4개·보고서/worklog6개의 정제 보완·재검수·해시 갱신을 명시 승인함. 새 main과 원본의 링크·관측/실패/한계를 보존하고 로컬 재검증 결과만 최종 bytes로 검수함. 원문·초안·원시 자료·키·기존 PR 종료·main 병합·배포는 제외함.",
+      "reviewedOn": "2026-12-04",
+      "note": "사용자가 최종 86개 파일과 문서·정제 증거 36개 해시 등록·갱신의 공개를 명시 승인함. 원본 PR #66·#75·#94의 고유 변경·합성 검증 집계·실패와 한계·정제 증거와 색인을 검수함. 원시 보고서·첨부 본문·실제 응답·초안·키·NAS 작업은 제외함. CI·리뷰 통과 후 통합 병합과 원본 PR 종료·완료 브랜치 정리는 별도 기존 승인 범위임.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -2943,11 +2873,11 @@
     },
     {
       "path": "docs/verification/accessibility/2026-11-21-vuln-radar-feed-pagination-focus.md",
-      "sha256": "a1faddccee721c9ee8392afdf8139210f93927b5cc3f25c99705dddda5d806fa",
+      "sha256": "8aa378936e5d9ed7e4f30b6115f4584aa9a2247a70641acf3507beeedc9af743",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-06",
-      "note": "사용자가 Feed 페이지 이동 실패 복구와 관련된 문서·정제 증거 8개를 승인함. 합성 HTTP 503 조건, 브라우저 관측 및 미검증 범위를 대조함.",
+      "reviewedOn": "2026-12-07",
+      "note": "PR #123 자동 새로고침·수동 재시도 경합의 정제 검증과 문서 변경을 사용자가 파일별로 공개 승인함. 기존 공개 목차의 main 변경을 보존함. 비밀값·개인 환경 경로·원시 자료는 제외함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -3139,11 +3069,11 @@
     },
     {
       "path": "docs/verification/artifacts/2026-11-21-vuln-radar-feed-pagination-focus.json",
-      "sha256": "accb0ad61775638be448297e4fb6e6ec1963b8c3f55d34e9457d181c7042a0e1",
+      "sha256": "c3f7a29939476a923080a528cb40e5b856426faadaf3bb6f99c94dc09b0e0b0b",
       "kind": "sanitized-evidence",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-06",
-      "note": "사용자가 Feed 페이지 이동 실패 복구와 관련된 문서·정제 증거 8개를 승인함. 합성 HTTP 503 조건, 브라우저 관측 및 미검증 범위를 대조함.",
+      "reviewedOn": "2026-12-07",
+      "note": "PR #123 자동 새로고침·수동 재시도 경합의 정제 검증과 문서 변경을 사용자가 파일별로 공개 승인함. 기존 공개 목차의 main 변경을 보존함. 비밀값·개인 환경 경로·원시 자료는 제외함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -4160,12 +4090,516 @@
       }
     },
     {
-      "path": "docs/runbooks/vuln-radar-local-integration-verification.md",
-      "sha256": "66409632a9753d7489f12e0f5ef1d772fb7b000e8537efc3a748963660fdc3ad",
+      "path": "docs/runbooks/docs-e2e-performance.md",
+      "sha256": "8313aa36f3739478ec5a649d52c80e525e6caafbabe3a3cc1d27d4dcaaf0b594",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-06",
-      "note": "사용자가 Feed 페이지 이동 실패 복구와 관련된 문서·정제 증거 8개를 승인함. 합성 HTTP 503 조건, 브라우저 관측 및 미검증 범위를 대조함.",
+      "note": "사용자가 검수 목록 pr119-error-cause-public-review-20261206.md의 최종6개 파일과 문서4개 해시 갱신을 명시 승인함. 원래 오류의 cause 보존·동일성 회귀·runner 성공을 신뢰하는 정상 자동 해제의 한계·검증 source35451985의 고정 export/hash/합성 corpus/개발 모드 재현 명령을 검수함. 후속 source의35개·434개·타입/lint·문서/포맷과 실제 export/hash3개 대조를 구분하고 기존203개 실행을 후속 source의 E2E로 대체하지 않음. lease/CI/timeout/retry/메모리/공개 집계 정책은 유지함. 원시 로그·응답·키·개인 PID/홈·초안·stash·NAS·다른 작업은 제외함. 새 CI·리뷰 통과 후 기존 승인대로 병합·원본 종료·완료 브랜치 정리를 진행함.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/verification/performance/2026-11-15-desktop-e2e-duration.md",
+      "sha256": "f72fe7ca6504eea1efb298a0433a3aa1022091b470d519a4c666fcd04cb41981",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-11-17",
+      "note": "사용자가 앞선 계측 코드·회귀 검사·독립 CI 샤딩 실험 전용 workflow와 관련 운영 문서 6개만 공개 검수 후 전용 브랜치 커밋·푸시·Draft PR 및 CI 실행하도록 명시 승인함. 직접 작성한 절차·정제 숫자·실패·한계·목차를 검수하고 고정 스키마 합성 집계만 CI에서 공개함. 원시 로그·trace·화면·실제 응답·비밀값·개인 경로·기존 다른 작업·main 병합·Production 배포는 제외함.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2026-11/2026-11-15-desktop-e2e-duration.md",
+      "sha256": "db7048b735baae7a39e5b8aeef8a151b78a4fa6ef4668a304484d192245ff9df",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-11-17",
+      "note": "사용자가 앞선 계측 코드·회귀 검사·독립 CI 샤딩 실험 전용 workflow와 관련 운영 문서 6개만 공개 검수 후 전용 브랜치 커밋·푸시·Draft PR 및 CI 실행하도록 명시 승인함. 직접 작성한 절차·정제 숫자·실패·한계·목차를 검수하고 고정 스키마 합성 집계만 CI에서 공개함. 원시 로그·trace·화면·실제 응답·비밀값·개인 경로·기존 다른 작업·main 병합·Production 배포는 제외함.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/architecture/adr-0009-docs-web-push-experiment.md",
+      "sha256": "8632cd31c74e1e89c3bf684cc3116e95df2d41b11a01b081eff235f028476a2a",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-04",
+      "note": "사용자가 최종 86개 파일과 문서·정제 증거 36개 해시 등록·갱신의 공개를 명시 승인함. 원본 PR #66·#75·#94의 고유 변경·합성 검증 집계·실패와 한계·정제 증거와 색인을 검수함. 원시 보고서·첨부 본문·실제 응답·초안·키·NAS 작업은 제외함. CI·리뷰 통과 후 통합 병합과 원본 PR 종료·완료 브랜치 정리는 별도 기존 승인 범위임.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/architecture/adr-0015-explicit-offline-article-snapshots.md",
+      "sha256": "c32736e4f8339fb446a7552e65b7435bb514cd6413f0fb453ffea79413dcdf61",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-04",
+      "note": "사용자가 최종 86개 파일과 문서·정제 증거 36개 해시 등록·갱신의 공개를 명시 승인함. 원본 PR #66·#75·#94의 고유 변경·합성 검증 집계·실패와 한계·정제 증거와 색인을 검수함. 원시 보고서·첨부 본문·실제 응답·초안·키·NAS 작업은 제외함. CI·리뷰 통과 후 통합 병합과 원본 PR 종료·완료 브랜치 정리는 별도 기존 승인 범위임.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/architecture/adr-0022-shared-configuration-approval.md",
+      "sha256": "3aff1ec37ab1810299065c14a9f344a05365b021b5cd9060576261fdd4faf3fb",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-04",
+      "note": "사용자가 최종 86개 파일과 문서·정제 증거 36개 해시 등록·갱신의 공개를 명시 승인함. 원본 PR #66·#75·#94의 고유 변경·합성 검증 집계·실패와 한계·정제 증거와 색인을 검수함. 원시 보고서·첨부 본문·실제 응답·초안·키·NAS 작업은 제외함. CI·리뷰 통과 후 통합 병합과 원본 PR 종료·완료 브랜치 정리는 별도 기존 승인 범위임.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/process/adr-management.md",
+      "sha256": "da699e3b5895deac4d15a5f1b97b6e606b29b96df290355ee1f5eae5ac5b61e3",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-04",
+      "note": "사용자가 최종 86개 파일과 문서·정제 증거 36개 해시 등록·갱신의 공개를 명시 승인함. 원본 PR #66·#75·#94의 고유 변경·합성 검증 집계·실패와 한계·정제 증거와 색인을 검수함. 원시 보고서·첨부 본문·실제 응답·초안·키·NAS 작업은 제외함. CI·리뷰 통과 후 통합 병합과 원본 PR 종료·완료 브랜치 정리는 별도 기존 승인 범위임.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/process/shared-configuration-approval.md",
+      "sha256": "32f27fc8e3b3c0caeb9c18a1c886e2363f3951b540206e9d1a16d5a30f0177bf",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-04",
+      "note": "사용자가 최종 86개 파일과 문서·정제 증거 36개 해시 등록·갱신의 공개를 명시 승인함. 원본 PR #66·#75·#94의 고유 변경·합성 검증 집계·실패와 한계·정제 증거와 색인을 검수함. 원시 보고서·첨부 본문·실제 응답·초안·키·NAS 작업은 제외함. CI·리뷰 통과 후 통합 병합과 원본 PR 종료·완료 브랜치 정리는 별도 기존 승인 범위임.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/runbooks/ai-github-identity-isolation.md",
+      "sha256": "9711b6369fb4af292a92c662b03f5202a5d17f692a794c2baa107b422e69ad5c",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-04",
+      "note": "사용자가 최종 86개 파일과 문서·정제 증거 36개 해시 등록·갱신의 공개를 명시 승인함. 원본 PR #66·#75·#94의 고유 변경·합성 검증 집계·실패와 한계·정제 증거와 색인을 검수함. 원시 보고서·첨부 본문·실제 응답·초안·키·NAS 작업은 제외함. CI·리뷰 통과 후 통합 병합과 원본 PR 종료·완료 브랜치 정리는 별도 기존 승인 범위임.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/verification/accessibility/2026-10-27-navigation-readiness.md",
+      "sha256": "77b1df8ba9ca60cfb1553f88138973eb75e6615b850e267c3bd882a334114cc0",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-04",
+      "note": "사용자가 최종 86개 파일과 문서·정제 증거 36개 해시 등록·갱신의 공개를 명시 승인함. 원본 PR #66·#75·#94의 고유 변경·합성 검증 집계·실패와 한계·정제 증거와 색인을 검수함. 원시 보고서·첨부 본문·실제 응답·초안·키·NAS 작업은 제외함. CI·리뷰 통과 후 통합 병합과 원본 PR 종료·완료 브랜치 정리는 별도 기존 승인 범위임.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/verification/accessibility/2026-10-27-skeleton-hydration-isolation.md",
+      "sha256": "12da7b92f0648aa5f9ce4a7a9ed5ab60c1a26f08a432f70ac6521dc48bdee163",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-04",
+      "note": "사용자가 최종 86개 파일과 문서·정제 증거 36개 해시 등록·갱신의 공개를 명시 승인함. 원본 PR #66·#75·#94의 고유 변경·합성 검증 집계·실패와 한계·정제 증거와 색인을 검수함. 원시 보고서·첨부 본문·실제 응답·초안·키·NAS 작업은 제외함. CI·리뷰 통과 후 통합 병합과 원본 PR 종료·완료 브랜치 정리는 별도 기존 승인 범위임.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/verification/artifacts/2026-10-24-ai-github-isolation-preflight.json",
+      "sha256": "4bd09959599e7f7311912f3a23ed68a235b1ff006a0cbb9dbd3334a1de236199",
+      "kind": "sanitized-evidence",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-04",
+      "note": "사용자가 최종 86개 파일과 문서·정제 증거 36개 해시 등록·갱신의 공개를 명시 승인함. 원본 PR #66·#75·#94의 고유 변경·합성 검증 집계·실패와 한계·정제 증거와 색인을 검수함. 원시 보고서·첨부 본문·실제 응답·초안·키·NAS 작업은 제외함. CI·리뷰 통과 후 통합 병합과 원본 PR 종료·완료 브랜치 정리는 별도 기존 승인 범위임.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/verification/artifacts/2026-10-24-shared-config-approval.json",
+      "sha256": "def4dd8b59e81d0b3b500e291351e91d897cc61e14aa8d43b3f63c63f5750335",
+      "kind": "sanitized-evidence",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-04",
+      "note": "사용자가 최종 86개 파일과 문서·정제 증거 36개 해시 등록·갱신의 공개를 명시 승인함. 원본 PR #66·#75·#94의 고유 변경·합성 검증 집계·실패와 한계·정제 증거와 색인을 검수함. 원시 보고서·첨부 본문·실제 응답·초안·키·NAS 작업은 제외함. CI·리뷰 통과 후 통합 병합과 원본 PR 종료·완료 브랜치 정리는 별도 기존 승인 범위임.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/verification/artifacts/2026-10-27-navigation-readiness-provenance.json",
+      "sha256": "f02da23de4d34918cc9f2ba85433dd6e072c1e285a26d6635b1fb3419beb0640",
+      "kind": "sanitized-evidence",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-04",
+      "note": "사용자가 최종 86개 파일과 문서·정제 증거 36개 해시 등록·갱신의 공개를 명시 승인함. 원본 PR #66·#75·#94의 고유 변경·합성 검증 집계·실패와 한계·정제 증거와 색인을 검수함. 원시 보고서·첨부 본문·실제 응답·초안·키·NAS 작업은 제외함. CI·리뷰 통과 후 통합 병합과 원본 PR 종료·완료 브랜치 정리는 별도 기존 승인 범위임.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/verification/artifacts/2026-10-27-navigation-readiness.playwright.json",
+      "sha256": "e43c5148cd0341d0aa396207f876ea3a95d3754fd68d94cd4e9f9647ddeb30b9",
+      "kind": "sanitized-evidence",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-04",
+      "note": "사용자가 최종 86개 파일과 문서·정제 증거 36개 해시 등록·갱신의 공개를 명시 승인함. 원본 PR #66·#75·#94의 고유 변경·합성 검증 집계·실패와 한계·정제 증거와 색인을 검수함. 원시 보고서·첨부 본문·실제 응답·초안·키·NAS 작업은 제외함. CI·리뷰 통과 후 통합 병합과 원본 PR 종료·완료 브랜치 정리는 별도 기존 승인 범위임.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/verification/artifacts/2026-10-27-offline-byte-contract-and-adr-followup.json",
+      "sha256": "dd503252834da672c342d60e0b7460af8d45ca60156e2136f963e41b7d68d01d",
+      "kind": "sanitized-evidence",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-04",
+      "note": "사용자가 최종 86개 파일과 문서·정제 증거 36개 해시 등록·갱신의 공개를 명시 승인함. 원본 PR #66·#75·#94의 고유 변경·합성 검증 집계·실패와 한계·정제 증거와 색인을 검수함. 원시 보고서·첨부 본문·실제 응답·초안·키·NAS 작업은 제외함. CI·리뷰 통과 후 통합 병합과 원본 PR 종료·완료 브랜치 정리는 별도 기존 승인 범위임.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/verification/artifacts/2026-10-27-skeleton-before.playwright.json",
+      "sha256": "c62d883e47f85252d8262eedae545be8ab3c63cb221619ee23bc7d548ab2353c",
+      "kind": "sanitized-evidence",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-04",
+      "note": "사용자가 최종 86개 파일과 문서·정제 증거 36개 해시 등록·갱신의 공개를 명시 승인함. 원본 PR #66·#75·#94의 고유 변경·합성 검증 집계·실패와 한계·정제 증거와 색인을 검수함. 원시 보고서·첨부 본문·실제 응답·초안·키·NAS 작업은 제외함. CI·리뷰 통과 후 통합 병합과 원본 PR 종료·완료 브랜치 정리는 별도 기존 승인 범위임.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/verification/artifacts/2026-10-27-skeleton-hydration-isolation.json",
+      "sha256": "d7d5791217e9281319270a80c3d1c5cc71f6c2124d5d322b2077b0edb7a30f91",
+      "kind": "sanitized-evidence",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-04",
+      "note": "사용자가 최종 86개 파일과 문서·정제 증거 36개 해시 등록·갱신의 공개를 명시 승인함. 원본 PR #66·#75·#94의 고유 변경·합성 검증 집계·실패와 한계·정제 증거와 색인을 검수함. 원시 보고서·첨부 본문·실제 응답·초안·키·NAS 작업은 제외함. CI·리뷰 통과 후 통합 병합과 원본 PR 종료·완료 브랜치 정리는 별도 기존 승인 범위임.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/verification/artifacts/2026-10-27-skeleton-initial-isolation.playwright.json",
+      "sha256": "ec6d13c4e09c0e09cb7e9f697192b97cff682ff82f3c0aa63742b11d9f463247",
+      "kind": "sanitized-evidence",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-04",
+      "note": "사용자가 최종 86개 파일과 문서·정제 증거 36개 해시 등록·갱신의 공개를 명시 승인함. 원본 PR #66·#75·#94의 고유 변경·합성 검증 집계·실패와 한계·정제 증거와 색인을 검수함. 원시 보고서·첨부 본문·실제 응답·초안·키·NAS 작업은 제외함. CI·리뷰 통과 후 통합 병합과 원본 PR 종료·완료 브랜치 정리는 별도 기존 승인 범위임.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/verification/artifacts/2026-10-27-skeleton-playwright-report-provenance.json",
+      "sha256": "d218f90288725c54105359c5b833c2f6174169b3362b36541d26da8d0e588587",
+      "kind": "sanitized-evidence",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-04",
+      "note": "사용자가 최종 86개 파일과 문서·정제 증거 36개 해시 등록·갱신의 공개를 명시 승인함. 원본 PR #66·#75·#94의 고유 변경·합성 검증 집계·실패와 한계·정제 증거와 색인을 검수함. 원시 보고서·첨부 본문·실제 응답·초안·키·NAS 작업은 제외함. CI·리뷰 통과 후 통합 병합과 원본 PR 종료·완료 브랜치 정리는 별도 기존 승인 범위임.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/verification/artifacts/2026-10-27-skeleton-repeat-isolation.playwright.json",
+      "sha256": "eece7287a28acc902e5c9f2e45108398f9c5bfdb420a29ede62ab6343a4fb7ef",
+      "kind": "sanitized-evidence",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-04",
+      "note": "사용자가 최종 86개 파일과 문서·정제 증거 36개 해시 등록·갱신의 공개를 명시 승인함. 원본 PR #66·#75·#94의 고유 변경·합성 검증 집계·실패와 한계·정제 증거와 색인을 검수함. 원시 보고서·첨부 본문·실제 응답·초안·키·NAS 작업은 제외함. CI·리뷰 통과 후 통합 병합과 원본 PR 종료·완료 브랜치 정리는 별도 기존 승인 범위임.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/verification/governance/2026-10-27-offline-byte-contract-and-adr-followup.md",
+      "sha256": "4bc3e6f44d278746dcd2e2688ce508b5e27528d291cefde11a4eecace4ab0327",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-04",
+      "note": "사용자가 최종 86개 파일과 문서·정제 증거 36개 해시 등록·갱신의 공개를 명시 승인함. 원본 PR #66·#75·#94의 고유 변경·합성 검증 집계·실패와 한계·정제 증거와 색인을 검수함. 원시 보고서·첨부 본문·실제 응답·초안·키·NAS 작업은 제외함. CI·리뷰 통과 후 통합 병합과 원본 PR 종료·완료 브랜치 정리는 별도 기존 승인 범위임.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/verification/integration/2026-12-04-open-pr-consolidation.md",
+      "sha256": "402e2614525375ad630a81c389320747c587d21728f731581e60793156015637",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-06",
+      "note": "사용자가 검수 목록 pr119-error-cause-public-review-20261206.md의 최종6개 파일과 문서4개 해시 갱신을 명시 승인함. 원래 오류의 cause 보존·동일성 회귀·runner 성공을 신뢰하는 정상 자동 해제의 한계·검증 source35451985의 고정 export/hash/합성 corpus/개발 모드 재현 명령을 검수함. 후속 source의35개·434개·타입/lint·문서/포맷과 실제 export/hash3개 대조를 구분하고 기존203개 실행을 후속 source의 E2E로 대체하지 않음. lease/CI/timeout/retry/메모리/공개 집계 정책은 유지함. 원시 로그·응답·키·개인 PID/홈·초안·stash·NAS·다른 작업은 제외함. 새 CI·리뷰 통과 후 기존 승인대로 병합·원본 종료·완료 브랜치 정리를 진행함.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/verification/security/2026-10-24-shared-config-approval.md",
+      "sha256": "aa81320ef9edf48d381f27a9bc5c1224841ffb39028811b7379ad3e828585a90",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-04",
+      "note": "사용자가 최종 86개 파일과 문서·정제 증거 36개 해시 등록·갱신의 공개를 명시 승인함. 원본 PR #66·#75·#94의 고유 변경·합성 검증 집계·실패와 한계·정제 증거와 색인을 검수함. 원시 보고서·첨부 본문·실제 응답·초안·키·NAS 작업은 제외함. CI·리뷰 통과 후 통합 병합과 원본 PR 종료·완료 브랜치 정리는 별도 기존 승인 범위임.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2026-10/2026-10-24-shared-config-approval.md",
+      "sha256": "0a87ea4eef83c4b8400a3f3dd903850c4d0ae4474f85609cd9e44db2314963ad",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-04",
+      "note": "사용자가 최종 86개 파일과 문서·정제 증거 36개 해시 등록·갱신의 공개를 명시 승인함. 원본 PR #66·#75·#94의 고유 변경·합성 검증 집계·실패와 한계·정제 증거와 색인을 검수함. 원시 보고서·첨부 본문·실제 응답·초안·키·NAS 작업은 제외함. CI·리뷰 통과 후 통합 병합과 원본 PR 종료·완료 브랜치 정리는 별도 기존 승인 범위임.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2026-10/2026-10-27-navigation-readiness.md",
+      "sha256": "81907f9aad611cd2c80022b0f17fca03a4b9aecd2beb2c316ad0629d441e547d",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-04",
+      "note": "사용자가 최종 86개 파일과 문서·정제 증거 36개 해시 등록·갱신의 공개를 명시 승인함. 원본 PR #66·#75·#94의 고유 변경·합성 검증 집계·실패와 한계·정제 증거와 색인을 검수함. 원시 보고서·첨부 본문·실제 응답·초안·키·NAS 작업은 제외함. CI·리뷰 통과 후 통합 병합과 원본 PR 종료·완료 브랜치 정리는 별도 기존 승인 범위임.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2026-10/2026-10-27-offline-byte-contract-and-adr-followup.md",
+      "sha256": "22e1fa2c113862d6c85c6e5d42ae23e14ba09d5d87293ed5d7f6d7942f057b5a",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-04",
+      "note": "사용자가 최종 86개 파일과 문서·정제 증거 36개 해시 등록·갱신의 공개를 명시 승인함. 원본 PR #66·#75·#94의 고유 변경·합성 검증 집계·실패와 한계·정제 증거와 색인을 검수함. 원시 보고서·첨부 본문·실제 응답·초안·키·NAS 작업은 제외함. CI·리뷰 통과 후 통합 병합과 원본 PR 종료·완료 브랜치 정리는 별도 기존 승인 범위임.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2026-10/2026-10-27-offline-utf8-input-guard.md",
+      "sha256": "154a0ab75b8b41d2f9f85b84a458922e5a8b052f14695cc90137453dfc1118d8",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-04",
+      "note": "사용자가 최종 86개 파일과 문서·정제 증거 36개 해시 등록·갱신의 공개를 명시 승인함. 원본 PR #66·#75·#94의 고유 변경·합성 검증 집계·실패와 한계·정제 증거와 색인을 검수함. 원시 보고서·첨부 본문·실제 응답·초안·키·NAS 작업은 제외함. CI·리뷰 통과 후 통합 병합과 원본 PR 종료·완료 브랜치 정리는 별도 기존 승인 범위임.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2026-10/2026-10-27-skeleton-hydration-isolation.md",
+      "sha256": "ee2aad327df51846e9537a6b146dffa34529ec76cbecaefa0e77da9590c9b1a5",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-04",
+      "note": "사용자가 최종 86개 파일과 문서·정제 증거 36개 해시 등록·갱신의 공개를 명시 승인함. 원본 PR #66·#75·#94의 고유 변경·합성 검증 집계·실패와 한계·정제 증거와 색인을 검수함. 원시 보고서·첨부 본문·실제 응답·초안·키·NAS 작업은 제외함. CI·리뷰 통과 후 통합 병합과 원본 PR 종료·완료 브랜치 정리는 별도 기존 승인 범위임.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2026-12/2026-12-04-open-pr-consolidation.md",
+      "sha256": "76a9d5da2f0b66ab896ddf5ca4776614b2634d9c3a9c01ff794498f28a7249a0",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-06",
+      "note": "사용자가 검수 목록 pr119-error-cause-public-review-20261206.md의 최종6개 파일과 문서4개 해시 갱신을 명시 승인함. 원래 오류의 cause 보존·동일성 회귀·runner 성공을 신뢰하는 정상 자동 해제의 한계·검증 source35451985의 고정 export/hash/합성 corpus/개발 모드 재현 명령을 검수함. 후속 source의35개·434개·타입/lint·문서/포맷과 실제 export/hash3개 대조를 구분하고 기존203개 실행을 후속 source의 E2E로 대체하지 않음. lease/CI/timeout/retry/메모리/공개 집계 정책은 유지함. 원시 로그·응답·키·개인 PID/홈·초안·stash·NAS·다른 작업은 제외함. 새 CI·리뷰 통과 후 기존 승인대로 병합·원본 종료·완료 브랜치 정리를 진행함.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/architecture/adr-0040-e2e-benchmark-resource-contract.md",
+      "sha256": "f210abd5ee5d4359138af67375a328d95b982837f9c373749645fd5283e3d8c0",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-06",
+      "note": "사용자가 검수 목록 pr119-error-cause-public-review-20261206.md의 최종6개 파일과 문서4개 해시 갱신을 명시 승인함. 원래 오류의 cause 보존·동일성 회귀·runner 성공을 신뢰하는 정상 자동 해제의 한계·검증 source35451985의 고정 export/hash/합성 corpus/개발 모드 재현 명령을 검수함. 후속 source의35개·434개·타입/lint·문서/포맷과 실제 export/hash3개 대조를 구분하고 기존203개 실행을 후속 source의 E2E로 대체하지 않음. lease/CI/timeout/retry/메모리/공개 집계 정책은 유지함. 원시 로그·응답·키·개인 PID/홈·초안·stash·NAS·다른 작업은 제외함. 새 CI·리뷰 통과 후 기존 승인대로 병합·원본 종료·완료 브랜치 정리를 진행함.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/architecture/adr-0039-heap-forge-host-proxy-boundaries.md",
+      "sha256": "a2eb85a5de80707eaf2fde56500b79113e286eb27e24fae42360f5f66879b1dd",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-06",
+      "note": "사용자가 검증된 프록시 운영 문서와 전체 구성도의 Git 커밋·푸시를 요청함. 공개 호스트·정제된 운영 결과·문서 상대 링크를 대조했고 비밀값, 개인 경로, 원시 로그·본문은 포함하지 않음.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/architecture/web-tech-system-overview.md",
+      "sha256": "f3966e0c917a38b6d710bd33d7d9c8cef0e87beda658fdd36ada1577195cd5fd",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-06",
+      "note": "사용자가 검증된 프록시 운영 문서와 전체 구성도의 Git 커밋·푸시를 요청함. 공개 호스트·정제된 운영 결과·문서 상대 링크를 대조했고 비밀값, 개인 경로, 원시 로그·본문은 포함하지 않음.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/runbooks/heap-forge-domain-edge-operations.md",
+      "sha256": "c44314c204c3a5e87afd1b029caf458e61c361eadbd085c8b7469835edaf5e9a",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-06",
+      "note": "사용자가 검증된 프록시 운영 문서와 전체 구성도의 Git 커밋·푸시를 요청함. 공개 호스트·정제된 운영 결과·문서 상대 링크를 대조했고 비밀값, 개인 경로, 원시 로그·본문은 포함하지 않음.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/verification/deployment/2026-12-05-heap-forge-domain-edge.md",
+      "sha256": "b5c68cacdde9bcb1a69eaf38ad4316ea722d5a1dcd6ae7fa1bbe498975487f3b",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-06",
+      "note": "사용자가 검증된 프록시 운영 문서와 전체 구성도의 Git 커밋·푸시를 요청함. 공개 호스트·정제된 운영 결과·문서 상대 링크를 대조했고 비밀값, 개인 경로, 원시 로그·본문은 포함하지 않음.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2026-12/2026-12-05-heap-forge-domain-edge.md",
+      "sha256": "026b1e8a5e317bb3575c37f4ba32b24cd459d090f9f83f0d8153d71d4ba28fe3",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-06",
+      "note": "사용자가 검증된 프록시 운영 문서와 전체 구성도의 Git 커밋·푸시를 요청함. 공개 호스트·정제된 운영 결과·문서 상대 링크를 대조했고 비밀값, 개인 경로, 원시 로그·본문은 포함하지 않음.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/runbooks/vuln-radar-local-integration-verification.md",
+      "sha256": "64786f3e3218c772a626bf18e311bf2c56f12796848e8c587028455d38ef0e6d",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-07",
+      "note": "PR #123 자동 새로고침·수동 재시도 경합의 정제 검증과 문서 변경을 사용자가 파일별로 공개 승인함. 기존 공개 목차의 main 변경을 보존함. 비밀값·개인 환경 경로·원시 자료는 제외함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -4175,11 +4609,11 @@
     },
     {
       "path": "docs/worklog/2026-12/2026-12-06-feed-pagination-failure.md",
-      "sha256": "98912a1e0b3b51817d113d2db2ee9ec006dab537ff467be2d184815f644eb044",
+      "sha256": "0d031fc48d21d5a0ff147637e54a75edd195929220a7493f85a41f727099068e",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-06",
-      "note": "사용자가 Feed 페이지 이동 실패 복구와 관련된 문서·정제 증거 8개를 승인함. 합성 HTTP 503 조건, 브라우저 관측 및 미검증 범위를 대조함.",
+      "reviewedOn": "2026-12-07",
+      "note": "PR #123 자동 새로고침·수동 재시도 경합의 정제 검증과 문서 변경을 사용자가 파일별로 공개 승인함. 기존 공개 목차의 main 변경을 보존함. 비밀값·개인 환경 경로·원시 자료는 제외함.",
       "checks": {
         "secrets": true,
         "personalData": true,

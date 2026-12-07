@@ -1,5 +1,10 @@
 # 운영 및 재현 절차
 
+- [AI 신원 분리와 공통 설정 승인](ai-github-identity-isolation.md): App 최소 권한·관리자 환경 격리·bootstrap·규칙 활성화·복구.
+
+- [pnpm 툴체인 업그레이드와 서명 검증](pnpm-toolchain-upgrade.md)
+
+- [Docs E2E 계측·성능 대조](docs-e2e-performance.md): 검사 범위·상태를 유지하는 단계 계측, 샤드·worker 비교와 비공개 증거 관리.
 - [HEAP-FORGE DNS·프록시 운영과 장애 점검](heap-forge-domain-edge-operations.md): 루트·API·이미지별 기준, DNS/TLS/HTTP 점검과 복구.
 
 - [CSP 보고 수집기 실행·활성화 전 점검](csp-report-collector.md)

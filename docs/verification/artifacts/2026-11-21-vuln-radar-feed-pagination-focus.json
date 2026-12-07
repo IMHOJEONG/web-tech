@@ -357,5 +357,119 @@
       }
     ],
     "voiceOverSpeechAndRotorChecked": false
+  },
+  "backgroundRefreshRetryRace": {
+    "dateKst": "2026-12-07",
+    "previousPrHead": "7755bdb1",
+    "mainBase": "a6180ae5",
+    "testedSourceSha256": "09df543076164bf53e5c3c7602a5b973c7df83af023545cccee91a4e0ed3046c",
+    "viewport": {
+      "width": 1280,
+      "height": 850
+    },
+    "virtualAdvanceMsBeforeRetry": 54000,
+    "virtualAdvanceMsDuringRetry": 6000,
+    "pollIntervalMs": 60000,
+    "apiTimeoutMs": 8000,
+    "browsers": [
+      {
+        "engine": "chromium",
+        "version": "151.0.7922.34",
+        "requests": [2, 3, 3, 3, 3],
+        "beforePoll": {
+          "urlPage": "2",
+          "pagination": "새로고침 중...",
+          "item": "Synthetic loaded page 2",
+          "focusedTag": "BUTTON",
+          "focusedText": "다시 시도",
+          "retryButton": true
+        },
+        "afterPoll": {
+          "urlPage": "2",
+          "pagination": "새로고침 중...",
+          "item": "Synthetic loaded page 2",
+          "focusedTag": "BUTTON",
+          "focusedText": "다시 시도",
+          "retryButton": true
+        },
+        "afterSuccess": {
+          "urlPage": "3",
+          "pagination": "전체 60건 · 3 / 3 페이지",
+          "item": "Synthetic loaded page 3",
+          "focusedTag": "BUTTON",
+          "focusedText": "다음",
+          "retryButton": false
+        },
+        "servedClampedPollDuringRetry": false,
+        "cancelledPage3": false,
+        "pollResumed": true
+      },
+      {
+        "engine": "firefox",
+        "version": "153.0",
+        "requests": [2, 3, 3, 3, 3],
+        "beforePoll": {
+          "urlPage": "2",
+          "pagination": "새로고침 중...",
+          "item": "Synthetic loaded page 2",
+          "focusedTag": "BUTTON",
+          "focusedText": "다시 시도",
+          "retryButton": true
+        },
+        "afterPoll": {
+          "urlPage": "2",
+          "pagination": "새로고침 중...",
+          "item": "Synthetic loaded page 2",
+          "focusedTag": "BUTTON",
+          "focusedText": "다시 시도",
+          "retryButton": true
+        },
+        "afterSuccess": {
+          "urlPage": "3",
+          "pagination": "전체 60건 · 3 / 3 페이지",
+          "item": "Synthetic loaded page 3",
+          "focusedTag": "BUTTON",
+          "focusedText": "다음",
+          "retryButton": false
+        },
+        "servedClampedPollDuringRetry": false,
+        "cancelledPage3": false,
+        "pollResumed": true
+      },
+      {
+        "engine": "webkit",
+        "version": "26.5",
+        "requests": [2, 3, 3, 3, 3],
+        "beforePoll": {
+          "urlPage": "2",
+          "pagination": "새로고침 중...",
+          "item": "Synthetic loaded page 2",
+          "focusedTag": "BUTTON",
+          "focusedText": "다시 시도",
+          "retryButton": true
+        },
+        "afterPoll": {
+          "urlPage": "2",
+          "pagination": "새로고침 중...",
+          "item": "Synthetic loaded page 2",
+          "focusedTag": "BUTTON",
+          "focusedText": "다시 시도",
+          "retryButton": true
+        },
+        "afterSuccess": {
+          "urlPage": "3",
+          "pagination": "전체 60건 · 3 / 3 페이지",
+          "item": "Synthetic loaded page 3",
+          "focusedTag": "BUTTON",
+          "focusedText": "다음",
+          "retryButton": false
+        },
+        "servedClampedPollDuringRetry": false,
+        "cancelledPage3": false,
+        "pollResumed": true
+      }
+    ],
+    "realSafariChecked": false,
+    "voiceOverSpeechAndRotorChecked": false
   }
 }

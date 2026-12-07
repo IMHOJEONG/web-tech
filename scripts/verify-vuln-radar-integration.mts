@@ -1368,6 +1368,134 @@ async function main() {
                 }
               },
             );
+            await check(
+              "Feed background refresh does not cancel a pending keyboard retry",
+              async () => {
+                const recovery = await page();
+                const requests: number[] = [];
+                const { promise: holdRetry, resolve: releaseRetry } =
+                  Promise.withResolvers<void>();
+                let retryStarted = false;
+                let retryAborted = false;
+                const third = {
+                  ...second,
+                  items: first.items.slice(0, 1),
+                  pagination: {
+                    ...second.pagination,
+                    page: 3,
+                    total: 51,
+                    totalPages: 3,
+                  },
+                };
+                try {
+                  await recovery.clock.install();
+                  recovery.on("requestfailed", (request) => {
+                    const url = new URL(request.url());
+                    if (
+                      retryStarted &&
+                      url.pathname === "/api/backend/feed/search" &&
+                      url.searchParams.get("page") === "3"
+                    )
+                      retryAborted = true;
+                  });
+                  await recovery.route(
+                    "**/api/backend/feed/search?*",
+                    async (route) => {
+                      const number = Number(
+                        new URL(route.request().url()).searchParams.get("page"),
+                      );
+                      requests.push(number);
+                      if (number === 2 && requests.length === 1) {
+                        await route.fulfill({
+                          json: {
+                            ...second,
+                            pagination: {
+                              ...second.pagination,
+                              total: 51,
+                              totalPages: 3,
+                            },
+                          },
+                        });
+                      } else if (number === 3) {
+                        const attempts = requests.filter(
+                          (page) => page === 3,
+                        ).length;
+                        if (attempts <= 2) {
+                          await route.fulfill({
+                            status: 503,
+                            json: { message: "Synthetic page request failure" },
+                          });
+                        } else {
+                          retryStarted = true;
+                          await holdRetry;
+                          await route.fulfill({ json: third });
+                        }
+                      } else {
+                        // A refresh of the current page would now clamp back to page 1.
+                        await route.fulfill({
+                          json: {
+                            ...first,
+                            pagination: {
+                              ...first.pagination,
+                              total: 25,
+                              totalPages: 1,
+                            },
+                          },
+                        });
+                      }
+                    },
+                  );
+                  await recovery.goto(frontendOrigin + "/feed?page=2");
+                  const pages = recovery.getByRole("navigation", {
+                    name: "검색 결과 페이지",
+                  });
+                  const next = pages.getByRole("button", {
+                    name: "다음",
+                    exact: true,
+                  });
+                  const retry = recovery.getByRole("button", {
+                    name: "다시 시도",
+                    exact: true,
+                  });
+                  const currentItem = recovery.getByText(
+                    second.items[0].cveId,
+                    { exact: true },
+                  );
+                  await expect(currentItem).toBeVisible();
+                  await next.focus();
+                  await recovery.keyboard.press("Enter");
+                  await expect(retry).toBeVisible({ timeout: 10_000 });
+                  await recovery.keyboard.press("Tab");
+                  await expect(retry).toBeFocused();
+                  // Cross the polling deadline without crossing the API timeout.
+                  await recovery.clock.fastForward(54_000);
+                  await recovery.keyboard.press("Enter");
+                  await expect.poll(() => retryStarted).toBe(true);
+                  await expect(retry).toHaveAttribute("aria-disabled", "true");
+                  await recovery.clock.fastForward(6_000);
+                  assert.deepEqual(requests, [2, 3, 3, 3]);
+                  assert.equal(retryAborted, false);
+                  await expect(recovery).toHaveURL(/page=2/);
+                  await expect(currentItem).toBeVisible();
+                  await expect(retry).toBeFocused();
+
+                  releaseRetry();
+                  await expect(recovery).toHaveURL(/page=3/);
+                  await expect(pages).toContainText("3 / 3");
+                  await expect(
+                    recovery.getByText(third.items[0].cveId, { exact: true }),
+                  ).toBeVisible();
+                  await expect(next).toBeFocused();
+                  await expect(retry).toHaveCount(0);
+                  await recovery.clock.fastForward(60_000);
+                  await expect.poll(() => requests).toEqual([2, 3, 3, 3, 3]);
+                  await expect(pages).toContainText("3 / 3");
+                } finally {
+                  releaseRetry();
+                  await recovery.close();
+                }
+              },
+            );
             const outside = await api("feed/search?q=" + ids.beta, true);
             assert.equal(outside.pagination.total, 1);
             assert.equal(outside.items[0].cveId, ids.beta);

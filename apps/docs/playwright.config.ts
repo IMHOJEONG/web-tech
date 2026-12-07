@@ -2,6 +2,7 @@ import { defineConfig } from '@playwright/test'
 
 const port = Number.parseInt(process.env.DOCS_E2E_PORT ?? '3001', 10)
 const baseURL = `http://127.0.0.1:${port}`
+const requireOwnServer = process.env.DOCS_E2E_REQUIRE_OWN_SERVER === '1'
 
 export default defineConfig({
     testDir: './e2e',
@@ -26,9 +27,14 @@ export default defineConfig({
             process.env.NODE_ENV === 'production'
                 ? `pnpm exec next start --port ${port} --hostname 127.0.0.1`
                 : 'pnpm dev:e2e',
-        url: baseURL,
+        // Playwright races URL and output readiness; owned runs must use output only.
+        ...(requireOwnServer
+            ? { wait: { stdout: /Ready in \d/ } }
+            : { url: baseURL }),
         reuseExistingServer:
-            process.env.NODE_ENV !== 'production' && !process.env.CI,
+            !requireOwnServer &&
+            process.env.NODE_ENV !== 'production' &&
+            !process.env.CI,
         timeout: 120_000,
         env: {
             BLOG_CONTENT_INCLUDE_REMOTE_INDEX: 'false',

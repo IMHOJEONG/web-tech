@@ -25,6 +25,7 @@ interface PageChange {
   page: number;
   trigger: HTMLButtonElement;
   keepRetryVisible: boolean;
+  displayedPage: Awaited<ReturnType<typeof searchFeed>>;
 }
 
 function feedQueryOptions(request: FeedSearch) {
@@ -58,8 +59,11 @@ export function FeedPage() {
   const feedQuery = useQuery({
     ...feedQueryOptions(request),
     placeholderData: keepPreviousData,
-    refetchInterval: FEED_REFRESH_INTERVAL_MS,
+    // Give the user-requested page priority over background refreshes.
+    refetchInterval: activePageChange ? false : FEED_REFRESH_INTERVAL_MS,
+    ...(activePageChange && { refetchOnReconnect: false }),
   });
+  const displayedPage = activePageChange?.displayedPage ?? feedQuery.data;
 
   const requestedPage = useQuery({
     ...feedQueryOptions({
@@ -90,15 +94,20 @@ export function FeedPage() {
       const { queryKey } = feedQueryOptions({ ...search, page });
       queryClient.setQueryData(queryKey, loadedPage);
     }
-    void navigate({
+    // Keep the old page paused until the router commits the new location.
+    const navigation = navigate({
       search: { ...search, page },
       replace: page === search.page,
       resetScroll: false,
-    }).then(() => {
-      setPageChange((current) =>
-        current === activePageChange ? null : current,
-      );
     });
+    if (page === search.page) {
+      // A server clamp to the current page does not change the location.
+      void navigation.then(() => {
+        setPageChange((current) =>
+          current === activePageChange ? null : current,
+        );
+      });
+    }
   }, [activePageChange, loadedPage, navigate, queryClient, search]);
 
   function retryPageChange() {
@@ -112,12 +121,21 @@ export function FeedPage() {
       retryPageChange();
       return;
     }
-    setPageChange({ from: location, page, trigger, keepRetryVisible: false });
+    if (!displayedPage) return;
+    setPageChange({
+      from: location,
+      page,
+      trigger,
+      keepRetryVisible: false,
+      displayedPage,
+    });
   }
 
   useEffect(() => {
     const effectivePage = feedQuery.data?.pagination.page;
     if (
+      // An already in-flight refresh can still resolve into the query cache.
+      !activePageChange &&
       !feedQuery.isPlaceholderData &&
       search.q === debouncedQuery &&
       effectivePage !== undefined &&
@@ -129,6 +147,7 @@ export function FeedPage() {
       });
     }
   }, [
+    activePageChange,
     feedQuery.data,
     feedQuery.isPlaceholderData,
     search,
@@ -138,7 +157,7 @@ export function FeedPage() {
 
   const updatingResults =
     feedQuery.isPlaceholderData || search.q !== debouncedQuery;
-  const currentPagination = feedQuery.data?.pagination;
+  const currentPagination = displayedPage?.pagination;
   const pageStatus = currentPagination
     ? t("feed.pageStatus", {
         page: currentPagination.page,
@@ -166,15 +185,15 @@ export function FeedPage() {
     </>
   );
 
-  if (feedQuery.isLoading) {
+  if (!displayedPage && feedQuery.isLoading) {
     return withResultStatus(<FeedLoadingState />);
   }
 
-  if (!feedQuery.data) {
+  if (!displayedPage) {
     return withResultStatus(<FeedErrorState onRetry={feedQuery.refetch} />);
   }
 
-  const { items: filteredItems, pagination } = feedQuery.data;
+  const { items: filteredItems, pagination } = displayedPage;
   const stats = summarizeFeedItems(filteredItems);
 
   return withResultStatus(
@@ -197,9 +216,9 @@ export function FeedPage() {
           </span>
           <span
             className="rounded-sm border border-radar-success/24 bg-radar-success/10 px-3 py-2 text-radar-success"
-            title={feedQuery.data.dataSource.message}
+            title={displayedPage.dataSource.message}
           >
-            {feedQuery.data.dataSource.kind.toUpperCase()}
+            {displayedPage.dataSource.kind.toUpperCase()}
           </span>
         </div>
       </header>
