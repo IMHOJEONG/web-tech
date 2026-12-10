@@ -1,7 +1,7 @@
 {
     "version": 1,
     "repository": "https://github.com/IMHOJEONG/heap-forge-content.git",
-    "revision": "e423bde50527c7044e86e944f5d050d24359f9c4",
+    "revision": "14a4c3080bcefc93b7975f5e3d03c79b91595f7e",
     "routes": [
         "/docs/category/be/node-js/event-loop-cpu-delay",
         "/docs/category/be/node-js/http-response-streaming-lab",
@@ -12,6 +12,7 @@
         "/docs/category/be/node-js/worker-pool-queue-limit",
         "/docs/category/be/node-js/worker-thread-tcp-delay",
         "/docs/category/computer-science/os/process-thread-scheduler",
+        "/docs/category/fe/browser/back-forward-cache-navigation",
         "/docs/category/fe/browser/critical-rendering-path-diagnosis",
         "/docs/category/fe/browser/http-cache-revalidation",
         "/docs/category/fe/react/nextjs",
