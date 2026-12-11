@@ -16,6 +16,7 @@
     "scripts/trace-zip-integrity.test.mts",
     "scripts/smoke-docs-container.mts",
     "scripts/check-publication.mts",
-    "scripts/check-publication.test.mts"
+    "scripts/check-publication.test.mts",
+    "scripts/git-hooks-worktree.test.mts"
   ]
 }

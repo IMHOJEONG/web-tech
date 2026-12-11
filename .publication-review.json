@@ -31,11 +31,11 @@
     },
     {
       "path": "docs/worklog/2026-12/README.md",
-      "sha256": "2c2603ec17895c5d3e23135898a0a40bc9e3c6c379957d3ae39b835473ec419a",
+      "sha256": "41dfd7655ee9b2b7a9e56172d3c8eb44c4bca39e9103ef7a8f0d95bff8b91a0d",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-07",
-      "note": "PR #123 자동 새로고침·수동 재시도 경합의 정제 검증과 문서 변경을 사용자가 파일별로 공개 승인함. 기존 공개 목차의 main 변경을 보존함. 비밀값·개인 환경 경로·원시 자료는 제외함.",
+      "note": "사용자가 PR #124 최신 main 동기화의 최종 문서 4개와 해시 4개 갱신의 공개·커밋·푸시·재검증을 명시 승인함. 양쪽 목차·기존 승인과 원본 보존, 정제 검증·실패·한계를 검수함. 비밀값·원시 인벤토리·개인 경로·초안·stash·NAS 작업과 main 병합·배포를 제외함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -703,11 +703,11 @@
     },
     {
       "path": "docs/verification/README.md",
-      "sha256": "3b50fda66d42a5b0f3d1b3bfcdbe2ba33c4965fdb24409124d07e4a84b8029b9",
+      "sha256": "5532e5e08ff3fffa90d6602f3a23e4fbdcaa55b3f2dffb1475d44d7c4373cea4",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-07",
-      "note": "PR #123 자동 새로고침·수동 재시도 경합의 정제 검증과 문서 변경을 사용자가 파일별로 공개 승인함. 기존 공개 목차의 main 변경을 보존함. 비밀값·개인 환경 경로·원시 자료는 제외함.",
+      "note": "사용자가 PR #124 최신 main 동기화의 최종 문서 4개와 해시 4개 갱신의 공개·커밋·푸시·재검증을 명시 승인함. 양쪽 목차·기존 승인과 원본 보존, 정제 검증·실패·한계를 검수함. 비밀값·원시 인벤토리·개인 경로·초안·stash·NAS 작업과 main 병합·배포를 제외함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -1459,11 +1459,11 @@
     },
     {
       "path": "docs/runbooks/README.md",
-      "sha256": "c739951b08c7fda4772fdc6ce37a51d7e2e18e046d73307d43d408031bedd80a",
+      "sha256": "d3356c2e8fbfb203f50a74a406a65a5872aa41cccbb8a9aa156c0c9c4a6624b6",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-06",
-      "note": "사용자가 검수 목록 pr119-main-sync-public-review-20261206.md의 결합 목차4개와 승인 해시4개 갱신·최신 main 동기화를 명시 승인함. PR119의 기존 목차/ADR 부분 대체 상태와 main PR121의 새 도메인 문서 링크를 함께 보존한 자동 union·포맷 후보를 검수함. 기존 최종8개 bytes와 main의 공개 문서6개는 유지하고 코드·설정·원문·키·초안·stash·NAS·다른 작업은 변경하지 않음. 새 head CI·리뷰 통과 뒤 기존 승인대로 병합·원본 종료·완료 브랜치 정리를 진행함.",
+      "reviewedOn": "2026-12-07",
+      "note": "사용자가 최종 10개 파일과 문서 6개 해시의 공개·분리 커밋·푸시·main 대상 PR 생성을 명시 승인함. 훅 설치의 정제 조건·집계·실패와 한계·공식 출처·목차 링크를 검수했으며 비밀값, 원시 결과, 개인 경로, 초안·NAS 자료를 포함하지 않음.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -4586,6 +4586,48 @@
       "decision": "public-approved",
       "reviewedOn": "2026-12-06",
       "note": "사용자가 검증된 프록시 운영 문서와 전체 구성도의 Git 커밋·푸시를 요청함. 공개 호스트·정제된 운영 결과·문서 상대 링크를 대조했고 비밀값, 개인 경로, 원시 로그·본문은 포함하지 않음.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/runbooks/git-hooks-worktree.md",
+      "sha256": "52ced90a245ca623480a09c94cd1cb9af04ad3593f415af93752820c5921b504",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-07",
+      "note": "사용자가 최종 10개 파일과 문서 6개 해시의 공개·분리 커밋·푸시·main 대상 PR 생성을 명시 승인함. 훅 설치의 정제 조건·집계·실패와 한계·공식 출처·목차 링크를 검수했으며 비밀값, 원시 결과, 개인 경로, 초안·NAS 자료를 포함하지 않음.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/verification/integration/2026-12-06-git-hooks-worktree.md",
+      "sha256": "77cc99e4fe97708e9091dcd259d8f99a3929c75024fa25a9a12c6e950259c5b3",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-07",
+      "note": "사용자가 PR #124 최신 main 동기화의 최종 문서 4개와 해시 4개 갱신의 공개·커밋·푸시·재검증을 명시 승인함. 양쪽 목차·기존 승인과 원본 보존, 정제 검증·실패·한계를 검수함. 비밀값·원시 인벤토리·개인 경로·초안·stash·NAS 작업과 main 병합·배포를 제외함.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2026-12/2026-12-06-git-hooks-worktree.md",
+      "sha256": "afb2e996b5f99584f20e9ae7c168b5dc9806884a0cbb3b8a37b6ce6457cd7b49",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-07",
+      "note": "사용자가 PR #124 최신 main 동기화의 최종 문서 4개와 해시 4개 갱신의 공개·커밋·푸시·재검증을 명시 승인함. 양쪽 목차·기존 승인과 원본 보존, 정제 검증·실패·한계를 검수함. 비밀값·원시 인벤토리·개인 경로·초안·stash·NAS 작업과 main 병합·배포를 제외함.",
       "checks": {
         "secrets": true,
         "personalData": true,

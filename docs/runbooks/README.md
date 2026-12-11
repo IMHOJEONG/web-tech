@@ -1,5 +1,7 @@
 # 운영 및 재현 절차
 
+- [일반 checkout·linked worktree Git 훅 점검](git-hooks-worktree.md): 실제 훅 경로, 공유 영향, 설치·Git 실행·복구 확인.
+
 - [AI 신원 분리와 공통 설정 승인](ai-github-identity-isolation.md): App 최소 권한·관리자 환경 격리·bootstrap·규칙 활성화·복구.
 
 - [pnpm 툴체인 업그레이드와 서명 검증](pnpm-toolchain-upgrade.md)
