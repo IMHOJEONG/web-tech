@@ -1,5 +1,7 @@
 # 검증 보고서
 
+- [12-16 글 상세 본문 집중](accessibility/2026-12-16-article-reading-mode.md): Firefox 본문 추출 비교, 세 브라우저 환경의 320px 검사와 키보드 회귀.
+
 - [12-04 잔여 PR 통합과 종료 브랜치](integration/2026-12-04-open-pr-consolidation.md): 두 PR 병합·정제 중복3개 종료, 세 고유 작업의 main 기준 통합과 검증·미완료 범위.
 
 - [10-24 공통 설정 소유권·승인 정책](security/2026-10-24-shared-config-approval.md): 정책11개·저장소119개·타입 검사, 원격/신원 분리 미적용 경계.

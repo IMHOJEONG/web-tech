@@ -2,6 +2,34 @@
   "version": 1,
   "entries": [
     {
+      "path": "docs/verification/accessibility/2026-12-16-article-reading-mode.md",
+      "sha256": "a669879a4a0621acb7720c72ec4e0c3743ad90616075f144614c7a9abf446fe6",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-16",
+      "note": "사용자가 본문 집중 기능의 검증 보고서·작업 기록·목차 공개를 승인함. 합성 글의 집계와 한계, 참고 링크만 검수했으며 원문·원시 자료·비밀값·개인 경로는 제외함.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2026-12/2026-12-16-article-reading-mode.md",
+      "sha256": "4e85a004ef4ca2a31918777fc8594741c76016bca470e334ffbf8d3a9d4464a2",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-16",
+      "note": "사용자가 본문 집중 기능의 검증 보고서·작업 기록·목차 공개를 승인함. 합성 글의 집계와 한계, 참고 링크만 검수했으며 원문·원시 자료·비밀값·개인 경로는 제외함.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
       "path": "docs/runbooks/frontend-refactor-skills.md",
       "sha256": "078aefe11113f90fafe192e8b251b3ff0d7d76da73af70f75f6338bef3b386b4",
       "kind": "document",
@@ -31,11 +59,11 @@
     },
     {
       "path": "docs/worklog/2026-12/README.md",
-      "sha256": "2c2603ec17895c5d3e23135898a0a40bc9e3c6c379957d3ae39b835473ec419a",
+      "sha256": "3bcba623a126c7439f4ce5c0f7e0656d33d83398b717035241e044ab2ce46d99",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-07",
-      "note": "PR #123 자동 새로고침·수동 재시도 경합의 정제 검증과 문서 변경을 사용자가 파일별로 공개 승인함. 기존 공개 목차의 main 변경을 보존함. 비밀값·개인 환경 경로·원시 자료는 제외함.",
+      "reviewedOn": "2026-12-16",
+      "note": "사용자가 본문 집중 기능의 검증 보고서·작업 기록·목차 공개를 승인함. 합성 글의 집계와 한계, 참고 링크만 검수했으며 원문·원시 자료·비밀값·개인 경로는 제외함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -703,11 +731,11 @@
     },
     {
       "path": "docs/verification/README.md",
-      "sha256": "3b50fda66d42a5b0f3d1b3bfcdbe2ba33c4965fdb24409124d07e4a84b8029b9",
+      "sha256": "3bee6e3ae8069f7a04b9ec15438a1ad484d85c00ca1861d29feef3f4bc4748e6",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-07",
-      "note": "PR #123 자동 새로고침·수동 재시도 경합의 정제 검증과 문서 변경을 사용자가 파일별로 공개 승인함. 기존 공개 목차의 main 변경을 보존함. 비밀값·개인 환경 경로·원시 자료는 제외함.",
+      "reviewedOn": "2026-12-16",
+      "note": "사용자가 본문 집중 기능의 검증 보고서·작업 기록·목차 공개를 승인함. 합성 글의 집계와 한계, 참고 링크만 검수했으며 원문·원시 자료·비밀값·개인 경로는 제외함.",
       "checks": {
         "secrets": true,
         "personalData": true,
