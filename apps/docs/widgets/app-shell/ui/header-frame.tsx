@@ -29,6 +29,7 @@ export function HeaderFrame({ children }: { children: ReactNode }) {
     return (
         <header
             ref={ref}
+            data-reading-chrome
             className="@container/shell sticky top-0 z-50 min-h-16.25 shrink-0 w-full border-b border-header-border bg-background text-on-surface shadow-[0_8px_24px_rgba(15,23,42,0.04)]"
         >
             {children}

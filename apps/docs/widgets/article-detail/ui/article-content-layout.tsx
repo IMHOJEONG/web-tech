@@ -5,8 +5,11 @@ import { filterTocItems } from '~/widgets/article-toc/model/toc-items'
 import { getTranslations } from 'next-intl/server'
 import { ArticleContentGrid } from './article-content-grid'
 import { ArticleSupplementaryBoundary } from './article-supplementary-boundary'
+import { ArticleReadingMode } from '~/feature/reading-mode/ui/article-reading-mode'
 
 export async function ArticleContentLayout({
+    readingModeKey,
+    actions,
     fallbackTitle,
     supplementary,
     toc,
@@ -15,18 +18,23 @@ export async function ArticleContentLayout({
     const t = await getTranslations('articleDetail')
     const common = await getTranslations('common')
     const visibleToc = filterTocItems(toc)
+    const Content = readingModeKey ? ArticleReadingMode : MainContent
 
     return (
         <ArticleContentGrid>
             {visibleToc.length > 0 && (
-                <aside className="hidden min-w-0 lg:block">
+                <aside
+                    data-reading-secondary
+                    className="hidden min-w-0 lg:block"
+                >
                     <div className="sticky top-[calc(var(--docs-header-height,4.0625rem)+0.6875rem)] min-w-0 py-2 pe-3">
                         <Toc toc={toc} title={t('sidebar.tocTitle')} />
                     </div>
                 </aside>
             )}
 
-            <MainContent
+            <Content
+                key={readingModeKey}
                 className={
                     visibleToc.length ? 'min-w-0' : 'min-w-0 lg:col-span-2'
                 }
@@ -38,6 +46,7 @@ export async function ArticleContentLayout({
                 )}
                 {visibleToc.length > 0 && (
                     <div
+                        data-reading-secondary
                         data-testid="article-mobile-toc"
                         className="mb-6 min-w-0 rounded-xl border border-outline-variant/60 bg-surface-container-lowest px-4 py-1 lg:hidden"
                     >
@@ -50,14 +59,17 @@ export async function ArticleContentLayout({
                     </div>
                 )}
                 {children}
+                {actions && <div data-reading-secondary>{actions}</div>}
                 {supplementary && (
-                    <ArticleSupplementaryBoundary
-                        loadingLabel={common('loadingDocuments')}
-                    >
-                        {supplementary}
-                    </ArticleSupplementaryBoundary>
+                    <div data-reading-secondary className="contents">
+                        <ArticleSupplementaryBoundary
+                            loadingLabel={common('loadingDocuments')}
+                        >
+                            {supplementary}
+                        </ArticleSupplementaryBoundary>
+                    </div>
                 )}
-            </MainContent>
+            </Content>
         </ArticleContentGrid>
     )
 }

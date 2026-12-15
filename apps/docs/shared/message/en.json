@@ -698,6 +698,16 @@
         }
     },
     "articleDetail": {
+        "readingMode": {
+            "toggle": "Focus mode",
+            "settings": "Text settings",
+            "fontSize": "Text size",
+            "lineSpacing": "Line spacing",
+            "standard": "Standard",
+            "relaxed": "Relaxed",
+            "wide": "Wide",
+            "exit": "Exit focus mode"
+        },
         "channels": {
             "web": {
                 "badge": "WEB DEVELOPMENT",
