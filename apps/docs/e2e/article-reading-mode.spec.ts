@@ -1,6 +1,7 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Locator } from '@playwright/test'
 
 const articlePath = '/docs/web/javascript-event-loop-runtime'
+const codePath = '/ko/docs/category/be/node-js/node-brotli-runtime-security'
 
 test('keyboard users can enter, adjust and exit reading mode', async ({
     page,
@@ -45,7 +46,8 @@ test('keyboard users can enter, adjust and exit reading mode', async ({
     const sizes = article.getByRole('group', { name: '글자 크기' })
     const spacings = article.getByRole('group', { name: '줄 간격' })
     await page.keyboard.press('Tab')
-    const settings = article.getByText('글자 설정', { exact: true })
+    const settings = article.locator('.article-reader-settings summary')
+    await expect(settings).toHaveText('글자 설정')
     await expect(settings).toBeFocused()
     await expect(sizes).toBeHidden()
     await page.keyboard.press('Enter')
@@ -110,7 +112,8 @@ test('reading controls and enlarged text fit a narrow touch viewport', async ({
     })
     await toggle.tap()
     await expect(toggle).toHaveAttribute('aria-pressed', 'true')
-    const settings = article.getByText('Text settings', { exact: true })
+    const settings = article.locator('.article-reader-settings summary')
+    await expect(settings).toHaveText('Text settings')
     await settings.tap()
     const size = article.getByText('200%', { exact: true })
     const spacing = article.getByText('Wide', { exact: true })
@@ -146,7 +149,7 @@ test('reading controls and enlarged text fit a narrow touch viewport', async ({
 test('focus keeps the original article, code disclosure and copy controls', async ({
     page,
 }) => {
-    await page.goto('/ko/docs/category/be/node-js/node-brotli-runtime-security')
+    await page.goto(codePath)
     const main = page.getByRole('main')
     const body = main.getByRole('article', {
         name: 'Brotli synthetic runtime example',
@@ -174,4 +177,192 @@ test('focus keeps the original article, code disclosure and copy controls', asyn
         ).toHaveCount(2)
         await expect(body.locator('.mdx-code-preview')).toBeHidden()
     }
+})
+
+async function centerText(container: Locator, word: string) {
+    const range = await container.evaluateHandle((root, word) => {
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+        while (walker.nextNode()) {
+            const node = walker.currentNode
+            const index = node.textContent?.indexOf(word) ?? -1
+            if (index === -1) continue
+            const text = document.createRange()
+            text.setStart(node, index)
+            text.setEnd(node, index + word.length)
+            window.scrollBy({
+                top: text.getBoundingClientRect().top - innerHeight / 2,
+                behavior: 'instant',
+            })
+            return text
+        }
+        throw Error('Missing reference text')
+    }, word)
+    return () =>
+        range.evaluate((text) => {
+            const lineHeight = parseFloat(
+                getComputedStyle(text.startContainer.parentElement!).lineHeight
+            )
+            return (
+                Math.abs(text.getBoundingClientRect().top - innerHeight / 2) /
+                lineHeight
+            )
+        })
+}
+
+test('mid-article text stays in view through resizing, spacing and Escape', async ({
+    page,
+}) => {
+    await page.goto(codePath)
+    await page.getByRole('button', { name: '본문 집중', exact: true }).click()
+    await page.evaluate(() => document.fonts.ready)
+    const paragraph = page.locator('article.mdx-wrapper p').nth(9)
+    const offset = await centerText(paragraph, 'keyboard')
+    const settings = page.locator('.article-reader-settings summary')
+    await settings.click()
+    await page.getByText('150%', { exact: true }).click()
+    await expect(page.getByRole('radio', { name: '150%' })).toBeChecked()
+    await expect.poll(offset).toBeLessThan(2)
+    await page.getByText('더 넓게', { exact: true }).click()
+    await expect.poll(offset).toBeLessThan(2)
+    await page.keyboard.press('Escape')
+    await expect(settings).toBeFocused()
+    await expect(page.getByRole('main')).toHaveAttribute(
+        'data-reading-mode',
+        'on'
+    )
+    await page.keyboard.press('Escape')
+    await expect(paragraph).toBeFocused()
+    await expect.poll(offset).toBeLessThan(2)
+})
+
+test('the next paragraph stays put when the reading line is in a margin', async ({
+    page,
+}) => {
+    await page.setViewportSize({ width: 320, height: 650 })
+    await page.goto('/en' + codePath.slice(3))
+    await page.getByRole('button', { name: 'Focus mode', exact: true }).click()
+    await page.evaluate(() => document.fonts.ready)
+    const paragraph = page.locator('article.mdx-wrapper p').nth(8)
+    const inGap = await paragraph.evaluate((p) => {
+        window.scrollBy({
+            top: p.getBoundingClientRect().top - innerHeight / 2 - 7,
+            behavior: 'instant',
+        })
+        return document.elementFromPoint(innerWidth / 2, innerHeight / 2)
+            ?.tagName
+    })
+    expect(inGap).toBe('ARTICLE')
+    const settings = page.locator('.article-reader-settings summary')
+    await settings.click()
+    await page.getByText('150%', { exact: true }).click()
+    await expect(page.getByRole('radio', { name: '150%' })).toBeChecked()
+    await page.keyboard.press('Escape')
+    await expect
+        .poll(() =>
+            paragraph.evaluate((p) =>
+                Math.abs(p.getBoundingClientRect().top - innerHeight / 2)
+            )
+        )
+        .toBeLessThan(20)
+    await page.evaluate(() => {
+        document.documentElement.style.fontSize = '24px'
+    })
+    const bar = page.locator('.article-reader-toolbar')
+    await expect
+        .poll(() => bar.evaluate((el) => el.getBoundingClientRect().height))
+        .toBeLessThan(120)
+    await settings.click()
+    await expect(
+        page.getByRole('checkbox', { name: 'Wrap long code lines' })
+    ).toBeVisible()
+    expect(
+        await page.evaluate(
+            () => document.documentElement.scrollWidth - innerWidth
+        )
+    ).toBe(0)
+})
+
+test('focus contents supports keyboard navigation without obscuring the chosen heading', async ({
+    page,
+}) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto(codePath)
+    const toggle = page.getByRole('button', { name: '본문 집중', exact: true })
+    await toggle.click()
+    const toc = page.locator('.article-reader-toc')
+    const summary = toc.locator('summary')
+    await summary.focus()
+    await page.keyboard.press('Enter')
+    await page.keyboard.press('Tab')
+    await page.keyboard.press('Escape')
+    await expect(summary).toBeFocused()
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+    await page.keyboard.press('Space')
+    const link = toc.getByRole('link', { name: 'Fixture ending' })
+    const href = await link.getAttribute('href')
+    await link.focus()
+    await page.keyboard.press('Enter')
+    const heading = page.getByRole('heading', { name: 'Fixture ending' })
+    await expect(heading).toBeFocused()
+    await expect(heading).toBeInViewport()
+    await expect(link).toBeHidden()
+    expect(new URL(page.url()).hash).toBe(href)
+    await expect(toc.locator('summary')).toContainText('Fixture ending')
+    const bar = await page.locator('.article-reader-toolbar').boundingBox()
+    expect((await heading.boundingBox())!.y).toBeGreaterThanOrEqual(
+        bar!.y + bar!.height
+    )
+})
+
+test('enlarged code retains its line, diff markup and original clipboard text', async ({
+    page,
+}) => {
+    await page.addInitScript(() => {
+        Object.defineProperty(navigator.clipboard, 'writeText', {
+            value: async (text: string) => {
+                document.body.dataset.copiedCode = text
+            },
+        })
+    })
+    await page.setViewportSize({ width: 320, height: 650 })
+    await page.goto(codePath)
+    await page.getByRole('button', { name: '본문 집중', exact: true }).click()
+    const full = page.locator('article .mdx-code-disclosure')
+    await full.locator('summary').click()
+    const code = full.locator('pre code')
+    const initialFont = await code.evaluate((el) =>
+        parseFloat(getComputedStyle(el).fontSize)
+    )
+    await page.evaluate(() => document.fonts.ready)
+    const offset = await centerText(code, 'example14')
+    const settings = page.locator('.article-reader-settings summary')
+    await settings.click()
+    await page.getByText('200%', { exact: true }).click()
+    await expect.poll(offset).toBeLessThan(2)
+    expect(
+        await code.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))
+    ).toBeCloseTo(initialFont * 2)
+    const diff = page
+        .locator('.mdx-code-frame')
+        .filter({ has: page.locator('.mdx-code-diff-line--added') })
+    const original = await diff.locator('pre code').textContent()
+    await page.getByRole('checkbox', { name: '긴 코드 줄바꿈' }).check()
+    await page.keyboard.press('Escape')
+    await expect(diff.locator('.mdx-code-diff-line--removed')).toBeVisible()
+    await expect(diff.locator('pre code')).toHaveCSS('white-space', 'pre-wrap')
+    expect(
+        await diff
+            .locator('pre')
+            .evaluate((el) => el.scrollWidth - el.clientWidth)
+    ).toBeLessThanOrEqual(1)
+    await diff.getByRole('button', { name: '코드 복사' }).click()
+    await expect(page.locator('body')).toHaveAttribute(
+        'data-copied-code',
+        original!
+    )
+    expect(
+        await page.evaluate(
+            () => document.documentElement.scrollWidth - innerWidth
+        )
+    ).toBe(0)
 })
