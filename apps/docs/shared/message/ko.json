@@ -697,6 +697,8 @@
     "articleDetail": {
         "readingMode": {
             "toggle": "본문 집중",
+            "toc": "목차",
+            "wrapCode": "긴 코드 줄바꿈",
             "settings": "글자 설정",
             "fontSize": "글자 크기",
             "lineSpacing": "줄 간격",

@@ -17,6 +17,7 @@ type Props = TocFilters & {
     tight?: boolean
     defaultOpen?: boolean
     closeOnNavigate?: boolean
+    inReadingToolbar?: boolean
 }
 
 const Toc = ({
@@ -31,6 +32,7 @@ const Toc = ({
     skipParents = [],
     defaultOpen = true,
     closeOnNavigate = false,
+    inReadingToolbar = false,
 }: Props) => {
     const [isOpen, setIsOpen] = useState(defaultOpen)
     const filteredToc = filterTocItems(toc, {
@@ -40,7 +42,8 @@ const Toc = ({
         skipParents,
     })
     const activeHref = useActiveHeading(
-        JSON.stringify(filteredToc.map((heading) => heading.href))
+        JSON.stringify(filteredToc.map((heading) => heading.href)),
+        inReadingToolbar
     )
     const handleAnchorClick = (
         event: MouseEvent<HTMLAnchorElement>,
@@ -105,6 +108,11 @@ const Toc = ({
         <details
             className="group min-w-0"
             open={isOpen}
+            onToggle={
+                inReadingToolbar
+                    ? (event) => setIsOpen(event.currentTarget.open)
+                    : undefined
+            }
             onKeyDown={(event) => {
                 if (event.key === 'Escape' && isOpen && closeOnNavigate) {
                     event.preventDefault()

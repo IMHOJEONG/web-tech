@@ -1,9 +1,18 @@
 'use client'
 
-import { BookOpenText } from 'lucide-react'
+import { BookOpenText, CaseSensitive, X } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { useId, useRef, useState, type ReactNode } from 'react'
+import {
+    useEffect,
+    useEffectEvent,
+    useId,
+    useLayoutEffect,
+    useRef,
+    useState,
+    type ReactNode,
+} from 'react'
 import { MainContent } from '~/shared/ui/main-content'
+import { captureReadingPosition } from '../model/reading-position'
 import {
     defaultReadingPreferences,
     fontSizes,
@@ -16,21 +25,125 @@ import {
 export function ArticleReadingMode({
     className,
     children,
+    focusToc,
 }: {
     className: string
     children: ReactNode
+    focusToc?: ReactNode
 }) {
     const t = useTranslations('articleDetail.readingMode')
     const [active, setActive] = useState(false)
     const [preferences, setPreferences] = useState(defaultReadingPreferences)
     const toggle = useRef<HTMLButtonElement>(null)
+    const toolbar = useRef<HTMLDivElement>(null)
+    const position = useRef<ReturnType<typeof captureReadingPosition>>(null)
     const settingsId = useId()
     const legends = {
         fontSize: t('fontSize'),
         lineSpacing: t('lineSpacing'),
     }
 
-    function renderOptions<K extends keyof ReadingPreferences>(
+    function rememberPosition() {
+        position.current =
+            toolbar.current && captureReadingPosition(toolbar.current)
+    }
+
+    function changeSettings(next: ReadingPreferences) {
+        rememberPosition()
+        setPreferences(next)
+        saveReadingPreferences(next)
+    }
+
+    function toggleMode() {
+        rememberPosition()
+        if (!active) setPreferences(loadReadingPreferences())
+        setActive(!active)
+    }
+
+    useLayoutEffect(() => {
+        const anchor = position.current
+        position.current = null
+        anchor?.restore()
+        if (
+            active ||
+            !toggle.current ||
+            toggle.current.getBoundingClientRect().top >= 0
+        )
+            return
+        if (anchor) {
+            const { block } = anchor
+            if (!block.hasAttribute('tabindex')) {
+                block.tabIndex = -1
+                block.addEventListener(
+                    'blur',
+                    () => block.removeAttribute('tabindex'),
+                    { once: true }
+                )
+            }
+            block.focus({ preventScroll: true })
+        } else if (document.activeElement === toggle.current) {
+            toggle.current.scrollIntoView({
+                block: 'center',
+                behavior: 'instant',
+            })
+        }
+    }, [active, preferences])
+
+    const exit = useEffectEvent(toggleMode)
+    useEffect(() => {
+        const bar = toolbar.current
+        if (!active || !bar) return
+        const observer = new ResizeObserver(() => {
+            bar.parentElement?.style.setProperty(
+                '--reader-bar-height',
+                `${bar.offsetHeight}px`
+            )
+        })
+        observer.observe(bar)
+        const closeOutside = (event: Event) => {
+            // Tapping a label can briefly focus the tabIndex=-1 main before its input.
+            if (event.type === 'focusin' && event.target === bar.parentElement)
+                return
+            for (const panel of bar.querySelectorAll<HTMLDetailsElement>(
+                'details[open]'
+            )) {
+                if (
+                    event.target instanceof Node &&
+                    !panel.contains(event.target)
+                )
+                    panel.open = false
+            }
+        }
+        const escape = (event: KeyboardEvent) => {
+            if (
+                event.key !== 'Escape' ||
+                event.defaultPrevented ||
+                event.isComposing ||
+                event.repeat
+            )
+                return
+            const panel = bar.querySelector<HTMLDetailsElement>('details[open]')
+            if (panel) {
+                panel.open = false
+                panel.querySelector('summary')?.focus({ preventScroll: true })
+            } else {
+                toggle.current?.focus({ preventScroll: true })
+                exit()
+            }
+        }
+        document.addEventListener('pointerdown', closeOutside)
+        document.addEventListener('focusin', closeOutside)
+        document.addEventListener('keydown', escape)
+        return () => {
+            observer.disconnect()
+            bar.parentElement?.style.removeProperty('--reader-bar-height')
+            document.removeEventListener('pointerdown', closeOutside)
+            document.removeEventListener('focusin', closeOutside)
+            document.removeEventListener('keydown', escape)
+        }
+    }, [active])
+
+    function renderOptions<K extends 'fontSize' | 'lineSpacing'>(
         key: K,
         values: readonly ReadingPreferences[K][],
         label: (value: ReadingPreferences[K]) => string
@@ -45,14 +158,12 @@ export function ArticleReadingMode({
                                 type="radio"
                                 name={`${settingsId}-${key}`}
                                 checked={preferences[key] === value}
-                                onChange={() => {
-                                    const next = {
+                                onChange={() =>
+                                    changeSettings({
                                         ...preferences,
                                         [key]: value,
-                                    }
-                                    setPreferences(next)
-                                    saveReadingPreferences(next)
-                                }}
+                                    })
+                                }
                             />
                             {label(value)}
                         </label>
@@ -68,34 +179,61 @@ export function ArticleReadingMode({
             data-reading-mode={active ? 'on' : 'off'}
             data-reading-font={active ? preferences.fontSize : undefined}
             data-reading-spacing={active ? preferences.lineSpacing : undefined}
+            data-wrap-code={active && preferences.wrapCode ? '' : undefined}
         >
-            <div className="article-reader-toolbar">
+            <div ref={toolbar} className="article-reader-toolbar">
                 <button
                     type="button"
                     ref={toggle}
                     className="article-reader-toggle"
                     aria-pressed={active}
-                    onClick={() => {
-                        if (!active) setPreferences(loadReadingPreferences())
-                        setActive(!active)
-                    }}
+                    title={active ? t('exit') : undefined}
+                    onClick={toggleMode}
                 >
-                    <BookOpenText size={18} aria-hidden="true" />
-                    {t('toggle')}
+                    {active ? (
+                        <X size={18} aria-hidden="true" />
+                    ) : (
+                        <BookOpenText size={18} aria-hidden="true" />
+                    )}
+                    <span>{t('toggle')}</span>
                 </button>
                 {active && (
                     <details className="article-reader-settings">
-                        <summary>{t('settings')}</summary>
-                        {renderOptions(
-                            'fontSize',
-                            fontSizes,
-                            (size) => `${size}%`
-                        )}
-                        {renderOptions('lineSpacing', lineSpacings, (spacing) =>
-                            t(spacing)
-                        )}
+                        <summary>
+                            <CaseSensitive
+                                className="hidden"
+                                aria-hidden="true"
+                            />
+                            <span>{t('settings')}</span>
+                        </summary>
+                        <div className="article-reader-panel">
+                            {renderOptions(
+                                'fontSize',
+                                fontSizes,
+                                (size) => `${size}%`
+                            )}
+                            {renderOptions(
+                                'lineSpacing',
+                                lineSpacings,
+                                (spacing) => t(spacing)
+                            )}
+                            <label className="article-reader-wrap">
+                                <input
+                                    type="checkbox"
+                                    checked={preferences.wrapCode}
+                                    onChange={(event) =>
+                                        changeSettings({
+                                            ...preferences,
+                                            wrapCode: event.target.checked,
+                                        })
+                                    }
+                                />
+                                {t('wrapCode')}
+                            </label>
+                        </div>
                     </details>
                 )}
+                {active && focusToc}
             </div>
             {children}
             {active && (

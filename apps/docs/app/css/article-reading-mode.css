@@ -6,6 +6,131 @@
     margin-block-end: 1rem;
 }
 
+[data-reading-mode='on'] .article-reader-toolbar {
+    position: sticky;
+    container: reader / inline-size;
+    inset-block-start: 0;
+    z-index: 30;
+    align-items: center;
+    padding-block: 0.375rem;
+    background: var(--background);
+    border-block-end: 1px solid var(--border);
+}
+
+.article-reader-toc {
+    flex: 1 1 7rem;
+    min-inline-size: 0;
+}
+
+.article-reader-toc summary {
+    padding-inline: 0.5rem;
+    gap: 0.5rem;
+    overflow-wrap: anywhere;
+}
+
+.article-reader-toc nav,
+.article-reader-panel {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 100%;
+    padding: 0.75rem;
+    max-block-size: min(
+        55dvh,
+        calc(100dvh - var(--reader-bar-height, 6rem) - 0.5rem)
+    );
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--surface-container-lowest);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 10%);
+}
+
+.article-reader-toc nav ul {
+    max-block-size: none;
+}
+
+.article-reader-panel {
+    width: fit-content;
+    max-width: 100%;
+}
+
+.article-reader-wrap {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    min-height: 44px;
+    cursor: pointer;
+    font-size: 0.875rem;
+}
+
+@media (max-width: 36rem) {
+    .article-reader-toolbar .article-reader-settings summary,
+    .article-reader-toc summary {
+        padding-inline: 0.25rem;
+    }
+
+    .article-reader-toolbar .article-reader-toggle[aria-pressed='true'] {
+        justify-content: center;
+        min-inline-size: 44px;
+    }
+
+    .article-reader-toolbar .article-reader-toggle[aria-pressed='true'] span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .article-reader-toc summary > svg:first-child,
+    .article-reader-toc summary .font-mono {
+        display: none;
+    }
+
+    .article-reader-toc {
+        flex-basis: 0;
+    }
+}
+
+@container reader (max-width: 15rem) {
+    .article-reader-toc summary > svg {
+        display: none;
+    }
+
+    .article-reader-settings summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .article-reader-toolbar .article-reader-toggle[aria-pressed='true'] {
+        padding-inline: 0;
+    }
+
+    .article-reader-toc summary {
+        padding-inline: 0;
+    }
+
+    .article-reader-toolbar .article-reader-settings summary {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        padding: 0;
+        list-style: none;
+    }
+
+    .article-reader-settings summary span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .article-reader-settings summary svg {
+        display: block;
+    }
+}
+
 .article-reader-toggle,
 .article-reader-options label {
     min-block-size: 44px;
@@ -73,7 +198,7 @@
     padding-inline: 0.5rem;
 }
 
-.article-reader-options input {
+.article-reader-settings input {
     accent-color: var(--docs-interactive-text);
 }
 
@@ -135,6 +260,29 @@ body:has([data-reading-mode='on']) > [data-reading-chrome],
     text-decoration-color: currentColor;
 }
 
-[data-reading-mode='on'] .mdx-wrapper :is(h1, h2, h3, h4, h5, h6) {
-    scroll-margin-top: 1rem;
+[data-reading-mode='on']
+    .mdx-wrapper
+    :is(h1, h2, h3, h4, h5, h6, a, button, summary, pre) {
+    scroll-margin-top: calc(var(--reader-bar-height, 6rem) + 1rem);
+}
+
+[data-reading-mode='on'] .mdx-wrapper :not(pre) > code {
+    font-size: 0.95em;
+    overflow-wrap: anywhere;
+}
+
+main[data-reading-mode='on'] article.mdx-wrapper pre {
+    font-size: calc(var(--reading-font-size) / 1.2);
+    line-height: var(--reading-line-spacing);
+    overflow-wrap: normal;
+}
+
+[data-wrap-code] .mdx-wrapper pre,
+[data-wrap-code] .mdx-wrapper pre code {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+[data-wrap-code] .mdx-code-diff-line {
+    max-inline-size: 100%;
 }

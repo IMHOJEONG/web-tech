@@ -4,11 +4,13 @@ export const lineSpacings = ['standard', 'relaxed', 'wide'] as const
 export type ReadingPreferences = {
     fontSize: (typeof fontSizes)[number]
     lineSpacing: (typeof lineSpacings)[number]
+    wrapCode: boolean
 }
 
 export const defaultReadingPreferences: ReadingPreferences = {
     fontSize: '100',
     lineSpacing: 'standard',
+    wrapCode: false,
 }
 
 const storageKey = 'heap-forge:reading-preferences'
@@ -19,6 +21,7 @@ export function loadReadingPreferences(): ReadingPreferences {
             window.localStorage.getItem(storageKey) ?? 'null'
         )
         return {
+            wrapCode: saved?.wrapCode === true,
             fontSize:
                 saved?.fontSize && fontSizes.includes(saved.fontSize)
                     ? saved.fontSize

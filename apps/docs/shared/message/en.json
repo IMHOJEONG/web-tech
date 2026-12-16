@@ -700,6 +700,8 @@
     "articleDetail": {
         "readingMode": {
             "toggle": "Focus mode",
+            "toc": "Contents",
+            "wrapCode": "Wrap long code lines",
             "settings": "Text settings",
             "fontSize": "Text size",
             "lineSpacing": "Line spacing",

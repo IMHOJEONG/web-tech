@@ -35,6 +35,21 @@ export async function ArticleContentLayout({
 
             <Content
                 key={readingModeKey}
+                {...(readingModeKey &&
+                    visibleToc.length > 0 && {
+                        focusToc: (
+                            <div className="article-reader-toc">
+                                <Toc
+                                    toc={toc}
+                                    title={t('readingMode.toc')}
+                                    inReadingToolbar
+                                    defaultOpen={false}
+                                    closeOnNavigate
+                                    tight
+                                />
+                            </div>
+                        ),
+                    })}
                 className={
                     visibleToc.length ? 'min-w-0' : 'min-w-0 lg:col-span-2'
                 }
