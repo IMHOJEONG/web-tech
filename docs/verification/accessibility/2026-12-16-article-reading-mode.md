@@ -31,7 +31,28 @@ mise exec -- pnpm --filter docs typecheck
 - 별도 실험으로 Firefox에서 `about:reader?url=...`에 직접 접근하면 변경 전 두 글 모두 로딩 안내가 포함되고 본문 소제목이 없었다. 이미 열린 탭의 도구 모음으로 전환하는 경우와 다르며, 이 문제의 해결 여부는 미검증이다.
 - Playwright Firefox 153, 설치된 Chrome 160, WebKit 26.5에서 두 글 모두 `main article`과 `main h1` 각 1개를 확인했다. 본문 집중의 320px 폭·200%·최대 줄 간격에서 여섯 경우 모두 `document.documentElement.scrollWidth - innerWidth`는 0px였다.
 
+### 후속 검증: 읽던 위치 유지와 코드 확대
+
+2026-12-16 KST, `0a5b676b` 이후 로컬 변경. 위와 같은 합성 서버를 사용한다.
+
+```bash
+DOCS_E2E_PORT=3037 mise exec -- pnpm --filter docs test:e2e \
+  article-reading-mode.spec.ts skip-link.spec.ts article-toc-navigation.spec.ts \
+  article-anchor-scroll.spec.ts article-sticky-header.spec.ts --workers=2 --retries=0
+DOCS_E2E_PORT=3037 mise exec -- pnpm --filter docs test:e2e \
+  article-toc-navigation.spec.ts --project=chromium-tablet -g 'mobile Escape' \
+  --workers=2 --retries=0 --repeat-each=6
+```
+
+- 최종 Chromium 52개 통과, 화면별 제외 5개. 중간 실행에서 일반 태블릿 목차가 첫 링크를 기다리다 한 차례 실패했다. 집중 도구 모음 전용 열림 상태 동기화·높이 기준을 일반 목차에서 분리한 뒤 전체 통과 및 단독 6회 통과. 최초 원인은 확정하지 않았다.
+- 본문 중간 단어와 펼친 코드의 특정 줄을 화면 중앙에 놓고 각각 150%·200%로 확대해 기준 텍스트가 두 줄 미만 범위에 남는지 확인했다. 본문은 줄 간격 변경과 Escape 종료 후에도 검사했다. 목차 이동은 선택한 제목의 주소 조각·포커스·상단 가림 여부를 확인했다.
+- 320×650 영문 합성 글의 아홉 번째 문단을 중앙보다 7px 아래에 놓고 150%로 바꿨다. 중앙이 여백이면 변경 전 문단 상단이 332px에서 799~800px로 밀렸다. 주변을 추가 탐색한 뒤 Chromium·Firefox에서 329px, WebKit에서 330px였다. 루트 24px에서는 도구 모음 높이 106px, 가로 넘침 0px였다.
+- 모바일에서 라벨 터치 중 main으로 포커스가 이동할 때 열린 설정을 닫으면 Chromium 탭 종료가 반복됐다. 중간 포커스를 무시한 비교 실험과 수정 후 200% 선택이 통과했다. 브라우저 내부 종료 원인을 확정한 것은 아니다.
+- 줄바꿈을 켠 긴 Diff의 넘침과 추가·삭제 표시를 확인했다. 초기 검사가 원본 끝 개행을 잘라 실패해 이를 제거하고, 모의 클립보드에 전달된 문자열을 마지막 개행까지 대조했다. 실제 OS 클립보드 권한 검사는 아니다.
+
 ## 한계와 후속 작업
+
+- 설정 변경 직전 화면 중앙과 가까운 본문을 일시적으로 참조한다. 시선이나 방문 기록을 저장하지 않는다. 코드 가로 스크롤, 이미지 로딩, 시스템 글꼴 자체 변경·회전, 재방문의 위치 복원은 보장하지 않는다.
 
 - 브라우저 앱 제어 연결이 실패해 [Chrome 읽기 모드](https://support.google.com/chrome/answer/14218344?hl=ko), [Safari Reader](https://support.apple.com/en-lamr/guide/iphone/iphdc30e3b86/27/ios/27), [Firefox Reader View](https://support.mozilla.org/en-US/kb/firefox-reader-view-clutter-free-web-pages)를 실제 메뉴로 전환하는 검증은 남아 있다. WebKit은 Safari 앱이 아니다. 수동으로 로딩 완료 뒤 내장 보기를 켜서 첫 문단·끝 문단·긴 코드의 누락과 중복을 비교한다.
 - 스크린 리더, OS 수준 글자 확대, 운영 글·프로덕션 빌드 전체는 이번 범위에서 검증하지 않았다.

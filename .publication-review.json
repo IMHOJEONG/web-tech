@@ -3,11 +3,11 @@
   "entries": [
     {
       "path": "docs/verification/accessibility/2026-12-16-article-reading-mode.md",
-      "sha256": "a669879a4a0621acb7720c72ec4e0c3743ad90616075f144614c7a9abf446fe6",
+      "sha256": "62f09ec873df8c4afe086f5c72b625393effc7679470fd7538c8ecb809f234ca",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-16",
-      "note": "사용자가 본문 집중 기능의 검증 보고서·작업 기록·목차 공개를 승인함. 합성 글의 집계와 한계, 참고 링크만 검수했으며 원문·원시 자료·비밀값·개인 경로는 제외함.",
+      "note": "사용자가 본문 집중 후속 개선의 검증 보고서·작업 기록·목차 공개를 승인함. 합성 글의 위치 보정·코드 줄바꿈·목차 검사와 한계만 정리함. 원문·원시 자료·개인 경로·비밀값은 제외함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -17,11 +17,11 @@
     },
     {
       "path": "docs/worklog/2026-12/2026-12-16-article-reading-mode.md",
-      "sha256": "4e85a004ef4ca2a31918777fc8594741c76016bca470e334ffbf8d3a9d4464a2",
+      "sha256": "39dc1dd0c88e6e717b8709211a028003607488ec484bc843cbb82e9a14f42508",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-16",
-      "note": "사용자가 본문 집중 기능의 검증 보고서·작업 기록·목차 공개를 승인함. 합성 글의 집계와 한계, 참고 링크만 검수했으며 원문·원시 자료·비밀값·개인 경로는 제외함.",
+      "note": "사용자가 본문 집중 후속 개선의 검증 보고서·작업 기록·목차 공개를 승인함. 합성 글의 위치 보정·코드 줄바꿈·목차 검사와 한계만 정리함. 원문·원시 자료·개인 경로·비밀값은 제외함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -59,11 +59,11 @@
     },
     {
       "path": "docs/worklog/2026-12/README.md",
-      "sha256": "3bcba623a126c7439f4ce5c0f7e0656d33d83398b717035241e044ab2ce46d99",
+      "sha256": "c8056e3c2ccb15a085c6af87aabd80fb3fd07095f060c4884904d9def4d1fbee",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-16",
-      "note": "사용자가 본문 집중 기능의 검증 보고서·작업 기록·목차 공개를 승인함. 합성 글의 집계와 한계, 참고 링크만 검수했으며 원문·원시 자료·비밀값·개인 경로는 제외함.",
+      "note": "사용자가 본문 집중 후속 개선의 검증 보고서·작업 기록·목차 공개를 승인함. 합성 글의 위치 보정·코드 줄바꿈·목차 검사와 한계만 정리함. 원문·원시 자료·개인 경로·비밀값은 제외함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -731,11 +731,11 @@
     },
     {
       "path": "docs/verification/README.md",
-      "sha256": "3bee6e3ae8069f7a04b9ec15438a1ad484d85c00ca1861d29feef3f4bc4748e6",
+      "sha256": "75ae5dd64a60b439098651da04f79d103aab00aeba99653c28bd82610173f541",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-16",
-      "note": "사용자가 본문 집중 기능의 검증 보고서·작업 기록·목차 공개를 승인함. 합성 글의 집계와 한계, 참고 링크만 검수했으며 원문·원시 자료·비밀값·개인 경로는 제외함.",
+      "note": "사용자가 본문 집중 후속 개선의 검증 보고서·작업 기록·목차 공개를 승인함. 합성 글의 위치 보정·코드 줄바꿈·목차 검사와 한계만 정리함. 원문·원시 자료·개인 경로·비밀값은 제외함.",
       "checks": {
         "secrets": true,
         "personalData": true,
