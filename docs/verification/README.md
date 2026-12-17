@@ -1,5 +1,7 @@
 # 검증 보고서
 
+- [12-17 카테고리·검색 카드 유일성](resilience/2026-12-17-local-index-card-readiness.md): 일시적인 숨김 사본과 실제 중복·잔존 링크 구분.
+
 - [12-04 잔여 PR 통합과 종료 브랜치](integration/2026-12-04-open-pr-consolidation.md): 두 PR 병합·정제 중복3개 종료, 세 고유 작업의 main 기준 통합과 검증·미완료 범위.
 
 - [10-24 공통 설정 소유권·승인 정책](security/2026-10-24-shared-config-approval.md): 정책11개·저장소119개·타입 검사, 원격/신원 분리 미적용 경계.
