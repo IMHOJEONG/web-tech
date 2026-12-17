@@ -50,6 +50,28 @@ DOCS_E2E_PORT=3037 mise exec -- pnpm --filter docs test:e2e \
 - 모바일에서 라벨 터치 중 main으로 포커스가 이동할 때 열린 설정을 닫으면 Chromium 탭 종료가 반복됐다. 중간 포커스를 무시한 비교 실험과 수정 후 200% 선택이 통과했다. 브라우저 내부 종료 원인을 확정한 것은 아니다.
 - 줄바꿈을 켠 긴 Diff의 넘침과 추가·삭제 표시를 확인했다. 초기 검사가 원본 끝 개행을 잘라 실패해 이를 제거하고, 모의 클립보드에 전달된 문자열을 마지막 개행까지 대조했다. 실제 OS 클립보드 권한 검사는 아니다.
 
+### 12-17 후속: 본문 판별·표 확대·종료 위치
+
+2026-12-17 KST, [PR #126](https://github.com/IMHOJEONG/web-tech/pull/126)의 `21355914`와 `main`의 `da9e1a2f`를 합친 격리 사본에 후속 수정을 적용했다. Node 24.22.1, Next.js 16.5.2, 합성 문서 17개로 검사했다. 이후 PR 브랜치에서 목차·검수 목록 충돌을 해결하고, 검사에 사용한 코드·회귀 8개 파일이 병합 후 수정본과 바이트 단위로 일치하는지 확인했다.
+
+의존성을 설치하고 합성 문서를 준비한 격리 사본에서 실행한다. 먼저 개발 서버 검사를 마치고, 3111·3112 포트가 비어 있을 때 게시 검사를 실행한다. 일부 워크스페이스만 설치한 경우에는 비공개 CI 정책 테스트의 YAML 의존성도 필요하다.
+
+```bash
+mise exec -- node --test scripts/private-content-ci.test.mts apps/docs/scripts/content-publication.test.ts
+mise exec -- pnpm exec tsc -p tsconfig.private-content-ci.json
+DOCS_CONTENT_SOURCE=legacy DOCS_E2E_PORT=3176 DOCS_E2E_REQUIRE_OWN_SERVER=1 mise exec -- pnpm --filter docs test:e2e \
+  article-reading-mode.spec.ts --workers=2 --retries=0
+DOCS_CONTENT_SOURCE=legacy mise exec -- pnpm --filter docs test:article:prod \
+  content-publication-cli.spec.ts content-publication.spec.ts
+```
+
+- 수정 전 두 검증기 모두 새 본문을 처리하지 못했다. 수정 후 단위·정책 검사 42건 통과. `div`와 `article`의 정확한 `mdx-wrapper` 클래스만 인정하며 유사 클래스, 다른 속성, 스크립트, 템플릿은 거부한다. 공개 CLI는 한 본문 안에 모든 버전 표식이 있어야 한다. 인증 CI는 본문 존재만 검사하며 실패 메시지에 HTML을 넣지 않는다.
+- 로컬 프로덕션 빌드의 게시 검사 6건 통과. 모바일·데스크톱에서 이전 버전 거부와 승인된 갱신 후 목록·검색·상세 판정을 확인했다. 실제 키, 비공개 빌드, 운영 웹훅은 사용하지 않았다.
+- 수정 전 데스크톱에서 200% 확대 시 본문은 33.6px, 표는 15.2px였다. 수정 후 표·헤더 셀·본문 셀이 본문 크기를 따르고 종료하면 원래 크기로 돌아왔다.
+- 큰 여백에서 읽던 블록을 찾지 못하면 Escape가 상단 버튼으로 화면을 이동시켰다. 수정 후 Escape와 상단 토글은 여백에 머무르고 글 끝 버튼만 상단에 포커스를 돌린다. 본문 집중 검사 25건 통과, 모바일 전용 검사 2건은 다른 화면에서 제외했다.
+- 위 개발 서버 검사에 12-16과 같은 바로가기·목차·앵커·고정 헤더 검사 4개 파일을 추가해 재실행했다. 본문 집중 포함 58건 통과, 화면별 제외 5건, 재시도 없음.
+- 인증 CI와 앱 타입 검사, 변경된 앱 TypeScript 파일의 ESLint 통과. 공용 UI 재빌드 중 선언 파일을 찾지 못한 첫 앱 타입 검사는 빌드 후 다시 실행했다.
+
 ## 한계와 후속 작업
 
 - 설정 변경 직전 화면 중앙과 가까운 본문을 일시적으로 참조한다. 시선이나 방문 기록을 저장하지 않는다. 코드 가로 스크롤, 이미지 로딩, 시스템 글꼴 자체 변경·회전, 재방문의 위치 복원은 보장하지 않는다.

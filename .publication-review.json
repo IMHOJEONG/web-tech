@@ -31,11 +31,11 @@
     },
     {
       "path": "docs/verification/accessibility/2026-12-16-article-reading-mode.md",
-      "sha256": "62f09ec873df8c4afe086f5c72b625393effc7679470fd7538c8ecb809f234ca",
+      "sha256": "54088e9513158dcc32e34dcc56c674ad32a281a1ff86aaf3b043d5427c822d15",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-16",
-      "note": "사용자가 본문 집중 후속 개선의 검증 보고서·작업 기록·목차 공개를 승인함. 합성 글의 위치 보정·코드 줄바꿈·목차 검사와 한계만 정리함. 원문·원시 자료·개인 경로·비밀값은 제외함.",
+      "reviewedOn": "2026-12-17",
+      "note": "PR #126 본문 검증기·표 확대·종료 위치의 정제 결과와 목차 요약을 사용자 승인 후 재검수함. 비공개 원문·원시 자료·개인 경로·비밀값은 제외함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -45,11 +45,11 @@
     },
     {
       "path": "docs/worklog/2026-12/2026-12-16-article-reading-mode.md",
-      "sha256": "39dc1dd0c88e6e717b8709211a028003607488ec484bc843cbb82e9a14f42508",
+      "sha256": "c2abb0bb49a7a269f8ad68adb8872a78e67c052614c68165bb23247bf56baed8",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-16",
-      "note": "사용자가 본문 집중 후속 개선의 검증 보고서·작업 기록·목차 공개를 승인함. 합성 글의 위치 보정·코드 줄바꿈·목차 검사와 한계만 정리함. 원문·원시 자료·개인 경로·비밀값은 제외함.",
+      "reviewedOn": "2026-12-17",
+      "note": "PR #126 본문 검증기·표 확대·종료 위치의 정제 결과와 목차 요약을 사용자 승인 후 재검수함. 비공개 원문·원시 자료·개인 경로·비밀값은 제외함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -87,11 +87,11 @@
     },
     {
       "path": "docs/worklog/2026-12/README.md",
-      "sha256": "9afe83aeaf5396545584663037b4ad51704e9e096628df74d86cb5c6acfdcd8a",
+      "sha256": "96cfcb14f89f67a88f35cef89821434c17579908db32842e3e74beaf4f64e30f",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-17",
-      "note": "PR #126 본문 집중과 main의 카드 검사에 이미 공개된 링크·요약만 통합하도록 사용자 승인 후 재검수함. 미공개 후속 요약·원시 자료·비밀값은 제외함.",
+      "note": "PR #126 본문 검증기·표 확대·종료 위치의 정제 결과와 목차 요약을 사용자 승인 후 재검수함. 비공개 원문·원시 자료·개인 경로·비밀값은 제외함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -759,11 +759,11 @@
     },
     {
       "path": "docs/verification/README.md",
-      "sha256": "37b486e9f07bb1683ae440119c12e6ce7f49ae9d2348a78161a0b78fafa70974",
+      "sha256": "ff71e3b68685fc50feb42d98b78afdd1efe0f7125123d85c54d9bbeac6a20dec",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-17",
-      "note": "PR #126 본문 집중과 main의 카드 검사에 이미 공개된 링크·요약만 통합하도록 사용자 승인 후 재검수함. 미공개 후속 요약·원시 자료·비밀값은 제외함.",
+      "note": "PR #126 본문 검증기·표 확대·종료 위치의 정제 결과와 목차 요약을 사용자 승인 후 재검수함. 비공개 원문·원시 자료·개인 경로·비밀값은 제외함.",
       "checks": {
         "secrets": true,
         "personalData": true,
