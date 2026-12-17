@@ -72,7 +72,7 @@ async function withManifest(
                 ],
                 fallbackMode: FallbackMode.BLOCKING_STATIC_RENDER,
             }),
-            end: () => {},
+            shutdown: async () => {},
         }),
     }
     const update = (route: string) => {
