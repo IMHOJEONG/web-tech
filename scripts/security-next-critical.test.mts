@@ -14,10 +14,11 @@ const docs = createRequire(docsPackage);
 const next = createRequire(docs.resolve("next/package.json"));
 const semver = docs("next/dist/compiled/semver");
 
-// Preserve the Critical fixes and the later GHSA-mfr8-8qww-v76h cache fix.
+// Require the December 2026 security release or a newer stable Next 16 version.
+const patchedNextRange = ">=16.5.2 <17";
 function assertPatchedNext(version: string): void {
   assert.ok(
-    semver.satisfies(version, ">=16.4.5 <17"),
+    semver.satisfies(version, patchedNextRange),
     `Next ${version} must remain on the patched stable Next 16 lane`,
   );
 }
@@ -29,12 +30,16 @@ test("Next security gate rejects affected and prerelease versions", () => {
     "16.4.1",
     "16.4.3",
     "16.4.4",
-    "16.4.5-canary.0",
+    "16.4.5",
+    "16.4.6",
+    "16.5.0",
+    "16.5.1",
+    "16.5.2-canary.0",
+    "17.0.0",
     "invalid",
   ])
     assert.throws(() => assertPatchedNext(version));
-  for (const version of ["16.4.5", "16.4.6", "16.5.0"])
-    assertPatchedNext(version);
+  for (const version of ["16.5.2", "16.5.3"]) assertPatchedNext(version);
 });
 
 test("docs resolves patched Next and the matching MDX plugin", () => {
@@ -61,7 +66,7 @@ test("no catalog or locked Next runtime can reinstall the affected lane", () => 
       const range = definitions[name];
       if (range !== undefined)
         assert.ok(
-          semver.subset(range, ">=16.4.5 <17"),
+          semver.subset(range, patchedNextRange),
           `${catalog}.${name}: ${range}`,
         );
     }
