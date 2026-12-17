@@ -211,6 +211,47 @@ test('table headers and cells follow focus typography only while active', async 
     expect(await Promise.all(elements.map(fontSize))).toEqual(original)
 })
 
+test('only the end button returns to the toolbar when no reading anchor exists', async ({
+    page,
+}) => {
+    await page.goto(codePath)
+    const toggle = page.getByRole('button', { name: '본문 집중', exact: true })
+    // A large gap keeps every probe away from a text block.
+    await page.addStyleTag({
+        content: 'article.mdx-wrapper > p:first-of-type { margin-top: 400vh; }',
+    })
+    const paragraph = page.locator('article.mdx-wrapper > p').first()
+    for (const action of ['escape', 'toggle', 'end']) {
+        await toggle.click()
+        await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+        await paragraph.evaluate((p) => {
+            window.scrollBy({
+                top: p.getBoundingClientRect().top - 2 * innerHeight,
+                behavior: 'instant',
+            })
+        })
+        const midpoint = () =>
+            page.evaluate(
+                () =>
+                    document.elementFromPoint(innerWidth / 2, innerHeight / 2)
+                        ?.tagName
+            )
+        expect(await midpoint()).toBe('ARTICLE')
+        if (action === 'escape') await page.keyboard.press('Escape')
+        else if (action === 'toggle') await toggle.click()
+        else await page.getByRole('button', { name: '본문 집중 종료' }).click()
+        await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+        if (action === 'end') {
+            await expect(toggle).toBeFocused()
+            await expect(toggle).toBeInViewport()
+        } else {
+            await expect(toggle).not.toBeInViewport()
+            await expect(page.getByRole('main')).toBeFocused()
+            expect(await midpoint()).toBe('ARTICLE')
+        }
+    }
+})
+
 async function centerText(container: Locator, word: string) {
     const range = await container.evaluateHandle((root, word) => {
         const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)

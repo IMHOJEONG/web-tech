@@ -36,6 +36,7 @@ export function ArticleReadingMode({
     const [preferences, setPreferences] = useState(defaultReadingPreferences)
     const toggle = useRef<HTMLButtonElement>(null)
     const toolbar = useRef<HTMLDivElement>(null)
+    const returnToToolbar = useRef(false)
     const position = useRef<ReturnType<typeof captureReadingPosition>>(null)
     const settingsId = useId()
     const legends = {
@@ -63,6 +64,15 @@ export function ArticleReadingMode({
     useLayoutEffect(() => {
         const anchor = position.current
         position.current = null
+        if (returnToToolbar.current) {
+            returnToToolbar.current = false
+            toggle.current?.focus({ preventScroll: true })
+            toggle.current?.scrollIntoView({
+                block: 'center',
+                behavior: 'instant',
+            })
+            return
+        }
         anchor?.restore()
         if (
             active ||
@@ -81,11 +91,8 @@ export function ArticleReadingMode({
                 )
             }
             block.focus({ preventScroll: true })
-        } else if (document.activeElement === toggle.current) {
-            toggle.current.scrollIntoView({
-                block: 'center',
-                behavior: 'instant',
-            })
+        } else {
+            toolbar.current?.parentElement?.focus({ preventScroll: true })
         }
     }, [active, preferences])
 
@@ -241,8 +248,8 @@ export function ArticleReadingMode({
                     type="button"
                     className="article-reader-toggle"
                     onClick={() => {
+                        returnToToolbar.current = true
                         setActive(false)
-                        toggle.current?.focus()
                     }}
                 >
                     {t('exit')}
