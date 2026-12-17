@@ -2,6 +2,34 @@
   "version": 1,
   "entries": [
     {
+      "path": "docs/verification/resilience/2026-12-17-local-index-card-readiness.md",
+      "sha256": "446a486b4f0965dcbb32f51e3295eee6563cf48e92aced1a532d5afa7e515070",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-17",
+      "note": "카테고리·검색 카드 검사 안정화의 정제 문서 공개 요청을 확인하고 합성 사례·검증 집계·한계를 검수함. 원시 자료·비밀값·개인 경로·비공개 원문은 제외함.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2026-12/2026-12-17-local-index-card-readiness.md",
+      "sha256": "1b7941e74c994e69b821108e8250d70b9b638f00a06bfe654a713fc08c30a0bc",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-17",
+      "note": "카테고리·검색 카드 검사 안정화의 정제 문서 공개 요청을 확인하고 합성 사례·검증 집계·한계를 검수함. 원시 자료·비밀값·개인 경로·비공개 원문은 제외함.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
       "path": "docs/runbooks/frontend-refactor-skills.md",
       "sha256": "078aefe11113f90fafe192e8b251b3ff0d7d76da73af70f75f6338bef3b386b4",
       "kind": "document",
@@ -31,11 +59,11 @@
     },
     {
       "path": "docs/worklog/2026-12/README.md",
-      "sha256": "2c2603ec17895c5d3e23135898a0a40bc9e3c6c379957d3ae39b835473ec419a",
+      "sha256": "6dc5b4af84e61c1f3f3ffea82587b6d990702a1ef7dacb58134e90e8ab7481e1",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-07",
-      "note": "PR #123 자동 새로고침·수동 재시도 경합의 정제 검증과 문서 변경을 사용자가 파일별로 공개 승인함. 기존 공개 목차의 main 변경을 보존함. 비밀값·개인 환경 경로·원시 자료는 제외함.",
+      "reviewedOn": "2026-12-17",
+      "note": "기존 공개 목차를 보존하고 카테고리·검색 카드 검사 문서 링크와 요약만 추가한 변경을 검수함. 원시 자료·비밀값·비공개 원문은 제외함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -703,11 +731,11 @@
     },
     {
       "path": "docs/verification/README.md",
-      "sha256": "3b50fda66d42a5b0f3d1b3bfcdbe2ba33c4965fdb24409124d07e4a84b8029b9",
+      "sha256": "e7e3e39776c760b1c8ce431bc7e10b5d284c93f32570eac0672d965d2fd67a9a",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-07",
-      "note": "PR #123 자동 새로고침·수동 재시도 경합의 정제 검증과 문서 변경을 사용자가 파일별로 공개 승인함. 기존 공개 목차의 main 변경을 보존함. 비밀값·개인 환경 경로·원시 자료는 제외함.",
+      "reviewedOn": "2026-12-17",
+      "note": "기존 공개 목차를 보존하고 카테고리·검색 카드 검사 문서 링크와 요약만 추가한 변경을 검수함. 원시 자료·비밀값·비공개 원문은 제외함.",
       "checks": {
         "secrets": true,
         "personalData": true,
