@@ -246,7 +246,7 @@ body:has([data-reading-mode='on']) > [data-reading-chrome],
     overflow-wrap: anywhere;
 }
 
-[data-reading-mode='on'] .mdx-wrapper :is(p, li, blockquote, td, th) {
+[data-reading-mode='on'] .mdx-wrapper :is(p, li, blockquote, table, td, th) {
     font-size: inherit;
     line-height: inherit;
 }

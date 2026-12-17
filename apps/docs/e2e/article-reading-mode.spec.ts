@@ -179,6 +179,38 @@ test('focus keeps the original article, code disclosure and copy controls', asyn
     }
 })
 
+test('table headers and cells follow focus typography only while active', async ({
+    page,
+}) => {
+    await page.goto(
+        '/ko/docs/category/fe/browser/critical-rendering-path-diagnosis'
+    )
+    const body = page.locator('article.mdx-wrapper')
+    const table = body.getByRole('table')
+    await expect(table).toBeVisible()
+    const elements = [
+        table,
+        table.locator('th').first(),
+        table.locator('td').first(),
+    ]
+    const fontSize = (element: Locator) =>
+        element.evaluate((node) => getComputedStyle(node).fontSize)
+    const original = await Promise.all(elements.map(fontSize))
+    const toggle = page.getByRole('button', { name: '본문 집중', exact: true })
+    await toggle.click()
+    await page.locator('.article-reader-settings summary').click()
+    await page.getByText('200%', { exact: true }).click()
+    await expect(page.getByRole('radio', { name: '200%' })).toBeChecked()
+    const enlarged = await fontSize(body)
+    expect(parseFloat(enlarged)).toBeGreaterThan(parseFloat(original[0]!))
+    for (const element of elements)
+        await expect(element).toHaveCSS('font-size', enlarged)
+    await page.keyboard.press('Escape')
+    await page.keyboard.press('Escape')
+    await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+    expect(await Promise.all(elements.map(fontSize))).toEqual(original)
+})
+
 async function centerText(container: Locator, word: string) {
     const range = await container.evaluateHandle((root, word) => {
         const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
