@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { performance } from 'node:perf_hooks'
 import { setTimeout as delay } from 'node:timers/promises'
 import { decodeHTML } from 'entities'
-import sanitizeHtml from 'sanitize-html'
+import { publicationBodies, publicMarkup } from './publication-markup.ts'
 import { normalizeSearchQuery } from '../shared/lib/search-query.ts'
 import { stripLocale } from '../shared/i18n/locale-path.ts'
 
@@ -114,33 +114,6 @@ function visibleText(html: string): string {
         .replace(/\s+/gu, ' ')
         .trim()
 }
-function publicMarkup(html: string): string {
-    // Parse before matching boundaries: hydration scripts cannot forge a card/body.
-    return sanitizeHtml(html, {
-        allowedTags: [
-            'main',
-            'a',
-            'article',
-            'section',
-            'h1',
-            'h2',
-            'h3',
-            'p',
-            'span',
-        ],
-        allowedAttributes: { a: ['href'] },
-        nonTextTags: ['script', 'style', 'textarea', 'noscript', 'template'],
-        transformTags: {
-            div: (_name, attrs) => ({
-                tagName: attrs.class?.split(/\s+/).includes('mdx-wrapper')
-                    ? 'article'
-                    : 'span',
-                attribs: {},
-            }),
-            article: () => ({ tagName: 'section', attribs: {} }),
-        },
-    })
-}
 function sameDocument(
     href: unknown,
     origin: string,
@@ -182,13 +155,10 @@ export function matchesPublicationArticle(
     html: string,
     expected: PublicationExpectation
 ): boolean {
-    return [
-        ...publicMarkup(html).matchAll(/<article>([\s\S]*?)<\/article>/g),
-    ].some((body) =>
-        expected.bodyMarkers.every((marker) =>
-            visibleText(body[1]!).includes(marker)
-        )
-    )
+    return publicationBodies(html).some((body) => {
+        const text = visibleText(body)
+        return expected.bodyMarkers.every((marker) => text.includes(marker))
+    })
 }
 export function matchesPublicationSearch(
     payload: unknown,

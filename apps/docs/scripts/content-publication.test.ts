@@ -119,7 +119,20 @@ test('list matches the exact card, not hydration, recommendations or another doc
 
 test('article requires all version markers inside the MDX body', () => {
     assert.ok(matchesPublicationArticle(article, expected))
+    assert.ok(
+        matchesPublicationArticle(
+            "<article class='post mdx-wrapper extra'><article>BODY_V2</article><p>END_V2</p></article>",
+            expected
+        )
+    )
     for (const html of [
+        '<article>BODY_V2 END_V2</article>',
+        '<article class="not-mdx-wrapper">BODY_V2 END_V2</article>',
+        '<div class="mdx-wrapper-copy">BODY_V2 END_V2</div>',
+        '<article data-class="mdx-wrapper">BODY_V2 END_V2</article>',
+        '<section class="mdx-wrapper">BODY_V2 END_V2</section>',
+        '<article class="mdx-wrapper">BODY_V2</article><div class="mdx-wrapper">END_V2</div>',
+        '<template><article class="mdx-wrapper">BODY_V2 END_V2</article></template>',
         `<script>${article}</script>`,
         '<div class="mdx-wrapper"><script>BODY_V2 END_V2</script></div>',
         '<div class="mdx-wrapper"><style>BODY_V2 END_V2</style></div>',

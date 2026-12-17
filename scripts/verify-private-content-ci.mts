@@ -6,6 +6,7 @@ import { createRequire } from "node:module";
 import net from "node:net";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { publicationBodies } from "../apps/docs/scripts/publication-markup.ts";
 import {
   assertPrivateBuild,
   assertPrivateIntegration,
@@ -14,6 +15,10 @@ import {
   assertPrivateSearch,
   parsePrivateRelease,
 } from "./private-content-ci-policy.mts";
+
+export function assertPrivateArticle(html: string) {
+  assert.ok(publicationBodies(html).length > 0, "Missing rendered MDX body");
+}
 
 export async function verifyPrivateRuntime(appRoot: string) {
   assert.equal(!!process.env.DOCS_PRIVATE_CONTENT_SSH_KEY, false);
@@ -94,7 +99,7 @@ export async function verifyPrivateRuntime(appRoot: string) {
       assert.equal(found.size, release.routes.length);
       for (const route of release.routes) {
         const html = await get(`/${locale}${route}`);
-        assert.match(html, /<div[^>]+class="[^"]*mdx-wrapper\b/);
+        assertPrivateArticle(html);
         articles++;
       }
     }
