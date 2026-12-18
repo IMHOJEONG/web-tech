@@ -30,8 +30,19 @@ export function publicMarkup(html: string): string {
 }
 
 export function publicationBodies(html: string): string[] {
-    return Array.from(
-        publicMarkup(html).matchAll(/<article>([\s\S]*?)<\/article>/g),
-        (match) => match[1]!
-    )
+    const markup = publicMarkup(html)
+    const bodies: string[] = []
+    let depth = 0
+    let start = 0
+    // Only the outermost normalized wrapper delimits a document.
+    for (const tag of markup.matchAll(/<\/?article>/g)) {
+        if (tag[0] === '<article>') {
+            if (depth === 0) start = tag.index + tag[0].length
+            depth++
+        } else if (depth > 0) {
+            depth--
+            if (depth === 0) bodies.push(markup.slice(start, tag.index))
+        }
+    }
+    return bodies
 }

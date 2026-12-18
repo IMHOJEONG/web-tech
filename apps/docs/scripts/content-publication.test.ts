@@ -143,6 +143,24 @@ test('article requires all version markers inside the MDX body', () => {
         assert.equal(matchesPublicationArticle(html, expected), false)
 })
 
+test('nested wrappers do not truncate the parent or combine adjacent bodies', () => {
+    for (const tag of ['article', 'div']) {
+        const open = `<${tag} class="mdx-wrapper">`
+        const close = `</${tag}>`
+        const nested = `${open}BODY_V2<article class="mdx-wrapper"><div class="mdx-wrapper">nested</div></article>`
+        assert.ok(
+            matchesPublicationArticle(nested + 'END_V2' + close, expected)
+        )
+        assert.equal(
+            matchesPublicationArticle(
+                nested + close + open + 'END_V2' + close,
+                expected
+            ),
+            false
+        )
+    }
+})
+
 test('search requires unique canonical href, title, summary and normalized query', () => {
     assert.ok(matchesPublicationSearch(search, expected, origin))
     for (const payload of [
