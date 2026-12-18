@@ -80,7 +80,7 @@ export function ArticleReadingMode({
             toggle.current.getBoundingClientRect().top >= 0
         )
             return
-        if (anchor) {
+        if (anchor?.block) {
             const { block } = anchor
             if (!block.hasAttribute('tabindex')) {
                 block.tabIndex = -1

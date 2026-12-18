@@ -1,4 +1,23 @@
-// Keep a live text position only for the next layout, never across visits.
+function captureImagePosition(image: HTMLImageElement, y: number) {
+    const before = image.getBoundingClientRect()
+    if (!before.height) return null
+    // Leaving focus mode can change both the column width and the image height.
+    const fraction = (y - before.top) / before.height
+    return {
+        block: null,
+        restore() {
+            if (!image.isConnected) return
+            const after = image.getBoundingClientRect()
+            if (!after.height) return
+            window.scrollBy({
+                top: after.top + after.height * fraction - y,
+                behavior: 'instant',
+            })
+        },
+    }
+}
+
+// Keep a live position only for the next layout, never across visits.
 export function captureReadingPosition(toolbar: HTMLElement) {
     const article = toolbar.parentElement?.querySelector(
         '[data-offline-content]'
@@ -19,11 +38,17 @@ export function captureReadingPosition(toolbar: HTMLElement) {
         let line = y
         for (const offset of [0, 12, -12, 28, -28, 56, -56]) {
             line = y + offset
-            const candidate = document
-                .elementFromPoint(x, line)
-                ?.closest<HTMLElement>(
-                    'p, pre, li, h1, h2, h3, h4, h5, h6, blockquote, figure, tr'
-                )
+            const hit = document.elementFromPoint(x, line)
+            if (
+                offset === 0 &&
+                hit instanceof HTMLImageElement &&
+                article.contains(hit)
+            ) {
+                return captureImagePosition(hit, y)
+            }
+            const candidate = hit?.closest<HTMLElement>(
+                'p, pre, li, h1, h2, h3, h4, h5, h6, blockquote, figure, tr'
+            )
             if (candidate && article.contains(candidate)) {
                 block = candidate
                 break
