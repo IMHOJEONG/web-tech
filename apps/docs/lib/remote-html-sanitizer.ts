@@ -79,6 +79,19 @@ const REMOTE_HTML_SANITIZE_OPTIONS: sanitizeHtml.IOptions = {
         lowerCaseAttributeNames: true,
     },
     transformTags: {
+        '*': (tagName, attribs) => {
+            // These attributes belong to the app shell and the streamed body.
+            for (const key of Object.keys(attribs)) {
+                if (
+                    key.startsWith('data-reading-') ||
+                    key === 'data-wrap-code' ||
+                    key === 'data-offline-content' ||
+                    key === 'data-offline-loading'
+                )
+                    delete attribs[key]
+            }
+            return { tagName, attribs }
+        },
         a: (tagName, attribs) => ({
             tagName,
             attribs:

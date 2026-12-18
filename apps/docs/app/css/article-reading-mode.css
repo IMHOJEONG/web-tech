@@ -202,7 +202,8 @@
     accent-color: var(--docs-interactive-text);
 }
 
-body:has([data-reading-mode='on']) > [data-reading-chrome],
+body:has(.article-content-grid > main[data-reading-mode='on'])
+    > [data-reading-chrome],
 .article-content-grid:has(> [data-reading-mode='on'])
     > [data-reading-secondary],
 [data-reading-mode='on'] > [data-reading-secondary] {
@@ -274,6 +275,9 @@ body:has([data-reading-mode='on']) > [data-reading-chrome],
 main[data-reading-mode='on'] article.mdx-wrapper pre {
     font-size: calc(var(--reading-font-size) / 1.2);
     line-height: var(--reading-line-spacing);
+}
+
+main[data-reading-mode='on']:not([data-wrap-code]) article.mdx-wrapper pre {
     overflow-wrap: normal;
 }
 

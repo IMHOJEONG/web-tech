@@ -63,6 +63,15 @@ test('sanitizeRemoteHtml emits one safe rel attribute for blank-target links', (
     assert.doesNotMatch(sanitized, /\bopener\b/)
 })
 
+test('remote markup cannot supply reading controls or offline boundaries', () => {
+    const sanitized = sanitizeRemoteHtml(
+        '<article DATA-READING-MODE="on" data-reading-font="200" data-wrap-code data-offline-content data-offline-loading><a href="#x" data-reading-chrome data-topic="html">link</a></article>'
+    )
+    assert.doesNotMatch(sanitized, /data-(?:reading-|wrap-code|offline-)/)
+    assert.match(sanitized, /data-topic="html"/)
+    assert.match(sanitized, /href="#x"/)
+})
+
 test('sanitizeRemoteHtml rejects namespaced SVG animation and refresh metadata', () => {
     const sanitized = sanitizeRemoteHtml(
         '<svg><svg:animate attributeName="href" values="javascript:void(0)" /></svg>' +
