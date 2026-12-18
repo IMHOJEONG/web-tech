@@ -3,11 +3,11 @@
   "entries": [
     {
       "path": "docs/worklog/2026-12/2026-12-18-article-reading-boundaries.md",
-      "sha256": "f478355df4f0d2fec6896357d9f7b7845e4af51ae1c185736738d1149788ea06",
+      "sha256": "a8d6e9025eb1d14339979ab22f7c51122a1b40b676b7b34141591cf7aa91ea8b",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-18",
-      "note": "PR #126 본문 경계 및 큰 이미지 Escape 위치 보정의 기존 문서 갱신을 공개 승인받음. 합성 회귀와 한계만 기록하고 비밀값·원문·원시 자료·개인 경로를 제외함.",
+      "note": "PR #126 좁은 이미지·문단 밖 텍스트 위치 보정과 샤딩 실험 수동화 관련 기존 문서 갱신을 공개 승인받음. 합성 회귀와 한계만 기록하고 비밀값·원문·원시 자료·개인 경로를 제외함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -45,11 +45,11 @@
     },
     {
       "path": "docs/verification/accessibility/2026-12-16-article-reading-mode.md",
-      "sha256": "67efa68851501b70e6344f65854003cfaaa68f70d249a4d2efa9a4739adea76d",
+      "sha256": "9f43500badf7c9a40573ddb92998a0fe8821b1485730eaeef1a09229f385bfa3",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-18",
-      "note": "PR #126 본문 경계 및 큰 이미지 Escape 위치 보정의 기존 문서 갱신을 공개 승인받음. 합성 회귀와 한계만 기록하고 비밀값·원문·원시 자료·개인 경로를 제외함.",
+      "note": "PR #126 좁은 이미지·문단 밖 텍스트 위치 보정과 샤딩 실험 수동화 관련 기존 문서 갱신을 공개 승인받음. 합성 회귀와 한계만 기록하고 비밀값·원문·원시 자료·개인 경로를 제외함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -101,11 +101,11 @@
     },
     {
       "path": "docs/worklog/2026-12/README.md",
-      "sha256": "67699d7f4d851b5971412da72657bdd5159854febfe2a8e50261caddb36d68e1",
+      "sha256": "c10df9b3978a228edc20b8c2d9b9cc4e34fafe1fb6b1c298a602ef0f9ec68534",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-18",
-      "note": "PR #126 본문 경계 및 큰 이미지 Escape 위치 보정의 기존 문서 갱신을 공개 승인받음. 합성 회귀와 한계만 기록하고 비밀값·원문·원시 자료·개인 경로를 제외함.",
+      "note": "PR #126 좁은 이미지·문단 밖 텍스트 위치 보정과 샤딩 실험 수동화 관련 기존 문서 갱신을 공개 승인받음. 합성 회귀와 한계만 기록하고 비밀값·원문·원시 자료·개인 경로를 제외함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -773,11 +773,11 @@
     },
     {
       "path": "docs/verification/README.md",
-      "sha256": "49177ebb70b6aa15efaf3cb743538cbdfd3da42d06e93d26b084ce60a1de2429",
+      "sha256": "e1e06c106c5387442dedce69259ffca89154f701aeaedbbc2ea4e006a56f1f8b",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-18",
-      "note": "PR #126 본문 경계 및 큰 이미지 Escape 위치 보정의 기존 문서 갱신을 공개 승인받음. 합성 회귀와 한계만 기록하고 비밀값·원문·원시 자료·개인 경로를 제외함.",
+      "note": "PR #126 좁은 이미지·문단 밖 텍스트 위치 보정과 샤딩 실험 수동화 관련 기존 문서 갱신을 공개 승인받음. 합성 회귀와 한계만 기록하고 비밀값·원문·원시 자료·개인 경로를 제외함.",
       "checks": {
         "secrets": true,
         "personalData": true,

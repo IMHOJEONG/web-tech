@@ -10,10 +10,14 @@
 - 공개·인증 검증기의 공통 본문 추출기가 중첩된 요소 뒤까지 읽도록 수정했다.
 - 제목 복원 함수를 React 생명주기에서 분리해 로딩 완료와 사용자 취소를 제어하는 합성 검사를 추가했다. 실제 글 경로 검사도 유지했다.
 - [이미지에서 Escape로 나가는 경우](https://github.com/IMHOJEONG/web-tech/pull/126#discussion_r4939586354)를 추가로 검증했다. 큰 이미지의 세로 비율을 기준으로 읽던 지점을 보정하고, 이미지에 임의의 탭 순서를 주지 않고 본문으로 포커스를 옮긴다.
+- 좁은 이미지와 문단 밖의 텍스트도 Escape 전후 읽던 지점을 유지하도록 보완했다. 기존 블록 탐색과 명시적 글 끝 종료 동작은 유지했다.
+- [샤딩 실험](../../../.github/workflows/docs-e2e-sharding.yml)은 일반 PR의 E2E 파일 변경에도 시작됐지만 두 전용 브랜치가 아니면 작업 3개가 모두 건너뛰어졌다. 이 상태는 엄격한 병합 사전검사를 통과하지 못한다. 실험만 Actions에서 main을 선택해 수동 실행하도록 변경했다. 체크아웃과 측정·집계에 동일한 실행 SHA를 사용한다.
 
 ## Notes
 
 [검증 보고서](../../verification/accessibility/2026-12-16-article-reading-mode.md)에 재현 순서, 로컬 결과와 한계를 기록했다. [ADR-0027](../../architecture/adr-0027-article-heading-anchor-compatibility.md)의 ID·호환 링크 규칙, 타임아웃·재시도 정책과 공개 승인 조건은 변경하지 않았다.
+
+일반 CI와 [병합 사전검사](../../process/squash-merge-preflight.md)의 성공 기준은 그대로다. 워크스페이스 설치 후 `mise exec -- node --test scripts/docs-e2e-sharding.test.mts scripts/squash-merge.test.mts`로 확인한다. 로컬에서는 백엔드 의존성 연결이 없어 lockfile의 yaml 2.8.4를 해당 프로세스에만 연결해 104건 통과했다. 수동 측정 작업은 실행하지 않았다.
 
 ## Open Questions
 
@@ -22,4 +26,4 @@
 
 ## Next
 
-공개 검수 후 원격에서 직접 진입·새로고침과 사용자 조작 우선 동작을 다시 확인한다. 로컬 검증은 운영 배포나 인증 CI 실행을 의미하지 않는다.
+새 head에서 일반 CI와 리뷰 결과를 확인하고 샤딩 실험이 PR에 자동 등록되지 않는지 확인한다. 로컬 검증은 운영 배포나 인증 CI 실행을 의미하지 않는다.
