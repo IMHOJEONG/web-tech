@@ -19,9 +19,6 @@ function captureImagePosition(image: HTMLImageElement, y: number) {
 
 // A narrow diagram can cross the reading line without covering its center.
 function imageOnLine(article: Element, x: number, y: number) {
-    const hit = document.elementFromPoint(x, y)
-    if (hit instanceof HTMLImageElement && article.contains(hit)) return hit
-    if (!hit || !article.contains(hit)) return null
     let nearest: HTMLImageElement | null = null
     let distance = Infinity
     for (const image of article.querySelectorAll('img')) {
@@ -64,9 +61,6 @@ export function captureReadingPosition(toolbar: HTMLElement) {
     // Hit-test the page behind the settings panel without moving focus.
     toolbar.style.pointerEvents = 'none'
     try {
-        const image = imageOnLine(article, x, y)
-        if (image) return captureImagePosition(image, y)
-
         // The midpoint often falls in a paragraph margin. Probe nearby lines
         // rather than measuring every paragraph in a long article.
         let block: HTMLElement | null = null
@@ -76,10 +70,35 @@ export function captureReadingPosition(toolbar: HTMLElement) {
             const line = y + offset
             const hit = document.elementFromPoint(x, line)
             if (!hit || !article.contains(hit)) continue
+            if (offset === 0 && hit instanceof HTMLImageElement)
+                return captureImagePosition(hit, y)
             const candidate = hit.closest<HTMLElement>(
                 'p, pre, li, h1, h2, h3, h4, h5, h6, blockquote, figure, tr'
             )
             const range = caretRange(x, line)
+            const rect = range?.getBoundingClientRect()
+            // In a gap the browser may snap the caret to a distant character.
+            const onText =
+                range &&
+                rect &&
+                rect.height &&
+                range.startContainer instanceof Text &&
+                hit.contains(range.startContainer) &&
+                rect.top <= line &&
+                line <= rect.bottom &&
+                Math.abs(rect.left - x) <= rect.height
+            if (offset === 0) {
+                if (onText) {
+                    anchor = range
+                    block =
+                        candidate && article.contains(candidate)
+                            ? candidate
+                            : null
+                    break
+                }
+                const image = imageOnLine(article, x, y)
+                if (image) return captureImagePosition(image, y)
+            }
             if (candidate && article.contains(candidate)) {
                 block = candidate
                 anchor =
@@ -90,17 +109,7 @@ export function captureReadingPosition(toolbar: HTMLElement) {
                         : block
                 break
             }
-            // A caret in a large empty margin may snap to distant text.
-            if (
-                !fallback &&
-                range &&
-                range.startContainer instanceof Text &&
-                hit.contains(range.startContainer)
-            ) {
-                const rect = range.getBoundingClientRect()
-                if (rect.height && rect.top <= line && line <= rect.bottom)
-                    fallback = range
-            }
+            if (onText && !fallback) fallback = range
         }
         const point = anchor ?? fallback
         if (!point) return null

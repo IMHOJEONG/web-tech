@@ -134,6 +134,92 @@ test('Escape keeps the visible text line in a div without a paragraph', async ({
     await point.dispose()
 })
 
+for (const neighbor of ['image', 'paragraph'] as const) {
+    test(`A midpoint character takes priority over a nearby ${neighbor}`, async ({
+        page,
+    }) => {
+        await page.goto(path)
+        const container = page.locator('div[data-topic="fixture"]')
+        await expect(container).toBeVisible()
+        await page
+            .getByRole('button', { name: '본문 집중', exact: true })
+            .click()
+        const settings = page.locator('.article-reader-settings summary')
+        await expect(settings).toBeVisible()
+        const point = await container.evaluateHandle(async (div, neighbor) => {
+            await document.fonts.ready
+            const row = document.createElement('div')
+            const text = document.createElement('span')
+            text.textContent = 'Reading line '.repeat(10)
+            text.style.whiteSpace = 'nowrap'
+            text.style.display = 'block'
+            text.style.overflow = 'hidden'
+            const block = document.createElement('div')
+            const lead = document.createElement('div')
+            lead.innerText = 'Line\n'.repeat(40)
+            block.append(lead, text)
+            if (neighbor === 'image') {
+                row.style.cssText =
+                    'display:grid; grid-template-columns:25% minmax(0,1fr)'
+                const img = new Image()
+                img.src =
+                    'data:image/svg+xml,' +
+                    encodeURIComponent(
+                        '<svg xmlns="http://www.w3.org/2000/svg" width="60" height="2600"/>'
+                    )
+                await img.decode()
+                row.append(img)
+            } else {
+                const p = document.createElement('p')
+                p.style.margin = '0'
+                p.textContent = 'Next paragraph'
+                block.append(p)
+            }
+            row.append(block)
+            div.append(row)
+            const tail = document.createElement('div')
+            tail.style.height = '150vh'
+            div.append(tail)
+            const rect = text.getBoundingClientRect()
+            window.scrollBy({
+                top: rect.top + rect.height / 2 - innerHeight / 2,
+                behavior: 'instant',
+            })
+            const bounds = div.getBoundingClientRect()
+            const x = bounds.left + bounds.width / 2
+            const y = innerHeight / 2
+            const other = row.querySelector(neighbor === 'image' ? 'img' : 'p')!
+            const otherRect = other.getBoundingClientRect()
+            if (
+                neighbor === 'image'
+                    ? document.elementFromPoint(
+                          otherRect.left + otherRect.width / 2,
+                          y
+                      ) !== other
+                    : document.elementFromPoint(x, y + 28) !== other
+            )
+                throw Error('Expected the competing anchor')
+            const caret = document.caretPositionFromPoint(x, y)
+            if (!caret || caret.offsetNode !== text.firstChild)
+                throw Error('Expected a midpoint character')
+            const range = document.createRange()
+            range.setStart(caret.offsetNode, caret.offset)
+            range.collapse(true)
+            return range
+        }, neighbor)
+        const top = () => point.evaluate((r) => r.getBoundingClientRect().top)
+        const before = await top()
+        await settings.click()
+        await page.getByText('더 넓게', { exact: true }).click()
+        await expect(page.getByRole('main')).toHaveAttribute(
+            'data-reading-spacing',
+            'wide'
+        )
+        expect(Math.abs((await top()) - before)).toBeLessThanOrEqual(2)
+        await point.dispose()
+    })
+}
+
 test('a bare remote pre wraps long tokens only on request', async ({
     page,
 }) => {
