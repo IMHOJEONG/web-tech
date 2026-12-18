@@ -2,6 +2,20 @@
   "version": 1,
   "entries": [
     {
+      "path": "docs/worklog/2026-12/2026-12-18-article-reading-boundaries.md",
+      "sha256": "fc21c40040b6960b3111e8405e676b50a503ac2d4f95479e6370356c3ff61171",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-18",
+      "note": "PR #126 중앙 글자 우선순위와 샤딩 수동 실행 절차에 관한 기존 문서 보완을 공개 승인받음. 실행 지침과 정제된 합성 검사 결과만 반영하고 원문·원시 자료·비밀값·개인 경로를 제외함.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
       "path": "docs/verification/resilience/2026-12-17-local-index-card-readiness.md",
       "sha256": "446a486b4f0965dcbb32f51e3295eee6563cf48e92aced1a532d5afa7e515070",
       "kind": "document",
@@ -22,6 +36,34 @@
       "decision": "public-approved",
       "reviewedOn": "2026-12-17",
       "note": "카테고리·검색 카드 검사 안정화의 정제 문서 공개 요청을 확인하고 합성 사례·검증 집계·한계를 검수함. 원시 자료·비밀값·개인 경로·비공개 원문은 제외함.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/verification/accessibility/2026-12-16-article-reading-mode.md",
+      "sha256": "83987b071f635a6964c1f7a5df640446cf1a98be255ba5fcf352ac1461f0d158",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-18",
+      "note": "PR #126 중앙 글자 우선순위와 샤딩 수동 실행 절차에 관한 기존 문서 보완을 공개 승인받음. 실행 지침과 정제된 합성 검사 결과만 반영하고 원문·원시 자료·비밀값·개인 경로를 제외함.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2026-12/2026-12-16-article-reading-mode.md",
+      "sha256": "c2abb0bb49a7a269f8ad68adb8872a78e67c052614c68165bb23247bf56baed8",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-17",
+      "note": "PR #126 본문 검증기·표 확대·종료 위치의 정제 결과와 목차 요약을 사용자 승인 후 재검수함. 비공개 원문·원시 자료·개인 경로·비밀값은 제외함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -59,11 +101,11 @@
     },
     {
       "path": "docs/worklog/2026-12/README.md",
-      "sha256": "6dc5b4af84e61c1f3f3ffea82587b6d990702a1ef7dacb58134e90e8ab7481e1",
+      "sha256": "7a746a38b29a0844b109c15fd9593687a4ae961a8fe4944ce1fae8035dc92b9a",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-17",
-      "note": "기존 공개 목차를 보존하고 카테고리·검색 카드 검사 문서 링크와 요약만 추가한 변경을 검수함. 원시 자료·비밀값·비공개 원문은 제외함.",
+      "reviewedOn": "2026-12-18",
+      "note": "PR #126 중앙 글자 우선순위와 샤딩 수동 실행 절차에 관한 기존 문서 보완을 공개 승인받음. 실행 지침과 정제된 합성 검사 결과만 반영하고 원문·원시 자료·비밀값·개인 경로를 제외함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -731,11 +773,11 @@
     },
     {
       "path": "docs/verification/README.md",
-      "sha256": "e7e3e39776c760b1c8ce431bc7e10b5d284c93f32570eac0672d965d2fd67a9a",
+      "sha256": "eaacab61625ae7e808691739f6f01a43e18590a46c6cbec85b2e93015dfef095",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-17",
-      "note": "기존 공개 목차를 보존하고 카테고리·검색 카드 검사 문서 링크와 요약만 추가한 변경을 검수함. 원시 자료·비밀값·비공개 원문은 제외함.",
+      "reviewedOn": "2026-12-18",
+      "note": "PR #126 중앙 글자 우선순위와 샤딩 수동 실행 절차에 관한 기존 문서 보완을 공개 승인받음. 실행 지침과 정제된 합성 검사 결과만 반영하고 원문·원시 자료·비밀값·개인 경로를 제외함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -1487,11 +1529,11 @@
     },
     {
       "path": "docs/runbooks/README.md",
-      "sha256": "c739951b08c7fda4772fdc6ce37a51d7e2e18e046d73307d43d408031bedd80a",
+      "sha256": "be170c9fd70acae786e5f2533a7a6c7c14399645f1df40b4c07b3d938278b0ad",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-06",
-      "note": "사용자가 검수 목록 pr119-main-sync-public-review-20261206.md의 결합 목차4개와 승인 해시4개 갱신·최신 main 동기화를 명시 승인함. PR119의 기존 목차/ADR 부분 대체 상태와 main PR121의 새 도메인 문서 링크를 함께 보존한 자동 union·포맷 후보를 검수함. 기존 최종8개 bytes와 main의 공개 문서6개는 유지하고 코드·설정·원문·키·초안·stash·NAS·다른 작업은 변경하지 않음. 새 head CI·리뷰 통과 뒤 기존 승인대로 병합·원본 종료·완료 브랜치 정리를 진행함.",
+      "reviewedOn": "2026-12-18",
+      "note": "PR #126 중앙 글자 우선순위와 샤딩 수동 실행 절차에 관한 기존 문서 보완을 공개 승인받음. 실행 지침과 정제된 합성 검사 결과만 반영하고 원문·원시 자료·비밀값·개인 경로를 제외함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -4119,11 +4161,11 @@
     },
     {
       "path": "docs/runbooks/docs-e2e-performance.md",
-      "sha256": "8313aa36f3739478ec5a649d52c80e525e6caafbabe3a3cc1d27d4dcaaf0b594",
+      "sha256": "223daf33815fad508c020ea936084506116d859858c5c81cdb39ad016d03435f",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-06",
-      "note": "사용자가 검수 목록 pr119-error-cause-public-review-20261206.md의 최종6개 파일과 문서4개 해시 갱신을 명시 승인함. 원래 오류의 cause 보존·동일성 회귀·runner 성공을 신뢰하는 정상 자동 해제의 한계·검증 source35451985의 고정 export/hash/합성 corpus/개발 모드 재현 명령을 검수함. 후속 source의35개·434개·타입/lint·문서/포맷과 실제 export/hash3개 대조를 구분하고 기존203개 실행을 후속 source의 E2E로 대체하지 않음. lease/CI/timeout/retry/메모리/공개 집계 정책은 유지함. 원시 로그·응답·키·개인 PID/홈·초안·stash·NAS·다른 작업은 제외함. 새 CI·리뷰 통과 후 기존 승인대로 병합·원본 종료·완료 브랜치 정리를 진행함.",
+      "reviewedOn": "2026-12-18",
+      "note": "PR #126 중앙 글자 우선순위와 샤딩 수동 실행 절차에 관한 기존 문서 보완을 공개 승인받음. 실행 지침과 정제된 합성 검사 결과만 반영하고 원문·원시 자료·비밀값·개인 경로를 제외함.",
       "checks": {
         "secrets": true,
         "personalData": true,

@@ -4,6 +4,8 @@ import type { Metadata } from '~/lib/get-document'
 import type { ArticleTimingMeasure } from '~/lib/article-timing.types'
 
 export interface ArticleContentLayoutProps {
+    readingModeKey?: string
+    actions?: ReactNode
     fallbackTitle?: string
     supplementary?: ReactNode
     toc?: TocItem[]

@@ -198,6 +198,9 @@ const server = createServer(async (request, response) => {
         response.setHeader('Content-Type', 'text/html; charset=utf-8')
         response.end(`<article>
             <h1>Remote article rendering probe</h1>
+            <div data-reading-mode="on" data-wrap-code data-topic="fixture">
+                <pre>${'token'.repeat(80)}</pre>
+            </div>
             <p>This paragraph came from the authenticated body endpoint.</p>
             <h2>Final remote section</h2>
             <p>The remote article has finished rendering.</p>

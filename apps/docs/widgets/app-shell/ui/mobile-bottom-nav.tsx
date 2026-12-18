@@ -44,6 +44,7 @@ function MobileNavItems({ pathname = '' }: { pathname?: string }) {
     return (
         <nav
             aria-label={t('mobileAriaLabel')}
+            data-reading-chrome
             data-testid="mobile-bottom-nav"
             className="fixed inset-x-0 bottom-0 z-50 border-t border-header-border bg-popover/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_30px_rgba(15,23,42,0.08)] backdrop-blur-[10px] sm:hidden"
         >

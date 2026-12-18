@@ -65,10 +65,16 @@ node apps/docs/scripts/measure-e2e.ts compare "$PRIVATE_RESULTS/worker-check" \
 
 ### 독립 GitHub CI 실험
 
-실험 전용 `Docs E2E Sharding Experiment`는 같은 저장소의 승인 경로 두 개에만 실행한다. 기존 `codex/docs-desktop-e2e-timing-20261115`는 Draft PR만 허용한다. 사용자 승인으로 통합한 `codex/finish-open-prs-20261204`는 정확히 PR #119일 때 Draft/ready 모두 허용한다. ready인 다른 PR·다른 번호/브랜치·fork에는 이 예외를 적용하지 않는다. 기존 `CI`의 모바일·태블릿·데스크톱·article·CRP matrix와 종합 Test gate는 그대로 둔다. 실험 workflow를 main의 필수 검사로 활성화하거나 Production 배포를 실행하지 않는다.
+[Docs E2E Sharding Experiment](../../.github/workflows/docs-e2e-sharding.yml)는 일반 PR 검사와 별개다. 워크플로 변경이 기본 브랜치에 반영된 뒤, 실험이 필요할 때만 아래 순서로 실행한다.
 
-- PR head SHA를 모든 job에서 동일하게 checkout한다. 공식 Playwright 이미지 digest·Node 보안 pin·frozen lockfile·기존 pnpm cache를 유지하고 `.next`는 공유하지 않는다.
-- 같은 이미지의 사전검사 job에서 정규화한 실제 checkout 경로와 정확한 head SHA 읽기를 먼저 확인한다. 컨테이너 UID가 다른 경우에도 SHA 조회 명령 한 번에만 해당 경로를 허용한다. 특히 Git2.43의 경로 끝 `/` 비교 차이를 정규화하며 전역 Git 설정·전체 경로 허용은 사용하지 않는다. 준비 실패에서는9개 측정을 시작하지 않는다.
+1. GitHub Actions에서 `Docs E2E Sharding Experiment` → `Run workflow`를 열고 브랜치로 `main`을 선택한다. 다른 브랜치나 태그에서는 측정하지 않는다.
+2. 실행할 때 정해진 `github.sha`를 기록한다. 사전검사, 측정 9개, 집계가 모두 이 커밋을 체크아웃한다. PR의 최신 커밋이나 작업 도중 갱신된 `main`을 기준으로 비교하지 않는다.
+3. 사전검사의 실제 체크아웃 SHA와 각 표본·집계의 기준 SHA가 일치하는지 확인한다. 실행을 건너뛴 경우는 성공 표본으로 세지 않는다.
+
+PR을 열거나 갱신해도 실험은 시작되지 않는다. 일반 CI의 모바일·태블릿·데스크톱·article·CRP 검사와 종합 Test는 유지한다. 이 실험은 필수 검사나 운영 배포 절차가 아니다.
+
+- 공식 Playwright 이미지 digest·Node 보안 pin·frozen lockfile·기존 pnpm cache를 유지하고 `.next`는 공유하지 않는다.
+- 사전검사는 같은 이미지에서 실제 체크아웃 경로를 정규화하고 실행 SHA를 검증한다. 컨테이너 UID가 다를 때에도 해당 경로는 SHA 조회 명령 한 번에만 허용한다. Git 2.43의 경로 끝 `/` 비교 차이를 정규화하며 전역 Git 설정이나 전체 경로 허용은 사용하지 않는다. 사전검사 실패 시 측정은 시작하지 않는다.
 - 기준 전체와 shard1/2·2/2를 각각3회, 총9개 독립 `ubuntu-24.04` job에서 실행한다. 2026-12-05 사용자 승인으로 실험 호스트 OS만 고정했다. worker2·CI retry2·timeout30초·expect5초·서버 준비120초·기존 케이스별120초 예외·trace 계약은 그대로다. 일반 CI와 고정 Playwright 컨테이너 이미지는 변경하지 않는다.
 - 동시 job은 최대3개다. matrix 순서는 회차별로 바꾸지만 스케줄러의 동시 시작·정확한 순서까지 보장하지 않는다. 실제 queue와 job 시작/종료 시각은 GitHub API로 별도 확인한다.
 - 원시 콘솔·HTML report·trace·화면은 runner 임시 경로에만 남고 업로드하지 않는다. 공개 승인한 이 실험에서만 엄격한 스키마로 새로 만든 ID/파일 hash·고정 상태/실패 분류·숫자·도구 버전·자원 등급 집계를 전달한다. 기존 원시 증거 업로드 변수는 활성화하지 않는다. 오류 본문·URL·선택자·응답·사용자 입력은 포함하지 않는다.
@@ -80,7 +86,7 @@ runner hash의 입력은 `RUNNER_NAME`이다. [GitHub 공식 변수 설명](http
 - 누락·실패·retry·자료 검증 실패는 집계 실패다. `always()`에서 결과를 확인하되 `continue-on-error`로 통과시키지 않는다. 기준/샤드 명령 시간, 두 샤드의 최댓값과 합계를 함께 기록하며 설치·image·queue를 포함한 end-to-end CI 개선으로 단정하지 않는다.
 - artifact 이름과 다운로드 pattern은 `run_attempt`로 구분한다. 재실행은 전체 workflow를 사용한다. 실패 job만 재실행해 이전 시도의 성공 자료와 섞으면 집계가 누락으로 실패해야 정상이다.
 
-실험은 PR을 통한 별도 검토이며 자동 채택·main 병합은 하지 않는다. 공개 JSON 다운로드 후에도 동일 스키마와 coverage 검사를 다시 수행하고, 원격 실행 결과와 문서 검수 해시를 구분해 기록한다.
+측정 결과를 일반 CI에 적용하려면 별도 PR로 검토한다. 실험이 성공해도 자동 채택하거나 병합하지 않는다. 공개 JSON 다운로드 후에도 동일 스키마와 검사 범위를 다시 확인하고, 원격 실행 결과와 문서 검수 해시를 구분해 기록한다.
 
 - 전체 목록과 샤드 목록의 ID 합집합이 일치하고 중복·누락이 없다. 언어·테마·화면·직접 URL/Link 계약은 기존 테스트가 그대로 검사한다.
 - 실행 비교는 성공 여부뿐 아니라 모든 ID의 최종 상태와 expectedStatus, 기존 skip을 대조한다. 실패·재시도·누락·중복·새 skip·전역 오류는 속도 비교 대상에서 거부한다. 이는 benchmark 채택 조건이며 기존 CI retry 설정을 변경하지 않는다.

@@ -6,6 +6,7 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import test from "node:test";
 import { inflateSync } from "node:zlib";
+import { assertPrivateArticle } from "./verify-private-content-ci.mts";
 import {
   syntheticImages,
   syntheticPng,
@@ -35,6 +36,28 @@ const require = createRequire(
   new URL("../apps/docs-backend/package.json", import.meta.url),
 );
 const { parse } = require("yaml");
+
+test("private runtime checks exact rendered MDX wrappers without exposing HTML", () => {
+  for (const tag of ["div", "article"]) {
+    assertPrivateArticle(
+      `<${tag} class="mdx-wrapper" data-offline-content>fixture</${tag}>`,
+    );
+    const body = `<${tag} class='post\tmdx-wrapper extra'>fixture</${tag}>`;
+    assertPrivateArticle(body);
+    for (const invalid of [
+      body.replace("mdx-wrapper", "not-mdx-wrapper"),
+      body.replace("mdx-wrapper", "mdx-wrapper-copy"),
+      body.replace("class=", "data-class="),
+      `<script>${body}</script>`,
+      `<template>${body}</template>`,
+      '<section class="mdx-wrapper">fixture</section>',
+    ]) {
+      assert.throws(() => assertPrivateArticle(invalid), {
+        message: "Missing rendered MDX body",
+      });
+    }
+  }
+});
 const root = new URL("../", import.meta.url);
 const workflow = (name: string) =>
   parse(fs.readFileSync(new URL(`.github/workflows/${name}`, root), "utf8"));

@@ -89,16 +89,29 @@ export default async function Page({
         <>
             <ArticleStructuredData article={target} locale={locale} />
             <ArticleContentLayout
+                readingModeKey={routePath}
+                actions={
+                    target.status === 'published' && (
+                        <OfflineSaveButton
+                            path={localizePath(getDocHref(target), locale)}
+                            title={target.title || 'HEAP-FORGE'}
+                        />
+                    )
+                }
                 fallbackTitle={
                     renderedArticle.hasTitle ? undefined : target.title
                 }
                 supplementary={supplementary}
                 toc={renderedArticle.toc}
             >
-                <div className="mdx-wrapper" data-offline-content>
+                <article
+                    aria-label={target.title}
+                    className="mdx-wrapper"
+                    data-offline-content
+                >
                     {renderedArticle.mode === 'html' ? (
                         <>
-                            <article
+                            <div
                                 dangerouslySetInnerHTML={{
                                     __html: renderedArticle.content,
                                 }}
@@ -116,14 +129,8 @@ export default async function Page({
                             {renderedArticle.content}
                         </Suspense>
                     )}
-                </div>
+                </article>
                 <ArticleFragmentRestore />
-                {target.status === 'published' && (
-                    <OfflineSaveButton
-                        path={localizePath(getDocHref(target), locale)}
-                        title={target.title || 'HEAP-FORGE'}
-                    />
-                )}
             </ArticleContentLayout>
         </>
     )

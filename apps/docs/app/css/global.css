@@ -5,6 +5,7 @@
 @source "../../../../packages/ui/lib/**/*.{ts,tsx}";
 @import './mdx.css';
 @import './animation.css';
+@import './article-reading-mode.css';
 
 html,
 body {

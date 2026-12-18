@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { restoreArticleFragment } from '../widgets/article-detail/model/restore-article-fragment'
 
 const path = '/ko/docs/category/be/node-js/node-brotli-runtime-security'
 
@@ -154,6 +155,39 @@ test('JSX expression titles do not get invented static fragment targets', async 
         await expect(heading.locator('.mdx-heading-alias')).toHaveCount(0)
     }
 })
+
+for (const interrupted of [false, true]) {
+    test(`late fragment after first paint: ${interrupted ? 'respect user input' : 'restore position'}`, async ({
+        page,
+    }) => {
+        // This isolated DOM has no React owner or native fragment target on load.
+        await page.goto('about:blank#late')
+        await page.setContent(`
+            <header style="position:fixed;top:0;height:65px">Header</header>
+            <main><article class="mdx-wrapper" data-offline-content>
+                <div data-offline-loading>Loading</div>
+            </article></main>
+        `)
+        const cleanup = await page.evaluateHandle(restoreArticleFragment)
+        await page.evaluate(async (cancel) => {
+            await document.fonts.ready
+            await new Promise(requestAnimationFrame)
+            if (cancel) window.dispatchEvent(new WheelEvent('wheel'))
+            document.querySelector('[data-offline-loading]')!.outerHTML =
+                '<div style="height:200vh"></div><h2 id="late" style="scroll-margin-top:90px">Late</h2><div style="height:150vh"></div>'
+            await new Promise(requestAnimationFrame)
+            await new Promise(requestAnimationFrame)
+        }, interrupted)
+        const heading = page.getByRole('heading', { name: 'Late' })
+        if (interrupted) {
+            expect(await page.evaluate(() => scrollY)).toBe(0)
+            await expect(heading).not.toBeInViewport()
+        } else {
+            await expectBelowHeader(heading)
+        }
+        await cleanup.evaluate((dispose) => dispose?.())
+    })
+}
 
 test('a legacy fragment works on a direct request and reload through the real MDX route', async ({
     page,

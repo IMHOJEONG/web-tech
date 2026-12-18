@@ -7,7 +7,7 @@ import {
     type HeadingPosition,
 } from './active-heading'
 
-export function useActiveHeading(headingKey: string) {
+export function useActiveHeading(headingKey: string, inReadingToolbar = false) {
     const [activeHref, setActiveHref] = useState<string | null>(null)
 
     useEffect(() => {
@@ -19,7 +19,9 @@ export function useActiveHeading(headingKey: string) {
         })
         if (!targets.length) return
 
-        const header = document.querySelector('header')
+        const header = document.querySelector(
+            inReadingToolbar ? '.article-reader-toolbar' : 'header'
+        )
         let positions: HeadingPosition[] = []
         let headerHeight = 0
         let frame = 0
@@ -74,7 +76,7 @@ export function useActiveHeading(headingKey: string) {
             window.removeEventListener('scroll', scheduleUpdate)
             window.removeEventListener('resize', measure)
         }
-    }, [headingKey])
+    }, [headingKey, inReadingToolbar])
 
     return activeHref
 }
