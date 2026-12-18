@@ -324,13 +324,26 @@ test("experiment workflow pins independent jobs and leaves the existing CI matri
       workflow.jobs[job].container.options,
       "--init --ipc=host --memory=14g --memory-swap=14g",
     );
-  assert.ok(
-    workflow.jobs.sample.if.includes("codex/docs-desktop-e2e-timing-20261115"),
-  );
+  // A skipped experimental job would block the strict squash preflight on unrelated PRs.
+  assert.deepEqual(workflow.on, { workflow_dispatch: null });
   const branchGate =
-    "((github.head_ref == 'codex/docs-desktop-e2e-timing-20261115' && github.event.pull_request.draft) || (github.head_ref == 'codex/finish-open-prs-20261204' && github.event.pull_request.number == 119)) && github.event.pull_request.head.repo.full_name == github.repository";
+    "github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'";
   assert.equal(workflow.jobs.preflight.if, branchGate);
   assert.equal(workflow.jobs.sample.if, branchGate);
+  for (const job of ["preflight", "sample", "compare"]) {
+    const checkout = workflow.jobs[job].steps[0];
+    assert.ok(checkout.uses.startsWith("actions/checkout@"));
+    assert.equal(checkout.with.ref, "${{ github.sha }}");
+    assert.equal(checkout.with["persist-credentials"], false);
+  }
+  assert.equal(
+    workflow.jobs.preflight.steps[1].env.EXPECTED_SOURCE_SHA,
+    "${{ github.sha }}",
+  );
+  assert.equal(
+    workflow.jobs.compare.steps.at(-1).env.DOCS_E2E_SOURCE_SHA,
+    "${{ github.sha }}",
+  );
   assert.deepEqual(workflow.env, {
     DOCS_CI_SYNTHETIC: "1",
     DOCS_CONTENT_SOURCE: "legacy",
@@ -365,6 +378,7 @@ test("experiment workflow pins independent jobs and leaves the existing CI matri
     (step: any) => step.id === "measure",
   );
   assert.ok(measure.run.includes("summary=%s/e2e-public/sample.json"));
+  assert.equal(measure.env.DOCS_E2E_SOURCE_SHA, "${{ github.sha }}");
   assert.equal(upload.with["if-no-files-found"], "error");
   assert.ok(upload.with.name.includes("${{ github.run_attempt }}"));
   assert.ok(workflow.jobs.compare.if.includes("always()"));
