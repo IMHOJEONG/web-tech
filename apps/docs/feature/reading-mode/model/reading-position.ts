@@ -17,6 +17,38 @@ function captureImagePosition(image: HTMLImageElement, y: number) {
     }
 }
 
+// A narrow diagram can cross the reading line without covering its center.
+function imageOnLine(article: Element, x: number, y: number) {
+    const hit = document.elementFromPoint(x, y)
+    if (hit instanceof HTMLImageElement && article.contains(hit)) return hit
+    if (!hit || !article.contains(hit)) return null
+    let nearest: HTMLImageElement | null = null
+    let distance = Infinity
+    for (const image of article.querySelectorAll('img')) {
+        const rect = image.getBoundingClientRect()
+        if (y < rect.top || y >= rect.bottom || !rect.width) continue
+        const center = rect.left + rect.width / 2
+        const delta = Math.abs(center - x)
+        if (
+            delta < distance &&
+            document.elementFromPoint(center, y) === image
+        ) {
+            nearest = image
+            distance = delta
+        }
+    }
+    return nearest
+}
+
+function caretRange(x: number, y: number) {
+    const caret = document.caretPositionFromPoint?.(x, y)
+    if (!caret) return document.caretRangeFromPoint?.(x, y)
+    const range = document.createRange()
+    range.setStart(caret.offsetNode, caret.offset)
+    range.collapse(true)
+    return range
+}
+
 // Keep a live position only for the next layout, never across visits.
 export function captureReadingPosition(toolbar: HTMLElement) {
     const article = toolbar.parentElement?.querySelector(
@@ -32,48 +64,55 @@ export function captureReadingPosition(toolbar: HTMLElement) {
     // Hit-test the page behind the settings panel without moving focus.
     toolbar.style.pointerEvents = 'none'
     try {
+        const image = imageOnLine(article, x, y)
+        if (image) return captureImagePosition(image, y)
+
         // The midpoint often falls in a paragraph margin. Probe nearby lines
         // rather than measuring every paragraph in a long article.
         let block: HTMLElement | null = null
-        let line = y
+        let fallback: Range | null = null
+        let anchor: Range | HTMLElement | null = null
         for (const offset of [0, 12, -12, 28, -28, 56, -56]) {
-            line = y + offset
+            const line = y + offset
             const hit = document.elementFromPoint(x, line)
-            if (
-                offset === 0 &&
-                hit instanceof HTMLImageElement &&
-                article.contains(hit)
-            ) {
-                return captureImagePosition(hit, y)
-            }
-            const candidate = hit?.closest<HTMLElement>(
+            if (!hit || !article.contains(hit)) continue
+            const candidate = hit.closest<HTMLElement>(
                 'p, pre, li, h1, h2, h3, h4, h5, h6, blockquote, figure, tr'
             )
+            const range = caretRange(x, line)
             if (candidate && article.contains(candidate)) {
                 block = candidate
+                anchor =
+                    range &&
+                    block.contains(range.startContainer) &&
+                    range.getClientRects().length
+                        ? range
+                        : block
                 break
             }
+            // A caret in a large empty margin may snap to distant text.
+            if (
+                !fallback &&
+                range &&
+                range.startContainer instanceof Text &&
+                hit.contains(range.startContainer)
+            ) {
+                const rect = range.getBoundingClientRect()
+                if (rect.height && rect.top <= line && line <= rect.bottom)
+                    fallback = range
+            }
         }
-        if (!block) return null
-
-        const caret = document.caretPositionFromPoint?.(x, line)
-        const range = caret
-            ? document.createRange()
-            : document.caretRangeFromPoint?.(x, line)
-        if (caret) range?.setStart(caret.offsetNode, caret.offset)
-        const anchor =
-            range &&
-            block.contains(range.startContainer) &&
-            range.getClientRects().length
-                ? range
-                : block
-        const top = anchor.getBoundingClientRect().top
+        const point = anchor ?? fallback
+        if (!point) return null
+        const top = point.getBoundingClientRect().top
         return {
             block,
             restore() {
-                if (!block?.isConnected) return
+                const node =
+                    point instanceof Range ? point.startContainer : point
+                if (!article.isConnected || !article.contains(node)) return
                 window.scrollBy({
-                    top: anchor.getBoundingClientRect().top - top,
+                    top: point.getBoundingClientRect().top - top,
                     behavior: 'instant',
                 })
             },

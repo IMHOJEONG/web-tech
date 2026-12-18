@@ -20,64 +20,118 @@ test('only the reader can hide the site chrome, not remote article attributes', 
     await expect(header).toBeVisible()
 })
 
-test('Escape keeps the same point of a tall image without a text anchor', async ({
+for (const layout of ['full', 'narrow'] as const) {
+    test(`Escape keeps the same point of a tall image without a text anchor (${layout})`, async ({
+        page,
+    }, testInfo) => {
+        // At this breakpoint the sidebar changes the image width on exit.
+        if (testInfo.project.name === 'article-desktop') {
+            await page.setViewportSize({ width: 1024, height: 844 })
+        }
+        await page.goto(path)
+        const container = page.locator('div[data-topic="fixture"]')
+        await expect(container).toBeVisible()
+        const toggle = page.getByRole('button', {
+            name: '본문 집중',
+            exact: true,
+        })
+        await toggle.click()
+        await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+
+        // Use a decoded image without changing the shared remote fixture or making a request.
+        await container.evaluate(async (div, layout) => {
+            if (layout === 'narrow') div.style.width = '35%'
+            const image = new Image()
+            image.alt = 'Tall diagram'
+            image.src =
+                'data:image/svg+xml,' +
+                encodeURIComponent(
+                    '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="12000"><rect width="100%" height="100%" fill="blue"/></svg>'
+                )
+            await image.decode()
+            div.append(image)
+            const rect = image.getBoundingClientRect()
+            window.scrollBy({
+                top: rect.top + rect.height * 0.6 - innerHeight / 2,
+                behavior: 'instant',
+            })
+        }, layout)
+        const image = container.locator(':scope > img')
+        const position = () =>
+            image.evaluate((element) => {
+                const rect = element.getBoundingClientRect()
+                const y = innerHeight / 2
+                const article = element
+                    .closest('[data-offline-content]')!
+                    .getBoundingClientRect()
+                return {
+                    offCenter: rect.right < article.left + article.width / 2,
+                    centered:
+                        document.elementFromPoint(
+                            rect.left + rect.width / 2,
+                            y
+                        ) === element,
+                    height: rect.height,
+                    fraction: (y - rect.top) / rect.height,
+                }
+            })
+        const before = await position()
+        expect(before.offCenter).toBe(layout === 'narrow')
+        expect(before.centered).toBe(true)
+        expect(before.fraction).toBeCloseTo(0.6, 3)
+        await page.keyboard.press('Escape')
+        await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+        await expect(toggle).not.toBeInViewport()
+        await expect(page.getByRole('main')).toBeFocused()
+        const after = await position()
+        expect(after.offCenter).toBe(layout === 'narrow')
+        expect(after.centered).toBe(true)
+        if (testInfo.project.name === 'article-desktop') {
+            expect(after.height).toBeLessThan(before.height)
+        }
+        const drift = Math.abs(after.fraction - before.fraction) * after.height
+        expect(drift).toBeLessThanOrEqual(2)
+    })
+}
+
+test('Escape keeps the visible text line in a div without a paragraph', async ({
     page,
-}, testInfo) => {
-    // At this breakpoint the sidebar changes the image width on exit.
-    if (testInfo.project.name === 'article-desktop') {
-        await page.setViewportSize({ width: 1024, height: 844 })
-    }
+}) => {
     await page.goto(path)
     const container = page.locator('div[data-topic="fixture"]')
     await expect(container).toBeVisible()
     const toggle = page.getByRole('button', { name: '본문 집중', exact: true })
     await toggle.click()
     await expect(toggle).toHaveAttribute('aria-pressed', 'true')
-
-    // Use a decoded image without changing the shared remote fixture or making a request.
-    await container.evaluate(async (div) => {
-        const image = new Image()
-        image.alt = 'Tall diagram'
-        image.src =
-            'data:image/svg+xml,' +
-            encodeURIComponent(
-                '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="12000"><rect width="100%" height="100%" fill="blue"/></svg>'
-            )
-        await image.decode()
-        div.append(image)
-        const rect = image.getBoundingClientRect()
-        window.scrollBy({
-            top: rect.top + rect.height * 0.6 - innerHeight / 2,
-            behavior: 'instant',
-        })
+    const point = await container.evaluateHandle((div) => {
+        const span = document.createElement('span')
+        span.textContent = 'A line of plain text in a remote article. '.repeat(
+            350
+        )
+        div.append(span)
+        span.scrollIntoView({ block: 'center', behavior: 'instant' })
+        const rect = div.getBoundingClientRect()
+        const caret = document.caretPositionFromPoint(
+            rect.left + rect.width / 2,
+            innerHeight / 2
+        )
+        if (!caret || caret.offsetNode !== span.firstChild)
+            throw new Error('Expected the text under the midpoint')
+        const range = document.createRange()
+        range.setStart(caret.offsetNode, caret.offset)
+        range.collapse(true)
+        return range
     })
-    const image = container.locator(':scope > img')
-    const position = () =>
-        image.evaluate((element) => {
-            const rect = element.getBoundingClientRect()
-            const y = innerHeight / 2
-            return {
-                centered:
-                    document.elementFromPoint(rect.left + rect.width / 2, y) ===
-                    element,
-                height: rect.height,
-                fraction: (y - rect.top) / rect.height,
-            }
-        })
-    const before = await position()
-    expect(before.centered).toBe(true)
-    expect(before.fraction).toBeCloseTo(0.6, 3)
+    const top = () =>
+        point.evaluate((range) => range.getBoundingClientRect().top)
+    const before = await top()
+    expect(before).toBeGreaterThan(0)
     await page.keyboard.press('Escape')
     await expect(toggle).toHaveAttribute('aria-pressed', 'false')
     await expect(toggle).not.toBeInViewport()
     await expect(page.getByRole('main')).toBeFocused()
-    const after = await position()
-    expect(after.centered).toBe(true)
-    if (testInfo.project.name === 'article-desktop') {
-        expect(after.height).toBeLessThan(before.height)
-    }
-    const drift = Math.abs(after.fraction - before.fraction) * after.height
-    expect(drift).toBeLessThanOrEqual(2)
+    expect(Math.abs((await top()) - before)).toBeLessThanOrEqual(2)
+    await point.dispose()
 })
 
 test('a bare remote pre wraps long tokens only on request', async ({
