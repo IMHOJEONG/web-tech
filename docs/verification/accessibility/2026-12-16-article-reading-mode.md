@@ -72,6 +72,44 @@ DOCS_CONTENT_SOURCE=legacy mise exec -- pnpm --filter docs test:article:prod \
 - 위 개발 서버 검사에 12-16과 같은 바로가기·목차·앵커·고정 헤더 검사 4개 파일을 추가해 재실행했다. 본문 집중 포함 58건 통과, 화면별 제외 5건, 재시도 없음.
 - 인증 CI와 앱 타입 검사, 변경된 앱 TypeScript 파일의 ESLint 통과. 공용 UI 재빌드 중 선언 파일을 찾지 못한 첫 앱 타입 검사는 빌드 후 다시 실행했다.
 
+### 12-18 후속: 원격 본문 경계와 제목 링크
+
+2026-12-18 KST. [재리뷰](https://github.com/IMHOJEONG/web-tech/pull/126#pullrequestreview-6392410840)와 [실패한 원격 검사](https://github.com/IMHOJEONG/web-tech/actions/runs/50063386848/job/154339750058)는 `5241bc07` 기준이다. 아래 수정 결과는 같은 커밋에서 시작한 로컬 합성 검사이며 원격 통과 기록이 아니다.
+
+| 대상        | 실패 경로                                                               | 수정과 확인 기준                                                                                                                                 |
+| ----------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 사이트 탐색 | 본문 안의 `data-reading-mode="on"`까지 페이지 전역 조건에 일치했다.     | 본문 정제 시 앱의 읽기·줄바꿈·본문 경계 속성을 제거한다. 다른 데이터 속성은 보존한다. 실제 글 레이아웃의 main만 탐색을 숨기며 Escape로 복원한다. |
+| 게시 확인   | 정규화한 HTML에서 첫 닫는 태그까지만 읽어 중첩 본문 뒤의 표식을 놓쳤다. | 바깥 본문의 시작부터 깊이가 0으로 돌아올 때까지 읽는다. 안쪽 태그 뒤 표식은 포함하되 이웃 본문의 표식을 합치지 않는다.                           |
+| 긴 코드     | 단독 `pre`의 높은 우선순위 규칙이 줄바꿈 옵션을 덮어썼다.               | 줄바꿈을 끈 경우에만 기존 값을 적용한다. 긴 토큰의 가로 넘침은 켰을 때 1px 이하, 해제하면 원래대로이며 문자열은 같다.                            |
+
+**제목 링크: 관측과 재현의 차이**
+
+- CI에서는 데스크톱의 구형 링크 첫 진입에서 제목과 별칭 ID 확인 후 10초 동안 위치 검사가 실패했다. 마지막 관측은 글꼴 로드 완료, 헤더 하단 65px, 제목 약 5,969px, 스크롤 0px였다. 새로고침 단계에 도달하기 전이다. 원래 경로의 로컬 반복 8회에서는 실패하지 않았다.
+- 통제 실험에서는 본문에 로딩 표시만 둔 채 글꼴 준비와 첫 프레임을 마친 후 제목을 넣었다. 기존 복원 함수는 이미 한 차례 조회를 마쳐 스크롤이 0px에 머물렀다. 이는 가능한 원인 하나이며 CI에서 본문 도착 순서를 측정한 것은 아니다.
+- 수정 후에는 본문에 로딩 표시가 있는 동안만 하위 노드 변경을 관찰한다. 로딩이 끝나면 글꼴과 프레임을 기다려 한 번만 복원한다. 사용자 입력·해시 변경·화면 이탈 시 취소하며 이미 스크롤했거나 화면에 들어온 제목은 옮기지 않는다.
+- 독립 Chromium 실험에서는 제목 상단이 약 1,468px에서 90px로 이동했다. 휠 이벤트가 먼저 오면 스크롤은 0px에 머물렀다. 실제 MDX 직행·새로고침 및 합성 지연 검사 모두 헤더 아래 최소 8px, 화면 높이 75% 미만이라는 기준을 유지했다.
+
+**재현**: 12-17과 같은 환경에서 합성 문서를 준비한 격리 사본으로 실행한다. 운영 API나 비공개 저장소를 사용하지 않는다.
+
+```bash
+mise exec -- node --test scripts/private-content-ci.test.mts apps/docs/scripts/content-publication.test.ts apps/docs/lib/remote-html-sanitizer.test.ts
+DOCS_CONTENT_SOURCE=legacy mise exec -- pnpm --filter docs test:article:prod \
+  article-heading-anchors.spec.ts remote-reading-mode.spec.ts content-publication-cli.spec.ts content-publication.spec.ts --retries=0
+DOCS_CONTENT_SOURCE=legacy mise exec -- pnpm --filter docs test:article:prod --retries=0
+DOCS_CONTENT_SOURCE=legacy mise exec -- pnpm --filter docs test:article:prod \
+  article-heading-anchors.spec.ts --project=article-desktop -g 'a legacy fragment works|late fragment' --repeat-each=8 --retries=0
+DOCS_CONTENT_SOURCE=legacy DOCS_E2E_PORT=3176 DOCS_E2E_REQUIRE_OWN_SERVER=1 mise exec -- pnpm --filter docs test:e2e \
+  article-reading-mode.spec.ts --workers=2 --retries=0
+```
+
+단위·정책 52건과 모바일·데스크톱 대상 30건 통과. 앱·인증 CI 타입 검사와 변경 파일 ESLint 통과. 수정 전 첫 실험은 서버 준비 시간 초과로 판정에서 제외했다. 같은 설정으로 다시 시작해 제목 지연과 단독 코드 줄바꿈 실패를 확인했다.
+
+- 상세 전체 검사: 230건 통과, 비공개 캐시 관측 전용 2건 제외. 위 대상 30건은 전체 검사에도 포함된다.
+- 데스크톱 반복 검사: 실제 MDX 직행·새로고침, 첫 프레임 이후 제목 도착, 사용자 입력 우선 동작을 각 8회씩 검사해 24건 통과.
+- 개발 서버의 본문 집중 검사: 25건 통과, 모바일 전용 시나리오의 태블릿·데스크톱 실행 2건 제외.
+
+**운영 시 주의**: 배포와 별개로 운영자가 쓰는 CLI도 새 본문 태그를 지원해야 한다. 이미 무효화가 성공했다면 같은 검증 입력을 유지하고 최신 검증기의 `--verify-only`로 조회만 수행한다. 이전 CLI의 판정 실패만 보고 무효화를 반복하지 않는다.
+
 ## 한계와 후속 작업
 
 - 설정 변경 직전 화면 중앙과 가까운 본문을 일시적으로 참조한다. 시선이나 방문 기록을 저장하지 않는다. 코드 가로 스크롤, 이미지 로딩, 시스템 글꼴 자체 변경·회전, 재방문의 위치 복원은 보장하지 않는다.
@@ -82,5 +120,6 @@ DOCS_CONTENT_SOURCE=legacy mise exec -- pnpm --filter docs test:article:prod \
 
 ## 관련 문서
 
+- [12-18 후속 작업 기록](../../worklog/2026-12/2026-12-18-article-reading-boundaries.md)
 - [작업 기록](../../worklog/2026-12/2026-12-16-article-reading-mode.md)
 - [KAN-104](https://web-tech-service.atlassian.net/browse/KAN-104)

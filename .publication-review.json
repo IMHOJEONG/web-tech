@@ -2,6 +2,20 @@
   "version": 1,
   "entries": [
     {
+      "path": "docs/worklog/2026-12/2026-12-18-article-reading-boundaries.md",
+      "sha256": "c8cc58c13c3365795e6f3f6f16cc3121d0b7539288c9c13501695c1fadbf9ad0",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-18",
+      "note": "PR #126의 원격 본문 경계·제목 링크·줄바꿈 보완에 대해 공개 검수 후 푸시 요청을 확인함. 합성 회귀 집계와 한계만 기록했고 원시 자료·개인 경로·비공개 원문·비밀값은 제외함.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
       "path": "docs/verification/resilience/2026-12-17-local-index-card-readiness.md",
       "sha256": "446a486b4f0965dcbb32f51e3295eee6563cf48e92aced1a532d5afa7e515070",
       "kind": "document",
@@ -31,11 +45,11 @@
     },
     {
       "path": "docs/verification/accessibility/2026-12-16-article-reading-mode.md",
-      "sha256": "54088e9513158dcc32e34dcc56c674ad32a281a1ff86aaf3b043d5427c822d15",
+      "sha256": "4550d0213a2723acc5d1c9f29def15a341532a93146c364ddcc44eaac7a4371f",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-17",
-      "note": "PR #126 본문 검증기·표 확대·종료 위치의 정제 결과와 목차 요약을 사용자 승인 후 재검수함. 비공개 원문·원시 자료·개인 경로·비밀값은 제외함.",
+      "reviewedOn": "2026-12-18",
+      "note": "PR #126의 원격 본문 경계·제목 링크·줄바꿈 보완에 대해 공개 검수 후 푸시 요청을 확인함. 합성 회귀 집계와 한계만 기록했고 원시 자료·개인 경로·비공개 원문·비밀값은 제외함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -87,11 +101,11 @@
     },
     {
       "path": "docs/worklog/2026-12/README.md",
-      "sha256": "96cfcb14f89f67a88f35cef89821434c17579908db32842e3e74beaf4f64e30f",
+      "sha256": "ecef2b4198ee5f24484860cb28d0f328f419729a451414013bb593ee7fc2529e",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-17",
-      "note": "PR #126 본문 검증기·표 확대·종료 위치의 정제 결과와 목차 요약을 사용자 승인 후 재검수함. 비공개 원문·원시 자료·개인 경로·비밀값은 제외함.",
+      "reviewedOn": "2026-12-18",
+      "note": "PR #126의 원격 본문 경계·제목 링크·줄바꿈 보완에 대해 공개 검수 후 푸시 요청을 확인함. 합성 회귀 집계와 한계만 기록했고 원시 자료·개인 경로·비공개 원문·비밀값은 제외함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -759,11 +773,11 @@
     },
     {
       "path": "docs/verification/README.md",
-      "sha256": "ff71e3b68685fc50feb42d98b78afdd1efe0f7125123d85c54d9bbeac6a20dec",
+      "sha256": "1ff442c3b85565d94f972e964280d249629713c95512aa5181bcdea7a1ecba75",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-17",
-      "note": "PR #126 본문 검증기·표 확대·종료 위치의 정제 결과와 목차 요약을 사용자 승인 후 재검수함. 비공개 원문·원시 자료·개인 경로·비밀값은 제외함.",
+      "reviewedOn": "2026-12-18",
+      "note": "PR #126의 원격 본문 경계·제목 링크·줄바꿈 보완에 대해 공개 검수 후 푸시 요청을 확인함. 합성 회귀 집계와 한계만 기록했고 원시 자료·개인 경로·비공개 원문·비밀값은 제외함.",
       "checks": {
         "secrets": true,
         "personalData": true,
