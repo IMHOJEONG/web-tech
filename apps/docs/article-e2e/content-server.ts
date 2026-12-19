@@ -198,6 +198,10 @@ const server = createServer(async (request, response) => {
         response.setHeader('Content-Type', 'text/html; charset=utf-8')
         response.end(`<article>
             <h1>Remote article rendering probe</h1>
+            <div class="article-reader-toolbar" data-topic="reader-collision">
+                <span class="article-reader-toggle" aria-pressed="true"><span>Inline label</span></span>
+                <div class="article-reader-panel">Inline note</div>
+            </div>
             <div data-reading-mode="on" data-wrap-code data-topic="fixture">
                 <pre>${'token'.repeat(80)}</pre>
             </div>
