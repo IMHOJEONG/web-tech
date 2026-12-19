@@ -20,7 +20,9 @@ export function useActiveHeading(headingKey: string, inReadingToolbar = false) {
         if (!targets.length) return
 
         const header = document.querySelector(
-            inReadingToolbar ? '.article-reader-toolbar' : 'header'
+            inReadingToolbar
+                ? 'main[data-reading-mode="on"] > .article-reader-toolbar'
+                : 'header'
         )
         let positions: HeadingPosition[] = []
         let headerHeight = 0

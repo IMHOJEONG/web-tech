@@ -146,6 +146,27 @@ DOCS_CONTENT_SOURCE=legacy DOCS_E2E_PORT=3147 DOCS_E2E_REQUIRE_OWN_SERVER=1 mise
 
 위 `remote-reading-mode.spec.ts` 명령에 `-g 'midpoint character'`를 추가하면 두 사례를 분리할 수 있다. 검사는 경쟁하는 이미지나 문단이 실제로 탐색 위치에 있는지 확인하고, 줄 간격 변경 전후 같은 문자의 세로 오차가 2 CSS px를 넘으면 실패한다. 수정 전 4건 실패, 수정 후 전체 42건 통과(새 검사 2개 × 화면 2종 × 3회 포함). 기존 본문 집중 검사도 25건 통과, 화면별 제외 2건이며 재시도는 없었다.
 
+### 12-19 본문 속 클래스와 도구 모음 구분
+
+2026-12-19 KST, `24976b03` 기준 로컬 Playwright Chromium. [리뷰 의견](https://github.com/IMHOJEONG/web-tech/pull/126#pullrequestreview-6410493775)을 확인하려고 합성 원격 HTML에 앱과 같은 도구 모음·버튼·패널 클래스를 넣었다. 원격 HTML 정제는 앱 전용 속성을 지우지만 일반 클래스는 보존한다. 집중 모드를 켠 뒤 기존 CSS는 본문 내부까지 선택해 두 화면 모두 `static` 대신 `sticky`를 적용했다. 글이 직접 집중 모드를 활성화한 것은 아니다.
+
+앱의 `main` 바로 아래 도구 모음만 고정한다. 검사는 실제 도구 모음의 `sticky`와 `top: 0`, 본문 속 동명 요소의 `static`과 `z-index: auto`, 패널과 버튼의 배치, 글 끝 종료 버튼과 Escape 동작을 비교한다.
+
+재현은 원본이 없는 격리 사본에서만 한다. `apps/docs/data`와 `apps/docs/category`를 복사 대상에서 제외하고, 사본 루트에서 다음을 실행한다. 기존 폴더를 삭제하거나 CI 환경을 가장하지 않는다.
+
+```bash
+mise exec -- node --input-type=module -e 'import {writeSyntheticCorpus} from "./scripts/prepare-ci-docs-content.mts"; console.log(writeSyntheticCorpus("apps/docs", false))'
+mise exec -- pnpm install --offline --frozen-lockfile --ignore-scripts
+DOCS_CONTENT_SOURCE=legacy NEXT_TELEMETRY_DISABLED=1 mise exec -- pnpm --filter docs test:article:prod \
+  remote-reading-mode.spec.ts article-detail.spec.ts article-navigation.spec.ts --repeat-each=2 --retries=0
+DOCS_CONTENT_SOURCE=legacy NEXT_TELEMETRY_DISABLED=1 DOCS_E2E_PORT=3147 DOCS_E2E_REQUIRE_OWN_SERVER=1 mise exec -- pnpm --filter docs test:e2e \
+  article-reading-mode.spec.ts --workers=2 --retries=0
+```
+
+수정 전에는 기준 CSS와 목차 코드에 새 테스트와 합성 응답만 더한 뒤 `remote-reading-mode.spec.ts -g "only the app toolbar" --retries=0`로 두 화면의 실패를 확인했다. 별도 확장 검사에서 로컬 합성 글을 준비하지 않아 본문과 링크가 없어 중단한 실행은 최종 집계에서 제외했다.
+
+합성 글 17개를 준비한 뒤 상세·탐색 88건(신규 회귀 2개 화면 × 2회 포함), 읽기 모드 25건 통과, 화면별 제외 2건, 재시도 0회. HTML 정제기 9건과 타입·ESLint·포맷 검사도 통과했다. 실제 비공개 원문·NAS·운영 환경을 대상으로 한 결과가 아니다.
+
 ## 한계와 후속 작업
 
 - 설정 변경 직전 화면 중앙과 가까운 본문을 일시적으로 참조한다. 시선이나 방문 기록을 저장하지 않는다. 코드 가로 스크롤, 이미지 로딩, 시스템 글꼴 자체 변경·회전, 재방문의 위치 복원은 보장하지 않는다.
@@ -155,6 +176,8 @@ DOCS_CONTENT_SOURCE=legacy DOCS_E2E_PORT=3147 DOCS_E2E_REQUIRE_OWN_SERVER=1 mise
 - 스냅샷에 저장되는 본문 경계는 유지했다. 이번 검사에서는 오프라인 저장 버튼의 숨김·복원만 확인했고 실제 연결 차단 시나리오는 재실행하지 않았다.
 
 ## 관련 문서
+
+- [도구 모음 스타일 범위 작업 기록](../../worklog/2026-12/2026-12-19-article-reader-css.md)
 
 - [12-18 후속 작업 기록](../../worklog/2026-12/2026-12-18-article-reading-boundaries.md)
 - [작업 기록](../../worklog/2026-12/2026-12-16-article-reading-mode.md)

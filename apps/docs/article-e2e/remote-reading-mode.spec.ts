@@ -2,6 +2,44 @@ import { expect, test } from '@playwright/test'
 
 const path = '/ko/docs/web/article-e2e-remote'
 
+test('only the app toolbar sticks when article classes match reader controls', async ({
+    page,
+}) => {
+    await page.goto(path)
+    const toolbar = page.locator('main > .article-reader-toolbar')
+    const toggle = toolbar.getByRole('button', {
+        name: '본문 집중',
+        exact: true,
+    })
+    const copy = page.locator(
+        'article.mdx-wrapper [data-topic="reader-collision"]'
+    )
+    await expect(copy).toHaveClass('article-reader-toolbar')
+    await expect(toolbar).toHaveCSS('display', 'flex')
+    await expect(toolbar).not.toHaveCSS('position', 'sticky')
+    await toggle.click()
+    await expect(toolbar).toHaveCSS('position', 'sticky')
+    await expect(toolbar).toHaveCSS('top', '0px')
+    await expect(page.locator('main > button.article-reader-toggle')).toHaveCSS(
+        'display',
+        'inline-flex'
+    )
+    await expect(copy).toHaveCSS('position', 'static')
+    await expect(copy).toHaveCSS('z-index', 'auto')
+    await expect(copy.locator('.article-reader-panel')).toHaveCSS(
+        'position',
+        'static'
+    )
+    await expect(copy.locator('.article-reader-toggle')).not.toHaveCSS(
+        'display',
+        'inline-flex'
+    )
+    await page.keyboard.press('Escape')
+    await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+    await expect(toolbar).not.toHaveCSS('position', 'sticky')
+    await expect(copy).not.toHaveCSS('display', 'flex')
+})
+
 test('only the reader can hide the site chrome, not remote article attributes', async ({
     page,
 }) => {

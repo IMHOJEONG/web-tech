@@ -2,6 +2,20 @@
   "version": 1,
   "entries": [
     {
+      "path": "docs/worklog/2026-12/2026-12-19-article-reader-css.md",
+      "sha256": "fdc5697f4583326e6e4d6a0addef1185ee676948c906836cdc73cbd0d76bda4b",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-19",
+      "note": "사용자가 본문 집중 도구 모음 스타일 분리의 검증 보고서·작업 기록·두 목차 공개를 승인함. 합성 검사 결과만 기록하고 원문·원시 자료·개인 경로·비밀값은 제외함.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
       "path": "docs/worklog/2026-12/2026-12-18-article-reading-boundaries.md",
       "sha256": "fc21c40040b6960b3111e8405e676b50a503ac2d4f95479e6370356c3ff61171",
       "kind": "document",
@@ -45,11 +59,11 @@
     },
     {
       "path": "docs/verification/accessibility/2026-12-16-article-reading-mode.md",
-      "sha256": "83987b071f635a6964c1f7a5df640446cf1a98be255ba5fcf352ac1461f0d158",
+      "sha256": "99730cfb6e58834834511d8e60aa9a9ab7e03fd0968a7abd68cffafd13bc709c",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-18",
-      "note": "PR #126 중앙 글자 우선순위와 샤딩 수동 실행 절차에 관한 기존 문서 보완을 공개 승인받음. 실행 지침과 정제된 합성 검사 결과만 반영하고 원문·원시 자료·비밀값·개인 경로를 제외함.",
+      "reviewedOn": "2026-12-19",
+      "note": "사용자가 본문 집중 도구 모음 스타일 분리의 검증 보고서·작업 기록·두 목차 공개를 승인함. 합성 검사 결과만 기록하고 원문·원시 자료·개인 경로·비밀값은 제외함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -101,11 +115,11 @@
     },
     {
       "path": "docs/worklog/2026-12/README.md",
-      "sha256": "7a746a38b29a0844b109c15fd9593687a4ae961a8fe4944ce1fae8035dc92b9a",
+      "sha256": "4200a7ad42d90b1fe9ebc5a5341e2283e764cca82fb4a17890a8e9a50139982b",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-18",
-      "note": "PR #126 중앙 글자 우선순위와 샤딩 수동 실행 절차에 관한 기존 문서 보완을 공개 승인받음. 실행 지침과 정제된 합성 검사 결과만 반영하고 원문·원시 자료·비밀값·개인 경로를 제외함.",
+      "reviewedOn": "2026-12-19",
+      "note": "사용자가 본문 집중 도구 모음 스타일 분리의 검증 보고서·작업 기록·두 목차 공개를 승인함. 합성 검사 결과만 기록하고 원문·원시 자료·개인 경로·비밀값은 제외함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -773,11 +787,11 @@
     },
     {
       "path": "docs/verification/README.md",
-      "sha256": "eaacab61625ae7e808691739f6f01a43e18590a46c6cbec85b2e93015dfef095",
+      "sha256": "be2d0d94e4ed2f73b1c3b05c9f50f604aac71faf1ebb30dded1d46403b80e903",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-18",
-      "note": "PR #126 중앙 글자 우선순위와 샤딩 수동 실행 절차에 관한 기존 문서 보완을 공개 승인받음. 실행 지침과 정제된 합성 검사 결과만 반영하고 원문·원시 자료·비밀값·개인 경로를 제외함.",
+      "reviewedOn": "2026-12-19",
+      "note": "사용자가 본문 집중 도구 모음 스타일 분리의 검증 보고서·작업 기록·두 목차 공개를 승인함. 합성 검사 결과만 기록하고 원문·원시 자료·개인 경로·비밀값은 제외함.",
       "checks": {
         "secrets": true,
         "personalData": true,
