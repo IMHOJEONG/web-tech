@@ -329,7 +329,6 @@
 .mdx-wrapper table,
 .mdx-table {
     width: 100%;
-    min-width: min(42rem, 100vw - 2rem);
     border-collapse: collapse;
     font-size: 0.95rem;
 }
