@@ -6,6 +6,43 @@ test.use({ javaScriptEnabled: false })
 for (const locale of ['ko', 'en']) {
     const docs = '/' + locale + '/docs'
 
+    test(`${locale} reader aliases stay on the reader route`, async ({
+        page,
+    }) => {
+        const alias = `/${locale}/read/docs/article-e2e-remote`
+        const remote = articles[2]!
+        const canonical = `/${locale}/read${remote.path}`
+        const navigations: string[] = []
+        page.on('request', (req) => {
+            if (req.isNavigationRequest() && req.frame() === page.mainFrame())
+                navigations.push(new URL(req.url()).pathname)
+        })
+        await page.goto(alias)
+        await expect(page).toHaveURL(canonical)
+        await expect(
+            page
+                .locator('article.mdx-wrapper')
+                .getByText(remote.ending, { exact: true })
+        ).toBeVisible()
+        expect(navigations).toEqual([alias, canonical])
+    })
+
+    test(`${locale} reader keeps a requested topic missing from the first catalog`, async ({
+        page,
+    }) => {
+        for (const channel of ['web', 'mobile']) {
+            const target = `/${locale}/read/${channel}`
+            const topic = new URLSearchParams({ topic: 'unlisted & remote' })
+            await page.goto(`/${locale}/${channel}?${topic}&unrelated=drop`)
+            await expect(page).toHaveURL(`${target}?${topic}`)
+            await expect(
+                page.getByRole('main').locator('a[href*="/docs/"]:visible')
+            ).not.toHaveCount(0)
+            await page.goto(`/${locale}/${channel}?topic=react&topic=ios`)
+            await expect(page).toHaveURL(target)
+        }
+    })
+
     test(
         locale + ' native search: results and article without scripts',
         async ({ page }) => {

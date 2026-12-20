@@ -55,6 +55,27 @@ test('unknown, empty and repeated query parameters show all docs', () => {
     }
 })
 
+test('reader handoff keeps the requested topic until the remote catalog recovers', () => {
+    const localOnly = [docs[0]!]
+    const first = resolveHubTopics(localOnly, ' TypeScript ')
+    assert.equal(first.selected, undefined)
+    assert.deepEqual(first.docs, localOnly)
+    const href = getHubTopicHref('/web', first.requestedTopic)
+    assert.equal(href, '/web?topic=typescript')
+    const topic = new URL(href, 'https://example.test').searchParams.get(
+        'topic'
+    )
+    const recovered = resolveHubTopics(docs, topic ?? undefined)
+    assert.equal(recovered.selected?.value, 'typescript')
+    assert.deepEqual(
+        recovered.docs.map((doc) => doc.id),
+        ['remote']
+    )
+    for (const invalid of [undefined, '  ', ['react', 'nextjs']]) {
+        assert.equal(resolveHubTopics(docs, invalid).requestedTopic, undefined)
+    }
+})
+
 test('hides unnecessary filters for empty, single-document or single-topic collections', () => {
     assert.equal(resolveHubTopics([]).showFilters, false)
     assert.equal(resolveHubTopics([docs[0]!]).showFilters, false)
