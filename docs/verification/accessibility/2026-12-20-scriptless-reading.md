@@ -31,6 +31,23 @@ env DOCS_CONTENT_SOURCE=legacy NEXT_TELEMETRY_DISABLED=1 DOCS_E2E_PORT=3147 DOCS
 
 최종 두 실행에서 재시도는 없었다. 첫 반응형 검사에서는 고정된 로딩 화면의 복사본이 JavaScript 비활성 브라우저에서 읽기 경로로 이동해 3건이 실패했다. [복사본 생성기](../../../apps/docs/e2e/helpers/frozen-skeleton.ts)에서만 script와 noscript를 제거하고 자동 이동 태그가 남지 않는지 확인했다. 원본 주소·위치·애니메이션·분리된 노드 검사는 유지했다. 원시 화면과 실행 로그는 첨부하지 않는다.
 
+### PR #132 재검토: 별칭과 주제 전달
+
+2026-12-20 KST, [수정 전 74a0efd8](https://github.com/IMHOJEONG/web-tech/commit/74a0efd840192ccf3828d3f6fc94d61338fca39a)에 회귀 검사만 먼저 적용했다. 한국어 모바일의 새 브라우저 검사 2건과 주제 복구 단위 검사 1건이 실패했다. 원격 장애 자체를 발생시킨 것은 아니다. 첫 목록에 요청한 주제가 없는 조건은 브라우저에서, 이후 원격 글이 다시 포함되는 조건은 합성 목록 두 개로 나눠 검사했다.
+
+- 별칭: HTML 읽기 주소에서 일반 상세로 이동한 뒤 읽기 화면으로 다시 이동했다. 수정 후 최상위 문서 요청은 별칭 → 같은 언어의 정식 읽기 주소 2회뿐이며 마지막 문단도 보였다. 일반 상세의 정식 주소는 그대로다.
+- 주제: 첫 목록과 일치하는 값만 전달해 선택이 사라졌다. 이제 단일 요청값을 정규화해 전달하고 도착한 화면에서 목록과 대조한다. 브라우저에서는 Web·Mobile의 특수문자 인코딩, 알 수 없는 주제의 전체 목록 표시, 무관한 쿼리와 중복 주제 제거를 확인했다. [단위 검사](../../../apps/docs/widgets/content-hub/model/hub-topic-filter.test.ts)에서는 목록이 복구되면 해당 원격 글만 선택됐다.
+
+단위 검사는 전용 작업 트리에서, 브라우저 검사는 위의 격리 사본에서 실행했다. 이전 결과에 더하지 않은 별도 실행이다.
+
+```sh
+mise exec -- pnpm --filter docs exec node --experimental-strip-types --test widgets/content-hub/model/hub-topic-filter.test.ts
+env DOCS_CONTENT_SOURCE=legacy NEXT_TELEMETRY_DISABLED=1 mise exec -- pnpm --filter docs test:article:prod no-script-reading.spec.ts article-streaming.spec.ts article-detail.spec.ts article-navigation.spec.ts article-legacy-redirect.spec.ts document-taxonomy.spec.ts --retries=0
+env DOCS_CONTENT_SOURCE=legacy NEXT_TELEMETRY_DISABLED=1 DOCS_E2E_PORT=3147 DOCS_E2E_REQUIRE_OWN_SERVER=1 mise exec -- pnpm --filter docs test:e2e hub-topic-filters.spec.ts --workers=2 --retries=0
+```
+
+주제 단위 검사 8건, 프로덕션 빌드 브라우저 검사 82건(스크립트 비활성 40건 포함), 일반 화면 주제 필터 검사 18건이 통과했다. 브라우저 재시도는 없었다. 변경 파일 ESLint, 앱·Node 테스트 타입 검사도 통과했다.
+
 ## 한계와 후속 작업
 
 - 응답 순서와 일반 상세 문서 요청 수를 검사했다. 운영 TTFB·LCP·p99의 수치 동등성이나 전송량 감소를 입증한 것은 아니다.

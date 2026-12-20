@@ -17,11 +17,11 @@
     },
     {
       "path": "docs/verification/accessibility/2026-12-20-scriptless-reading.md",
-      "sha256": "2a09c8b7b3560d455d97c58aef971f76594959dcf5ee6eabc2e68bf4701d818e",
+      "sha256": "b026876f529017a8d6b788f048d05ac20623664082cd64423e3051965c4d373b",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-20",
-      "note": "사용자가 JavaScript 비활성 환경의 목록·본문 지원에 관한 ADR·검증 보고서·작업 기록·목차·TODO의 공개를 승인함. 원문·원시 자료·비밀값은 제외하고 합성 검사와 한계만 기록함.",
+      "note": "사용자가 PR #132의 별칭 이동과 주제 필터 보완에 대한 검증 보고서·작업 기록 및 두 목차 공개를 승인함. 합성 검사 결과만 기록하고 원문·원시 자료·비밀값은 제외함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -31,11 +31,11 @@
     },
     {
       "path": "docs/worklog/2026-12/2026-12-20-scriptless-reading.md",
-      "sha256": "049cdc147e72c0d73fac45958adc0776e3577d94c6c61127da210cdb5cf98125",
+      "sha256": "09a9504108300463ca21b62a00284d5be989f8d2da7cae597ee16dfcde104964",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-20",
-      "note": "사용자가 JavaScript 비활성 환경의 목록·본문 지원에 관한 ADR·검증 보고서·작업 기록·목차·TODO의 공개를 승인함. 원문·원시 자료·비밀값은 제외하고 합성 검사와 한계만 기록함.",
+      "note": "사용자가 PR #132의 별칭 이동과 주제 필터 보완에 대한 검증 보고서·작업 기록 및 두 목차 공개를 승인함. 합성 검사 결과만 기록하고 원문·원시 자료·비밀값은 제외함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -157,11 +157,11 @@
     },
     {
       "path": "docs/worklog/2026-12/README.md",
-      "sha256": "c8871769c51682da9e7d014be483e4be8a42f479701a2eafcf9d3c0887cd550e",
+      "sha256": "b29f5d392ff13d657fb53344b2427d6d6ad5e72b9ca01a8c8f5edc6ea805d0a6",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-20",
-      "note": "사용자가 JavaScript 비활성 환경의 목록·본문 지원에 관한 ADR·검증 보고서·작업 기록·목차·TODO의 공개를 승인함. 원문·원시 자료·비밀값은 제외하고 합성 검사와 한계만 기록함.",
+      "note": "사용자가 PR #132의 별칭 이동과 주제 필터 보완에 대한 검증 보고서·작업 기록 및 두 목차 공개를 승인함. 합성 검사 결과만 기록하고 원문·원시 자료·비밀값은 제외함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -829,11 +829,11 @@
     },
     {
       "path": "docs/verification/README.md",
-      "sha256": "8e16dd98bd38613c16d80c4e9d5c214130be484fdbba4c7597e2e04adc1c4722",
+      "sha256": "aa508a2e3e37913e3acc2381743871a6e1ecb42116b58e53c0c8865fde0eafb3",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-20",
-      "note": "사용자가 JavaScript 비활성 환경의 목록·본문 지원에 관한 ADR·검증 보고서·작업 기록·목차·TODO의 공개를 승인함. 원문·원시 자료·비밀값은 제외하고 합성 검사와 한계만 기록함.",
+      "note": "사용자가 PR #132의 별칭 이동과 주제 필터 보완에 대한 검증 보고서·작업 기록 및 두 목차 공개를 승인함. 합성 검사 결과만 기록하고 원문·원시 자료·비밀값은 제외함.",
       "checks": {
         "secrets": true,
         "personalData": true,
