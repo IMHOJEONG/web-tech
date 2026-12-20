@@ -39,10 +39,8 @@ export async function ChannelHubPage({
     const channelKey = getChannelKey(channel)
     const channelDocs = await getChannelHubDocs(channel)
     const { topic } = await searchParams
-    const { topics, selected, docs, showFilters } = resolveHubTopics(
-        channelDocs,
-        topic
-    )
+    const { topics, requestedTopic, selected, docs, showFilters } =
+        resolveHubTopics(channelDocs, topic)
     const latestDate = channelDocs[0]?.date
         ? getTime(channelDocs[0].date)
         : null
@@ -51,7 +49,7 @@ export async function ChannelHubPage({
         <>
             {!plain && (
                 <NoScriptReading
-                    path={getHubTopicHref('/' + channel, selected?.value)}
+                    path={getHubTopicHref('/' + channel, requestedTopic)}
                 />
             )}
             <HubPage

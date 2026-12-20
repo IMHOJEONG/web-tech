@@ -54,7 +54,10 @@ export async function DocumentArticle({
         notFound()
     }
     if (shouldRedirectToCanonicalDocRoute(target, routePath)) {
-        permanentRedirect(localizePath(getDocHref(target), locale))
+        const canonical = getDocHref(target)
+        permanentRedirect(
+            localizePath(plain ? `/read${canonical}` : canonical, locale)
+        )
     }
 
     const renderedArticle = await measure('content-render', () =>
