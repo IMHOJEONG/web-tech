@@ -2,6 +2,48 @@
   "version": 1,
   "entries": [
     {
+      "path": "docs/architecture/adr-0041-scriptless-reading.md",
+      "sha256": "1292d57f603ce91db6f2fef8dd332fe68fa0836cd223ca182ed619188637d548",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-20",
+      "note": "사용자가 JavaScript 비활성 환경의 목록·본문 지원에 관한 ADR·검증 보고서·작업 기록·목차·TODO의 공개를 승인함. 원문·원시 자료·비밀값은 제외하고 합성 검사와 한계만 기록함.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/verification/accessibility/2026-12-20-scriptless-reading.md",
+      "sha256": "2a09c8b7b3560d455d97c58aef971f76594959dcf5ee6eabc2e68bf4701d818e",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-20",
+      "note": "사용자가 JavaScript 비활성 환경의 목록·본문 지원에 관한 ADR·검증 보고서·작업 기록·목차·TODO의 공개를 승인함. 원문·원시 자료·비밀값은 제외하고 합성 검사와 한계만 기록함.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2026-12/2026-12-20-scriptless-reading.md",
+      "sha256": "049cdc147e72c0d73fac45958adc0776e3577d94c6c61127da210cdb5cf98125",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-20",
+      "note": "사용자가 JavaScript 비활성 환경의 목록·본문 지원에 관한 ADR·검증 보고서·작업 기록·목차·TODO의 공개를 승인함. 원문·원시 자료·비밀값은 제외하고 합성 검사와 한계만 기록함.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
       "path": "docs/worklog/2026-12/2026-12-19-article-reader-css.md",
       "sha256": "fdc5697f4583326e6e4d6a0addef1185ee676948c906836cdc73cbd0d76bda4b",
       "kind": "document",
@@ -115,11 +157,11 @@
     },
     {
       "path": "docs/worklog/2026-12/README.md",
-      "sha256": "4200a7ad42d90b1fe9ebc5a5341e2283e764cca82fb4a17890a8e9a50139982b",
+      "sha256": "c8871769c51682da9e7d014be483e4be8a42f479701a2eafcf9d3c0887cd550e",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-19",
-      "note": "사용자가 본문 집중 도구 모음 스타일 분리의 검증 보고서·작업 기록·두 목차 공개를 승인함. 합성 검사 결과만 기록하고 원문·원시 자료·개인 경로·비밀값은 제외함.",
+      "reviewedOn": "2026-12-20",
+      "note": "사용자가 JavaScript 비활성 환경의 목록·본문 지원에 관한 ADR·검증 보고서·작업 기록·목차·TODO의 공개를 승인함. 원문·원시 자료·비밀값은 제외하고 합성 검사와 한계만 기록함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -731,11 +773,11 @@
     },
     {
       "path": "docs/architecture/README.md",
-      "sha256": "5da307f68e46cada1b188d711685e508737eb3c9de4d38333e690f57d0e5058f",
+      "sha256": "c4fe6e8ec1d14ca1ccc841dc040b8934813373ad09e36a2182d27dafb79df1a0",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-06",
-      "note": "사용자가 검수 목록 pr119-main-sync-public-review-20261206.md의 결합 목차4개와 승인 해시4개 갱신·최신 main 동기화를 명시 승인함. PR119의 기존 목차/ADR 부분 대체 상태와 main PR121의 새 도메인 문서 링크를 함께 보존한 자동 union·포맷 후보를 검수함. 기존 최종8개 bytes와 main의 공개 문서6개는 유지하고 코드·설정·원문·키·초안·stash·NAS·다른 작업은 변경하지 않음. 새 head CI·리뷰 통과 뒤 기존 승인대로 병합·원본 종료·완료 브랜치 정리를 진행함.",
+      "reviewedOn": "2026-12-20",
+      "note": "사용자가 JavaScript 비활성 환경의 목록·본문 지원에 관한 ADR·검증 보고서·작업 기록·목차·TODO의 공개를 승인함. 원문·원시 자료·비밀값은 제외하고 합성 검사와 한계만 기록함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -787,11 +829,11 @@
     },
     {
       "path": "docs/verification/README.md",
-      "sha256": "be2d0d94e4ed2f73b1c3b05c9f50f604aac71faf1ebb30dded1d46403b80e903",
+      "sha256": "8e16dd98bd38613c16d80c4e9d5c214130be484fdbba4c7597e2e04adc1c4722",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-19",
-      "note": "사용자가 본문 집중 도구 모음 스타일 분리의 검증 보고서·작업 기록·두 목차 공개를 승인함. 합성 검사 결과만 기록하고 원문·원시 자료·개인 경로·비밀값은 제외함.",
+      "reviewedOn": "2026-12-20",
+      "note": "사용자가 JavaScript 비활성 환경의 목록·본문 지원에 관한 ADR·검증 보고서·작업 기록·목차·TODO의 공개를 승인함. 원문·원시 자료·비밀값은 제외하고 합성 검사와 한계만 기록함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -1417,11 +1459,11 @@
     },
     {
       "path": "docs/todo/todo.md",
-      "sha256": "e5f12e192faed7beb67af05c5f3763de2c0e14700f1e1eef54888c2bca6cdf6a",
+      "sha256": "da44adeaaa3c3034cf8c39096060f07c62966cd10bb71d662dc3d15f26d20bed",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-11-22",
-      "note": "사용자가 세 PR 순차 병합을 위해 공통 목차2개·자동 병합된 TODO/기존 목차 검증 보고서2개와 검수 목록의 양쪽 내용·승인 항목 보존 병합, 최종 SHA-256 재계산·공개 재검수·CI 확인을 승인함. 기존 본문·과거 관측·원문·원시 자료·키·다른 미커밋·stash는 변경하지 않음.",
+      "reviewedOn": "2026-12-20",
+      "note": "사용자가 JavaScript 비활성 환경의 목록·본문 지원에 관한 ADR·검증 보고서·작업 기록·목차·TODO의 공개를 승인함. 원문·원시 자료·비밀값은 제외하고 합성 검사와 한계만 기록함.",
       "checks": {
         "secrets": true,
         "personalData": true,

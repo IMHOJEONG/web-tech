@@ -8,6 +8,8 @@
 
 ## ADR 상태
 
+- [ADR-0041: JavaScript 비활성 환경의 HTML 읽기 경로](adr-0041-scriptless-reading.md): 적용 중. 공개 목록·본문과 기본 스트리밍의 로컬 검증, 미배포.
+
 - [ADR-0040: E2E 실험의 실효 자원과 서버 소유권](adr-0040-e2e-benchmark-resource-contract.md): 로컬 적용. 승인된14GiB version2 계약·기존 표본 분리·CLI의 동시 실행과 서버 재사용 거절. 실제 제한 적용·main 반영은 후속 CI 확인 전이다.
 
 - [ADR-0022: 공통 설정 승인과 AI 신원 분리](adr-0022-shared-configuration-approval.md): 적용 중. 로컬 소유권·회귀 준비, main/원격 강제화·전용 신원은 미완료.

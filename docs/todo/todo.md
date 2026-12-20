@@ -332,7 +332,7 @@ NAS 게시·외부 백업은 기존 사용자 보류 결정으로 유지한다.
 - [ ] `P2` 원격 Browser 글의 제목 계층을 보완한다. API 응답에 H1 두 개가 존재한다. 완료 조건: NAS 원문 복사본의 frontmatter·본문 heading 검증, 실행 이미지 확인, 게시 갱신 후 공개 상세 H1 확인. 새 검증 이미지 배포만으로 기존 글이 제외되지 않도록 한다. [관측 근거](../verification/security/2026-10-05-deployed-blog-smoke.md).
 - [x] `P2` 카테고리 UI의 ko/en 번역을 배포 후 확인한다. 로컬 E2E 18개에 이어 10-06 운영의 ko/en·전체/FE/React/Node.js·두 viewport 16개 조건을 통과했다. UI 제목·설명·최근 업데이트 번역과 문서 제목·href 유지, 가로 넘침 없음을 확인했다. 문서 수 label의 세부 운영 검사는 이번 probe 범위 밖이다. [운영 검증](../verification/security/2026-10-06-deployed-followup.md).
 - [ ] `P2` OG 이미지의 브라우저 TTL 차이를 보완한다. 앱의 브라우저 1시간·Vercel 1일 헤더 분리와 프로덕션 빌드·PNG E2E 검증을 마쳤다. 10-06 최신 배포의 기존·새 query 두 공개 응답도 MISS·Age 0에서 4시간으로 관측했다. Cloudflare 설정은 미변경이다. 완료 조건: Browser Cache TTL·Cache Rules 확인 후 공개 `max-age=3600` 재검증. PNG 성공이나 전용 헤더 표시 여부만으로 완료 처리하지 않는다. [운영 검증](../verification/security/2026-10-06-deployed-followup.md)·[운영 절차](../runbooks/docs-seo-metadata-routes.md).
-- [ ] `P2` JavaScript 비활성 환경의 `/docs` 스트리밍 완결성을 확인한다. 개발 서버에서 본문 대신 loading 상태가 남았다. 09-26에도 두 locale에서 재현했다. 폼 단독 native GET 통과와 구분하고 프로덕션에서도 재현되는지 확인한 뒤 progressive enhancement 지원 범위를 정한다. [검증 범위](../verification/content/2026-09-26-search-navigation.md).
+- [-] `P2` JavaScript 비활성 환경의 목록·본문 표시. 운영에서 [기존 증상](../verification/content/2026-09-26-search-navigation.md)을 확인하고 [HTML 대체 경로와 스트리밍 순서](../verification/accessibility/2026-12-20-scriptless-reading.md)를 로컬 합성 빌드에서 검증했다. 배포 후 두 언어의 검색 → 글 열기와 실기기 동작을 확인한다.
 
 - [-] `P0` `640px ~ 1023px` 구간의 shell/UI 동작을 실제 디바이스 기준으로 점검한다.
   - header
