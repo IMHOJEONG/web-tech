@@ -1,4 +1,6 @@
 import type { Metadata } from 'next'
+import { NoScriptReading } from '~/shared/ui/no-script-reading'
+import { getFilterHref } from '~/widgets/m/model/feed-document'
 import { Suspense } from 'react'
 import { FeedPending } from '~/widgets/m/ui/feed-pending'
 import { getTranslations } from 'next-intl/server'
@@ -37,5 +39,10 @@ async function FeedResults({ searchParams }: Props) {
     const docs = await getSortedPostsData()
     const activeFilter = normalizeFeedFilter(topic)
 
-    return <MainFeed docs={docs} activeFilter={activeFilter} />
+    return (
+        <>
+            <NoScriptReading path={getFilterHref(activeFilter)} />
+            <MainFeed docs={docs} activeFilter={activeFilter} />
+        </>
+    )
 }

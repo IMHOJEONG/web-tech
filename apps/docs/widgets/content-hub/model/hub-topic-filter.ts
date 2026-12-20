@@ -50,12 +50,16 @@ export function resolveHubTopics<T extends TopicDocument>(
     })).sort(
         (a, b) => b.count - a.count || a.value.localeCompare(b.value, 'en')
     )
-    const candidate =
-        typeof rawTopic === 'string' ? normalizeTopic(rawTopic) : ''
-    const selected = topics.find((topic) => topic.value === candidate)
+    // The reader may receive a more complete catalog than the initial request.
+    const requestedTopic =
+        typeof rawTopic === 'string'
+            ? normalizeTopic(rawTopic) || undefined
+            : undefined
+    const selected = topics.find((topic) => topic.value === requestedTopic)
 
     return {
         topics,
+        requestedTopic,
         selected,
         docs: selected
             ? docs.filter((doc) =>

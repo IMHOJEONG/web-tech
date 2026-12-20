@@ -40,7 +40,7 @@
     animation-delay: calc(var(--motion-order, 0) * 45ms);
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce), (scripting: none) {
     .motion-layout {
         transition: none;
     }

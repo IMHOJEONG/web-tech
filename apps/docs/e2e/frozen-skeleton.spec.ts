@@ -30,6 +30,9 @@ test('frozen skeleton survives live page replacement without disabling real CSS 
         expect(frozen.context()).not.toBe(page.context())
         expect(frozen.url()).toBe(page.url())
         await expect(frozen.locator('script')).toHaveCount(0)
+        await expect(
+            frozen.locator('meta[http-equiv="refresh" i]')
+        ).toHaveCount(0)
         const pending = frozen.locator('[data-page-pending="feed"]')
         const before = await pending.evaluate(readSkeletonGeometry)
         expect(before.width).toBeGreaterThan(0)

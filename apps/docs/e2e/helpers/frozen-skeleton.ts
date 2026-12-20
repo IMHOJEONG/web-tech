@@ -54,7 +54,10 @@ export async function createFrozenSkeletonPage({
             const target = kind === 'article' ? main.parentElement : main
             if (!target) throw new Error(`Missing article layout: ${kind}`)
             target.replaceWith(rendered.importNode(pending, true))
-            rendered.querySelectorAll('script').forEach((node) => node.remove())
+            // Freeze the JS-enabled layout; its noscript fallback would navigate in the copy.
+            rendered
+                .querySelectorAll('script, noscript')
+                .forEach((node) => node.remove())
             return `<!doctype html>${rendered.documentElement.outerHTML}`
         },
         { serverHtml, kind }

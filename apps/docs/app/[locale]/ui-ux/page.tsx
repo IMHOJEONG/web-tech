@@ -1,3 +1,4 @@
+import { NoScriptReading } from '~/shared/ui/no-script-reading'
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
 import { buildPageMetadata } from '~/lib/localized-metadata'
@@ -16,5 +17,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function Page() {
-    return <UiUxHubPage />
+    return (
+        <>
+            <NoScriptReading path="/ui-ux" />
+            <UiUxHubPage />
+        </>
+    )
 }
