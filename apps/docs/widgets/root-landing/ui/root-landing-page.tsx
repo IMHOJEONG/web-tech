@@ -1,3 +1,4 @@
+import { NoScriptReading } from '~/shared/ui/no-script-reading'
 import { getTranslations } from 'next-intl/server'
 import { MainContent } from '~/shared/ui/main-content'
 import { getSortedPostsData, type Metadata } from '~/lib/get-document'
@@ -83,7 +84,7 @@ async function LandingLatestNotes() {
     )
 }
 
-export async function RootLandingPage() {
+export async function RootLandingPage({ plain = false }: { plain?: boolean }) {
     const t = await getTranslations('rootLanding')
     const foundationItems = [
         {
@@ -106,9 +107,16 @@ export async function RootLandingPage() {
     return (
         <MainContent className={`${journalPageLayout} space-y-8 sm:space-y-10`}>
             <LandingHero />
-            <Suspense fallback={<LatestNotesPending />}>
+            {plain ? (
                 <LandingLatestNotes />
-            </Suspense>
+            ) : (
+                <>
+                    <NoScriptReading path="/home" />
+                    <Suspense fallback={<LatestNotesPending />}>
+                        <LandingLatestNotes />
+                    </Suspense>
+                </>
+            )}
             <ThematicFoundations
                 title={t('foundations.title')}
                 items={foundationItems}
