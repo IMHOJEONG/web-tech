@@ -27,12 +27,12 @@ runInNewContext(compiled, {
     },
 })
 
-for (const [name, expectedFaces, shouldPreload] of [
-    ['pretendard', 1, true],
-    ['spaceGrotesk', 1, true],
-    ['mono', 16, false],
+for (const [name, expectedFaces, shouldPreload, display] of [
+    ['notoSansKr', 1, false, 'optional'],
+    ['spaceGrotesk', 1, true, 'swap'],
+    ['mono', 16, false, 'swap'],
 ]) {
-    test(`${name}: preserve font faces and preload policy`, async () => {
+    test(`${name}: preserve font faces, display and preload policy`, async () => {
         const emitted = []
         const result = await loader({
             functionName: '',
@@ -52,7 +52,7 @@ for (const [name, expectedFaces, shouldPreload] of [
             expectedFaces
         )
         assert.equal(
-            (result.css.match(/font-display: swap/g) || []).length,
+            result.css.split(`font-display: ${display};`).length - 1,
             expectedFaces
         )
         assert.equal(result.variable, exports[name].variable)
