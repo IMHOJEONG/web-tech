@@ -1,6 +1,6 @@
 // Explicit public-article snapshots only. Never cache API, RSC or navigation responses.
 const OFFLINE_ARTICLES = 'heap-forge-offline-articles-v1'
-const OFFLINE_SHELL = 'heap-forge-offline-shell-v1'
+const OFFLINE_SHELL = 'heap-forge-offline-shell-v2'
 const OFFLINE_FILES = [
     '/offline.html',
     '/offline-reader.js',

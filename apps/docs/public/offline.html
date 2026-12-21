@@ -18,8 +18,13 @@
             <p id="description">
                 이 브라우저에서 직접 저장한 공개 글만 볼 수 있습니다.
             </p>
-            <p id="status" role="status" aria-live="polite"></p>
+            <p id="status" role="status" aria-live="polite" tabindex="-1"></p>
+            <noscript
+                >저장한 글 목록을 보려면 JavaScript를 켜 주세요. Enable
+                JavaScript to list saved articles.</noscript
+            >
             <ul id="articles"></ul>
+            <a id="browse" hidden></a>
             <button id="clear" type="button" hidden>전체 삭제</button>
             <p id="notice">
                 브라우저 데이터 삭제·저장 공간 정리 시 저장본도 사라질 수

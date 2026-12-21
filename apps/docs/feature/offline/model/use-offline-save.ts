@@ -10,6 +10,7 @@ import {
     type OfflineFailure,
 } from './offline-error'
 import { buildOfflineSnapshot } from './offline-snapshot'
+import { offlineLibraryChanged } from './use-offline-count'
 
 type OfflineSaveStatus =
     | { kind: 'idle' }
@@ -78,6 +79,7 @@ export function useOfflineSave({
                     'storage-confirmation'
                 )
             setHasSavedCopy(true)
+            window.dispatchEvent(new Event(offlineLibraryChanged))
             setStatus({ kind: 'saved', missingImages: snapshot.missingImages })
         } catch (error) {
             setStatus({

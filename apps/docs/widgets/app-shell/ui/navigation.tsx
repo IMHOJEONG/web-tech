@@ -32,7 +32,7 @@ export const Navigation = () => {
                     <Link
                         key={key}
                         className={cn(
-                            'ds-focus-ring font-display relative inline-flex min-h-11 items-center whitespace-nowrap rounded-lg px-2 text-sm font-medium tracking-tight transition-colors after:absolute after:inset-x-2 after:bottom-1 after:h-0.5 after:rounded-full md:px-2.5 lg:px-3',
+                            'ds-focus-ring font-display relative inline-flex min-h-11 items-center whitespace-nowrap rounded-lg px-1 text-sm font-medium tracking-tight transition-colors after:absolute after:inset-x-2 after:bottom-1 after:h-0.5 after:rounded-full md:px-2.5 lg:px-3',
                             isActive
                                 ? 'bg-primary/10 text-(--docs-interactive-text) after:bg-primary'
                                 : 'text-on-surface-variant after:bg-transparent hover:bg-surface-container-low hover:text-on-surface'

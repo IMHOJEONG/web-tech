@@ -2,6 +2,76 @@
   "version": 1,
   "entries": [
     {
+      "path": "docs/verification/accessibility/2026-12-20-offline-library.md",
+      "sha256": "c4d6beaceadfde75cebb23d9d09f4e69535e73e5aa0fe8b7bdf7a3a18a70fee3",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-21",
+      "note": "공개 승인된 오프라인 보관함의 구버전 호환 검증 결과 및 작업 기록을 재검수함. 합성 검사 조건·결과·한계만 포함하며 원시 자료·비공개 원문·개인 경로·비밀값은 제외함.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2026-12/2026-12-20-offline-library.md",
+      "sha256": "6c7f6f3ca15f119b7ff364546bacf342eba9ae10218390f8c0d8fd519d3d7c15",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-21",
+      "note": "공개 승인된 오프라인 보관함의 구버전 호환 검증 결과 및 작업 기록을 재검수함. 합성 검사 조건·결과·한계만 포함하며 원시 자료·비공개 원문·개인 경로·비밀값은 제외함.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "apps/docs/public/offline-reader.css",
+      "sha256": "a101776adabde6bd0d06558bdb7c483d5304519f9278fc432932a321f66643d8",
+      "kind": "asset",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-21",
+      "note": "명시 승인된 저장한 글 보관함의 자체 작성 정적 리더와 Worker 수정만 검수함. 원문·사용자 저장본·식별 정보·외부 매체·비밀값을 포함하지 않음.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "apps/docs/public/offline-reader.js",
+      "sha256": "c1930dcd4bc626ddc0c0443f78191da021db5525318194fb6bf8f5a31e409325",
+      "kind": "asset",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-21",
+      "note": "공개 승인된 자체 작성 리더의 구버전 HTML 호환 처리만 재검수함. 원문·저장본·외부 매체·식별 정보·비밀값은 제외함.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "apps/docs/public/offline.html",
+      "sha256": "a089456a153ba9c45308bf62e295bbe9afaccf414291bf606c7b0345d59a4fa8",
+      "kind": "asset",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-21",
+      "note": "명시 승인된 저장한 글 보관함의 자체 작성 정적 리더와 Worker 수정만 검수함. 원문·사용자 저장본·식별 정보·외부 매체·비밀값을 포함하지 않음.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
       "path": "docs/architecture/adr-0041-scriptless-reading.md",
       "sha256": "1292d57f603ce91db6f2fef8dd332fe68fa0836cd223ca182ed619188637d548",
       "kind": "document",
@@ -157,11 +227,11 @@
     },
     {
       "path": "docs/worklog/2026-12/README.md",
-      "sha256": "b29f5d392ff13d657fb53344b2427d6d6ad5e72b9ca01a8c8f5edc6ea805d0a6",
+      "sha256": "8747ec04be5fcced046dd4d9cdc373b94427d5d7b61a4f43a2539cea3bd13e99",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-20",
-      "note": "사용자가 PR #132의 별칭 이동과 주제 필터 보완에 대한 검증 보고서·작업 기록 및 두 목차 공개를 승인함. 합성 검사 결과만 기록하고 원문·원시 자료·비밀값은 제외함.",
+      "reviewedOn": "2026-12-21",
+      "note": "명시 승인된 오프라인 보관함 절차·합성 검증 집계·작업 기록과 관련 목차만 검수함. 미검증 범위를 구분하고 원시 응답·화면·비공개 원문·개인 경로·비밀값을 제외함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -829,11 +899,11 @@
     },
     {
       "path": "docs/verification/README.md",
-      "sha256": "aa508a2e3e37913e3acc2381743871a6e1ecb42116b58e53c0c8865fde0eafb3",
+      "sha256": "2e6278fbcf1adf1d67d5a4a0aada581f1f10a060df34233d75d9f6cfeef8e3bf",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-20",
-      "note": "사용자가 PR #132의 별칭 이동과 주제 필터 보완에 대한 검증 보고서·작업 기록 및 두 목차 공개를 승인함. 합성 검사 결과만 기록하고 원문·원시 자료·비밀값은 제외함.",
+      "reviewedOn": "2026-12-21",
+      "note": "명시 승인된 오프라인 보관함 절차·합성 검증 집계·작업 기록과 관련 목차만 검수함. 미검증 범위를 구분하고 원시 응답·화면·비공개 원문·개인 경로·비밀값을 제외함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -1459,11 +1529,11 @@
     },
     {
       "path": "docs/todo/todo.md",
-      "sha256": "da44adeaaa3c3034cf8c39096060f07c62966cd10bb71d662dc3d15f26d20bed",
+      "sha256": "78a60870902426625987731c36a8814b320413a2eec9ac8e7e978af8c0e9eaa7",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-20",
-      "note": "사용자가 JavaScript 비활성 환경의 목록·본문 지원에 관한 ADR·검증 보고서·작업 기록·목차·TODO의 공개를 승인함. 원문·원시 자료·비밀값은 제외하고 합성 검사와 한계만 기록함.",
+      "reviewedOn": "2026-12-21",
+      "note": "명시 승인된 오프라인 보관함 절차·합성 검증 집계·작업 기록과 관련 목차만 검수함. 미검증 범위를 구분하고 원시 응답·화면·비공개 원문·개인 경로·비밀값을 제외함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -1711,11 +1781,11 @@
     },
     {
       "path": "docs/runbooks/docs-offline-reading.md",
-      "sha256": "d6dc307eb758b2ac106a8d7d5d2a4edbbca0b4c565018ee04981cd48611ed253",
+      "sha256": "09a5f3d51971ec15daacfa24383014c2657c898342a943b2b2884cab0a2fdf43",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-04",
-      "note": "사용자가 최종 86개 파일과 문서·정제 증거 36개 해시 등록·갱신의 공개를 명시 승인함. 원본 PR #66·#75·#94의 고유 변경·합성 검증 집계·실패와 한계·정제 증거와 색인을 검수함. 원시 보고서·첨부 본문·실제 응답·초안·키·NAS 작업은 제외함. CI·리뷰 통과 후 통합 병합과 원본 PR 종료·완료 브랜치 정리는 별도 기존 승인 범위임.",
+      "reviewedOn": "2026-12-21",
+      "note": "명시 승인된 오프라인 보관함 절차·합성 검증 집계·작업 기록과 관련 목차만 검수함. 미검증 범위를 구분하고 원시 응답·화면·비공개 원문·개인 경로·비밀값을 제외함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -1753,11 +1823,11 @@
     },
     {
       "path": "apps/docs/public/offline-worker.js",
-      "sha256": "3c05d6c71e6b68067745690317efb233aed627f5958cec1d32e81613fbd409b9",
+      "sha256": "4d72f8151f3d1778145022f3c0bbec880256a42b536401261ff53efbc0f28521",
       "kind": "asset",
       "decision": "public-approved",
-      "reviewedOn": "2026-10-31",
-      "note": "사용자가 오프라인 저장 수정 최종 18개 파일과 8개 승인 해시 갱신의 공개·커밋·푸시를 명시 승인함. 자체 작성한 Worker 코드이며 원시 브라우저 자료·초안·비밀값·제3자 매체는 제외함. main 병합·배포는 승인 범위가 아님.",
+      "reviewedOn": "2026-12-21",
+      "note": "명시 승인된 저장한 글 보관함의 자체 작성 정적 리더와 Worker 수정만 검수함. 원문·사용자 저장본·식별 정보·외부 매체·비밀값을 포함하지 않음.",
       "checks": {
         "secrets": true,
         "personalData": true,
