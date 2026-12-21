@@ -86,11 +86,15 @@ async function imageData(image: HTMLImageElement): Promise<string | null> {
     }
 }
 
+export function isOfflineArticleLoading(root: HTMLElement) {
+    return Boolean(root.querySelector('[data-offline-loading]'))
+}
+
 export async function buildOfflineSnapshot(
     root: HTMLElement,
     metadata: Pick<OfflineSnapshot, 'path' | 'title' | 'locale'>
 ): Promise<OfflineSnapshot> {
-    if (root.querySelector('[data-offline-loading]')) throw new Error('loading')
+    if (isOfflineArticleLoading(root)) throw new Error('loading')
     if (
         !root.textContent?.trim() ||
         !isOfflineInputWithinBudget(root.innerHTML)

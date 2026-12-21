@@ -14,11 +14,12 @@ export function OfflineSaveButton({
 }) {
     const t = useTranslations('offline')
     const locale = useLocale() === 'en' ? 'en' : 'ko'
-    const { supported, hasSavedCopy, status, save } = useOfflineSave({
-        path,
-        title,
-        locale,
-    })
+    const { sectionRef, supported, articleReady, hasSavedCopy, status, save } =
+        useOfflineSave({
+            path,
+            title,
+            locale,
+        })
     const busy = status.kind === 'saving'
     const failure = status.kind === 'failed' ? status.failure : null
     let message = ''
@@ -28,6 +29,8 @@ export function OfflineSaveButton({
                 ? 'responseError'
                 : getOfflineErrorMessageKey(failure.code)
         )
+    } else if (supported && !articleReady && !busy) {
+        message = t('preparing')
     } else if (status.kind === 'saved') {
         message = status.missingImages
             ? t('partial', { count: status.missingImages })
@@ -36,6 +39,7 @@ export function OfflineSaveButton({
 
     return (
         <section
+            ref={sectionRef}
             className="mt-8 border-t border-outline-variant pt-4 text-sm"
             aria-label={t('label')}
         >
@@ -43,7 +47,7 @@ export function OfflineSaveButton({
                 <button
                     type="button"
                     onClick={save}
-                    disabled={!supported || busy}
+                    disabled={!supported || !articleReady || busy}
                     className="ds-focus-ring min-h-11 rounded-lg border border-outline-variant bg-surface-container-low px-3 py-2 font-medium text-on-surface transition-colors hover:border-primary/50 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                     {busy
