@@ -103,6 +103,58 @@ for (const locale of ['ko', 'en'] as const) {
     })
 }
 
+test('legacy library HTML still lists, opens and deletes saved articles with the current reader', async ({
+    page,
+    context,
+}) => {
+    await page.goto('/ko' + article)
+    await page
+        .getByRole('button', { name: '오프라인 저장', exact: true })
+        .click()
+    await expect(
+        page.getByRole('button', { name: '저장본 업데이트', exact: true })
+    ).toBeEnabled()
+
+    // Model a worker handoff by changing only the cached shell in this context.
+    await page.evaluate(async () => {
+        const shell = (await caches.keys()).find((key) =>
+            key.startsWith('heap-forge-offline-shell-')
+        )
+        if (!shell) throw new Error('Missing offline shell cache')
+        const cache = await caches.open(shell)
+        const html = await cache.match('/offline.html')
+        if (!html) throw new Error('Missing offline shell HTML')
+        const doc = new DOMParser().parseFromString(
+            await html.text(),
+            'text/html'
+        )
+        doc.getElementById('browse')!.remove()
+        doc.getElementById('status')!.removeAttribute('tabindex')
+        await cache.put(
+            '/offline.html',
+            new Response('<!doctype html>' + doc.documentElement.outerHTML, {
+                headers: { 'Content-Type': 'text/html; charset=utf-8' },
+            })
+        )
+    })
+    const errors: string[] = []
+    page.on('pageerror', (error) => errors.push(error.message))
+    await context.setOffline(true)
+    await page.goto('/offline.html?lang=ko')
+    await expect(page.locator('#browse')).toHaveCount(0)
+    await expect(page.locator('#articles li')).toHaveCount(1)
+    await page.locator('#articles a').click()
+    await expect(page.locator('main h2').first()).toBeVisible()
+    await page.locator('header a[href^="/offline.html"]').click()
+    await page.locator('#articles button').click()
+    await expect(page.locator('#status')).toContainText('저장한 글이 없습니다')
+    await expect(page.locator('#status')).toBeFocused()
+    await context.setOffline(false)
+    await context.setOffline(true)
+    await expect(page.locator('#connection')).toContainText('오프라인')
+    expect(errors).toEqual([])
+})
+
 test('reading preferences are captured only at explicit save, without reader scripts', async ({
     page,
     context,

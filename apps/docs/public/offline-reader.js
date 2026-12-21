@@ -60,16 +60,20 @@ function offlineMessage(worker, action, path) {
 async function offlineLibrary() {
     document.documentElement.lang = offlineEnglish ? 'en' : 'ko'
     document.title = offlineCopy.heading + ' · HEAP-FORGE'
+    // A worker handoff can pair this script with HTML from the previous shell.
     const browse = document.getElementById('browse')
-    browse.href = offlineEnglish ? '/en/docs' : '/ko/docs'
-    browse.textContent = offlineCopy.browse
+    if (browse) {
+        browse.href = offlineEnglish ? '/en/docs' : '/ko/docs'
+        browse.textContent = offlineCopy.browse
+    }
     for (const id of ['heading', 'description', 'notice'])
         document.getElementById(id).textContent = offlineCopy[id]
     const status = document.getElementById('status')
+    status.tabIndex = -1
     const clear = document.getElementById('clear')
     clear.textContent = offlineCopy.clear
     const connection = () => {
-        browse.hidden = !navigator.onLine
+        if (browse) browse.hidden = !navigator.onLine
         document.getElementById('connection').textContent = navigator.onLine
             ? offlineCopy.online
             : offlineCopy.offline

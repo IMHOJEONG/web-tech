@@ -45,11 +45,11 @@
     },
     {
       "path": "apps/docs/public/offline-reader.js",
-      "sha256": "adfb6d0b92d4a4709d10c95ef0dc82fe0009379f2740033c3d51c966b743bd63",
+      "sha256": "c1930dcd4bc626ddc0c0443f78191da021db5525318194fb6bf8f5a31e409325",
       "kind": "asset",
       "decision": "public-approved",
       "reviewedOn": "2026-12-21",
-      "note": "명시 승인된 저장한 글 보관함의 자체 작성 정적 리더와 Worker 수정만 검수함. 원문·사용자 저장본·식별 정보·외부 매체·비밀값을 포함하지 않음.",
+      "note": "공개 승인된 자체 작성 리더의 구버전 HTML 호환 처리만 재검수함. 원문·저장본·외부 매체·식별 정보·비밀값은 제외함.",
       "checks": {
         "secrets": true,
         "personalData": true,
