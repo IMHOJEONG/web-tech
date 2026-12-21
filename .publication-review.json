@@ -3,11 +3,11 @@
   "entries": [
     {
       "path": "docs/verification/accessibility/2026-12-20-offline-library.md",
-      "sha256": "796c53d8f28a5ef4a8a7fcc3acb65b2b23d68bc98ec04e9fa527590c07a2984c",
+      "sha256": "c4d6beaceadfde75cebb23d9d09f4e69535e73e5aa0fe8b7bdf7a3a18a70fee3",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-21",
-      "note": "명시 승인된 오프라인 보관함 절차·합성 검증 집계·작업 기록과 관련 목차만 검수함. 미검증 범위를 구분하고 원시 응답·화면·비공개 원문·개인 경로·비밀값을 제외함.",
+      "note": "공개 승인된 오프라인 보관함의 구버전 호환 검증 결과 및 작업 기록을 재검수함. 합성 검사 조건·결과·한계만 포함하며 원시 자료·비공개 원문·개인 경로·비밀값은 제외함.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -17,11 +17,11 @@
     },
     {
       "path": "docs/worklog/2026-12/2026-12-20-offline-library.md",
-      "sha256": "470dc4eec43135c4b8e33a213205ffd6a4bf9e2a4ec222ce2cd12adff4f25df2",
+      "sha256": "6c7f6f3ca15f119b7ff364546bacf342eba9ae10218390f8c0d8fd519d3d7c15",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-21",
-      "note": "명시 승인된 오프라인 보관함 절차·합성 검증 집계·작업 기록과 관련 목차만 검수함. 미검증 범위를 구분하고 원시 응답·화면·비공개 원문·개인 경로·비밀값을 제외함.",
+      "note": "공개 승인된 오프라인 보관함의 구버전 호환 검증 결과 및 작업 기록을 재검수함. 합성 검사 조건·결과·한계만 포함하며 원시 자료·비공개 원문·개인 경로·비밀값은 제외함.",
       "checks": {
         "secrets": true,
         "personalData": true,

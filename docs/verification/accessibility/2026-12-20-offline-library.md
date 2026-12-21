@@ -25,6 +25,18 @@ mise exec -- pnpm --filter docs typecheck
 - 첫 실행은 이미지 없는 합성 입력으로 이미지 검사 6개가 실패했다. CI와 같은 이미지 포함 입력으로 교체했다. 영문 640px에서 About과 검색이 겹친 문제는 좁은 구간의 여백을 조정한 뒤 재검증했다.
 - 첫 실행의 연결 표시 검사 4개는 네트워크 차단과 브라우저의 연결 신호를 동일하게 가정했다. 독립적인 localhost Worker가 HTML을 돌려주는 실험에서도 차단 직후 `navigator.onLine`은 false였지만 새 문서에서는 true였다. 실제 차단 중의 저장본 열람과 현재 문서에서 연결 전환 시 링크 표시·숨김을 나누어 검증했다.
 
+### 12-21 구버전 보관함 HTML과 새 리더 조합
+
+[PR #133 리뷰](https://github.com/IMHOJEONG/web-tech/pull/133#pullrequestreview-6435400031) 후 `e35a6e52` 기준으로 검사했다. 앞서 준비한 합성 사본에서 아래 명령을 실행한다. 수정 전 대조는 같은 테스트를 두고 리더만 `e35a6e52` 버전인 별도 사본에서 실행한다.
+
+```sh
+env DOCS_CONTENT_SOURCE=legacy NEXT_TELEMETRY_DISABLED=1 mise exec -- pnpm --filter docs test:offline offline-library.spec.ts -g "legacy library"
+```
+
+- 브라우저마다 새 컨텍스트에서 합성 글 한 개를 저장하고 캐시의 HTML에서만 `#browse`와 `#status`의 `tabindex`를 제거했다. 실제 Worker와 저장본을 유지하고 연결을 차단했다. 수정 전 390px·1280px 모두 목록에 글이 0개로 나타났다. 저장본이 지워진 것이 아니라 링크 초기화에서 예외가 발생해 목록을 요청하지 못했다.
+- 수정 후 두 화면 모두 목록 한 개, 본문 열기, 보관함 복귀와 삭제, 빈 목록 안내로 포커스 이동, 연결 전환과 페이지 오류 없음까지 확인했다. 기존 76개에 두 경우를 더한 오프라인 검사 78개가 재시도 없이 통과했다. 단위 29개와 변경 테스트 린트, 공용 UI 빌드 후 docs 타입 검사도 통과했다.
+- 별도 대조로 `45ad2fc9`와 `e35a6e52`의 원본 HTML 각각에 수정 리더를 연결했다. 등록된 Worker가 없는 상황을 모의한 Chromium에서 두 경우 모두 등록 조회 한 번 후 빈 목록 안내가 표시됐다. 실제 배포 중 Worker 전환 시점이나 운영 발생 빈도를 측정한 것은 아니다.
+
 ## 한계와 후속 작업
 
 운영 HTTPS, 기존 설치본의 실기기 갱신, Safari·Firefox와 보조기기는 미검증이다. 연결 신호는 원문 서버 도달 여부를 보장하지 않는다. 30일 안내는 저장 시각 기준이며 변경 감지나 삭제 기한이 아니다.
