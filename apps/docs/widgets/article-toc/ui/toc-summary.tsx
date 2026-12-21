@@ -27,14 +27,13 @@ export function TocSummary({ title, count, currentTitle, onToggle }: Props) {
                         {String(count).padStart(2, '0')}
                     </span>
                 </span>
-                {currentTitle && (
-                    <span
-                        aria-hidden="true"
-                        className="mt-0.5 block truncate font-body text-xs font-normal leading-5 text-on-surface-variant group-open:hidden"
-                    >
-                        {currentTitle}
-                    </span>
-                )}
+                {/* Reserve the current section line before scroll tracking starts. */}
+                <span
+                    aria-hidden="true"
+                    className="mt-0.5 block min-h-5 truncate font-body text-xs font-normal leading-5 text-on-surface-variant group-open:hidden"
+                >
+                    {currentTitle}
+                </span>
             </span>
             <ChevronDown
                 aria-hidden="true"

@@ -2,6 +2,34 @@
   "version": 1,
   "entries": [
     {
+      "path": "docs/verification/performance/2026-12-21-mobile-article-cls.md",
+      "sha256": "d094231c9967e26c0509da1a8d0326e2ea461ba61e5f61ff8c6fd214d7a5c8d2",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-21",
+      "note": "승인된 모바일 CLS 개선·합성 회귀 결과와 목차 검수. 원시 로그·개인 경로·실사용자 데이터·인증정보 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2026-12/2026-12-21-mobile-article-cls.md",
+      "sha256": "819cba9f1a736acceecf074343967db1e350aa15cf83b2a7a0f6e38641ab6fec",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-21",
+      "note": "승인된 모바일 CLS 개선·합성 회귀 결과와 목차 검수. 원시 로그·개인 경로·실사용자 데이터·인증정보 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
       "path": "docs/verification/resilience/2026-12-21-offline-first-save.md",
       "sha256": "414d58f96d2db126e1cf4e9dfa3ceb6e1d3294bb59124a83a5f83692197e92dc",
       "kind": "document",
@@ -255,11 +283,11 @@
     },
     {
       "path": "docs/worklog/2026-12/README.md",
-      "sha256": "984768261579c0037cb280439db0170218ed3050a4c7a607d1f2e39a82d44a60",
+      "sha256": "283c401e4c34b6d3bef172f54255b333b211611afea785f4a0810178e34a2b86",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-21",
-      "note": "공개 승인된 첫 오프라인 저장 절차·정제된 운영 관측 및 합성 회귀 결과·작업 기록과 목차를 검수함. 원문·원시 자료·개인 경로·비밀값 제외.",
+      "note": "승인된 모바일 CLS 개선·합성 회귀 결과와 목차 검수. 원시 로그·개인 경로·실사용자 데이터·인증정보 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -927,11 +955,11 @@
     },
     {
       "path": "docs/verification/README.md",
-      "sha256": "cb93b3e604de4981694d0c897ad95e44aa6510be56cb90e12bf1be51bd1d4928",
+      "sha256": "591ae500d650b42665c0c1969107ed698a5753fc87c973410377fc7e56d714e3",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-21",
-      "note": "공개 승인된 첫 오프라인 저장 절차·정제된 운영 관측 및 합성 회귀 결과·작업 기록과 목차를 검수함. 원문·원시 자료·개인 경로·비밀값 제외.",
+      "note": "승인된 모바일 CLS 개선·합성 회귀 결과와 목차 검수. 원시 로그·개인 경로·실사용자 데이터·인증정보 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,

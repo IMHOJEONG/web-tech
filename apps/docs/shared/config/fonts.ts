@@ -4,7 +4,8 @@ export const notoSansKr = localFont({
     src: '../../public/fonts/NotoSansKRVariable.woff2',
     // Let the active locale's font family request the Korean font.
     preload: false,
-    display: 'swap',
+    // Keep the initial line breaks when the large Korean face arrives late.
+    display: 'optional',
     weight: '100 900',
     variable: '--font-body-ko',
 })
