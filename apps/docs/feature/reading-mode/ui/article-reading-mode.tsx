@@ -20,7 +20,7 @@ import {
     loadReadingPreferences,
     saveReadingPreferences,
     type ReadingPreferences,
-} from '../model/reading-preferences'
+} from '~/shared/lib/reading-preferences'
 
 export function ArticleReadingMode({
     className,

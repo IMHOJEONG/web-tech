@@ -1,6 +1,6 @@
 :root {
     color-scheme: light dark;
-    --accent: #ff7014;
+    --accent: #ab4200;
     --surface: #fff;
     --text: #202020;
     --muted: #696969;
@@ -8,6 +8,7 @@
 }
 @media (prefers-color-scheme: dark) {
     :root {
+        --accent: #ff994d;
         --surface: #181818;
         --text: #ededeb;
         --muted: #aaa;
@@ -102,6 +103,58 @@ button {
 }
 #articles time {
     display: block;
+}
+#articles a {
+    display: inline-block;
+    padding-block: 0.5rem;
+    min-height: 44px;
+    font-weight: 600;
+}
+#articles button {
+    align-self: center;
+}
+.update-reminder {
+    margin: 0.5rem 0 0;
+    color: var(--accent);
+    font-size: 0.875rem;
+}
+#browse {
+    margin-right: 1rem;
+}
+main > [data-reading-font] {
+    font-size: 1.05rem;
+    line-height: 1.75;
+}
+main > [data-reading-font='125'] {
+    font-size: 1.3125rem;
+}
+main > [data-reading-font='150'] {
+    font-size: 1.575rem;
+}
+main > [data-reading-font='200'] {
+    font-size: 2.1rem;
+}
+main > [data-reading-spacing='relaxed'] {
+    line-height: 2;
+}
+main > [data-reading-spacing='wide'] {
+    line-height: 2.3;
+}
+main > [data-reading-font] :is(h1, h2, h3, h4) {
+    font-size: 1.1em;
+    line-height: 1.4;
+}
+main > [data-reading-font] :is(h1, h2) {
+    font-size: 1.35em;
+}
+main > [data-reading-font] pre {
+    font-size: 0.85em;
+    line-height: inherit;
+}
+main > [data-wrap-code] pre,
+main > [data-wrap-code] pre code {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
 }
 pre {
     padding: 1rem;

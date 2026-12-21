@@ -1,4 +1,5 @@
 import type { OfflineSnapshot } from './offline-client.ts'
+import { loadReadingPreferences } from '../../../shared/lib/reading-preferences.ts'
 import { isOfflineInputWithinBudget } from './offline-input-budget.ts'
 
 const tags = new Set(
@@ -155,5 +156,11 @@ export async function buildOfflineSnapshot(
         ''
     )
     if (!body.trim()) throw new Error('snapshot')
-    return { ...metadata, body, missingImages }
+    // The snapshot cannot run scripts. Capture only validated display settings.
+    const { fontSize, lineSpacing, wrapCode } = loadReadingPreferences()
+    return {
+        ...metadata,
+        body: `<div data-reading-font="${fontSize}" data-reading-spacing="${lineSpacing}"${wrapCode ? ' data-wrap-code' : ''}>${body}</div>`,
+        missingImages,
+    }
 }

@@ -25,6 +25,7 @@ import { usePathname } from '~/shared/i18n/navigation'
 import { useEffect, useState } from 'react'
 import { useIsHydrated } from '~/shared/lib/use-is-hydrated'
 import { Brand } from '~/shared/ui/brand'
+import { OfflineLibraryLink } from '~/feature/offline/ui/offline-library-link'
 import type { DrawerLinkConfig } from './mobile-nav-drawer.types'
 import { APP_NAVIGATION, getActiveNavigationKey } from '../model/app-navigation'
 
@@ -176,6 +177,7 @@ function MobileNavDrawerContent({ pathname }: { pathname: string }) {
                             isActive={pathname === '/docs'}
                             onNavigate={() => setOpen(false)}
                         />
+                        <OfflineLibraryLink placement="drawer" />
                         {drawerLinks.map((item) => {
                             const isActive =
                                 pathname !== '/docs' && activeKey === item.key
