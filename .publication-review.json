@@ -2,6 +2,34 @@
   "version": 1,
   "entries": [
     {
+      "path": "docs/verification/resilience/2026-12-21-offline-first-save.md",
+      "sha256": "414d58f96d2db126e1cf4e9dfa3ceb6e1d3294bb59124a83a5f83692197e92dc",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-21",
+      "note": "공개 승인된 첫 오프라인 저장 절차·정제된 운영 관측 및 합성 회귀 결과·작업 기록과 목차를 검수함. 원문·원시 자료·개인 경로·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2026-12/2026-12-21-offline-first-save.md",
+      "sha256": "2a2f4c7f5579d978b7ebe89ab386c1e7468d91e78bd8befb68a9ae79e0e93674",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-21",
+      "note": "공개 승인된 첫 오프라인 저장 절차·정제된 운영 관측 및 합성 회귀 결과·작업 기록과 목차를 검수함. 원문·원시 자료·개인 경로·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
       "path": "docs/verification/accessibility/2026-12-20-offline-library.md",
       "sha256": "c4d6beaceadfde75cebb23d9d09f4e69535e73e5aa0fe8b7bdf7a3a18a70fee3",
       "kind": "document",
@@ -227,11 +255,11 @@
     },
     {
       "path": "docs/worklog/2026-12/README.md",
-      "sha256": "8747ec04be5fcced046dd4d9cdc373b94427d5d7b61a4f43a2539cea3bd13e99",
+      "sha256": "984768261579c0037cb280439db0170218ed3050a4c7a607d1f2e39a82d44a60",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-21",
-      "note": "명시 승인된 오프라인 보관함 절차·합성 검증 집계·작업 기록과 관련 목차만 검수함. 미검증 범위를 구분하고 원시 응답·화면·비공개 원문·개인 경로·비밀값을 제외함.",
+      "note": "공개 승인된 첫 오프라인 저장 절차·정제된 운영 관측 및 합성 회귀 결과·작업 기록과 목차를 검수함. 원문·원시 자료·개인 경로·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -899,11 +927,11 @@
     },
     {
       "path": "docs/verification/README.md",
-      "sha256": "2e6278fbcf1adf1d67d5a4a0aada581f1f10a060df34233d75d9f6cfeef8e3bf",
+      "sha256": "cb93b3e604de4981694d0c897ad95e44aa6510be56cb90e12bf1be51bd1d4928",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-21",
-      "note": "명시 승인된 오프라인 보관함 절차·합성 검증 집계·작업 기록과 관련 목차만 검수함. 미검증 범위를 구분하고 원시 응답·화면·비공개 원문·개인 경로·비밀값을 제외함.",
+      "note": "공개 승인된 첫 오프라인 저장 절차·정제된 운영 관측 및 합성 회귀 결과·작업 기록과 목차를 검수함. 원문·원시 자료·개인 경로·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -1781,11 +1809,11 @@
     },
     {
       "path": "docs/runbooks/docs-offline-reading.md",
-      "sha256": "09a5f3d51971ec15daacfa24383014c2657c898342a943b2b2884cab0a2fdf43",
+      "sha256": "42cf4879e32804dbf675cab5d28c8946a6d70fff164c23b4b59f951a447f62c5",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-21",
-      "note": "명시 승인된 오프라인 보관함 절차·합성 검증 집계·작업 기록과 관련 목차만 검수함. 미검증 범위를 구분하고 원시 응답·화면·비공개 원문·개인 경로·비밀값을 제외함.",
+      "note": "공개 승인된 첫 오프라인 저장 절차·정제된 운영 관측 및 합성 회귀 결과·작업 기록과 목차를 검수함. 원문·원시 자료·개인 경로·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,

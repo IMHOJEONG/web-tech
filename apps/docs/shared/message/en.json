@@ -4,6 +4,7 @@
         "save": "Save offline",
         "update": "Update saved copy",
         "saving": "Saving…",
+        "preparing": "The article is loading. You can save it when it’s ready.",
         "notReady": "The article is still loading. Wait for the content and save again.",
         "saved": "Saved in this browser. Open Saved articles to read without a connection.",
         "partial": "Text saved. {count} images could not be saved and show a placeholder instead.",

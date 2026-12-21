@@ -19,7 +19,7 @@ async function save(page: Page) {
         page.getByRole('button', { name: '저장본 업데이트', exact: true })
     ).toBeEnabled()
 }
-async function savedHtml(page: Page) {
+async function savedHtml(page: Page, path = article) {
     return page.evaluate(
         async (path) =>
             (
@@ -27,7 +27,7 @@ async function savedHtml(page: Page) {
                     await caches.open('heap-forge-offline-articles-v1')
                 ).match(location.origin + path)
             )?.text(),
-        article
+        path
     )
 }
 
@@ -542,19 +542,100 @@ test('English saved reader works offline and clears every saved copy only after 
     await expect(page.locator('#articles li')).toHaveCount(0)
 })
 
+for (const locale of ['ko', 'en'] as const) {
+    test(`${locale}: first save immediately after DOMContentLoaded confirms the current article`, async ({
+        page,
+    }) => {
+        const ko = locale === 'ko'
+        const path = article.replace('/ko/', `/${locale}/`)
+        await page.goto(path, { waitUntil: 'domcontentloaded' })
+        await page
+            .getByRole('button', {
+                name: ko ? '오프라인 저장' : 'Save offline',
+                exact: true,
+            })
+            .click({ timeout: 15000 })
+        await expect(
+            page.getByRole('button', {
+                name: ko ? '저장본 업데이트' : 'Update saved copy',
+                exact: true,
+            })
+        ).toBeEnabled()
+        const status = page
+            .getByRole('region', {
+                name: ko ? '오프라인 열람' : 'Offline reading',
+            })
+            .getByRole('status')
+        await expect(status).toContainText(
+            ko ? '이 브라우저에 저장했습니다' : 'Saved in this browser'
+        )
+        await expect(page.locator('[data-offline-error-code]')).toHaveCount(0)
+        const heading = (
+            await page.locator('[data-offline-content] h2').first().innerText()
+        ).trim()
+        expect(await savedHtml(page, path)).toContain(heading)
+    })
+}
+
+test('first save waits for the article and still requires one explicit click', async ({
+    page,
+    context,
+}) => {
+    await openArticle(page)
+    const button = page.getByRole('button', {
+        name: '오프라인 저장',
+        exact: true,
+    })
+    const status = page
+        .getByRole('region', { name: '오프라인 열람' })
+        .getByRole('status')
+    const heading = (
+        await page.locator('[data-offline-content] h2').first().innerText()
+    ).trim()
+    await page.locator('[data-offline-content]').evaluate((root) => {
+        const pending = document.createElement('div')
+        pending.dataset.offlineLoading = ''
+        pending.textContent = 'Loading...'
+        root.append(pending)
+    })
+    await expect(button).toBeDisabled()
+    await expect(status).toContainText('본문을 불러오는 중입니다')
+    await expect(status).not.toHaveAttribute('data-offline-error-code')
+    await page
+        .locator('[data-offline-loading]')
+        .evaluate((node) => node.remove())
+    await expect(button).toBeEnabled()
+    await expect(status).toBeEmpty()
+    expect(
+        await page.evaluate(() => caches.has('heap-forge-offline-articles-v1'))
+    ).toBe(false)
+    await save(page)
+    await expect(status).toContainText('이 브라우저에 저장했습니다')
+    expect(await savedHtml(page)).not.toContain('Loading...')
+    await context.setOffline(true)
+    await page.reload()
+    await expect(
+        page.getByRole('heading', { name: heading, exact: true })
+    ).toBeVisible()
+})
+
 test('an unresolved article body cannot be saved as a loading placeholder', async ({
     page,
 }) => {
     await openArticle(page)
-    await page.evaluate(() => {
-        const pending = document.createElement('div')
-        pending.dataset.offlineLoading = ''
-        pending.textContent = 'Loading...'
-        document.querySelector('[data-offline-content]')!.append(pending)
-    })
+    // Change the body and click in one task, before a readiness observer can run.
     await page
         .getByRole('button', { name: '오프라인 저장', exact: true })
-        .click()
+        .evaluate((button: HTMLButtonElement) => {
+            const pending = document.createElement('div')
+            pending.dataset.offlineLoading = ''
+            pending.textContent = 'Loading...'
+            document.querySelector('[data-offline-content]')!.append(pending)
+            button.click()
+        })
+    await expect(
+        page.locator('[data-offline-error-code="loading"]')
+    ).toHaveAttribute('data-offline-error-stage', 'snapshot')
     await expect(page.getByRole('status').last()).toContainText(
         '본문을 불러오는 중입니다'
     )

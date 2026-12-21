@@ -1,5 +1,7 @@
 # 검증 보고서
 
+- [12-21 첫 오프라인 저장](resilience/2026-12-21-offline-first-save.md): 운영에서 본문 준비 전 저장 거절 재현, 즉시 클릭과 클릭 순간 재검사.
+
 - [12-20 저장한 글 보관함](accessibility/2026-12-20-offline-library.md): 키보드 진입, 네트워크 차단, 읽기 설정, 저장본 갱신 안내.
 
 - [12-20 JavaScript 없이 목록과 본문 읽기](accessibility/2026-12-20-scriptless-reading.md): HTML 대체 경로, 검색·페이지 이동, 기존 스트리밍 순서, 별칭 이동과 주제 복구 검사.

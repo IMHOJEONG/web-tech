@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import {
     listenForOfflineArticleContext,
     sendOfflineMessage,
@@ -9,7 +9,10 @@ import {
     OfflineOperationError,
     type OfflineFailure,
 } from './offline-error'
-import { buildOfflineSnapshot } from './offline-snapshot'
+import {
+    buildOfflineSnapshot,
+    isOfflineArticleLoading,
+} from './offline-snapshot'
 import { offlineLibraryChanged } from './use-offline-count'
 
 type OfflineSaveStatus =
@@ -23,6 +26,12 @@ const capabilities = () =>
     window.isSecureContext && 'serviceWorker' in navigator && 'caches' in window
 const serverCapabilities = () => false
 
+function getArticle(section: HTMLElement | null) {
+    return section
+        ?.closest('main')
+        ?.querySelector<HTMLElement>('[data-offline-content]')
+}
+
 export function useOfflineSave({
     path,
     title,
@@ -33,8 +42,27 @@ export function useOfflineSave({
         capabilities,
         serverCapabilities
     )
+    const sectionRef = useRef<HTMLElement>(null)
+    const [articleReady, setArticleReady] = useState(false)
     const [hasSavedCopy, setHasSavedCopy] = useState(false)
     const [status, setStatus] = useState<OfflineSaveStatus>({ kind: 'idle' })
+
+    useEffect(() => {
+        if (!supported) return
+        const root = getArticle(sectionRef.current)
+        if (!root) return
+
+        // The save controls can hydrate before Suspense replaces the article skeleton.
+        const syncReady = () => setArticleReady(!isOfflineArticleLoading(root))
+        const observer = new MutationObserver(syncReady)
+        observer.observe(root, {
+            childList: true,
+            subtree: true,
+            attributeFilter: ['data-offline-loading'],
+        })
+        syncReady()
+        return () => observer.disconnect()
+    }, [path, supported])
 
     useEffect(() => {
         if (!supported) return
@@ -59,9 +87,7 @@ export function useOfflineSave({
         if (status.kind === 'saving' || !supported) return
         setStatus({ kind: 'saving' })
         try {
-            const root = document.querySelector<HTMLElement>(
-                '[data-offline-content]'
-            )
+            const root = getArticle(sectionRef.current)
             if (!root) throw new OfflineOperationError('snapshot', 'snapshot')
             const snapshot = await buildOfflineSnapshot(root, {
                 path,
@@ -89,5 +115,5 @@ export function useOfflineSave({
         }
     }
 
-    return { supported, hasSavedCopy, status, save }
+    return { sectionRef, supported, articleReady, hasSavedCopy, status, save }
 }
