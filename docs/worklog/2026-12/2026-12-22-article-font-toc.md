@@ -18,6 +18,8 @@
 
 [이미지 단독 본문 지적](https://github.com/IMHOJEONG/web-tech/pull/136#pullrequestreview-6453554258)을 재현하고, 텍스트가 없어도 로드가 끝나 표시된 본문 이미지가 있으면 측정기가 정상 표본으로 인정하도록 수정했다. [합성 검증](../../verification/performance/2026-12-22-article-font-toc.md#이미지-단독-본문)에서 로딩 중이거나 깨진 이미지만 있는 글은 계속 제외했다.
 
+[목차 탐색 범위 지적](https://github.com/IMHOJEONG/web-tech/pull/136#pullrequestreview-6454308613)을 재현했다. 측정기가 현재 글의 레이아웃에서만 목차를 찾도록 제한하고 구버전 누락 판정에도 같은 기준을 적용했다. [합성 회귀 결과](../../verification/performance/2026-12-22-article-font-toc.md#목차-탐색-범위)에 두 오판과 수정 후 결과를 남겼다. 본문 정제 규칙과 렌더러는 바꾸지 않았다.
+
 ## Notes
 
 기준 [cba1edc4](https://github.com/IMHOJEONG/web-tech/commit/cba1edc4d69d760fdd4b6e209992cf9d7c24f071). 운영은 읽기 전용으로 확인했다. 글꼴 정책·검사 기준·서비스 수집 설정은 그대로 유지했다. 이번 수정의 병합·배포와 운영 재검증은 별도다.
