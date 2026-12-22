@@ -3,11 +3,11 @@
   "entries": [
     {
       "path": "docs/verification/performance/2026-12-22-article-font-toc.md",
-      "sha256": "503e32c713aa6a9f408c61377f38066d9977c621ffcbed72ec9eef83b0bb0feb",
+      "sha256": "14dc96ff4e65fb6a31eb92fb77dfd7902387c0814b001cf1fcb7291dc72c0a6b",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-22",
-      "note": "구버전 목차의 빈 제목 판정과 합성 회귀 결과 검수. 원문·원시 자료·개인 경로·인증정보 제외.",
+      "note": "이미지 단독 본문 판정과 합성 회귀 결과 검수. 원문·실제 이미지·원시 자료·개인 경로·인증정보 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -17,11 +17,11 @@
     },
     {
       "path": "docs/worklog/2026-12/2026-12-22-article-font-toc.md",
-      "sha256": "5fba1007208e8138f4503bab54f7fd1161e4e86bfc4e6aaa19c6a1b551a68adb",
+      "sha256": "6e20356a150b536b6a370d0ae6f5ccb41c3b5ac57d8c1645d5d693581437ebf3",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-22",
-      "note": "구버전 목차의 빈 제목 판정과 합성 회귀 결과 검수. 원문·원시 자료·개인 경로·인증정보 제외.",
+      "note": "이미지 단독 본문 판정과 합성 회귀 결과 검수. 원문·실제 이미지·원시 자료·개인 경로·인증정보 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -4343,11 +4343,11 @@
     },
     {
       "path": "docs/runbooks/docs-deployed-performance-measurement.md",
-      "sha256": "2551124a59b5a053bd3786852cd5a3d21eb7d7f786814735eb06c315664a71c1",
+      "sha256": "cd5c7cac95702fdc61124ea240159fc90221bbe6d9aec7329a63b4236fdac698",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-22",
-      "note": "구버전 목차의 빈 제목 판정과 합성 회귀 결과 검수. 원문·원시 자료·개인 경로·인증정보 제외.",
+      "note": "이미지 단독 본문 판정과 합성 회귀 결과 검수. 원문·실제 이미지·원시 자료·개인 경로·인증정보 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,

@@ -16,6 +16,8 @@
 
 [추가 재리뷰](https://github.com/IMHOJEONG/web-tech/pull/136#pullrequestreview-6452982807)의 구버전 오판도 재현했다. 측정기에서 빈 제목만 제외하고 뒤따르는 실제 목차 대상은 유지했다. [합성 비교 결과](../../verification/performance/2026-12-22-article-font-toc.md#구버전-html의-빈-제목)와 판정 절차를 갱신했다. 렌더러와 실제 사용자 수집 설정은 바꾸지 않았다.
 
+[이미지 단독 본문 지적](https://github.com/IMHOJEONG/web-tech/pull/136#pullrequestreview-6453554258)을 재현하고, 텍스트가 없어도 로드가 끝나 표시된 본문 이미지가 있으면 측정기가 정상 표본으로 인정하도록 수정했다. [합성 검증](../../verification/performance/2026-12-22-article-font-toc.md#이미지-단독-본문)에서 로딩 중이거나 깨진 이미지만 있는 글은 계속 제외했다.
+
 ## Notes
 
 기준 [cba1edc4](https://github.com/IMHOJEONG/web-tech/commit/cba1edc4d69d760fdd4b6e209992cf9d7c24f071). 운영은 읽기 전용으로 확인했다. 글꼴 정책·검사 기준·서비스 수집 설정은 그대로 유지했다. 이번 수정의 병합·배포와 운영 재검증은 별도다.
