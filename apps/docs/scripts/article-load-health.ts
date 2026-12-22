@@ -1,5 +1,12 @@
 import type { Page, Request } from '@playwright/test'
 
+type NetworkSnapshot = {
+    koreanFontRequests: number
+    koreanFontResponses: number[]
+    koreanFontFinished: number
+    failures: { resource: string; reason: string }[]
+}
+
 function resourceKind(request: Request) {
     const path = new URL(request.url()).pathname
     if (
@@ -23,7 +30,7 @@ export function observeArticleLoad(page: Page) {
         if (resourceKind(request) === 'korean-font') koreanFontFinished++
     })
     const koreanFontResponses: number[] = []
-    const failures: { resource: string; reason: string }[] = []
+    const failures: NetworkSnapshot['failures'] = []
     page.on('response', (response) => {
         const resource = resourceKind(response.request())
         if (!resource) return
@@ -41,7 +48,7 @@ export function observeArticleLoad(page: Page) {
     })
 
     // Keep network evidence available even if the DOM is no longer accessible.
-    const readNetwork = () => ({
+    const readNetwork = (): NetworkSnapshot => ({
         koreanFontRequests,
         koreanFontResponses: [...koreanFontResponses],
         koreanFontFinished,
@@ -59,8 +66,10 @@ export function observeArticleLoad(page: Page) {
             const font = Array.from(document.fonts).find((face) =>
                 /^["']?notoSansKr["']?$/i.test(face.family)
             )
+            const grid = article?.closest('.article-content-grid')
+            const scope = grid ?? document
             const panel = Array.from(
-                document.querySelectorAll(
+                scope.querySelectorAll(
                     '[data-testid="article-mobile-toc"] details, .article-content-grid > aside details'
                 )
             ).find((el) => el.getClientRects().length)
@@ -68,14 +77,24 @@ export function observeArticleLoad(page: Page) {
             const current = panel?.querySelectorAll(
                 'nav a[aria-current="location"]'
             )
-            const hasTargets = article?.querySelector(
-                'h2[id],h3[id],h4[id],h5[id],h6[id]'
-            )
+            // Older deployments have the conditional TOC wrappers but no count.
+            const count = grid?.getAttribute('data-toc-count')
+            const expected = count == null ? null : Number(count)
+            const hasTargets =
+                expected === null
+                    ? Boolean(
+                          scope.querySelector(
+                              '[data-testid="article-mobile-toc"], .article-content-grid > aside[data-reading-secondary]'
+                          ) || article?.querySelector('h2[id],h3[id],h4[id]')
+                      )
+                    : expected !== 0
             const toc = !panel
                 ? hasTargets
                     ? 'missing'
                     : 'absent'
-                : !links?.length || current?.length !== 1
+                : !links?.length ||
+                    current?.length !== 1 ||
+                    (expected !== null && links.length !== expected)
                   ? 'inactive'
                   : 'active'
             return { bodyReady, korean, font: font?.status ?? 'missing', toc }
@@ -96,20 +115,28 @@ export function observeArticleLoad(page: Page) {
     return { readHealth, readNetwork }
 }
 
-export function assessMeasurement(row: {
-    status?: number
-    error?: string
-    errors: string[]
-    cls?: number | null
-    health?: { issues: string[] }
-}) {
-    const issues = [...(row.health?.issues ?? ['missing-observation'])]
+export function assessMeasurement(
+    row: {
+        status?: number
+        error?: string
+        errors: string[]
+        cls?: number | null
+        health?: { issues: string[] }
+    },
+    network: NetworkSnapshot
+) {
+    // A request can fail during the last page.evaluate after the DOM snapshot.
+    const healthIssues = new Set(row.health?.issues ?? ['missing-observation'])
+    if (network.failures.length) healthIssues.add('resource-failure')
+    const health = { ...row.health, ...network, issues: [...healthIssues] }
+    const issues = [...health.issues]
     if (row.status !== 200) issues.push('document-response')
     if (row.error || row.errors.length) issues.push('page-or-request-error')
     if (typeof row.cls !== 'number' || !Number.isFinite(row.cls) || row.cls < 0)
         issues.push('missing-cls')
     // A valid page may genuinely have no shifts. Never turn a failed visit into a zero.
     return {
+        health,
         valid: !issues.length,
         issues,
         cls: issues.length ? null : row.cls,

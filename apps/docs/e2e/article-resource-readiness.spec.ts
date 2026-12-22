@@ -5,6 +5,65 @@ import {
 } from '../scripts/article-load-health'
 import { build } from 'esbuild'
 import { fileURLToPath } from 'node:url'
+import { normalizeRemoteArticleHtml } from '../widgets/article-detail/model/normalize-remote-article-html'
+import { filterTocItems } from '../widgets/article-toc/model/toc-items'
+
+test('TOC eligibility follows the renderer, not the depth of headings with IDs', async ({
+    page,
+}) => {
+    const { readHealth } = observeArticleLoad(page)
+    const remote = normalizeRemoteArticleHtml(
+        '<h1>Title</h1><h5 id="deep">Deep</h5><h6 id="last">Last</h6>'
+    )
+    const count = filterTocItems(remote.toc).length
+    expect(count).toBe(0)
+    await page.setContent(`<div class="article-content-grid" data-toc-count="${count}">
+        <main><article class="mdx-wrapper">${remote.content}</article></main>
+    </div>`)
+    const grid = page.locator('.article-content-grid')
+    await expect(page.locator('h5[id], h6[id]')).toHaveCount(2)
+    expect(await readHealth()).toMatchObject({ toc: 'absent', issues: [] })
+    // Older deployments do not yet expose a count.
+    await grid.evaluate((el) => el.removeAttribute('data-toc-count'))
+    expect((await readHealth()).toc).toBe('absent')
+    // The same headings can be eligible in a locally rendered article.
+    await grid.evaluate((el) => el.setAttribute('data-toc-count', '2'))
+    expect(await readHealth()).toMatchObject({
+        toc: 'missing',
+        issues: ['toc-missing'],
+    })
+})
+
+test('a late app script failure invalidates an otherwise healthy sample', async ({
+    page,
+}) => {
+    const { readHealth, readNetwork } = observeArticleLoad(page)
+    await page.setContent(
+        '<main><article class="mdx-wrapper">Body</article></main>'
+    )
+    const health = await readHealth()
+    expect(health.issues).toEqual([])
+    const url = 'https://example.test/_next/static/late.js'
+    await page.route(url, (route) => route.abort('failed'))
+    await expect(page.addScriptTag({ url })).rejects.toThrow()
+    expect(readNetwork().failures).toContainEqual({
+        resource: 'app-script',
+        reason: 'net::ERR_FAILED',
+    })
+    const result = assessMeasurement(
+        { status: 200, errors: [], health, cls: 0 },
+        readNetwork()
+    )
+    expect(result).toMatchObject({
+        valid: false,
+        cls: null,
+        issues: ['resource-failure'],
+        health: {
+            failures: readNetwork().failures,
+            issues: ['resource-failure'],
+        },
+    })
+})
 
 test('TOC tracks headings streamed after its effect and font readiness', async ({
     page,
@@ -82,6 +141,16 @@ for (const fault of [
                 .toBe('active')
         const health = await readHealth()
         expect(health.bodyReady).toBe(true)
+        const grid = page.locator('.article-content-grid')
+        const expectedCount = await page
+            .getByTestId('article-mobile-toc')
+            .locator('nav a[data-toc-depth]')
+            .count()
+        expect(expectedCount).toBeGreaterThan(0)
+        await expect(grid).toHaveAttribute(
+            'data-toc-count',
+            String(expectedCount)
+        )
         expect(health.toc).toBe(scriptFailure ? 'inactive' : 'active')
         expect(health.failures.some((f) => f.resource === 'app-script')).toBe(
             scriptFailure
@@ -108,7 +177,10 @@ for (const fault of [
             expect(health.koreanFontFinished).toBeGreaterThan(0)
         }
         expect(
-            assessMeasurement({ status: 200, errors: [], health, cls: 0 }).cls
+            assessMeasurement(
+                { status: 200, errors: [], health, cls: 0 },
+                readNetwork()
+            ).cls
         ).toBeNull()
 
         const panel = page

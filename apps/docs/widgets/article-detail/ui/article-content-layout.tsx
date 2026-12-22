@@ -21,7 +21,7 @@ export async function ArticleContentLayout({
     const Content = readingModeKey ? ArticleReadingMode : MainContent
 
     return (
-        <ArticleContentGrid>
+        <ArticleContentGrid tocCount={visibleToc.length}>
             {visibleToc.length > 0 && (
                 <aside
                     data-reading-secondary

@@ -167,12 +167,8 @@ try {
                             ? 'timeout'
                             : 'measurement-error'
                 }
-                row.health ??= {
-                    ...readNetwork(),
-                    issues: ['missing-observation'],
-                }
                 row.errors = errors
-                Object.assign(row, assessMeasurement(row))
+                Object.assign(row, assessMeasurement(row, readNetwork()))
                 if (!row.valid) process.exitCode = 1
                 results.push(row)
                 console.log(
