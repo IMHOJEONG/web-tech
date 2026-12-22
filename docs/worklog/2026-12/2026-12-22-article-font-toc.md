@@ -1,0 +1,25 @@
+# 2026-12-22 글 상세의 폰트 오류 수집과 목차 활성화
+
+## Summary
+
+[KAN-5](https://web-tech-service.atlassian.net/browse/KAN-5). [PR #135](https://github.com/IMHOJEONG/web-tech/pull/135) 이후 한 번 관측된 폰트 오류와 목차 미활성을 분리해서 검사했다. 원인은 확정하지 않았으며, 별도로 재현한 본문 지연 문제를 로컬에서 수정했다.
+
+## Changed
+
+- [목차 훅](../../../apps/docs/widgets/article-toc/model/use-active-heading.ts)이 늦게 도착한 본문에 연결되도록 보완했다.
+- [상세 측정기](../../../apps/docs/scripts/measure-deployed-performance.mjs)에 폰트 전송·브라우저 상태·앱 스크립트 실패·목차 판정을 추가했다. 관측 실패와 정상 CLS 0을 구분한다.
+- [검증 보고서](../../verification/performance/2026-12-22-article-font-toc.md)에 운영 관찰과 합성 장애 실험을, [운영 가이드](../../runbooks/docs-deployed-performance-measurement.md)에 결과 해석 절차를 정리했다.
+
+## Notes
+
+기준 [cba1edc4](https://github.com/IMHOJEONG/web-tech/commit/cba1edc4d69d760fdd4b6e209992cf9d7c24f071). 운영은 읽기 전용으로 확인했다. 글꼴 정책·검사 기준·서비스 수집 설정은 그대로 유지했다. 이번 수정의 병합·배포와 운영 재검증은 별도다.
+
+[ADR-0041](../../architecture/adr-0041-scriptless-reading.md)의 기존 결정을 유지한다. 본문 스트리밍과 기본 링크 이동은 바꾸지 않고 현재 절을 표시하는 시점만 보완했다. [ADR-0025](../../architecture/adr-0025-publication-boundary.md)에 따라 합성 검사와 정제 결과만 공개 검수 대상으로 삼았다.
+
+## Open Questions
+
+과거 실패 당시 리소스별 응답은 복원할 수 없다. 운영 장애인지 자동화 환경 문제인지 미확정이다.
+
+## Next
+
+다시 발생하면 [측정 기준](https://web-tech-service.atlassian.net/wiki/pages/29818882)에 따라 실패 표본도 집계하고, 전송 실패·폰트 처리 실패·앱 스크립트 실패를 구분한다.

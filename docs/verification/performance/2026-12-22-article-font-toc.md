@@ -1,0 +1,60 @@
+# 한글 폰트가 실패하면 목차도 멈추는가?
+
+## 대상과 조건
+
+2026-12-22, [KAN-5](https://web-tech-service.atlassian.net/browse/KAN-5). [기준 배포 cba1edc4](https://github.com/IMHOJEONG/web-tech/commit/cba1edc4d69d760fdd4b6e209992cf9d7c24f071)의 [공개 글](https://heap-forge.app/ko/docs/category/fe/browser/same-document-history-navigation)을 읽기 전용으로 확인했다. 장애 주입은 합성 글을 사용한 로컬 서버에서만 수행했다.
+
+[모바일 CLS 개선](2026-12-21-mobile-article-cls.md) 배포 직후 한 표본은 **문서** 200, TTFB 3,551ms, 폰트 `error`, 현재 절 없음이었다. 당시 폰트의 HTTP 상태·전송 종료·앱 스크립트 실패는 확인할 수 없다. 문서 응답이 느렸다는 사실만으로 폰트 서버 장애나 자동화 환경 문제로 판정하지 않는다. 이때 기록된 CLS 0은 정상 표본에서 제외했다.
+
+## 재현 방법
+
+1. Node.js 24와 Playwright Chromium으로 다음 명령을 실행한다. 측정기는 데스크톱 1280×800 및 모바일 390×844에서 각 3회씩 새 컨텍스트로 탐색한다. 모바일은 지연 150ms, 하향 1.6Mbps, 상향 0.75Mbps, CPU 4배 감속이다. 원시 파일은 보관하지 않는다.
+
+```sh
+PERF_OUTPUT=/dev/null mise exec -- node apps/docs/scripts/measure-deployed-performance.mjs /ko/docs/category/fe/browser/same-document-history-navigation
+```
+
+2. 시점 비교는 별도 모바일 실험이다. 같은 Chromium에서 ko-KR·터치로 제한 없음과 위 감속 조건을 번갈아 3회씩 적용한다. 탐색 전부터 load 후 5초까지 매 프레임 `document.fonts`의 한글 폰트 상태 및 모바일 목차의 링크 수와 `aria-current="location"` 개수 변화를 관찰한다. 첫 활성 시각과 폰트 로드 시각은 탐색 시작 기준이다.
+3. 로컬 회귀는 원문·키가 없는 **새 격리 복사본**에서만 실행한다. 저장소 의존성과 Chromium을 준비하고 기존 글이 없는지 확인한다. 첫 명령은 합성 문서를 생성하므로 일반 작업 트리에서는 실행하지 않는다.
+
+```sh
+mise exec -- node --input-type=module -e "import {writeSyntheticCorpus} from './scripts/prepare-ci-docs-content.mts'; writeSyntheticCorpus('apps/docs', false)"
+export DOCS_CONTENT_SOURCE=legacy BLOG_CONTENT_INCLUDE_REMOTE_INDEX=false NEXT_TELEMETRY_DISABLED=1
+export DOCS_E2E_PORT=3987 DOCS_E2E_REQUIRE_OWN_SERVER=1
+mise exec -- pnpm --filter docs test:lib
+mise exec -- pnpm --filter docs build
+NODE_ENV=production mise exec -- pnpm --filter docs exec playwright test --retries=0 --workers=2 --reporter=list article-resource-readiness.spec.ts article-initial-layout.spec.ts article-shell-stability.spec.ts article-toc-navigation.spec.ts article-reading-mode.spec.ts
+mise exec -- pnpm --filter docs exec playwright test --retries=0 --workers=2 --reporter=list article-resource-readiness.spec.ts article-initial-layout.spec.ts
+```
+
+## 결과와 증거
+
+**운영 재관찰**: 모바일 시점 비교 6회 모두 한글 WOFF2 200, 브라우저 로드 성공, 목차 링크 8개 중 현재 절 1개였다. 감속 3회는 목차가 5.24~5.32초, 폰트가 9.99~10.06초에 준비됐다. 제한 없는 3회는 순서가 일정하지 않았다. 목차는 한글 폰트 완료를 기다릴 필요가 없다.
+
+**개선한 측정기로 별도 확인**: 데스크톱 3회와 감속 모바일 3회 모두 폰트 요청 1건·응답 200·전송 완료 1건·브라우저 `loaded`, 본문 준비 및 목차 활성으로 판정됐다. 감속 모바일 CLS는 세 번 모두 약 0.00097이었다. 데스크톱에서는 유효한 0도 한 번 있었다. 이전 표본을 덮어쓰지 않았다.
+
+| 로컬에서 바꾼 조건         | 브라우저의 폰트 결과 | 목차 결과                                |
+| -------------------------- | -------------------- | ---------------------------------------- |
+| 정상 응답을 지연           | 대기 중 → 로드 성공  | 전송 완료 전 활성, 후에도 문단 크기 유지 |
+| HTTP 503                   | 실패                 | 활성                                     |
+| 응답 전 요청 중단          | 실패, 응답 코드 없음 | 활성                                     |
+| 200과 잘못된 WOFF2 바이트  | 전송 완료 후 실패    | 활성                                     |
+| Next.js 앱 스크립트만 차단 | 로드 성공            | 현재 절 없음                             |
+| 폰트와 스크립트 모두 차단  | 실패                 | 현재 절 없음                             |
+
+실패를 주입한 다섯 조건에서도 본문을 읽고 목차 링크로 이동할 수 있었다. 활성 표시는 링크 이동과 별개다. 마지막 행은 당시 증상과 일치하지만 같은 원인이었다는 증거는 아니다.
+
+**별도로 재현한 제품 결함**: [목차 훅](../../../apps/docs/widgets/article-toc/model/use-active-heading.ts)이 본문보다 먼저 실행되면 대상이 없어 관찰을 끝냈다. [합성 스트리밍 회귀](../../../apps/docs/e2e/article-resource-readiness.spec.ts)에서 수정 전에는 첫 제목이 표시된 뒤에도 5초 안에 현재 절이 선택되지 않았다. 이제 본문에 로딩 표시가 있을 때만 해당 영역을 관찰하고 로딩 종료 시 한 번 연결한다. 화면을 떠나면 관찰을 해제한다. 수정 후 첫 절과 스크롤한 두 번째 절이 모두 선택됐다.
+
+- 합성 빌드·타입 검사·변경 코드 ESLint 통과. 단위 검사 422건 통과.
+- Chromium 모바일·태블릿·데스크톱, worker 2개, 재시도 0. 프로덕션 빌드 74건 통과·기존 기기 조건 4건 제외, 개발 서버 23건 통과·기존 기기 조건 1건 제외. 새 실패 주입 및 본문 지연 검사는 두 환경 세 화면 모두 통과했다.
+- [표본 판정 검사](../../../apps/docs/lib/article-load-health.test.ts)는 정상 0과 양수를 유지하고 오류·관측 누락은 무효로 처리한다. 앱 동작 검사와 별개로 페이지 종료 뒤에도 요청 실패 기록이 남는지 검사한다.
+
+## 한계와 후속 작업
+
+원래 실패의 원인은 미확정이다. 실제 사용자 p75·실기기·다른 엔진을 측정하지 않았다. `loaded`는 브라우저가 폰트를 로드했다는 뜻이며 첫 화면에 그 글꼴이 그려졌다는 보장은 없다. 오류 수집은 측정용 브라우저에서만 수행하며 운영 방문자 수집이나 배포 설정은 바꾸지 않았다. 재발 시 [측정 절차](../../runbooks/docs-deployed-performance-measurement.md)에 따라 동일 시각·배포의 서버 기록과 브라우저 실패 유형을 비교한다.
+
+## 관련 문서
+
+- [작업 기록](../../worklog/2026-12/2026-12-22-article-font-toc.md)
+- [성능 측정 기준](https://web-tech-service.atlassian.net/wiki/pages/29818882)
