@@ -50,6 +50,24 @@ mise exec -- pnpm --filter docs exec playwright test --retries=0 --workers=2 --r
 - Chromium 모바일·태블릿·데스크톱, worker 2개, 재시도 0. 프로덕션 빌드 74건 통과·기존 기기 조건 4건 제외, 개발 서버 23건 통과·기존 기기 조건 1건 제외. 새 실패 주입 및 본문 지연 검사는 두 환경 세 화면 모두 통과했다.
 - [표본 판정 검사](../../../apps/docs/lib/article-load-health.test.ts)는 정상 0과 양수를 유지하고 오류·관측 누락은 무효로 처리한다. 앱 동작 검사와 별개로 페이지 종료 뒤에도 요청 실패 기록이 남는지 검사한다.
 
+### PR #136 리뷰 보완
+
+[기준 38fd6cee](https://github.com/IMHOJEONG/web-tech/commit/38fd6ceeb7f396344c26b9524ee1463b71d11283)에서 두 회귀를 추가해 모바일에서 각각 실패하는 것을 확인했다. [리뷰 본문](https://github.com/IMHOJEONG/web-tech/pull/136#pullrequestreview-6451708670)과 [인라인 의견](https://github.com/IMHOJEONG/web-tech/pull/136#discussion_r5010555934)은 서로 다른 문제다.
+
+| 합성 조건                                       | 수정 전       | 수정 후                                                                               |
+| ----------------------------------------------- | ------------- | ------------------------------------------------------------------------------------- |
+| 원격 HTML에서 H1 제외 후 ID가 있는 H5·H6만 남음 | `toc-missing` | 렌더러의 항목 수 0을 따라 `absent`. 대상이 2개로 표시됐는데 패널이 없으면 여전히 실패 |
+| 정상 화면 관측 직후 스크립트 요청을 가로채 중단 | 유효한 CLS 0  | 마지막 네트워크 상태를 반영해 `resource-failure`, 무효, CLS null                      |
+
+앞의 격리 환경에서 단위·빌드 명령을 다시 실행하고 다음 세 파일을 양쪽 서버에서 확인한다.
+
+```sh
+NODE_ENV=production mise exec -- pnpm --filter docs exec playwright test --retries=0 --workers=2 article-resource-readiness.spec.ts article-initial-layout.spec.ts article-toc-navigation.spec.ts
+mise exec -- pnpm --filter docs exec playwright test --retries=0 --workers=2 article-resource-readiness.spec.ts article-initial-layout.spec.ts article-toc-navigation.spec.ts
+```
+
+단위 423건 통과. 개발 서버와 프로덕션 빌드에서 각각 49건 통과·기존 화면 크기 조건 2건 제외. 판정 직전 폰트 실패, 화면 관측 누락, 실패 사유 중복, 정상 CLS 0 보존도 확인했다. 기존 운영 글을 수정한 측정기로 데스크톱·모바일 각 3회 읽었고 모두 유효했다. 이는 이전 배포와의 호환성 확인이며 새 레이아웃의 운영 검증은 아니다.
+
 ## 한계와 후속 작업
 
 원래 실패의 원인은 미확정이다. 실제 사용자 p75·실기기·다른 엔진을 측정하지 않았다. `loaded`는 브라우저가 폰트를 로드했다는 뜻이며 첫 화면에 그 글꼴이 그려졌다는 보장은 없다. 오류 수집은 측정용 브라우저에서만 수행하며 운영 방문자 수집이나 배포 설정은 바꾸지 않았다. 재발 시 [측정 절차](../../runbooks/docs-deployed-performance-measurement.md)에 따라 동일 시각·배포의 서버 기록과 브라우저 실패 유형을 비교한다.

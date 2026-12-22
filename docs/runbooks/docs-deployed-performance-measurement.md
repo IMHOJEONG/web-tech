@@ -246,10 +246,14 @@ PERF_OUTPUT=/tmp/browser-performance.json mise exec -- node apps/docs/scripts/me
 | `health.koreanFontRequests`, `koreanFontResponses`, `koreanFontFinished` | 요청 시작 수·HTTP 응답 코드 목록·전송 완료 수를 대조한다. 빈 응답 목록 자체는 HTTP 오류가 아니다.                                                                               |
 | `health.failures`                                                        | `korean-font`와 `app-script`를 분리한다. 같은 요청에서 HTTP 오류와 브라우저 중단이 모두 기록될 수 있으므로 두 장애로 합산하지 않는다.                                           |
 | `health.font`                                                            | 한글 페이지에서 `loaded`인지 확인한다. 200 및 전송 완료인데 `error`면 응답 형식·폰트 해석·브라우저 정책을 별도로 점검한다. `document.fonts.ready`만으로 성공을 판정하지 않는다. |
-| `health.bodyReady`, `health.toc`                                         | 로딩 표시가 사라졌는지, 현재 화면의 목차에서 현재 절이 한 개 선택됐는지 확인한다. 대상 제목 자체가 없는 `absent`와 목차 누락·미활성을 구분한다.                                 |
+| `health.bodyReady`, `health.toc`                                         | 본문 로딩 표시가 사라졌는지 확인한다. 목차 대상이 없는 `absent`, 패널 누락 `missing`, 링크 수 불일치 또는 현재 절 선택 오류 `inactive`를 구분한다.                              |
 | `missing-observation`                                                    | 화면 관측에 실패했다. 남은 네트워크 기록을 확인하되 폰트나 목차의 상태를 추정하지 않는다.                                                                                       |
 
 이 진단은 Playwright 실행에만 적용된다. 운영 방문자의 오류 수집 기능이 아니다. 원시 출력은 공유하지 말고 정제된 횟수와 판정만 남긴다. [실패 유형별 검증](../verification/performance/2026-12-22-article-font-toc.md)
+
+목차는 제목 깊이만으로 추정하지 않는다. 렌더러가 필터링한 `data-toc-count`가 0이면 패널이 없는 것이 정상이다. 양수이면 현재 화면의 목차 링크 수가 일치하고 현재 절이 하나여야 한다. 이 속성이 없는 이전 배포에서는 목차 컨테이너 또는 ID가 있는 H2~H4를 확인한다. H5·H6에 ID가 있다는 사실만으로 목차 누락으로 판정하지 않는다.
+
+네트워크 상태는 마지막 브라우저 측정이 끝난 뒤 판정 직전에 다시 읽는다. 화면을 관찰한 뒤 수신한 앱 스크립트·폰트 실패도 `resource-failure`로 분류한다. 판정 이후의 요청까지 추적하는 것은 아니다.
 
 ## 실패 대응과 복구
 
