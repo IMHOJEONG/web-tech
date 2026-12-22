@@ -34,6 +34,40 @@ test('TOC eligibility follows the renderer, not the depth of headings with IDs',
     })
 })
 
+test('legacy TOC detection ignores empty headings without hiding a later target', async ({
+    page,
+}) => {
+    const { readHealth, readNetwork } = observeArticleLoad(page)
+    const empty = '<h2 id="empty"></h2><h3 id="blank"><span>&nbsp; </span></h3>'
+    const measure = async (headings: string, expected: number) => {
+        const remote = normalizeRemoteArticleHtml(headings + '<p>Body</p>')
+        expect(filterTocItems(remote.toc)).toHaveLength(expected)
+        await page.setContent(`<div class="article-content-grid">
+            <main><article class="mdx-wrapper">${remote.content}</article></main>
+        </div>`)
+        const health = await readHealth()
+        return assessMeasurement(
+            { status: 200, errors: [], health, cls: 0.015 },
+            readNetwork()
+        )
+    }
+
+    expect(await measure(empty, 0)).toMatchObject({
+        valid: true,
+        cls: 0.015,
+        health: { toc: 'absent', bodyReady: true },
+        issues: [],
+    })
+    expect(
+        await measure(empty + '<h4 id="real"><em>Real</em></h4>', 1)
+    ).toMatchObject({
+        valid: false,
+        cls: null,
+        health: { toc: 'missing', bodyReady: true },
+        issues: ['toc-missing'],
+    })
+})
+
 test('a late app script failure invalidates an otherwise healthy sample', async ({
     page,
 }) => {

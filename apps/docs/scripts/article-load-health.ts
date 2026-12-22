@@ -80,14 +80,18 @@ export function observeArticleLoad(page: Page) {
             // Older deployments have the conditional TOC wrappers but no count.
             const count = grid?.getAttribute('data-toc-count')
             const expected = count == null ? null : Number(count)
-            const hasTargets =
-                expected === null
-                    ? Boolean(
-                          scope.querySelector(
-                              '[data-testid="article-mobile-toc"], .article-content-grid > aside[data-reading-secondary]'
-                          ) || article?.querySelector('h2[id],h3[id],h4[id]')
-                      )
-                    : expected !== 0
+            let hasTargets = expected !== 0
+            if (expected === null) {
+                const wrapper = scope.querySelector(
+                    '[data-testid="article-mobile-toc"], .article-content-grid > aside[data-reading-secondary]'
+                )
+                // Remote HTML can retain an ID on a heading excluded for empty text.
+                hasTargets =
+                    Boolean(wrapper) ||
+                    Array.from(
+                        article?.querySelectorAll('h2[id],h3[id],h4[id]') ?? []
+                    ).some((heading) => heading.textContent?.trim())
+            }
             const toc = !panel
                 ? hasTargets
                     ? 'missing'
