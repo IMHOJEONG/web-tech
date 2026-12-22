@@ -83,12 +83,15 @@ export function observeArticleLoad(page: Page) {
                 /^["']?notoSansKr["']?$/i.test(face.family)
             )
             const grid = article?.closest('.article-content-grid')
-            const scope = grid ?? document
-            const panel = Array.from(
-                scope.querySelectorAll(
-                    '[data-testid="article-mobile-toc"] details, .article-content-grid > aside details'
-                )
-            ).find((el) => el.getClientRects().length)
+            // Remote bodies can retain the same classes and data attributes as the layout.
+            const tocSlots = Array.from(
+                grid?.querySelectorAll(
+                    ':scope > aside, :scope > main > [data-testid="article-mobile-toc"]'
+                ) ?? []
+            )
+            const panel = tocSlots
+                .map((slot) => slot.querySelector('details'))
+                .find((el) => el?.getClientRects().length)
             const links = panel?.querySelectorAll('nav a[data-toc-depth]')
             const current = panel?.querySelectorAll(
                 'nav a[aria-current="location"]'
@@ -98,12 +101,9 @@ export function observeArticleLoad(page: Page) {
             const expected = count == null ? null : Number(count)
             let hasTargets = expected !== 0
             if (expected === null) {
-                const wrapper = scope.querySelector(
-                    '[data-testid="article-mobile-toc"], .article-content-grid > aside[data-reading-secondary]'
-                )
                 // Remote HTML can retain an ID on a heading excluded for empty text.
                 hasTargets =
-                    Boolean(wrapper) ||
+                    tocSlots.length > 0 ||
                     Array.from(
                         article?.querySelectorAll('h2[id],h3[id],h4[id]') ?? []
                     ).some((heading) => heading.textContent?.trim())

@@ -5,6 +5,7 @@ import {
 } from '../scripts/article-load-health'
 import { build } from 'esbuild'
 import { fileURLToPath } from 'node:url'
+import { sanitizeRemoteHtml } from '../lib/remote-html-sanitizer'
 import { normalizeRemoteArticleHtml } from '../widgets/article-detail/model/normalize-remote-article-html'
 import { filterTocItems } from '../widgets/article-toc/model/toc-items'
 
@@ -32,6 +33,84 @@ test('TOC eligibility follows the renderer, not the depth of headings with IDs',
         toc: 'missing',
         issues: ['toc-missing'],
     })
+})
+
+test('TOC discovery ignores sanitized disclosures inside the article', async ({
+    page,
+}) => {
+    const { readHealth, readNetwork } = observeArticleLoad(page)
+    const remote = normalizeRemoteArticleHtml(
+        sanitizeRemoteHtml(`
+            <div data-testid="article-mobile-toc" data-reading-secondary>
+                <details><summary>Example</summary></details>
+            </div>
+            <div class="article-content-grid">
+                <aside data-reading-secondary>
+                    <details><summary>More</summary></details>
+                </aside>
+            </div>`)
+    )
+    await page.setContent(`<div class="article-content-grid" data-toc-count="0">
+        <main><article class="mdx-wrapper">${remote.content}</article></main>
+    </div>`)
+    await expect(
+        page.locator('article [data-testid="article-mobile-toc"] details')
+    ).toBeVisible()
+    await expect(
+        page.locator('article .article-content-grid > aside details')
+    ).toBeVisible()
+
+    const grid = page.locator('body > .article-content-grid')
+    const measure = async () =>
+        assessMeasurement(
+            { status: 200, errors: [], health: await readHealth(), cls: 0.015 },
+            readNetwork()
+        )
+    const absent = {
+        valid: true,
+        cls: 0.015,
+        health: { toc: 'absent' },
+        issues: [],
+    }
+    expect(await measure()).toMatchObject(absent)
+    await grid.evaluate((el) => el.setAttribute('data-toc-count', '1'))
+    expect(await measure()).toMatchObject({
+        valid: false,
+        cls: null,
+        issues: ['toc-missing'],
+    })
+
+    // Legacy pages have no count. Even hidden disclosures must not imply a TOC.
+    await grid.evaluate((el) => el.removeAttribute('data-toc-count'))
+    await page.locator('article details').evaluateAll((nodes) => {
+        for (const node of nodes) node.setAttribute('hidden', '')
+    })
+    expect(await measure()).toMatchObject(absent)
+})
+
+test('TOC discovery still checks both renderer slots without a count', async ({
+    page,
+}) => {
+    const { readHealth } = observeArticleLoad(page)
+    for (const mobile of [true, false]) {
+        const panel = `<details><summary>Contents</summary>
+            <nav><a data-toc-depth="2" href="#intro">Intro</a></nav>
+        </details>`
+        await page.setContent(`<div class="article-content-grid">
+            ${mobile ? '' : `<aside><div>${panel}</div></aside>`}
+            <main>
+                ${mobile ? `<div data-testid="article-mobile-toc">${panel}</div>` : ''}
+                <article class="mdx-wrapper">Body</article>
+            </main>
+        </div>`)
+        expect((await readHealth()).issues).toEqual(['toc-inactive'])
+        await page
+            .locator('nav a')
+            .evaluate((el) => el.setAttribute('aria-current', 'location'))
+        expect(await readHealth()).toMatchObject({ toc: 'active', issues: [] })
+        await page.locator('details').evaluate((el) => el.remove())
+        expect((await readHealth()).issues).toEqual(['toc-missing'])
+    }
 })
 
 test('legacy TOC detection ignores empty headings without hiding a later target', async ({
