@@ -1,6 +1,8 @@
 import { chromium } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
+import { observeArticleLoad, assessMeasurement } from './article-load-health.ts'
+
 const browser = await chromium.launch({ headless: true })
 const paths = process.argv.slice(2).length
     ? process.argv.slice(2)
@@ -26,13 +28,14 @@ try {
                     locale: 'ko-KR',
                 })
                 const page = await context.newPage()
+                const { readHealth, readNetwork } = observeArticleLoad(page)
                 const errors = []
-                page.on('pageerror', (e) =>
-                    errors.push(e.message.slice(0, 200))
-                )
+                page.on('pageerror', () => errors.push('page-error'))
                 page.on('response', (r) => {
                     if (r.status() >= 400)
-                        errors.push(`${r.status()} ${r.url().split('?')[0]}`)
+                        errors.push(
+                            `${r.request().resourceType()}:http-${r.status()}`
+                        )
                 })
                 if (profile !== 'desktop') {
                     const cdp = await context.newCDPSession(page)
@@ -116,8 +119,9 @@ try {
                     )
                     await page
                         .waitForLoadState('load', { timeout: 30000 })
-                        .catch(() => {})
+                        .catch(() => errors.push('load-timeout'))
                     await page.waitForTimeout(5000)
+                    row.health = await readHealth()
                     Object.assign(
                         row,
                         await page.evaluate(() => {
@@ -133,7 +137,11 @@ try {
                                     (x) => x.name === 'first-contentful-paint'
                                 )?.startTime,
                                 lcp: window.__perf.lcp,
-                                cls: window.__perf.cls,
+                                cls: PerformanceObserver.supportedEntryTypes.includes(
+                                    'layout-shift'
+                                )
+                                    ? window.__perf.cls
+                                    : null,
                                 observedUntilMs: performance.now(),
                                 title: document.title,
                                 articleText:
@@ -154,9 +162,18 @@ try {
                     row.articleChars = row.articleText.length
                     delete row.articleText
                 } catch (e) {
-                    row.error = e.message.slice(0, 350)
+                    row.error =
+                        e.name === 'TimeoutError'
+                            ? 'timeout'
+                            : 'measurement-error'
+                }
+                row.health ??= {
+                    ...readNetwork(),
+                    issues: ['missing-observation'],
                 }
                 row.errors = errors
+                Object.assign(row, assessMeasurement(row))
+                if (!row.valid) process.exitCode = 1
                 results.push(row)
                 console.log(
                     JSON.stringify({
@@ -167,6 +184,9 @@ try {
                         ttfb: row.ttfbMs,
                         lcp: row.lcp?.ms,
                         cls: row.cls,
+                        valid: row.valid,
+                        issues: row.issues,
+                        health: row.health,
                         error: row.error,
                         errors,
                     })
