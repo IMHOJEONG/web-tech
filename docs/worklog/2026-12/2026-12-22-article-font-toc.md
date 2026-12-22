@@ -14,6 +14,8 @@
 
 [리뷰](https://github.com/IMHOJEONG/web-tech/pull/136#pullrequestreview-6451708670)에서 지적한 두 오판을 재현했다. 레이아웃이 목차 대상 수를 전달하고, 측정기가 최종 판정 직전에 네트워크 실패를 다시 확인하도록 수정했다. [수정 전후 결과](../../verification/performance/2026-12-22-article-font-toc.md#pr-136-리뷰-보완)에는 합성 회귀와 기존 운영 배포 호환성 검사를 구분해 기록했다.
 
+[추가 재리뷰](https://github.com/IMHOJEONG/web-tech/pull/136#pullrequestreview-6452982807)의 구버전 오판도 재현했다. 측정기에서 빈 제목만 제외하고 뒤따르는 실제 목차 대상은 유지했다. [합성 비교 결과](../../verification/performance/2026-12-22-article-font-toc.md#구버전-html의-빈-제목)와 판정 절차를 갱신했다. 렌더러와 실제 사용자 수집 설정은 바꾸지 않았다.
+
 ## Notes
 
 기준 [cba1edc4](https://github.com/IMHOJEONG/web-tech/commit/cba1edc4d69d760fdd4b6e209992cf9d7c24f071). 운영은 읽기 전용으로 확인했다. 글꼴 정책·검사 기준·서비스 수집 설정은 그대로 유지했다. 이번 수정의 병합·배포와 운영 재검증은 별도다.
