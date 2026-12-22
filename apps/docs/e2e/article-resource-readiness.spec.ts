@@ -68,6 +68,81 @@ test('legacy TOC detection ignores empty headings without hiding a later target'
     })
 })
 
+test('image-only articles require a loaded, visible image inside the ready body', async ({
+    page,
+}) => {
+    const { readHealth, readNetwork } = observeArticleLoad(page)
+    const measure = async () =>
+        assessMeasurement(
+            { status: 200, errors: [], health: await readHealth(), cls: 0.015 },
+            readNetwork()
+        )
+    const notReady = {
+        valid: false,
+        cls: null,
+        health: { bodyReady: false, toc: 'absent' },
+        issues: ['body-not-ready'],
+    }
+    const url = 'https://example.test/diagram.svg'
+    const remote = normalizeRemoteArticleHtml(
+        `<img src="${url}" alt="Diagram" width="180" height="100">`
+    )
+    let release!: () => void
+    const pending = new Promise<void>((resolve) => {
+        release = resolve
+    })
+    await page.route(url, async (route) => {
+        await pending
+        await route.fulfill({
+            contentType: 'image/svg+xml',
+            body: '<svg xmlns="http://www.w3.org/2000/svg" width="180" height="100"><rect width="180" height="100"/></svg>',
+        })
+    })
+    const image = page.locator('article img')
+    try {
+        await page.setContent(
+            `<div class="article-content-grid" data-toc-count="0">
+                <main><h1>Title</h1><article class="mdx-wrapper">${remote.content}</article></main>
+            </div>`,
+            { waitUntil: 'domcontentloaded' }
+        )
+        await expect(image).toBeVisible()
+        await expect(image).toHaveJSProperty('complete', false)
+        expect(await measure()).toMatchObject(notReady)
+    } finally {
+        release()
+    }
+    await image.evaluate((el: HTMLImageElement) => el.decode())
+    expect(await measure()).toMatchObject({
+        valid: true,
+        cls: 0.015,
+        health: { bodyReady: true, toc: 'absent' },
+        issues: [],
+    })
+
+    for (const style of [
+        'display:none',
+        'visibility:hidden',
+        'opacity:0',
+        'width:0',
+    ]) {
+        await image.evaluate((el, css) => el.setAttribute('style', css), style)
+        expect(await measure()).toMatchObject(notReady)
+    }
+    await image.evaluate((el) => el.removeAttribute('style'))
+    await page.locator('article').evaluate((el) => {
+        el.insertAdjacentHTML('beforeend', '<span data-offline-loading></span>')
+    })
+    expect(await measure()).toMatchObject(notReady)
+    await page.locator('[data-offline-loading]').evaluate((el) => el.remove())
+    await image.evaluate((el: HTMLImageElement) => {
+        el.src = 'data:image/png,invalid'
+    })
+    await expect(image).toHaveJSProperty('complete', true)
+    await expect(image).toHaveJSProperty('naturalWidth', 0)
+    expect(await measure()).toMatchObject(notReady)
+})
+
 test('a late app script failure invalidates an otherwise healthy sample', async ({
     page,
 }) => {

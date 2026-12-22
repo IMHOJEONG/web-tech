@@ -57,10 +57,26 @@ export function observeArticleLoad(page: Page) {
     const readHealth = async () => {
         const state = await page.evaluate(() => {
             const article = document.querySelector('main article.mdx-wrapper')
+            const isReadyImage = (image: HTMLImageElement) => {
+                // A pending or broken image can still occupy its declared size.
+                if (!image.complete || !image.naturalWidth) return false
+                const { width, height } = image.getBoundingClientRect()
+                return (
+                    width > 0 &&
+                    height > 0 &&
+                    image.checkVisibility({
+                        opacityProperty: true,
+                        visibilityProperty: true,
+                    })
+                )
+            }
             const bodyReady = Boolean(
                 article?.getClientRects().length &&
                 !article.querySelector('[data-offline-loading]') &&
-                article.textContent?.trim()
+                (article.textContent?.trim() ||
+                    Array.from(article.querySelectorAll('img')).some(
+                        isReadyImage
+                    ))
             )
             const korean = document.documentElement.lang.split('-')[0] === 'ko'
             const font = Array.from(document.fonts).find((face) =>
