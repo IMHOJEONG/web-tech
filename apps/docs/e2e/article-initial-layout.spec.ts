@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test'
 
+import { observeArticleLoad } from '../scripts/article-load-health'
+
 const path = '/ko/docs/web/javascript-event-loop-runtime'
 
 function requestGate() {
@@ -50,6 +52,7 @@ test('activating the first section does not push the mobile article down', async
 test('a late Korean font does not reflow visible article paragraphs', async ({
     page,
 }) => {
+    const { readHealth } = observeArticleLoad(page)
     const font = requestGate()
     let requested = false
     await page.route('**/*NotoSansKRVariable*.woff2*', async (route) => {
@@ -80,12 +83,17 @@ test('a late Korean font does not reflow visible article paragraphs', async ({
                 )
             )
             .toBeGreaterThan(0)
+        await expect.poll(async () => (await readHealth()).toc).toBe('active')
+        expect((await readHealth()).font).toBe('loading')
         const before = await lines()
         expect(before.length).toBeGreaterThan(0)
         const response = page.waitForResponse(/NotoSansKRVariable.*\.woff2/)
         font.release()
         expect((await response).ok()).toBe(true)
         await page.evaluate(() => document.fonts.ready)
+        const health = await readHealth()
+        expect(health.font).toBe('loaded')
+        expect(health.issues).toEqual([])
         expect(await lines()).toEqual(before)
     } finally {
         font.release()
