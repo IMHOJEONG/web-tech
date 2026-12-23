@@ -17,11 +17,11 @@
     },
     {
       "path": "docs/verification/performance/2026-12-22-article-font-toc.md",
-      "sha256": "a755e8844d189bc4529fe123e2023d6cce98c3cd43b036bab6813ceb91a7b866",
+      "sha256": "cccc493b6433f5972e3599d66a2c8ccae6db8112d416002084d7831dea98a984",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-23",
-      "note": "목차 주소·중복 ID 호환성과 주 문서 CSS 실패의 합성 회귀 검수. 원문·원시 자료·개인 경로·인증정보 제외.",
+      "note": "원격 목차 URL 인코딩 충돌 수정과 합성 회귀 결과 검수. 원문·원시 자료·개인 경로·인증정보 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -45,11 +45,11 @@
     },
     {
       "path": "docs/worklog/2026-12/2026-12-22-article-font-toc.md",
-      "sha256": "cd0bf8d77348fbb25e5e71f1f304450d81776260504c486e2b239519dbbb9574",
+      "sha256": "172d3d9afe773edd6f803a2eca84a84a9cbbcdc83121454995804f07d6d963f9",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-23",
-      "note": "목차 주소·중복 ID 호환성과 주 문서 CSS 실패의 합성 회귀 검수. 원문·원시 자료·개인 경로·인증정보 제외.",
+      "note": "원격 목차 URL 인코딩 충돌 수정과 합성 회귀 결과 검수. 원문·원시 자료·개인 경로·인증정보 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -4371,11 +4371,11 @@
     },
     {
       "path": "docs/runbooks/docs-deployed-performance-measurement.md",
-      "sha256": "1a51e924152f39fded1297747079f2029c6c0b42daacd42a5af30b59610b8184",
+      "sha256": "6a67457b67d0b76aa7b454a02431b183a125a6091a35de1f6e9e3a69d535e6cf",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-23",
-      "note": "목차 주소·중복 ID 호환성과 주 문서 CSS 실패의 합성 회귀 검수. 원문·원시 자료·개인 경로·인증정보 제외.",
+      "note": "원격 목차 URL 인코딩 충돌 수정과 합성 회귀 결과 검수. 원문·원시 자료·개인 경로·인증정보 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
