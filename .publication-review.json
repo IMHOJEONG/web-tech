@@ -311,11 +311,25 @@
     },
     {
       "path": "docs/worklog/2026-12/README.md",
-      "sha256": "9e1cb05e8b353d8b8ce2e5f5638cffe06330f85bb175a1229f9435274fa498bc",
+      "sha256": "807d85428c45a290548dbdead5ac220a7263a27e0e86af6a8c7a3ce5cc0f3598",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-23",
-      "note": "AI 검색 운영·기고 가이드 및 합성 검사 요약·목차 5개 공개 승인. 실제 초안·원시 응답·개인 경로·비밀값 제외.",
+      "note": "첫 article 본문·스트리밍 합성 검증 및 작업 기록·목차 4개. 원시 응답·개인 경로·인증정보 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2026-12/2026-12-23-article-initial-html.md",
+      "sha256": "50f485bf61ab7fa7d18b29a237501720445b662e50d23888dae661a2f34419a8",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-23",
+      "note": "첫 article 본문·스트리밍 합성 검증 및 작업 기록·목차 4개. 원시 응답·개인 경로·인증정보 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -983,11 +997,25 @@
     },
     {
       "path": "docs/verification/README.md",
-      "sha256": "591ae500d650b42665c0c1969107ed698a5753fc87c973410377fc7e56d714e3",
+      "sha256": "53487c12d6fbee706d8c1effd780869147c1846fb6ba31695c510153a97f4763",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-21",
-      "note": "승인된 모바일 CLS 개선·합성 회귀 결과와 목차 검수. 원시 로그·개인 경로·실사용자 데이터·인증정보 제외.",
+      "reviewedOn": "2026-12-23",
+      "note": "첫 article 본문·스트리밍 합성 검증 및 작업 기록·목차 4개. 원시 응답·개인 경로·인증정보 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/verification/performance/2026-12-23-article-initial-html.md",
+      "sha256": "9ff494aa0c41fef08478d3e91b3109fc23f96af8f7bc395e8f3fd7b666b44ef9",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-23",
+      "note": "첫 article 본문·스트리밍 합성 검증 및 작업 기록·목차 4개. 원시 응답·개인 경로·인증정보 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
