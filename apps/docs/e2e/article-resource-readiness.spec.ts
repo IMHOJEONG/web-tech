@@ -202,6 +202,43 @@ async function bundleRemoteToc(
     return bundle.outputFiles[0]!.text
 }
 
+test.describe('native bookmarks without JavaScript', () => {
+    test.use({ javaScriptEnabled: false })
+
+    test('saved bookmarks survive numbering encoded duplicate headings', async ({
+        page,
+    }) => {
+        const original = sanitizeRemoteHtml(
+            '<h2 id="café-1">Original</h2><h2 id="caf%C3%A9">One</h2><h2 id="caf%C3%A9">Two</h2><a name="café-2">Named</a>'
+        )
+        const { content, toc } = normalizeRemoteArticleHtml(original)
+        await page.route('https://example.test/**', (route) =>
+            route.fulfill({
+                contentType: 'text/html; charset=utf-8',
+                body: route.request().url().includes('/before')
+                    ? original
+                    : content,
+            })
+        )
+        for (const version of ['before', 'after']) {
+            for (const [hash, label] of [
+                ['#caf%C3%A9-1', 'Original'],
+                ['#caf%C3%A9-2', 'Named'],
+            ] as const) {
+                await page.goto('https://example.test/' + version + hash)
+                await expect(page.locator(':target')).toHaveText(label)
+                await page.reload()
+                await expect(page.locator(':target')).toHaveText(label)
+            }
+        }
+        expect(toc).toHaveLength(3)
+        for (const { href, value } of toc) {
+            await page.goto('https://example.test/after' + href)
+            await expect(page.locator('h2:target')).toHaveText(value)
+        }
+    })
+})
+
 test('encoded remote targets agree on TOC click, reload and direct entry', async ({
     page,
 }) => {

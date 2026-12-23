@@ -121,15 +121,49 @@ test('serialized fragments cannot select another authored ID or named anchor', (
     assert.equal(plain.toc[0]!.href, '#api%2520v1')
 })
 
-test('serialized fragments also avoid suffixes assigned to later duplicates', () => {
+test('duplicate numbering preserves saved URLs for literal percent signs', () => {
     const result = normalizeRemoteArticleHtml(
         '<h2 id="api%20v1-1">API</h2><h2 id="api%2520v1">One</h2><h2 id="api%2520v1">Two</h2>'
     )
     const href = result.toc[0]!.href
     assert.equal(getHeadingId(href), 'api%20v1-1')
-    assert.equal(getHeadingId(result.toc[2]!.href), 'api%2520v1-1')
-    assert.notEqual(href, '#api%2520v1-1')
+    assert.equal(getHeadingId(result.toc[2]!.href), 'api%2520v1-2')
+    assert.equal(href, '#api%2520v1-1')
+    assert.ok(!result.content.includes('id="api%2520v1-1"'))
     assert.deepEqual(normalizeRemoteArticleHtml(result.content), result)
+})
+
+test('duplicate numbering skips decoded IDs, names and slugs without decoding twice', () => {
+    for (const [base, original] of [
+        ['caf%C3%A9', 'café'],
+        ['caf%c3%a9', 'café'],
+        ['%61bc', 'abc'],
+        ['a%20b', 'a b'],
+        ['a+%26b', 'a+&amp;b'],
+        ['a&%62', 'a&amp;b'],
+        ['%zz%61', '%zza'],
+    ] as const) {
+        const result = normalizeRemoteArticleHtml(
+            sanitizeRemoteHtml(
+                `<h2 id="${base}">One</h2><h2 id="${base}">Two</h2>` +
+                    `<a name="${original}-1"></a><div id="${original}-2"></div>` +
+                    `<h2 id="${base}-3">Keep</h2>`
+            )
+        )
+        assert.deepEqual(
+            result.toc.map(({ href }) => getHeadingId(href)),
+            [base, base + '-4', base + '-3']
+        )
+        assert.deepEqual(normalizeRemoteArticleHtml(result.content), result)
+    }
+    const slugs = normalizeRemoteArticleHtml(
+        '<h2 id="caf%C3%A9">One</h2><h2 id="caf%C3%A9">Two</h2><h2>Café-1</h2>'
+    )
+    assert.equal(getHeadingId(slugs.toc[1]!.href), 'caf%C3%A9-2')
+    const literal = normalizeRemoteArticleHtml(
+        '<h2 id="a%2520b">One</h2><h2 id="a%2520b">Two</h2><div id="a b-1"></div>'
+    )
+    assert.equal(getHeadingId(literal.toc[1]!.href), 'a%2520b-1')
 })
 
 test('an unavoidable encoded collision reserves a unique compatible target', () => {
