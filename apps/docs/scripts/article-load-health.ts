@@ -4,6 +4,7 @@ type NetworkSnapshot = {
     koreanFontRequests: number
     koreanFontResponses: number[]
     koreanFontFinished: number
+    httpWarnings: string[]
     failures: { resource: string; reason: string }[]
 }
 
@@ -31,10 +32,23 @@ export function observeArticleLoad(page: Page) {
     })
     const koreanFontResponses: number[] = []
     const failures: NetworkSnapshot['failures'] = []
+    const httpWarnings: string[] = []
     page.on('response', (response) => {
-        const resource = resourceKind(response.request())
-        if (!resource) return
+        const request = response.request()
+        const resource = resourceKind(request)
         const status = response.status()
+        if (!resource) {
+            // The navigation response is assessed separately via row.status.
+            if (
+                status >= 400 &&
+                !(
+                    request.isNavigationRequest() &&
+                    request.frame() === page.mainFrame()
+                )
+            )
+                httpWarnings.push(request.resourceType() + ':http-' + status)
+            return
+        }
         if (resource === 'korean-font') koreanFontResponses.push(status)
         if (status >= 400) failures.push({ resource, reason: 'http-' + status })
     })
@@ -52,6 +66,7 @@ export function observeArticleLoad(page: Page) {
         koreanFontRequests,
         koreanFontResponses: [...koreanFontResponses],
         koreanFontFinished,
+        httpWarnings: [...httpWarnings],
         failures: [...failures],
     })
     const readHealth = async () => {

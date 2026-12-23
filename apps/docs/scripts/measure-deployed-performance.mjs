@@ -31,12 +31,6 @@ try {
                 const { readHealth, readNetwork } = observeArticleLoad(page)
                 const errors = []
                 page.on('pageerror', () => errors.push('page-error'))
-                page.on('response', (r) => {
-                    if (r.status() >= 400)
-                        errors.push(
-                            `${r.request().resourceType()}:http-${r.status()}`
-                        )
-                })
                 if (profile !== 'desktop') {
                     const cdp = await context.newCDPSession(page)
                     await cdp.send('Network.enable')

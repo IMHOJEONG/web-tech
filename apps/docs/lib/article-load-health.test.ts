@@ -7,6 +7,7 @@ const network = {
     koreanFontRequests: 0,
     koreanFontResponses: [],
     koreanFontFinished: 0,
+    httpWarnings: [],
     failures: [],
 }
 
@@ -23,6 +24,7 @@ test('only a complete visit can report zero CLS', () => {
         { health: undefined },
         { error: 'timeout' },
         { errors: ['load-timeout'] },
+        { errors: ['page-error'] },
         { cls: null },
         { cls: Number.NaN },
         { health: { issues: ['korean-font-error'] } },
@@ -32,6 +34,23 @@ test('only a complete visit can report zero CLS', () => {
         assert.equal(result.valid, false)
         assert.equal(result.cls, null)
         assert.ok(result.issues.length)
+    }
+})
+
+test('incidental HTTP warnings survive final sampling without masking required failures', () => {
+    const late = { ...network, httpWarnings: ['fetch:http-503'] }
+    const measured = assessMeasurement({ ...stable, cls: 0.015 }, late)
+    assert.equal(measured.valid, true)
+    assert.equal(measured.cls, 0.015)
+    assert.deepEqual(measured.health.httpWarnings, late.httpWarnings)
+    for (const resource of ['app-script', 'korean-font']) {
+        const result = assessMeasurement(stable, {
+            ...late,
+            failures: [{ resource, reason: 'http-503' }],
+        })
+        assert.equal(result.valid, false)
+        assert.equal(result.cls, null)
+        assert.deepEqual(result.issues, ['resource-failure'])
     }
 })
 
