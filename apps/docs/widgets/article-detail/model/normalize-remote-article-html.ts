@@ -227,10 +227,6 @@ export function normalizeRemoteArticleHtml(content: string) {
             if (name) namedAnchors.add(name)
         }
     }
-    // Browsers prefer existing IDs to legacy names, but new IDs must not shadow either.
-    for (const name of namedAnchors) {
-        if (!owners.has(name)) owners.set(name, -1)
-    }
 
     const headings = normalizedContentBlocks.matchAll(
         /<h([1-4])\b([^>]*)>([\s\S]*?)<\/h\1>/gi
@@ -242,8 +238,9 @@ export function normalizeRemoteArticleHtml(content: string) {
         const attributes = match[2]!
         const attr = readTargetAttribute(attributes, 'id')
         const base = attr?.value || slugifyHeading(value)
-        // A duplicate "install" must not take a later heading's "install-1".
-        if (base && !owners.has(base)) owners.set(base, match.index)
+        // The old renderer emitted a slug only when the ID attribute was absent.
+        // Those IDs already took precedence over a[name], even if the link came first.
+        if (!attr && base && !owners.has(base)) owners.set(base, match.index)
         targets.push({
             match,
             value,
@@ -251,6 +248,11 @@ export function normalizeRemoteArticleHtml(content: string) {
             attr,
             id: base || 'section',
         })
+    }
+
+    // Reserve remaining names before assigning any new suffix or fallback ID.
+    for (const name of namedAnchors) {
+        if (!owners.has(name)) owners.set(name, -1)
     }
 
     // A later duplicate's suffix can itself be an earlier link's literal fragment.
