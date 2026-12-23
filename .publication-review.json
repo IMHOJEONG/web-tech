@@ -3,11 +3,11 @@
   "entries": [
     {
       "path": "docs/verification/performance/2026-12-22-article-font-toc.md",
-      "sha256": "82546bb46924df5b23229c93f1a128d7279edd3db9f561ff7feb2045ddda664d",
+      "sha256": "21bedb873099fb383a18368e9980acbd4464f9fb59943c9fb7f44e7480690965",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-22",
-      "note": "렌더러 목차 영역 판정과 합성 회귀 결과 검수. 원문·실제 이미지·원시 자료·개인 경로·인증정보 제외.",
+      "reviewedOn": "2026-12-23",
+      "note": "원격 중복 제목의 ID 할당과 합성 회귀 결과 검수. 원문·원시 자료·개인 경로·인증정보 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -17,11 +17,11 @@
     },
     {
       "path": "docs/worklog/2026-12/2026-12-22-article-font-toc.md",
-      "sha256": "c754166b734c73ae2bd78b2df6a3c60c3d4f88bc628fd765f34d05e24dbe2f5f",
+      "sha256": "4a6a1ee49c602499d8ed5c519b2f511daedf01039611d937ec16de37f9857034",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-22",
-      "note": "렌더러 목차 영역 판정과 합성 회귀 결과 검수. 원문·실제 이미지·원시 자료·개인 경로·인증정보 제외.",
+      "reviewedOn": "2026-12-23",
+      "note": "원격 중복 제목의 ID 할당과 합성 회귀 결과 검수. 원문·원시 자료·개인 경로·인증정보 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -4343,11 +4343,11 @@
     },
     {
       "path": "docs/runbooks/docs-deployed-performance-measurement.md",
-      "sha256": "f58608972e727095824f3fe176b3c0ca46ea49e5d4660e3f719258d9d158b4ad",
+      "sha256": "73da5276c3fbbbe3861b7e09c2bdf74a1144545e4b30b60a7d3f543ff8d99a36",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-22",
-      "note": "렌더러 목차 영역 판정과 합성 회귀 결과 검수. 원문·실제 이미지·원시 자료·개인 경로·인증정보 제외.",
+      "reviewedOn": "2026-12-23",
+      "note": "원격 중복 제목의 ID 할당과 합성 회귀 결과 검수. 원문·원시 자료·개인 경로·인증정보 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,

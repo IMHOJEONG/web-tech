@@ -257,6 +257,8 @@ PERF_OUTPUT=/tmp/browser-performance.json mise exec -- node apps/docs/scripts/me
 
 목차 패널과 구버전의 컨테이너는 본문을 감싸는 글 그리드에서만 찾는다. 데스크톱은 그리드 직계 `aside`, 모바일은 그리드 직계 `main` 바로 아래의 `[data-testid="article-mobile-toc"]`이다. 원격 HTML을 정제해도 클래스와 데이터 속성이 남을 수 있으므로 본문 속 접이식 설명은 목차로 세지 않는다. 레이아웃이 바뀌면 [목차 탐색 회귀 검사](../../apps/docs/e2e/article-resource-readiness.spec.ts)도 함께 확인한다.
 
+링크 수가 맞아도 현재 절이 둘이라면 링크의 `href`와 제목의 `id`부터 대조한다. 원격 HTML에서는 글 전체의 명시적 ID를 먼저 예약하고, 자동 ID는 같은 이름의 첫 제목에 유지한다. 중복된 대상에는 이미 사용 중이거나 뒤에서 쓸 이름을 피해 번호를 붙인다. 예를 들어 `Install`, `Install`, `Install-1`의 대상은 순서대로 `install`, `install-2`, `install-1`이다. 항목별로 클릭해 실제 대상과 현재 절이 하나씩 일치하는지 확인한다. 측정기의 현재 절 조건은 완화하지 않는다.
+
 네트워크 상태는 마지막 브라우저 측정이 끝난 뒤 판정 직전에 다시 읽는다. 화면을 관찰한 뒤 수신한 앱 스크립트·폰트 실패도 `resource-failure`로 분류한다. 판정 이후의 요청까지 추적하는 것은 아니다.
 
 ## 실패 대응과 복구

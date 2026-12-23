@@ -20,6 +20,8 @@
 
 [목차 탐색 범위 지적](https://github.com/IMHOJEONG/web-tech/pull/136#pullrequestreview-6454308613)을 재현했다. 측정기가 현재 글의 레이아웃에서만 목차를 찾도록 제한하고 구버전 누락 판정에도 같은 기준을 적용했다. [합성 회귀 결과](../../verification/performance/2026-12-22-article-font-toc.md#목차-탐색-범위)에 두 오판과 수정 후 결과를 남겼다. 본문 정제 규칙과 렌더러는 바꾸지 않았다.
 
+2026-12-23 [원격 제목 충돌 지적](https://github.com/IMHOJEONG/web-tech/pull/136#pullrequestreview-6462904967)을 재현했다. 원격 HTML에서 명시적 ID와 기존 제목 링크를 먼저 예약하고 중복 대상에만 비어 있는 번호를 부여했다. 목차와 본문에 같은 ID를 사용한다. [회귀 결과](../../verification/performance/2026-12-22-article-font-toc.md#원격-html의-중복-제목)에 클릭 이동과 현재 절 검사를 기록했다. MDX 변환과 측정기 기준은 바꾸지 않았다.
+
 ## Notes
 
 기준 [cba1edc4](https://github.com/IMHOJEONG/web-tech/commit/cba1edc4d69d760fdd4b6e209992cf9d7c24f071). 운영은 읽기 전용으로 확인했다. 글꼴 정책·검사 기준·서비스 수집 설정은 그대로 유지했다. 이번 수정의 병합·배포와 운영 재검증은 별도다.
