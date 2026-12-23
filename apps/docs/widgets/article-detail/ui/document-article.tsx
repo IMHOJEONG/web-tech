@@ -5,7 +5,7 @@ import {
     defaultLocale,
     localizePath,
 } from '~/shared/i18n/locale-path'
-import { cache, Suspense } from 'react'
+import { cache } from 'react'
 import { RemoteCodeCopyEnhancer } from '~/feature/code-block/ui/remote-code-copy-enhancer'
 import { getRequestObservation } from '~/lib/request-observation'
 import {
@@ -15,7 +15,6 @@ import {
 import { getDocByRoutePath } from '~/lib/get-document'
 import { renderArticleContent } from '~/lib/render-article-content'
 import { components } from '~/mdx-components'
-import { ArticleBodySkeleton } from '~/widgets/article-detail/ui/article-body-skeleton'
 import { ArticleFragmentRestore } from '~/widgets/article-detail/ui/article-fragment-restore'
 import { ArticleContentLayout } from '~/widgets/article-detail/ui/article-content-layout'
 import { ArticleSupplementary } from '~/widgets/article-detail/ui/article-supplementary'
@@ -117,21 +116,10 @@ export async function DocumentArticle({
                     className="mdx-wrapper"
                     data-offline-content
                 >
-                    {renderedArticle.mode === 'html' ? (
-                        <>
-                            {body}
-                            <RemoteCodeCopyEnhancer />
-                        </>
-                    ) : (
-                        <Suspense
-                            fallback={
-                                <div data-offline-loading>
-                                    <ArticleBodySkeleton />
-                                </div>
-                            }
-                        >
-                            {body}
-                        </Suspense>
+                    {/* Stream the route shell and related links separately, not the article text. */}
+                    {body}
+                    {renderedArticle.mode === 'html' && (
+                        <RemoteCodeCopyEnhancer />
                     )}
                 </article>
                 <ArticleStructuredData article={target} locale={locale} />
