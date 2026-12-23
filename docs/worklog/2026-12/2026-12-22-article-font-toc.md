@@ -28,6 +28,8 @@
 
 2026-12-23 [URL 인코딩 재리뷰](https://github.com/IMHOJEONG/web-tech/pull/136#pullrequestreview-6475318113)를 반영했다. 브라우저가 먼저 찾는 인코딩된 문자열까지 대조해 다른 요소와 충돌할 때만 목차 주소를 바꾼다. [합성 비교](../../verification/performance/2026-12-22-article-font-toc.md#인코딩된-목차-주소의-대상)에서 실제 목차 클릭·새로고침·직접 접근을 구분했다. 최신 main과 겹친 월별 목차와 검수 목록은 양쪽 항목을 보존해 통합했다.
 
+2026-12-23 [기존 북마크 재리뷰](https://github.com/IMHOJEONG/web-tech/pull/136#pullrequestreview-6479432427)를 반영했다. 원격 중복 제목의 번호 후보와 한 번 디코딩한 후보를 모두 대조해 기존 링크를 보호한다. [ADR-0027](../../architecture/adr-0027-article-heading-anchor-compatibility.md)의 기존 주소 우선 원칙을 유지했다. [합성 검증](../../verification/performance/2026-12-22-article-font-toc.md#기존-북마크와-중복-제목-번호)에서 기존 북마크와 새 목차 링크를 각각 확인했다.
+
 ## Notes
 
 기준 [cba1edc4](https://github.com/IMHOJEONG/web-tech/commit/cba1edc4d69d760fdd4b6e209992cf9d7c24f071). 운영은 읽기 전용으로 확인했다. 글꼴 정책·검사 기준·서비스 수집 설정은 그대로 유지했다. 이번 수정의 병합·배포와 운영 재검증은 별도다.
