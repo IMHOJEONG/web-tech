@@ -185,6 +185,13 @@ function readTargetAttribute(attributes: string, key: 'id' | 'name') {
     return null
 }
 
+function decodeBookmarkBase(base: string) {
+    if (!base.includes('%')) return base
+    // Use forgiving URL percent-decoding, but keep literal + and & as fragment data.
+    const escaped = base.replaceAll('+', '%2B').replaceAll('&', '%26')
+    return new URLSearchParams('id=' + escaped).get('id')!
+}
+
 function remoteHeadingHref(id: string, owners: ReadonlyMap<string, number>) {
     const href = `#${id.replace(/[%\t\n\f\r ]/g, encodeURIComponent)}`
     // Native navigation tries the serialized fragment literally before decoding it.
@@ -252,8 +259,15 @@ export function normalizeRemoteArticleHtml(content: string) {
         const offset = target.match.index
         const base = target.id
         if (owners.has(base) && owners.get(base) !== offset) {
+            // Never turn a saved encoded URL into a literal match for a different heading.
+            const decoded = decodeBookmarkBase(base)
             let suffix = nextSuffix.get(base) ?? 1
-            while (owners.has(`${base}-${suffix}`)) suffix++
+            while (
+                owners.has(`${base}-${suffix}`) ||
+                (decoded !== base && owners.has(`${decoded}-${suffix}`))
+            ) {
+                suffix++
+            }
             target.id = `${base}-${suffix}`
             nextSuffix.set(base, suffix + 1)
         }
