@@ -24,6 +24,8 @@
 
 2026-12-23 [후속 리뷰 세 건](https://github.com/IMHOJEONG/web-tech/pull/136#pullrequestreview-6471773056)을 반영했다. 기존 이름 앵커를 자동 ID 후보에서 제외하고, 고유한 명시 ID는 비분리 공백까지 보존했다. 측정기는 선택 요청의 HTTP 경고를 필수 리소스 실패와 구분한다. [합성 회귀 결과](../../verification/performance/2026-12-22-article-font-toc.md#기존-링크와-선택-요청)에 저장 주소의 실제 대상과 CLS 판정을 기록했다.
 
+2026-12-23 [추가 리뷰](https://github.com/IMHOJEONG/web-tech/pull/136#pullrequestreview-6473794116) 후 원격 목차의 주소 인코딩과 DOM 개행 처리를 보완했다. 중복 주소는 명시 ID 우선 규칙을 유지하며, [운영 가이드](../../runbooks/docs-deployed-performance-measurement.md)에 기존 링크 대조 절차를 추가했다. 주 문서의 스타일시트 실패와 하위 프레임 경고를 구분한다. [합성 검증](../../verification/performance/2026-12-22-article-font-toc.md#원격-주소-호환성과-스타일시트) 범위이며 MDX 렌더러나 운영 설정은 변경하지 않았다.
+
 ## Notes
 
 기준 [cba1edc4](https://github.com/IMHOJEONG/web-tech/commit/cba1edc4d69d760fdd4b6e209992cf9d7c24f071). 운영은 읽기 전용으로 확인했다. 글꼴 정책·검사 기준·서비스 수집 설정은 그대로 유지했다. 이번 수정의 병합·배포와 운영 재검증은 별도다.

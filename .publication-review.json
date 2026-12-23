@@ -3,11 +3,11 @@
   "entries": [
     {
       "path": "docs/verification/performance/2026-12-22-article-font-toc.md",
-      "sha256": "c02b8b39dccff6d1d8751d0268639dd02584c72445da7375a1bc3f4855239d1a",
+      "sha256": "a755e8844d189bc4529fe123e2023d6cce98c3cd43b036bab6813ceb91a7b866",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-23",
-      "note": "이름 앵커·명시 ID 보존과 HTTP 표본 판정 합성 회귀 검수. 원문·원시 자료·개인 경로·인증정보 제외.",
+      "note": "목차 주소·중복 ID 호환성과 주 문서 CSS 실패의 합성 회귀 검수. 원문·원시 자료·개인 경로·인증정보 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -17,11 +17,11 @@
     },
     {
       "path": "docs/worklog/2026-12/2026-12-22-article-font-toc.md",
-      "sha256": "102913d26bd7b2eb06f09ebd883fecf0c4edfb3748dc84ac7f4d52f3d48e72fc",
+      "sha256": "cd0bf8d77348fbb25e5e71f1f304450d81776260504c486e2b239519dbbb9574",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-23",
-      "note": "이름 앵커·명시 ID 보존과 HTTP 표본 판정 합성 회귀 검수. 원문·원시 자료·개인 경로·인증정보 제외.",
+      "note": "목차 주소·중복 ID 호환성과 주 문서 CSS 실패의 합성 회귀 검수. 원문·원시 자료·개인 경로·인증정보 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -4343,11 +4343,11 @@
     },
     {
       "path": "docs/runbooks/docs-deployed-performance-measurement.md",
-      "sha256": "7da43319a9c48e56de49ce661378b19e94d9a18f443efbb34ed0497e45edd3f3",
+      "sha256": "1a51e924152f39fded1297747079f2029c6c0b42daacd42a5af30b59610b8184",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-23",
-      "note": "이름 앵커·명시 ID 보존과 HTTP 표본 판정 합성 회귀 검수. 원문·원시 자료·개인 경로·인증정보 제외.",
+      "note": "목차 주소·중복 ID 호환성과 주 문서 CSS 실패의 합성 회귀 검수. 원문·원시 자료·개인 경로·인증정보 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
