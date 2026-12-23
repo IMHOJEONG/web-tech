@@ -9,6 +9,53 @@ import { sanitizeRemoteHtml } from '../lib/remote-html-sanitizer'
 import { normalizeRemoteArticleHtml } from '../widgets/article-detail/model/normalize-remote-article-html'
 import { filterTocItems } from '../widgets/article-toc/model/toc-items'
 
+test('repeated remote headings navigate to distinct targets with one current link', async ({
+    page,
+}) => {
+    const remote = normalizeRemoteArticleHtml(
+        sanitizeRemoteHtml('<h2>Install</h2><h2>Install</h2>')
+    )
+    const bundle = await build({
+        stdin: {
+            contents: `
+                import { createRoot } from 'react-dom/client'
+                import Toc from '../widgets/article-toc/ui/toc'
+                createRoot(document.getElementById('toc')).render(<Toc toc={${JSON.stringify(remote.toc)}} />)
+            `,
+            resolveDir: fileURLToPath(new URL('.', import.meta.url)),
+            loader: 'tsx',
+        },
+        bundle: true,
+        write: false,
+        jsx: 'automatic',
+    })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.setContent(`<style>h2 {height: 120vh}</style>
+        <div class="article-content-grid" data-toc-count="2">
+            <main id="main-content">
+                <div id="toc" data-testid="article-mobile-toc"></div>
+                <article class="mdx-wrapper" data-offline-content>${remote.content}</article>
+            </main>
+        </div>`)
+    const { readHealth } = observeArticleLoad(page)
+    await page.addScriptTag({ content: bundle.outputFiles[0]!.text })
+    const links = page.getByRole('link', { name: 'Install', exact: true })
+    await expect(links).toHaveCount(2)
+    const current = page.locator('nav a[aria-current="location"]')
+    for (const [index, hash] of [
+        [1, '#install-1'],
+        [0, '#install'],
+    ] as const) {
+        await expect(links.nth(index)).toHaveAttribute('href', hash)
+        await links.nth(index).click()
+        await expect.poll(() => new URL(page.url()).hash).toBe(hash)
+        await expect(page.locator('article h2').nth(index)).toBeInViewport()
+        await expect(current).toHaveCount(1)
+        await expect(current).toHaveAttribute('href', hash)
+        expect(await readHealth()).toMatchObject({ toc: 'active', issues: [] })
+    }
+})
+
 test('TOC eligibility follows the renderer, not the depth of headings with IDs', async ({
     page,
 }) => {

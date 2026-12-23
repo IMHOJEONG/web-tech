@@ -1,3 +1,4 @@
+import { decodeHTMLAttribute } from 'entities'
 import type { HeadingDepth, TocItem } from 'remark-flexible-toc'
 import {
     getCalloutLabel,
@@ -166,6 +167,23 @@ function normalizeRemoteCallouts(content: string) {
     )
 }
 
+// Read only ID attributes, not id-like text inside another quoted attribute.
+function readIdAttribute(attributes: string) {
+    for (const match of attributes.matchAll(
+        /"[^"]*"|'[^']*'|\sid=(?:"([^"]*)"|'([^']*)')/gi
+    )) {
+        const value = match[1] ?? match[2]
+        if (value !== undefined) {
+            return {
+                id: decodeHTMLAttribute(value).trim(),
+                index: match.index,
+                length: match[0].length,
+            }
+        }
+    }
+    return null
+}
+
 export function normalizeRemoteArticleHtml(content: string) {
     const toc: TocItem[] = []
 
@@ -175,36 +193,67 @@ export function normalizeRemoteArticleHtml(content: string) {
         )
     )
 
-    const normalizedContent = normalizedContentBlocks.replace(
-        /<h([1-4])([^>]*)>([\s\S]*?)<\/h\1>/gi,
-        (match, depthValue, rawAttributes, innerHtml) => {
-            const depth = Number(depthValue) as HeadingDepth
-            const value = toPlainText(innerHtml)
-
-            if (!value) {
-                return match
-            }
-
-            const existingIdMatch = rawAttributes.match(/\sid=(["'])(.*?)\1/i)
-            const id = existingIdMatch?.[2]?.trim() || slugifyHeading(value)
-            const attributes = existingIdMatch
-                ? rawAttributes
-                : `${rawAttributes} id="${id}"`
-
-            toc.push({
-                value,
-                depth,
-                href: `#${id}`,
-                numbering: [],
-                parent: 'root',
-            })
-
-            return `<h${depth}${attributes}>${innerHtml}</h${depth}>`
-        }
-    )
-
-    return {
-        content: normalizedContent,
-        toc,
+    // Reserve authored targets throughout the article, even after the heading.
+    const owners = new Map<string, number>()
+    for (const tag of normalizedContentBlocks.matchAll(/<[a-z][^<>]*>/gi)) {
+        const id = readIdAttribute(tag[0])?.id
+        if (id && !owners.has(id)) owners.set(id, tag.index)
     }
+
+    const headings = normalizedContentBlocks.matchAll(
+        /<h([1-4])\b([^>]*)>([\s\S]*?)<\/h\1>/gi
+    )
+    const targets = []
+    for (const match of headings) {
+        const value = toPlainText(match[3]!)
+        if (!value) continue
+        const attributes = match[2]!
+        const attr = readIdAttribute(attributes)
+        const base = attr?.id || slugifyHeading(value)
+        // A duplicate "install" must not take a later heading's "install-1".
+        if (base && !owners.has(base)) owners.set(base, match.index)
+        targets.push({
+            match,
+            value,
+            attributes,
+            attr,
+            base: base || 'section',
+        })
+    }
+
+    const nextSuffix = new Map<string, number>()
+    const chunks: string[] = []
+    let cursor = 0
+    for (const { match, value, attributes, attr, base } of targets) {
+        const offset = match.index
+        let id = base
+        if (owners.has(base) && owners.get(base) !== offset) {
+            let suffix = nextSuffix.get(base) ?? 1
+            while (owners.has(`${base}-${suffix}`)) suffix++
+            id = `${base}-${suffix}`
+            nextSuffix.set(base, suffix + 1)
+        }
+        owners.set(id, offset)
+
+        const idAttribute = ` id="${escapeAttribute(id)}"`
+        const updated = attr
+            ? attributes.slice(0, attr.index) +
+              idAttribute +
+              attributes.slice(attr.index + attr.length)
+            : attributes + idAttribute
+        chunks.push(
+            normalizedContentBlocks.slice(cursor, offset),
+            `<h${match[1]}${updated}>`
+        )
+        cursor = offset + match[0].indexOf('>') + 1
+        toc.push({
+            value,
+            depth: Number(match[1]) as HeadingDepth,
+            href: `#${id.replaceAll('%', '%25')}`,
+            numbering: [],
+            parent: 'root',
+        })
+    }
+    chunks.push(normalizedContentBlocks.slice(cursor))
+    return { content: chunks.join(''), toc }
 }
