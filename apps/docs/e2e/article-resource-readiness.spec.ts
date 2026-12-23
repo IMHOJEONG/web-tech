@@ -29,6 +29,115 @@ test('saved remote fragments still select their original DOM targets', async ({
     await expect(page.locator('h2:target')).toHaveText('Custom')
 })
 
+test('native remote TOC links preserve whitespace even when a stripped ID exists', async ({
+    page,
+}) => {
+    const remote = normalizeRemoteArticleHtml(
+        sanitizeRemoteHtml(
+            '<div id="foo">Other</div><h2 id="foo ">Space</h2><h2 id="a\tb\r\nc">Break</h2>'
+        )
+    )
+    const links = remote.toc
+        .map(({ href, value }) => `<a href="${href}">${value}</a>`)
+        .join('')
+    await page.route('https://example.test/**', (route) =>
+        route.fulfill({
+            contentType: 'text/html; charset=utf-8',
+            body: links + remote.content,
+        })
+    )
+    await page.goto('https://example.test/article')
+    for (const title of ['Space', 'Break']) {
+        await page.getByRole('link', { name: title }).click()
+        await expect(page.locator('h2:target')).toHaveText(title)
+        await page.reload()
+        await expect(page.locator('h2:target')).toHaveText(title)
+    }
+})
+
+test('a legacy duplicate fragment belongs to the authored ID, not the new TOC target', async ({
+    page,
+}) => {
+    const remote = normalizeRemoteArticleHtml(
+        sanitizeRemoteHtml('<h2>Install</h2><div id="install">Authored</div>')
+    )
+    await page.route('https://example.test/**', (route) =>
+        route.fulfill({
+            contentType: 'text/html; charset=utf-8',
+            body: remote.content,
+        })
+    )
+    await page.goto('https://example.test/article#install')
+    await expect(page.locator('[id="install"]')).toHaveCount(1)
+    await expect(page.locator('div:target')).toHaveText('Authored')
+    expect(remote.toc[0]!.href).toBe('#install-1')
+    await page.goto('https://example.test/article' + remote.toc[0]!.href)
+    await expect(page.locator('h2:target')).toHaveText('Install')
+})
+
+for (const failure of ['http-503', 'net::ERR_FAILED'] as const) {
+    test(
+        'main stylesheet failure invalidates CLS: ' + failure,
+        async ({ page }) => {
+            const { readHealth, readNetwork } = observeArticleLoad(page)
+            await page.route('https://example.test/**', (route) => {
+                if (route.request().resourceType() === 'document')
+                    return route.fulfill({
+                        contentType: 'text/html',
+                        body: '<link rel="stylesheet" href="/_next/static/css/app.css"><main><article class="mdx-wrapper">Body</article></main>',
+                    })
+                return failure === 'http-503'
+                    ? route.fulfill({ status: 503, body: '' })
+                    : route.abort('failed')
+            })
+            const response = await page.goto('https://example.test/article')
+            const health = await readHealth()
+            expect(health.bodyReady).toBe(true)
+            const result = assessMeasurement(
+                { status: response?.status(), errors: [], health, cls: 0.015 },
+                readNetwork()
+            )
+            expect(result).toMatchObject({
+                valid: false,
+                cls: null,
+                issues: ['resource-failure'],
+            })
+            expect(result.health.failures).toContainEqual({
+                resource: 'stylesheet',
+                reason: failure,
+            })
+            expect(result.health.httpWarnings).toEqual([])
+        }
+    )
+}
+
+test('an embedded frame stylesheet failure stays diagnostic', async ({
+    page,
+}) => {
+    const { readHealth, readNetwork } = observeArticleLoad(page)
+    await page.route('https://example.test/**', (route) => {
+        if (route.request().resourceType() === 'stylesheet')
+            return route.fulfill({ status: 503, body: '' })
+        return route.fulfill({
+            contentType: 'text/html',
+            body:
+                route.request().frame() === page.mainFrame()
+                    ? '<main><article class="mdx-wrapper">Body</article></main><iframe src="/frame"></iframe>'
+                    : '<link rel="stylesheet" href="/frame.css">',
+        })
+    })
+    await page.goto('https://example.test/article')
+    const result = assessMeasurement(
+        { status: 200, errors: [], health: await readHealth(), cls: 0.015 },
+        readNetwork()
+    )
+    expect(result).toMatchObject({
+        valid: true,
+        cls: 0.015,
+        health: { httpWarnings: ['stylesheet:http-503'], failures: [] },
+    })
+})
+
 test('optional HTTP failure keeps CLS while a required script failure invalidates it', async ({
     page,
 }) => {
