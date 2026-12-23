@@ -17,11 +17,11 @@
     },
     {
       "path": "docs/worklog/2026-12/2026-12-23-docs-ai-search.md",
-      "sha256": "2d73b6e40dc258313bbd8543dc9c8a9d8bb3dc93bf0b1d16b13bbe4bfd7103e2",
+      "sha256": "442a4656386fe5033f3569834812961d41c41344db8313c8d95e17281db9efe7",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-23",
-      "note": "AI 검색 운영·기고 가이드 및 합성 검사 요약·목차 5개 공개 승인. 실제 초안·원시 응답·개인 경로·비밀값 제외.",
+      "note": "PR #137 발행일 표시 보완 및 합성 검증 결과를 반영한 작업 기록의 추가 공개 승인. 실제 원고·비밀값·원시 자료·개인 경로 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
