@@ -9,6 +9,70 @@ import { sanitizeRemoteHtml } from '../lib/remote-html-sanitizer'
 import { normalizeRemoteArticleHtml } from '../widgets/article-detail/model/normalize-remote-article-html'
 import { filterTocItems } from '../widgets/article-toc/model/toc-items'
 
+test('saved remote fragments still select their original DOM targets', async ({
+    page,
+}) => {
+    const { content } = normalizeRemoteArticleHtml(
+        sanitizeRemoteHtml(
+            '<a name="install-1">Original</a><h2>Install</h2><h2>Install</h2><h2 id="&nbsp;custom&nbsp;">Custom</h2>'
+        )
+    )
+    await page.route('https://example.test/**', (route) =>
+        route.fulfill({
+            contentType: 'text/html; charset=utf-8',
+            body: content,
+        })
+    )
+    await page.goto('https://example.test/article#install-1')
+    await expect(page.locator('a:target')).toHaveText('Original')
+    await page.goto('https://example.test/article#%C2%A0custom%C2%A0')
+    await expect(page.locator('h2:target')).toHaveText('Custom')
+})
+
+test('optional HTTP failure keeps CLS while a required script failure invalidates it', async ({
+    page,
+}) => {
+    const { readHealth, readNetwork } = observeArticleLoad(page)
+    await page.route('https://example.test/**', (route) =>
+        route.request().resourceType() === 'document'
+            ? route.fulfill({
+                  contentType: 'text/html',
+                  body: '<main><article class="mdx-wrapper">Body</article></main>',
+              })
+            : route.fulfill({ status: 503, body: '' })
+    )
+    await page.goto('https://example.test/article')
+    const row = {
+        status: 200,
+        errors: [],
+        health: await readHealth(),
+        cls: 0.015,
+    }
+    await page.evaluate(async () => {
+        await fetch('/optional')
+    })
+    expect(assessMeasurement(row, readNetwork())).toMatchObject({
+        valid: true,
+        cls: 0.015,
+        issues: [],
+        health: { httpWarnings: ['fetch:http-503'] },
+    })
+    await expect(
+        page.addScriptTag({ url: 'https://example.test/_next/static/app.js' })
+    ).rejects.toThrow()
+    expect(assessMeasurement(row, readNetwork())).toMatchObject({
+        valid: false,
+        cls: null,
+        issues: ['resource-failure'],
+        health: {
+            httpWarnings: ['fetch:http-503'],
+            failures: expect.arrayContaining([
+                { resource: 'app-script', reason: 'http-503' },
+            ]),
+        },
+    })
+})
+
 test('repeated remote headings navigate to distinct targets with one current link', async ({
     page,
 }) => {
