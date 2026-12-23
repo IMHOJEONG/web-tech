@@ -3,11 +3,11 @@
   "entries": [
     {
       "path": "docs/verification/performance/2026-12-22-article-font-toc.md",
-      "sha256": "21bedb873099fb383a18368e9980acbd4464f9fb59943c9fb7f44e7480690965",
+      "sha256": "c02b8b39dccff6d1d8751d0268639dd02584c72445da7375a1bc3f4855239d1a",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-23",
-      "note": "원격 중복 제목의 ID 할당과 합성 회귀 결과 검수. 원문·원시 자료·개인 경로·인증정보 제외.",
+      "note": "이름 앵커·명시 ID 보존과 HTTP 표본 판정 합성 회귀 검수. 원문·원시 자료·개인 경로·인증정보 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -17,11 +17,11 @@
     },
     {
       "path": "docs/worklog/2026-12/2026-12-22-article-font-toc.md",
-      "sha256": "4a6a1ee49c602499d8ed5c519b2f511daedf01039611d937ec16de37f9857034",
+      "sha256": "102913d26bd7b2eb06f09ebd883fecf0c4edfb3748dc84ac7f4d52f3d48e72fc",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-23",
-      "note": "원격 중복 제목의 ID 할당과 합성 회귀 결과 검수. 원문·원시 자료·개인 경로·인증정보 제외.",
+      "note": "이름 앵커·명시 ID 보존과 HTTP 표본 판정 합성 회귀 검수. 원문·원시 자료·개인 경로·인증정보 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -4343,11 +4343,11 @@
     },
     {
       "path": "docs/runbooks/docs-deployed-performance-measurement.md",
-      "sha256": "73da5276c3fbbbe3861b7e09c2bdf74a1144545e4b30b60a7d3f543ff8d99a36",
+      "sha256": "7da43319a9c48e56de49ce661378b19e94d9a18f443efbb34ed0497e45edd3f3",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-23",
-      "note": "원격 중복 제목의 ID 할당과 합성 회귀 결과 검수. 원문·원시 자료·개인 경로·인증정보 제외.",
+      "note": "이름 앵커·명시 ID 보존과 HTTP 표본 판정 합성 회귀 검수. 원문·원시 자료·개인 경로·인증정보 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
