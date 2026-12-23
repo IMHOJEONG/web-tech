@@ -167,15 +167,14 @@ function normalizeRemoteCallouts(content: string) {
     )
 }
 
-// Read only ID attributes, not id-like text inside another quoted attribute.
-function readIdAttribute(attributes: string) {
+// Skip attribute-like text inside other quoted values in sanitized HTML.
+function readTargetAttribute(attributes: string, key: 'id' | 'name') {
     for (const match of attributes.matchAll(
-        /"[^"]*"|'[^']*'|\sid=(?:"([^"]*)"|'([^']*)')/gi
+        /"[^"]*"|'[^']*'|\s(id|name)=(?:"([^"]*)"|'([^']*)')/gi
     )) {
-        const value = match[1] ?? match[2]
-        if (value !== undefined) {
+        if (match[1]?.toLowerCase() === key) {
             return {
-                id: decodeHTMLAttribute(value).trim(),
+                value: decodeHTMLAttribute(match[2] ?? match[3]!),
                 index: match.index,
                 length: match[0].length,
             }
@@ -195,9 +194,18 @@ export function normalizeRemoteArticleHtml(content: string) {
 
     // Reserve authored targets throughout the article, even after the heading.
     const owners = new Map<string, number>()
+    const namedAnchors = new Set<string>()
     for (const tag of normalizedContentBlocks.matchAll(/<[a-z][^<>]*>/gi)) {
-        const id = readIdAttribute(tag[0])?.id
+        const id = readTargetAttribute(tag[0], 'id')?.value
         if (id && !owners.has(id)) owners.set(id, tag.index)
+        if (/^<a\s/i.test(tag[0])) {
+            const name = readTargetAttribute(tag[0], 'name')?.value
+            if (name) namedAnchors.add(name)
+        }
+    }
+    // Browsers prefer existing IDs to legacy names, but new IDs must not shadow either.
+    for (const name of namedAnchors) {
+        if (!owners.has(name)) owners.set(name, -1)
     }
 
     const headings = normalizedContentBlocks.matchAll(
@@ -208,8 +216,8 @@ export function normalizeRemoteArticleHtml(content: string) {
         const value = toPlainText(match[3]!)
         if (!value) continue
         const attributes = match[2]!
-        const attr = readIdAttribute(attributes)
-        const base = attr?.id || slugifyHeading(value)
+        const attr = readTargetAttribute(attributes, 'id')
+        const base = attr?.value || slugifyHeading(value)
         // A duplicate "install" must not take a later heading's "install-1".
         if (base && !owners.has(base)) owners.set(base, match.index)
         targets.push({
@@ -236,11 +244,14 @@ export function normalizeRemoteArticleHtml(content: string) {
         owners.set(id, offset)
 
         const idAttribute = ` id="${escapeAttribute(id)}"`
-        const updated = attr
-            ? attributes.slice(0, attr.index) +
-              idAttribute +
-              attributes.slice(attr.index + attr.length)
-            : attributes + idAttribute
+        const updated =
+            attr?.value === id
+                ? attributes
+                : attr
+                  ? attributes.slice(0, attr.index) +
+                    idAttribute +
+                    attributes.slice(attr.index + attr.length)
+                  : attributes + idAttribute
         chunks.push(
             normalizedContentBlocks.slice(cursor, offset),
             `<h${match[1]}${updated}>`

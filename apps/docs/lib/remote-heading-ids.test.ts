@@ -39,6 +39,30 @@ test('remote headings reserve authored IDs and later distinct slugs before numbe
     ])
 })
 
+test('generated IDs respect named anchors before and after headings without displacing explicit IDs', () => {
+    checkTargets(
+        '<a name="install-1"></a><h2>Install</h2><h2>Install</h2><a name="install-2"></a>',
+        ['install', 'install-3']
+    )
+    checkTargets('<a name="api"></a><h2>API</h2><h2 id="api">Reference</h2>', [
+        'api-1',
+        'api',
+    ])
+})
+
+test('authored DOM IDs retain leading and trailing nonbreaking spaces', () => {
+    const html = sanitizeRemoteHtml(
+        '<h2 id="&nbsp;install&nbsp;">Install</h2><h2>Install</h2>'
+    )
+    const result = normalizeRemoteArticleHtml(html)
+    assert.deepEqual(
+        result.toc.map(({ href }) => getHeadingId(href)),
+        ['\u00a0install\u00a0', 'install']
+    )
+    assert.ok(result.content.startsWith(html.slice(0, html.indexOf('</h2>'))))
+    assert.deepEqual(normalizeRemoteArticleHtml(result.content), result)
+})
+
 test('empty or repeated IDs cannot leave ambiguous remote TOC targets', () => {
     checkTargets(
         '<h2 id="api">A</h2><h2 id="api">B</h2><h2 id="api-1">C</h2>',
