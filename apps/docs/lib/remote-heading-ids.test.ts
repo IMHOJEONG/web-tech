@@ -39,6 +39,26 @@ test('remote headings reserve authored IDs and later distinct slugs before numbe
     ])
 })
 
+test('existing generated heading IDs keep precedence over names, not authored IDs', () => {
+    const heading = '<h2>Install</h2>'
+    const name = '<a name="install">Named</a>'
+    for (const first of [heading + name, name + heading]) {
+        checkTargets(first, ['install'])
+        const html = first + '<a name="install-1"></a>' + heading
+        checkTargets(html, ['install', 'install-2'])
+        checkTargets(html + '<h3 id="install">Authored</h3>', [
+            'install-2',
+            'install-3',
+            'install',
+        ])
+    }
+    checkTargets('<a name="section"></a><h2>!!!</h2>', ['section-1'])
+    const empty = normalizeRemoteArticleHtml(
+        '<a name="install"></a><h2 id="">Install</h2>'
+    )
+    assert.equal(empty.toc[0]!.href, '#install-1')
+})
+
 test('generated IDs respect named anchors before and after headings without displacing explicit IDs', () => {
     checkTargets(
         '<a name="install-1"></a><h2>Install</h2><h2>Install</h2><a name="install-2"></a>',

@@ -205,6 +205,85 @@ async function bundleRemoteToc(
 test.describe('native bookmarks without JavaScript', () => {
     test.use({ javaScriptEnabled: false })
 
+    test('saved heading and name links retain their previous owners', async ({
+        page,
+    }) => {
+        const source = sanitizeRemoteHtml(
+            '<a name="install">Named</a><h2>Install</h2><a name="install-1">Legacy</a><h2>Install</h2>'
+        )
+        // The previous renderer gave both headings the unsuffixed slug.
+        const before = source.replaceAll('<h2>', '<h2 id="install">')
+        const { content, toc } = normalizeRemoteArticleHtml(source)
+        await page.route('https://example.test/**', (route) =>
+            route.fulfill({
+                contentType: 'text/html; charset=utf-8',
+                body: route.request().url().includes('/before')
+                    ? before
+                    : content,
+            })
+        )
+        for (const version of ['before', 'after']) {
+            const url = 'https://example.test/' + version
+            await page.goto(url + '#install')
+            await expect(page.locator('h2:first-of-type:target')).toHaveText(
+                'Install'
+            )
+            await page.reload()
+            await expect(page.locator('h2:first-of-type:target')).toHaveText(
+                'Install'
+            )
+            await page.goto(url + '#install-1')
+            await expect(page.locator('a:target')).toHaveText('Legacy')
+            await page.reload()
+            await expect(page.locator('a:target')).toHaveText('Legacy')
+        }
+        expect(toc.map(({ href }) => href)).toEqual(['#install', '#install-2'])
+        await page.goto('https://example.test/after' + toc[1]!.href)
+        await expect(page.locator('h2:nth-of-type(2):target')).toHaveText(
+            'Install'
+        )
+    })
+
+    test('saved percent alias and new TOC link reach the same heading', async ({
+        page,
+    }) => {
+        const source = sanitizeRemoteHtml(
+            '<h2 id="%">Percent</h2><div id="%25">Other</div>'
+        )
+        const { content, toc } = normalizeRemoteArticleHtml(source)
+        await page.route('https://example.test/**', (route) =>
+            route.fulfill({
+                contentType: 'text/html; charset=utf-8',
+                body: route.request().url().includes('/before')
+                    ? source
+                    : content,
+            })
+        )
+        await page.goto('https://example.test/before#%')
+        await expect(page.locator('h2:target')).toHaveText('Percent')
+        const url = 'https://example.test/after'
+        await page.goto(url + '#%')
+        const alias = page.locator('h2 > span.mdx-heading-alias:target')
+        await expect(alias).toHaveAttribute('id', '%')
+        await page.reload()
+        await expect(alias).toHaveAttribute('id', '%')
+        const heading = page.locator('h2:has(> span.mdx-heading-alias:target)')
+        await expect(heading).toHaveText('Percent')
+        const parentId = await heading.getAttribute('id')
+        expect(parentId).toBeTruthy()
+        expect(toc[0]!.href).toBe('#' + parentId)
+        await page.goto(url + toc[0]!.href)
+        await expect(page.locator('h2:target')).toHaveText('Percent')
+        await expect(page.locator('h2:target')).toHaveAttribute('id', parentId!)
+        await page.reload()
+        await expect(page.locator('h2:target')).toHaveText('Percent')
+        await expect(page.locator('h2:target')).toHaveAttribute('id', parentId!)
+        await page.goto(url + '#%25')
+        await expect(page.locator('div:target')).toHaveText('Other')
+        await page.reload()
+        await expect(page.locator('div:target')).toHaveText('Other')
+    })
+
     test('saved bookmarks survive numbering encoded duplicate headings', async ({
         page,
     }) => {
