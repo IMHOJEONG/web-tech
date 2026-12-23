@@ -92,6 +92,59 @@ test('remote IDs reserve the same targets after HTML newline normalization', () 
     assert.equal(toc[0]!.href, '#a%0Ab-1')
 })
 
+test('serialized fragments cannot select another authored ID or named anchor', () => {
+    for (const [id, other] of [
+        ['api%20v1', 'api%2520v1'],
+        ['api v1', 'api%20v1'],
+        ['한글', '%ED%95%9C%EA%B8%80'],
+    ] as const) {
+        for (const target of [
+            `<div id="${other}"></div>`,
+            `<a name="${other}"></a>`,
+        ]) {
+            const result = normalizeRemoteArticleHtml(
+                sanitizeRemoteHtml(`<h2 id="${id}">API</h2>${target}`)
+            )
+            const href = result.toc[0]!.href
+            const hash = new URL(href, 'https://example.test/').hash
+            assert.notEqual(hash.slice(1), other)
+            assert.equal(getHeadingId(hash), getHeadingId(href))
+            assert.ok(
+                result.content.includes(`<h2 id="${getHeadingId(hash)}">`)
+            )
+            assert.ok(result.content.includes(`id="${id}"`))
+            assert.ok(result.content.includes(target))
+            assert.deepEqual(normalizeRemoteArticleHtml(result.content), result)
+        }
+    }
+    const plain = normalizeRemoteArticleHtml('<h2 id="api%20v1">API</h2>')
+    assert.equal(plain.toc[0]!.href, '#api%2520v1')
+})
+
+test('serialized fragments also avoid suffixes assigned to later duplicates', () => {
+    const result = normalizeRemoteArticleHtml(
+        '<h2 id="api%20v1-1">API</h2><h2 id="api%2520v1">One</h2><h2 id="api%2520v1">Two</h2>'
+    )
+    const href = result.toc[0]!.href
+    assert.equal(getHeadingId(href), 'api%20v1-1')
+    assert.equal(getHeadingId(result.toc[2]!.href), 'api%2520v1-1')
+    assert.notEqual(href, '#api%2520v1-1')
+    assert.deepEqual(normalizeRemoteArticleHtml(result.content), result)
+})
+
+test('an unavoidable encoded collision reserves a unique compatible target', () => {
+    const result = normalizeRemoteArticleHtml(
+        sanitizeRemoteHtml(
+            '<h2 id="%">Percent</h2><div id="%25"></div><a name="toc-section-1"></a>'
+        )
+    )
+    const id = getHeadingId(result.toc[0]!.href)
+    assert.ok(id && !['%', '%25', 'toc-section-1'].includes(id))
+    assert.ok(result.content.includes(`<h2 id="${id}">`))
+    assert.equal(result.content.match(/ id="%"/g)?.length, 1)
+    assert.deepEqual(normalizeRemoteArticleHtml(result.content), result)
+})
+
 test('remote fragments round-trip literal percent signs and escaped attributes', () => {
     const html = `<h2 title="example id='other'" id="a&amp;b%20">Title</h2>`
     const result = normalizeRemoteArticleHtml(sanitizeRemoteHtml(html))

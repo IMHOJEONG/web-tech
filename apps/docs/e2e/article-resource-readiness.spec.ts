@@ -182,12 +182,9 @@ test('optional HTTP failure keeps CLS while a required script failure invalidate
     })
 })
 
-test('repeated remote headings navigate to distinct targets with one current link', async ({
-    page,
-}) => {
-    const remote = normalizeRemoteArticleHtml(
-        sanitizeRemoteHtml('<h2>Install</h2><h2>Install</h2>')
-    )
+async function bundleRemoteToc(
+    remote: ReturnType<typeof normalizeRemoteArticleHtml>
+) {
     const bundle = await build({
         stdin: {
             contents: `
@@ -202,6 +199,55 @@ test('repeated remote headings navigate to distinct targets with one current lin
         write: false,
         jsx: 'automatic',
     })
+    return bundle.outputFiles[0]!.text
+}
+
+test('encoded remote targets agree on TOC click, reload and direct entry', async ({
+    page,
+}) => {
+    const remote = normalizeRemoteArticleHtml(
+        sanitizeRemoteHtml(
+            '<div id="api%2520v1">Other</div><h2 id="api%20v1">API</h2><h2 id="%">Percent</h2><div id="%25">Other</div>'
+        )
+    )
+    const body = `<!doctype html><style>article > * {height:120vh}</style>
+        <div class="article-content-grid" data-toc-count="2"><main id="main-content">
+        <div id="toc" data-testid="article-mobile-toc"></div>
+        <article class="mdx-wrapper" data-offline-content>${remote.content}</article>
+        </main></div>`
+    const script = await bundleRemoteToc(remote)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.route('https://example.test/**', (route) =>
+        route.fulfill({ contentType: 'text/html; charset=utf-8', body })
+    )
+    for (const { value, href } of remote.toc) {
+        await page.goto('https://example.test/read/' + value)
+        await page.addScriptTag({ content: script })
+        await page.getByRole('link', { name: value, exact: true }).click()
+        await expect.poll(() => new URL(page.url()).hash).toBe(href)
+        await expect(
+            page.getByRole('heading', { name: value, exact: true })
+        ).toBeInViewport()
+        await expect(
+            page.locator('nav a[aria-current="location"]')
+        ).toHaveAttribute('href', href)
+        await page.reload()
+        await expect(page.locator('article h2:target')).toHaveText(value)
+        await page.goto('https://example.test/direct/' + value + href)
+        await expect(page.locator('article h2:target')).toHaveText(value)
+    }
+    await page.goto('https://example.test/original#api%20v1')
+    await expect(page.locator('article h2:target')).toHaveText('API')
+    await page.goto('https://example.test/original#api%2520v1')
+    await expect(page.locator('article div:target')).toHaveText('Other')
+})
+
+test('repeated remote headings navigate to distinct targets with one current link', async ({
+    page,
+}) => {
+    const remote = normalizeRemoteArticleHtml(
+        sanitizeRemoteHtml('<h2>Install</h2><h2>Install</h2>')
+    )
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.setContent(`<style>h2 {height: 120vh}</style>
         <div class="article-content-grid" data-toc-count="2">
@@ -211,7 +257,7 @@ test('repeated remote headings navigate to distinct targets with one current lin
             </main>
         </div>`)
     const { readHealth } = observeArticleLoad(page)
-    await page.addScriptTag({ content: bundle.outputFiles[0]!.text })
+    await page.addScriptTag({ content: await bundleRemoteToc(remote) })
     const links = page.getByRole('link', { name: 'Install', exact: true })
     await expect(links).toHaveCount(2)
     const current = page.locator('nav a[aria-current="location"]')
