@@ -185,6 +185,20 @@ function readTargetAttribute(attributes: string, key: 'id' | 'name') {
     return null
 }
 
+function remoteHeadingHref(id: string, owners: ReadonlyMap<string, number>) {
+    const href = `#${id.replace(/[%\t\n\f\r ]/g, encodeURIComponent)}`
+    // Native navigation tries the serialized fragment literally before decoding it.
+    // The hydrated TOC always decodes once, so both lookups must agree.
+    const literal = new URL(href, 'https://example.invalid/').hash.slice(1)
+    if (literal === id || !owners.has(literal)) return href
+
+    const alternate = Array.from(
+        new TextEncoder().encode(id),
+        (byte) => '%' + byte.toString(16).padStart(2, '0')
+    ).join('')
+    return owners.has(alternate) ? null : '#' + alternate
+}
+
 export function normalizeRemoteArticleHtml(content: string) {
     const toc: TocItem[] = []
 
@@ -228,24 +242,43 @@ export function normalizeRemoteArticleHtml(content: string) {
             value,
             attributes,
             attr,
-            base: base || 'section',
+            id: base || 'section',
         })
     }
 
+    // A later duplicate's suffix can itself be an earlier link's literal fragment.
     const nextSuffix = new Map<string, number>()
-    const chunks: string[] = []
-    let cursor = 0
-    for (const { match, value, attributes, attr, base } of targets) {
-        const offset = match.index
-        let id = base
+    for (const target of targets) {
+        const offset = target.match.index
+        const base = target.id
         if (owners.has(base) && owners.get(base) !== offset) {
             let suffix = nextSuffix.get(base) ?? 1
             while (owners.has(`${base}-${suffix}`)) suffix++
-            id = `${base}-${suffix}`
+            target.id = `${base}-${suffix}`
             nextSuffix.set(base, suffix + 1)
         }
-        owners.set(id, offset)
+        owners.set(target.id, offset)
+    }
 
+    let nextAnchor = 1
+    const chunks: string[] = []
+    let cursor = 0
+    for (const target of targets) {
+        const { match, value, attributes, attr } = target
+        const offset = match.index
+        let id = target.id
+        let href = remoteHeadingHref(id, owners)
+        let alias = ''
+        if (!href) {
+            // For example, "%" has only one encoded spelling and "%25" may be taken.
+            // Keep the old target at this heading, like the MDX compatibility anchors.
+            alias = `<span class="mdx-heading-alias" aria-hidden="true" id="${escapeAttribute(id)}"></span>`
+            do {
+                id = `toc-section-${nextAnchor++}`
+            } while (owners.has(id))
+            owners.set(id, offset)
+            href = '#' + id
+        }
         const idAttribute = ` id="${escapeAttribute(id)}"`
         const updated =
             attr?.value === id
@@ -257,14 +290,13 @@ export function normalizeRemoteArticleHtml(content: string) {
                   : attributes + idAttribute
         chunks.push(
             normalizedContentBlocks.slice(cursor, offset),
-            `<h${match[1]}${updated}>`
+            `<h${match[1]}${updated}>${alias}`
         )
         cursor = offset + match[0].indexOf('>') + 1
         toc.push({
             value,
             depth: Number(match[1]) as HeadingDepth,
-            // Native URL parsing can strip whitespace; keep the DOM ID intact.
-            href: `#${id.replace(/[%\t\n\f\r ]/g, encodeURIComponent)}`,
+            href,
             numbering: [],
             parent: 'root',
         })
