@@ -50,7 +50,7 @@
 - [Docs Backend NAS Deployment](docs-backend-nas-deployment.md)
 - [로컬 프로덕션 캐시 통합 테스트](docs-content-cache-production-test.md)
 - [캐시 만료 후 콘텐츠 게시 결과 확인](docs-content-publication-verification.md)
-- [Docs Contributor Guide](docs-contributor-guide.md)
+- [Docs Contributor Guide](docs-contributor-guide.md): 초안 작성·검수와 [주장별 근거 및 반례 작성 예시](docs-contributor-guide.md#주장과-근거를-쓰는-법)
 - [배포 상세 페이지 성능 측정](docs-deployed-performance-measurement.md)
 - [Docs Env Checklist](docs-env-checklist.md)
 - [Locale 캐시 키 분리 재현 가이드](docs-locale-cache-key-test.md)

@@ -80,7 +80,8 @@ function validDate(value?: string) {
 export function buildArticleJsonLd(
     article: ArticleSharingSource,
     locale: AppLocale,
-    siteUrl = getMetadataBase()
+    siteUrl = getMetadataBase(),
+    profileName?: string
 ) {
     const url = toAbsoluteSiteUrl(
         localizePath(getDocHref(article), locale),
@@ -103,9 +104,27 @@ export function buildArticleJsonLd(
         ],
         datePublished,
         dateModified: validDate(article.updatedAt) ?? datePublished,
-        author: author ? { '@type': 'Person', name: author } : undefined,
+        author: author
+            ? {
+                  '@type': 'Person',
+                  name: author,
+                  ...(author === profileName && {
+                      url: toAbsoluteSiteUrl(
+                          localizePath('/about', locale),
+                          siteUrl
+                      ),
+                  }),
+              }
+            : undefined,
+        isPartOf: {
+            '@type': 'WebSite',
+            '@id': `${siteUrl.origin}/#website`,
+            name: 'HEAP-FORGE',
+            url: siteUrl.origin,
+        },
         publisher: {
             '@type': 'Organization',
+            '@id': `${siteUrl.origin}/#publisher`,
             name: 'HEAP-FORGE',
             url: siteUrl.origin,
         },

@@ -2,6 +2,34 @@
   "version": 1,
   "entries": [
     {
+      "path": "docs/runbooks/docs-seo-metadata-routes.md",
+      "sha256": "559547afd3723a65c6bb9f0002948893c79137b3facd2cdc394453d76fa7c498",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-23",
+      "note": "AI 검색 운영·기고 가이드 및 합성 검사 요약·목차 5개 공개 승인. 실제 초안·원시 응답·개인 경로·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2026-12/2026-12-23-docs-ai-search.md",
+      "sha256": "442a4656386fe5033f3569834812961d41c41344db8313c8d95e17281db9efe7",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-23",
+      "note": "PR #137 발행일 표시 보완 및 합성 검증 결과를 반영한 작업 기록의 추가 공개 승인. 실제 원고·비밀값·원시 자료·개인 경로 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
       "path": "docs/verification/performance/2026-12-21-mobile-article-cls.md",
       "sha256": "d094231c9967e26c0509da1a8d0326e2ea461ba61e5f61ff8c6fd214d7a5c8d2",
       "kind": "document",
@@ -283,11 +311,11 @@
     },
     {
       "path": "docs/worklog/2026-12/README.md",
-      "sha256": "283c401e4c34b6d3bef172f54255b333b211611afea785f4a0810178e34a2b86",
+      "sha256": "9e1cb05e8b353d8b8ce2e5f5638cffe06330f85bb175a1229f9435274fa498bc",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-21",
-      "note": "승인된 모바일 CLS 개선·합성 회귀 결과와 목차 검수. 원시 로그·개인 경로·실사용자 데이터·인증정보 제외.",
+      "reviewedOn": "2026-12-23",
+      "note": "AI 검색 운영·기고 가이드 및 합성 검사 요약·목차 5개 공개 승인. 실제 초안·원시 응답·개인 경로·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -1067,11 +1095,11 @@
     },
     {
       "path": "docs/runbooks/docs-contributor-guide.md",
-      "sha256": "713bef67a92bc2df71920f4121c67867f67e02417fdca1527f4476b78d60b557",
+      "sha256": "e213654c9a362c4c5c5e7caefc93e59ae17ef9e6abe42af6ef14e2379b0a0648",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-11-20",
-      "note": "사용자가 외부 초안 미리보기 코드·회귀2개, 앱 작성 지침·기고 가이드2개, 정제 보고서·작업 기록·두 목차4개만 공개 검수·해시 등록·작업별 로컬 커밋하도록 승인함. 개발/운영 root 경계·합성 회귀와 최초 준비 실패/최종 결과·noindex의 한계·실제 추적 링크·로컬 커밋 상태를 검수함. root 지침·패키지·CI 설정·실제 초안·키·원시 자료·실제 경로·다른 미커밋/stash·푸시·운영 변경은 제외함.",
+      "reviewedOn": "2026-12-23",
+      "note": "AI 검색 운영·기고 가이드 및 합성 검사 요약·목차 5개 공개 승인. 실제 초안·원시 응답·개인 경로·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -1711,11 +1739,11 @@
     },
     {
       "path": "docs/runbooks/README.md",
-      "sha256": "be170c9fd70acae786e5f2533a7a6c7c14399645f1df40b4c07b3d938278b0ad",
+      "sha256": "329333b51b8f9b3193e67f340673e2af00f6e942be6af17983bc28b1bf5e3626",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-18",
-      "note": "PR #126 중앙 글자 우선순위와 샤딩 수동 실행 절차에 관한 기존 문서 보완을 공개 승인받음. 실행 지침과 정제된 합성 검사 결과만 반영하고 원문·원시 자료·비밀값·개인 경로를 제외함.",
+      "reviewedOn": "2026-12-23",
+      "note": "AI 검색 운영·기고 가이드 및 합성 검사 요약·목차 5개 공개 승인. 실제 초안·원시 응답·개인 경로·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,

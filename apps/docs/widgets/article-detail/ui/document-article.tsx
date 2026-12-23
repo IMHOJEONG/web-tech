@@ -85,6 +85,7 @@ export async function DocumentArticle({
                 <article aria-label={target.title} className="mdx-wrapper">
                     {body}
                 </article>
+                <ArticleStructuredData article={target} locale={locale} plain />
             </ArticleContentLayout>
         )
     }
@@ -95,7 +96,6 @@ export async function DocumentArticle({
 
     return (
         <>
-            <ArticleStructuredData article={target} locale={locale} />
             <ArticleContentLayout
                 readingModeKey={routePath}
                 actions={
@@ -134,6 +134,7 @@ export async function DocumentArticle({
                         </Suspense>
                     )}
                 </article>
+                <ArticleStructuredData article={target} locale={locale} />
                 <ArticleFragmentRestore />
             </ArticleContentLayout>
         </>
