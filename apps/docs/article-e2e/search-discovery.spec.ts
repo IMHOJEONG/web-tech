@@ -2,10 +2,34 @@ import { expect, test } from '@playwright/test'
 import { assertArticleBody } from '../scripts/test-utils/assert-content-response.mjs'
 import { articles } from './article-fixtures'
 
+const article = articles.find(({ name }) => name === 'remote HTML')!
+
+for (const mode of ['standard', 'scriptless']) {
+    test.describe(mode, () => {
+        test.use({ javaScriptEnabled: mode === 'standard' })
+
+        test('shows a standalone publication date without an author', async ({
+            page,
+        }) => {
+            const prefix = mode === 'standard' ? '/ko' : '/ko/read'
+            const path = prefix + article.path
+            await page.goto(path)
+            await expect(page).toHaveURL(path)
+            const byline = page
+                .getByRole('main')
+                .locator('p')
+                .filter({
+                    has: page.locator('time[datetime="2026-09-18"]'),
+                })
+            await expect(byline).toBeVisible()
+            await expect(byline).toHaveText('2026-09-18')
+        })
+    })
+}
+
 test('public discovery links agree with article HTML before hydration', async ({
     request,
 }) => {
-    const article = articles.find(({ name }) => name === 'remote HTML')!
     const path = '/ko' + article.path
     const robots = await request.get('/robots.txt')
     expect(robots.status()).toBe(200)

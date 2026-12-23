@@ -25,9 +25,9 @@ export async function ArticleStructuredData({
     )
     return (
         <>
-            {data.author && (
+            {(data.author || data.datePublished) && (
                 <p className="mt-6 text-sm text-on-surface-variant">
-                    {data.author.url ? (
+                    {data.author?.url ? (
                         <a
                             href={localizePath('/about', locale)}
                             rel="author"
@@ -36,16 +36,13 @@ export async function ArticleStructuredData({
                             {data.author.name}
                         </a>
                     ) : (
-                        data.author.name
+                        data.author?.name
                     )}
+                    {data.author && data.datePublished && ' · '}
                     {data.datePublished && (
-                        <>
-                            {' '}
-                            ·{' '}
-                            <time dateTime={data.datePublished}>
-                                {data.datePublished.slice(0, 10)}
-                            </time>
-                        </>
+                        <time dateTime={data.datePublished}>
+                            {data.datePublished.slice(0, 10)}
+                        </time>
                     )}
                 </p>
             )}
