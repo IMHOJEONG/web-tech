@@ -145,6 +145,16 @@ mise exec -- pnpm --filter docs exec playwright test --retries=0 --workers=2 art
 
 합성 Chromium에서 확인한 결과다. 실제 운영 글의 외부 북마크 사용 여부나 다른 브라우저 엔진은 조사하지 않았다.
 
+### 기존 제목과 이름 앵커의 우선순위
+
+2026-12-23(KST). [main 기준](https://github.com/IMHOJEONG/web-tech/commit/89f922bfc947c53a10ae05e1d6e43f6dd8fac973)과 [수정 전 PR](https://github.com/IMHOJEONG/web-tech/commit/e0ac48a1c89f6631bb2f3ab14bd367970a7cc3db)을 비교했다. 위 격리 환경에서 `lib/remote-heading-ids.test.ts`와 `article-resource-readiness.spec.ts -g 'saved heading and name|saved percent alias'`로 재현한다. 합성 Chromium에서 JavaScript 없이 저장한 주소를 직접 열고 새로고침했다.
+
+- 제목 하나와 같은 이름의 앵커가 있을 때 `#install`은 main에서 제목, 수정 전 PR에서 링크를 가리켰다. 수정 후 다시 제목을 가리킨다. 제목이 두 개이고 `#install-1`이 기존 이름 앵커인 경우에는 첫 제목과 앵커를 유지하고 두 번째 제목에만 `#install-2`를 부여했다.
+- `#%`는 main에서 제목, PR에서 그 제목 안의 호환 앵커를 가리켰다. 새 목차 주소는 해당 앵커의 부모 제목을, `#%25`는 원래 별도 요소를 선택했다. 수정 전에도 이 검사는 통과했다. 별칭을 만드는 코드는 바꾸지 않고 [점검 절차](../../runbooks/docs-deployed-performance-measurement.md#글-상세-표본-판정)를 정정했다.
+- 수정 전에는 제목 우선순위 단위 검사와 모바일 이동 검사가 실패했다. 수정 후 단위 441건, 린트·타입 검사·합성 빌드가 통과했다. 세 화면에서 두 회귀 검사 6건이 통과했고, `article-resource-readiness`, `article-initial-layout`, `article-toc-navigation` 세 파일은 개발 서버와 프로덕션 빌드에서 각각 97건 통과, 기존 기기 조건 2건 제외, 재시도 0회였다.
+
+운영 원문과 실제 독자의 북마크는 조사하지 않았다. 기존에 중복된 명시 ID가 가리킨 모든 대상을 보존할 수 있다는 뜻은 아니다.
+
 ## 한계와 후속 작업
 
 원래 실패의 원인은 미확정이다. 실제 사용자 p75·실기기·다른 엔진을 측정하지 않았다. `loaded`는 브라우저가 폰트를 로드했다는 뜻이며 첫 화면에 그 글꼴이 그려졌다는 보장은 없다. 오류 수집은 측정용 브라우저에서만 수행하며 운영 방문자 수집이나 배포 설정은 바꾸지 않았다. 재발 시 [측정 절차](../../runbooks/docs-deployed-performance-measurement.md)에 따라 동일 시각·배포의 서버 기록과 브라우저 실패 유형을 비교한다.

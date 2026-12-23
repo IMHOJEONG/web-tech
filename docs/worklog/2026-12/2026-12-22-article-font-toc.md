@@ -30,6 +30,8 @@
 
 2026-12-23 [기존 북마크 재리뷰](https://github.com/IMHOJEONG/web-tech/pull/136#pullrequestreview-6479432427)를 반영했다. 원격 중복 제목의 번호 후보와 한 번 디코딩한 후보를 모두 대조해 기존 링크를 보호한다. [ADR-0027](../../architecture/adr-0027-article-heading-anchor-compatibility.md)의 기존 주소 우선 원칙을 유지했다. [합성 검증](../../verification/performance/2026-12-22-article-font-toc.md#기존-북마크와-중복-제목-번호)에서 기존 북마크와 새 목차 링크를 각각 확인했다.
 
+2026-12-23 [재리뷰 두 건](https://github.com/IMHOJEONG/web-tech/pull/136#pullrequestreview-6480423456)을 반영했다. 기존 자동 제목 ID를 이름 앵커보다 먼저 예약하고, 새 번호와 대체 ID는 원래 이름 앵커를 피하도록 했다. [ADR-0027](../../architecture/adr-0027-article-heading-anchor-compatibility.md)의 기존 주소 우선 원칙을 유지했다. [합성 검증](../../verification/performance/2026-12-22-article-font-toc.md#기존-제목과-이름-앵커의-우선순위)에 실제 대상 변경과 제목 안의 호환 앵커를 구분했다.
+
 ## Notes
 
 기준 [cba1edc4](https://github.com/IMHOJEONG/web-tech/commit/cba1edc4d69d760fdd4b6e209992cf9d7c24f071). 운영은 읽기 전용으로 확인했다. 글꼴 정책·검사 기준·서비스 수집 설정은 그대로 유지했다. 이번 수정의 병합·배포와 운영 재검증은 별도다.

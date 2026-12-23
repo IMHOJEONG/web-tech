@@ -17,11 +17,11 @@
     },
     {
       "path": "docs/verification/performance/2026-12-22-article-font-toc.md",
-      "sha256": "cf8f8d80b6bd5ca9ecc2f086e02b510df45187065ecd41eadab1c99f25edb38b",
+      "sha256": "02058977af5a668b6ab473da7db6f54db8a43779cb530b90bc58409b5bbbc9c2",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-23",
-      "note": "기존 북마크 보호와 중복 제목 번호 배정의 합성 회귀 검수. 원문·원시 자료·개인 경로·인증정보 제외.",
+      "note": "자동 제목 ID와 이름 앵커의 우선순위 및 호환 별칭 합성 검사 검수. 원문·원시 자료·개인 경로·인증정보 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -45,11 +45,11 @@
     },
     {
       "path": "docs/worklog/2026-12/2026-12-22-article-font-toc.md",
-      "sha256": "98b2ac16f464cbcc3deabcf00f77848e86709a73c033750ea56667eb3988b568",
+      "sha256": "8111a3d3c2547c81bb889c3b6d29236a84d66367c66697d928fef049fb0cb5cf",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-23",
-      "note": "기존 북마크 보호와 중복 제목 번호 배정의 합성 회귀 검수. 원문·원시 자료·개인 경로·인증정보 제외.",
+      "note": "자동 제목 ID와 이름 앵커의 우선순위 및 호환 별칭 합성 검사 검수. 원문·원시 자료·개인 경로·인증정보 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -4371,11 +4371,11 @@
     },
     {
       "path": "docs/runbooks/docs-deployed-performance-measurement.md",
-      "sha256": "f7952f1dd95b8a18e0a1ed25b70b1b0ed484cd7a80e81b0af9f6372f61b0c57f",
+      "sha256": "428967715b5fce8e9032a2d9dea4ec41501b122b6258bd7beea79c2cdbeb4134",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-23",
-      "note": "기존 북마크 보호와 중복 제목 번호 배정의 합성 회귀 검수. 원문·원시 자료·개인 경로·인증정보 제외.",
+      "note": "자동 제목 ID와 이름 앵커의 우선순위 및 호환 별칭 합성 검사 검수. 원문·원시 자료·개인 경로·인증정보 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
