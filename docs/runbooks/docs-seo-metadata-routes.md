@@ -8,6 +8,7 @@
 
 - `apps/docs/app/robots.ts`
 - `apps/docs/app/sitemap.ts`
+- `apps/docs/app/llms.txt/route.ts`
 - `apps/docs/lib/seo.ts`
 
 ## 설정
@@ -41,7 +42,8 @@ DOCS_SITE_URL=https://heap-forge.app
 ## robots.txt 정책
 
 - 모든 사용자 에이전트에 `/` 접근을 허용한다.
-- 검색 결과나 앱 내부 구현 경로로 볼 수 있는 `/api/`, `/_next/`, `/open/`은 크롤링하지 않도록 안내한다.
+- `/api/`, `/_next/`, `/open/`은 크롤링 대상에서 제외하되, CSS·JS·폰트와 최적화 이미지가 필요한 렌더러를 위해 더 구체적인 `/_next/static/`, `/_next/image?`는 허용한다.
+- 검색 봇마다 별도 규칙을 만들면 공통 차단 목록이 적용되지 않을 수 있다. 모든 방문자에게 같은 공개 HTML과 링크를 제공하고, 학습 전용 봇에 대한 별도 허용·차단 설정은 추가하지 않는다. 합성 Preview는 전체 차단한다.
 - 보안 차단은 `robots.txt`가 아니라 `apps/docs/proxy.ts`의 request blocklist가 담당한다.
 
 ## sitemap.xml 정책
@@ -57,6 +59,15 @@ DOCS_SITE_URL=https://heap-forge.app
 - 사이트맵은 300초 주기로 재검증한다. 장애 중 로컬 문서만 생성된 경우에도 이후 요청에서 원격 목록을 다시 시도할 수 있다.
   - 원격 목록 캐시는 `BLOG_CONTENT_REVALIDATE_SECONDS`(기본 300초)를 따른다. 발행 후 즉시 캐시를 무효화하려면 기존 `/api/revalidate/content` 운영 절차를 사용한다.
 
+## AI 검색과 출처 확인
+
+1. 원문은 언어별 `/ko/docs/...`, `/en/docs/...`다. 대표 URL, 사이트맵, BlogPosting URL이 일치해야 한다. 본문 하단의 작성자와 발행일은 실제 메타데이터를 사용하고, 소개 페이지 이름과 같은 작성자만 프로필을 연결한다. 읽기 전용 `/read` 경로는 계속 색인에서 제외한다.
+2. [llms.txt 제안](https://llmstxt.org/)을 읽는 도구를 위한 보조 목록을 제공한다. 공개 검색 데이터에서 안전한 문서 경로만 골라 글마다 한국어 화면 링크 하나와 제목·요약을 싣는다. 영어 목록과 양쪽 언어의 사이트맵도 연결한다. 원격 장애 시 로컬 공개 글을 유지하며 합성 Preview에서는 목록 조회 전에 404를 반환한다.
+3. [Google AI 검색](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide)은 별도 AI 파일이 아니라 기존 검색의 접근성·색인과 유용한 본문이 기본이다. 글의 답과 적용 조건, 실험 근거는 [기고 가이드](docs-contributor-guide.md#주장과-근거를-쓰는-법)에 따라 검토한다.
+4. 배포 후 CDN을 거친 실제 응답에서 robots 원본 규칙과 사이트맵을 확인한다. 대표 글을 Google Search Console·[네이버 서치어드바이저](https://searchadvisor.naver.com/guide/seo-basic-robots)로 검사하고, [Bing Webmaster Tools](https://blogs.bing.com/webmaster/2026/2/Introducing-AI-Performance-in-Bing-Webmaster-Tools-Public-Preview/)에서 Copilot 등 인용 추이를 별도로 확인한다. 200 응답은 색인 또는 인용 증거가 아니다.
+
+로컬 검사는 [OpenAI](https://developers.openai.com/api/docs/bots), Google, Bing, [Claude](https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler), [Perplexity](https://docs.perplexity.ai/docs/resources/perplexity-crawlers), 네이버, [Apple](https://support.apple.com/en-us/119829)의 검색 수집기 이름으로 요청한다. User-Agent는 흉내 낼 수 있으므로 이 값만으로 방화벽을 우회시키지 않는다. 검색 노출과 모델 학습은 별개로 검토한다.
+
 ## 확인 명령
 
 ```bash
@@ -64,6 +75,7 @@ curl -I https://heap-forge.app/robots.txt
 curl -I https://heap-forge.app/sitemap.xml
 curl https://heap-forge.app/robots.txt
 curl https://heap-forge.app/sitemap.xml
+curl -fsS https://heap-forge.app/llms.txt
 ```
 
 ## 문서 구조화 데이터와 공유 이미지 확인

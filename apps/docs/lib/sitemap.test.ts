@@ -25,9 +25,14 @@ test('sitemap uses the public content pipeline', async (t) => {
     // Bundle aliases for Node; mock only HTTP and the server-only marker so
     // normalization, publication filtering and local MDX loading stay real.
     const result = await build({
-        entryPoints: [
-            fileURLToPath(new URL('../app/sitemap.ts', import.meta.url)),
-        ],
+        stdin: {
+            contents: `
+                export { default, revalidate } from './app/sitemap'
+                export { default as robots } from './app/robots'
+                export { GET as directory } from './app/llms.txt/route'
+            `,
+            resolveDir: fileURLToPath(new URL('..', import.meta.url)),
+        },
         absWorkingDir: fileURLToPath(new URL('..', import.meta.url)),
         bundle: true,
         platform: 'node',
@@ -42,6 +47,8 @@ test('sitemap uses the public content pipeline', async (t) => {
     const compiledModule = {
         exports: {} as {
             default: () => Promise<MetadataRoute.Sitemap>
+            robots: () => MetadataRoute.Robots
+            directory: () => Promise<Response>
             revalidate: number
         },
     }
@@ -63,6 +70,7 @@ test('sitemap uses the public content pipeline', async (t) => {
         compiledModule.exports
     )
     const sitemap = compiledModule.exports.default
+    const { directory, robots } = compiledModule.exports
     const environmentKeys = [
         'DOCS_CONTENT_SOURCE',
         'DOCS_PRIVATE_CONTENT_REVISION',
@@ -93,11 +101,26 @@ test('sitemap uses the public content pipeline', async (t) => {
     delete process.env.BLOG_CONTENT_INCLUDE_REMOTE_INDEX
 
     await t.test(
+        'allows rendering assets without opening internal routes',
+        () => {
+            assert.deepEqual(robots().rules, [
+                {
+                    userAgent: '*',
+                    allow: ['/', '/_next/static/', '/_next/image?'],
+                    disallow: ['/api/', '/_next/', '/open/'],
+                },
+            ])
+        }
+    )
+
+    await t.test(
         'includes remote articles, modified dates and locale alternates',
         async () => {
             payload = [
                 {
                     title: 'Remote only',
+                    summary: 'Visible summary',
+                    searchText: 'Not directory content',
                     slug: 'remote-only',
                     markdownPath: 'web/remote-only',
                     date: '2026-09-01',
@@ -118,6 +141,22 @@ test('sitemap uses the public content pipeline', async (t) => {
                 },
             ]
             const entries = await sitemap()
+            const response = await directory()
+            assert.equal(response.status, 200)
+            assert.equal(
+                response.headers.get('content-type'),
+                'text/plain; charset=utf-8'
+            )
+            const text = await response.text()
+            assert.ok(
+                text.includes(
+                    '[Remote only](https://docs.example.com/ko/docs/web/remote-only): Visible summary'
+                )
+            )
+            assert.doesNotMatch(
+                text,
+                /draft-only|archived-only|Not directory content|content\.example/
+            )
             const article = entries.find((entry) =>
                 entry.url.endsWith('/ko/docs/web/remote-only')
             )
@@ -181,6 +220,13 @@ test('sitemap uses the public content pipeline', async (t) => {
                 entry.url.endsWith('/docs/web/javascript-event-loop-runtime')
             )
             assert.equal(articles.length, 2)
+            const directoryText = await (await directory()).text()
+            assert.equal(
+                directoryText.split('/docs/web/javascript-event-loop-runtime)')
+                    .length,
+                2
+            )
+            assert.ok(directoryText.includes('[Runtime update]'))
             assert.equal(
                 new Set(entries.map((entry) => entry.url)).size,
                 entries.length
@@ -199,6 +245,13 @@ test('sitemap uses the public content pipeline', async (t) => {
         'keeps local and static URLs available on upstream failure',
         async () => {
             failure = true
+            const directoryText = await (await directory()).text()
+            assert.ok(
+                directoryText.includes(
+                    '/ko/docs/web/javascript-event-loop-runtime'
+                )
+            )
+            assert.ok(!directoryText.includes('remote-only'))
             const entries = await sitemap()
             assert.ok(
                 entries.some(
@@ -219,6 +272,7 @@ test('sitemap uses the public content pipeline', async (t) => {
         async () => {
             process.env.BLOG_CONTENT_INCLUDE_REMOTE_INDEX = 'false'
             const before = requests
+            await directory()
             assert.ok(
                 (await sitemap()).some((entry) => entry.url.includes('/docs/'))
             )
@@ -235,4 +289,21 @@ test('sitemap uses the public content pipeline', async (t) => {
         )
         assert.equal(requests, before)
     })
+
+    await t.test(
+        'synthetic preview exposes no discovery surface or upstream requests',
+        async () => {
+            process.env.DOCS_CONTENT_SOURCE = 'synthetic-preview'
+            process.env.BLOG_CONTENT_API_BASE_URL_PUBLIC =
+                'https://content.example.com'
+            const before = requests
+            assert.deepEqual(robots().rules, { userAgent: '*', disallow: '/' })
+            assert.deepEqual(await sitemap(), [])
+            const response = await directory()
+            assert.equal(response.status, 404)
+            assert.equal(response.headers.get('x-robots-tag'), 'noindex')
+            assert.equal(await response.text(), '')
+            assert.equal(requests, before)
+        }
+    )
 })
