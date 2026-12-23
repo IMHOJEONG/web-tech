@@ -173,8 +173,10 @@ function readTargetAttribute(attributes: string, key: 'id' | 'name') {
         /"[^"]*"|'[^']*'|\s(id|name)=(?:"([^"]*)"|'([^']*)')/gi
     )) {
         if (match[1]?.toLowerCase() === key) {
+            // HTML normalizes literal CR/CRLF before decoding character references.
+            const raw = match[2] ?? match[3]!
             return {
-                value: decodeHTMLAttribute(match[2] ?? match[3]!),
+                value: decodeHTMLAttribute(raw.replace(/\r\n?/g, '\n')),
                 index: match.index,
                 length: match[0].length,
             }
@@ -192,7 +194,8 @@ export function normalizeRemoteArticleHtml(content: string) {
         )
     )
 
-    // Reserve authored targets throughout the article, even after the heading.
+    // As in ADR-0027, an authored ID wins even if an earlier generated
+    // heading previously shared it. Never duplicate it as a legacy alias.
     const owners = new Map<string, number>()
     const namedAnchors = new Set<string>()
     for (const tag of normalizedContentBlocks.matchAll(/<[a-z][^<>]*>/gi)) {
@@ -260,7 +263,8 @@ export function normalizeRemoteArticleHtml(content: string) {
         toc.push({
             value,
             depth: Number(match[1]) as HeadingDepth,
-            href: `#${id.replaceAll('%', '%25')}`,
+            // Native URL parsing can strip whitespace; keep the DOM ID intact.
+            href: `#${id.replace(/[%\t\n\f\r ]/g, encodeURIComponent)}`,
             numbering: [],
             parent: 'root',
         })

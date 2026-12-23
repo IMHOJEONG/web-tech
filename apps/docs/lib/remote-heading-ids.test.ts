@@ -75,6 +75,23 @@ test('empty or repeated IDs cannot leave ambiguous remote TOC targets', () => {
     ])
 })
 
+test('remote fragment encoding preserves DOM whitespace and literal percent signs', () => {
+    const result = normalizeRemoteArticleHtml(
+        sanitizeRemoteHtml('<h2 id="a%20 b\tc\rd\r\ne\nf\f ">Title</h2>')
+    )
+    const href = result.toc[0]!.href
+    assert.equal(href, '#a%2520%20b%09c%0Ad%0Ae%0Af%0C%20')
+    assert.equal(getHeadingId(href), 'a%20 b\tc\nd\ne\nf\f ')
+    assert.deepEqual(normalizeRemoteArticleHtml(result.content), result)
+})
+
+test('remote IDs reserve the same targets after HTML newline normalization', () => {
+    const { toc } = normalizeRemoteArticleHtml(
+        sanitizeRemoteHtml('<div id="a\rb"></div><h2 id="a\nb">Section</h2>')
+    )
+    assert.equal(toc[0]!.href, '#a%0Ab-1')
+})
+
 test('remote fragments round-trip literal percent signs and escaped attributes', () => {
     const html = `<h2 title="example id='other'" id="a&amp;b%20">Title</h2>`
     const result = normalizeRemoteArticleHtml(sanitizeRemoteHtml(html))
