@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { assertArticleBody } from '../scripts/test-utils/assert-content-response.mjs'
 import { articles } from './article-fixtures'
 
-const article = articles.find(({ name }) => name === 'remote HTML')!
+const remoteArticle = articles.find(({ name }) => name === 'remote HTML')!
 
 for (const mode of ['standard', 'scriptless']) {
     test.describe(mode, () => {
@@ -12,7 +12,7 @@ for (const mode of ['standard', 'scriptless']) {
             page,
         }) => {
             const prefix = mode === 'standard' ? '/ko' : '/ko/read'
-            const path = prefix + article.path
+            const path = prefix + remoteArticle.path
             await page.goto(path)
             await expect(page).toHaveURL(path)
             const byline = page
@@ -30,7 +30,6 @@ for (const mode of ['standard', 'scriptless']) {
 test('public discovery links agree with article HTML before hydration', async ({
     request,
 }) => {
-    const path = '/ko' + article.path
     const robots = await request.get('/robots.txt')
     expect(robots.status()).toBe(200)
     const rules = await robots.text()
@@ -44,42 +43,45 @@ test('public discovery links agree with article HTML before hydration', async ({
     expect(sitemapResponse.status()).toBe(200)
     const sitemap = await sitemapResponse.text()
 
-    for (const bot of [
-        'OAI-SearchBot',
-        'Googlebot',
-        'bingbot',
-        'Claude-SearchBot',
-        'PerplexityBot',
-        'Yeti',
-        'Applebot',
-    ]) {
-        await test.step(bot, async () => {
-            const response = await request.get(path, {
-                headers: { 'User-Agent': bot },
+    for (const article of articles) {
+        const path = '/ko' + article.path
+        for (const bot of [
+            'OAI-SearchBot',
+            'Googlebot',
+            'bingbot',
+            'Claude-SearchBot',
+            'PerplexityBot',
+            'Yeti',
+            'Applebot',
+        ]) {
+            await test.step(article.name + ': ' + bot, async () => {
+                const response = await request.get(path, {
+                    headers: { 'User-Agent': bot },
+                })
+                expect(response.status()).toBe(200)
+                expect(response.headers()['x-robots-tag'] ?? '').not.toContain(
+                    'noindex'
+                )
+                const html = await response.text()
+                const canonical = html.match(
+                    /<link rel="canonical" href="([^"]+)"/
+                )?.[1]
+                expect(canonical).toBeTruthy()
+                expect(new URL(canonical!).pathname).toBe(path)
+                expect(sitemap).toContain(`<loc>${canonical}</loc>`)
+                expect(links).toContain(`[${article.title}](${canonical})`)
+                const json = html.match(
+                    /<script type="application\/ld\+json">([\s\S]*?)<\/script>/
+                )?.[1]
+                expect(JSON.parse(json ?? '{}')).toMatchObject({
+                    '@type': 'BlogPosting',
+                    headline: article.title,
+                    url: canonical,
+                    isPartOf: { '@type': 'WebSite', name: 'HEAP-FORGE' },
+                })
+                expect(html).not.toMatch(/<meta name="robots"[^>]*noindex/i)
+                assertArticleBody(html, article.paragraph, article.ending)
             })
-            expect(response.status()).toBe(200)
-            expect(response.headers()['x-robots-tag'] ?? '').not.toContain(
-                'noindex'
-            )
-            const html = await response.text()
-            const canonical = html.match(
-                /<link rel="canonical" href="([^"]+)"/
-            )?.[1]
-            expect(canonical).toBeTruthy()
-            expect(new URL(canonical!).pathname).toBe(path)
-            expect(sitemap).toContain(`<loc>${canonical}</loc>`)
-            expect(links).toContain(`[${article.title}](${canonical})`)
-            const json = html.match(
-                /<script type="application\/ld\+json">([\s\S]*?)<\/script>/
-            )?.[1]
-            expect(JSON.parse(json ?? '{}')).toMatchObject({
-                '@type': 'BlogPosting',
-                headline: article.title,
-                url: canonical,
-                isPartOf: { '@type': 'WebSite', name: 'HEAP-FORGE' },
-            })
-            expect(html).not.toMatch(/<meta name="robots"[^>]*noindex/i)
-            assertArticleBody(html, article.ending)
-        })
+        }
     }
 })

@@ -1,5 +1,7 @@
 # 검증 보고서
 
+- [12-23 첫 article과 스트리밍](performance/2026-12-23-article-initial-html.md): 합성 글 3종의 본문 포함률, 응답 시간과 지연 회귀 검사.
+
 - [12-22 한글 폰트 실패와 목차 활성화](performance/2026-12-22-article-font-toc.md): 운영 표본의 한계, 리소스별 실패 주입과 늦게 도착한 본문 검사.
 
 - [12-21 모바일 글 상세 화면 밀림](performance/2026-12-21-mobile-article-cls.md): 한글 폰트 교체와 목차 높이 변화를 분리한 비교·회귀 검사.

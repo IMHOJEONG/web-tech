@@ -339,11 +339,25 @@
     },
     {
       "path": "docs/worklog/2026-12/README.md",
-      "sha256": "087153019e45a41a92944cdaf7e91ccddab62675e74117bfb8fd106c2966bacd",
+      "sha256": "350e679e0a1e3ce96d5cbd8d5d9a2cd76776f7a5a30ca3a8b909d4837a954740",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-23",
-      "note": "공개 검수된 목차 진단과 AI 검색 기록의 월별 링크 통합. 원문·원시 자료·개인 경로·인증정보 제외.",
+      "note": "기존 공개 목차 진단과 첫 article 검증 링크 통합. 원문·원시 자료·개인 경로·인증정보 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2026-12/2026-12-23-article-initial-html.md",
+      "sha256": "5c201d97983d05ff5796e2127429865d72176761154f1e2b65e57493ebce3451",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-23",
+      "note": "첫 article 합성 측정 명령과 재현 검증 기록. 원시 응답·개인 경로·인증정보 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -1011,11 +1025,25 @@
     },
     {
       "path": "docs/verification/README.md",
-      "sha256": "01e7db79d3ccc1abced1db2b5997c64e8e51c818be30cfb55be2ef4c02da638b",
+      "sha256": "b1a79329fd5f6af34dc3c9a0fce89ad63661f707b0364f88b0411cdff64fc1d6",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-22",
-      "note": "한글 폰트·목차 진단 절차, 합성 회귀와 정제 결과 공개 검수. 원문·인증정보·개인 경로·원시 자료 제외.",
+      "reviewedOn": "2026-12-23",
+      "note": "기존 공개 목차 진단과 첫 article 검증 링크 통합. 원문·원시 자료·개인 경로·인증정보 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/verification/performance/2026-12-23-article-initial-html.md",
+      "sha256": "ed1fe8552e84eb641bdb5e616fdf4d19d8f1b842dc5de9fbe12d550e6480ffdf",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-23",
+      "note": "첫 article 합성 측정 명령과 재현 검증 기록. 원시 응답·개인 경로·인증정보 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,

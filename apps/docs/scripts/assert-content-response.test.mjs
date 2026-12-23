@@ -21,6 +21,16 @@ test('article checks accept real text and reject script-only hydration markers',
     }
 })
 
+test('a streamed fragment or second article cannot complete the first article', () => {
+    const start = '<article><p>first</p>'
+    assertArticleBody(start + '<p>last</p></article>', 'first', 'last')
+    for (const tail of ['<div hidden>last</div>', '<article>last</article>']) {
+        assert.throws(() =>
+            assertArticleBody(start + '</article>' + tail, 'first', 'last')
+        )
+    }
+})
+
 test('sitemap locations require exact elements rather than URL substrings', () => {
     const location = 'https://heap-forge.app/ko/docs'
     assertSitemapLocations(
