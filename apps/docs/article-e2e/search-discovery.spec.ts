@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { assertArticleBody } from '../scripts/test-utils/assert-content-response.mjs'
 import { articles } from './article-fixtures'
 
 test('public discovery links agree with article HTML before hydration', async ({
@@ -53,12 +54,8 @@ test('public discovery links agree with article HTML before hydration', async ({
                 url: canonical,
                 isPartOf: { '@type': 'WebSite', name: 'HEAP-FORGE' },
             })
-            const markup = html.replace(
-                /<script\b[^>]*>[\s\S]*?<\/script>/gi,
-                ''
-            )
-            expect(markup).not.toMatch(/<meta name="robots"[^>]*noindex/i)
-            expect(markup).toContain(article.ending)
+            expect(html).not.toMatch(/<meta name="robots"[^>]*noindex/i)
+            assertArticleBody(html, article.ending)
         })
     }
 })
