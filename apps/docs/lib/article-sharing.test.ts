@@ -22,7 +22,8 @@ test('structured data uses the localized canonical URL and actual article fields
                 thumbnail: '/cover.webp',
             },
             locale,
-            origin
+            origin,
+            'HoJeong Im'
         )
         assert.equal(data['@type'], 'BlogPosting')
         assert.equal(
@@ -33,8 +34,24 @@ test('structured data uses the localized canonical URL and actual article fields
         assert.equal(data.headline, '이벤트 루프')
         assert.equal(data.dateModified, '2026-10-03T14:00:00+09:00')
         assert.deepEqual(data.image, ['https://heap-forge.app/cover.webp'])
-        assert.deepEqual(data.author, { '@type': 'Person', name: 'HoJeong Im' })
+        assert.deepEqual(data.author, {
+            '@type': 'Person',
+            name: 'HoJeong Im',
+            url: `${origin.origin}/${locale}/about`,
+        })
+        assert.equal(data.isPartOf['@id'], 'https://heap-forge.app/#website')
+        assert.equal(data.publisher['@id'], 'https://heap-forge.app/#publisher')
     }
+})
+
+test('guest authors are not linked to the blog owner', () => {
+    const data = buildArticleJsonLd(
+        { authorName: 'Guest' },
+        'ko',
+        origin,
+        'HoJeong Im'
+    )
+    assert.deepEqual(data.author, { '@type': 'Person', name: 'Guest' })
 })
 
 test('missing author and invalid dates are omitted rather than invented', () => {
