@@ -2,16 +2,18 @@ import assert from 'node:assert/strict'
 import { decodeXML } from 'entities'
 import sanitizeHtml from 'sanitize-html'
 
-export function assertArticleBody(html, marker) {
-    // Preserve article boundaries, but never count script/style hydration data.
-    const articles = sanitizeHtml(html, {
+export function assertArticleBody(html, marker, ...additionalMarkers) {
+    // A later streamed fragment must not mask an empty first article.
+    const article = sanitizeHtml(html, {
         allowedTags: ['article'],
         allowedAttributes: {},
-    }).matchAll(/<article>([\s\S]*?)<\/article>/g)
-    assert.ok(
-        [...articles].some((article) => article[1].includes(marker)),
-        'Fresh article body must exist in HTML, not only in hydration scripts'
-    )
+    }).match(/<article>([\s\S]*?)<\/article>/)?.[1]
+    for (const text of [marker, ...additionalMarkers]) {
+        assert.ok(
+            article?.includes(text),
+            'Expected body text in the first article of the server HTML'
+        )
+    }
 }
 
 export function assertSitemapLocations(xml, expected) {
