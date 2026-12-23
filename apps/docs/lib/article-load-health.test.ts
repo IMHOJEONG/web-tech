@@ -43,7 +43,7 @@ test('incidental HTTP warnings survive final sampling without masking required f
     assert.equal(measured.valid, true)
     assert.equal(measured.cls, 0.015)
     assert.deepEqual(measured.health.httpWarnings, late.httpWarnings)
-    for (const resource of ['app-script', 'korean-font']) {
+    for (const resource of ['app-script', 'korean-font', 'stylesheet']) {
         const result = assessMeasurement(stable, {
             ...late,
             failures: [{ resource, reason: 'http-503' }],

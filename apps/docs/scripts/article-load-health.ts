@@ -8,7 +8,13 @@ type NetworkSnapshot = {
     failures: { resource: string; reason: string }[]
 }
 
-function resourceKind(request: Request) {
+function resourceKind(request: Request, page: Page) {
+    if (
+        request.resourceType() === 'stylesheet' &&
+        !request.serviceWorker() &&
+        request.frame() === page.mainFrame()
+    )
+        return 'stylesheet'
     const path = new URL(request.url()).pathname
     if (
         request.resourceType() === 'font' &&
@@ -25,17 +31,17 @@ export function observeArticleLoad(page: Page) {
     let koreanFontRequests = 0
     let koreanFontFinished = 0
     page.on('request', (request) => {
-        if (resourceKind(request) === 'korean-font') koreanFontRequests++
+        if (resourceKind(request, page) === 'korean-font') koreanFontRequests++
     })
     page.on('requestfinished', (request) => {
-        if (resourceKind(request) === 'korean-font') koreanFontFinished++
+        if (resourceKind(request, page) === 'korean-font') koreanFontFinished++
     })
     const koreanFontResponses: number[] = []
     const failures: NetworkSnapshot['failures'] = []
     const httpWarnings: string[] = []
     page.on('response', (response) => {
         const request = response.request()
-        const resource = resourceKind(request)
+        const resource = resourceKind(request, page)
         const status = response.status()
         if (!resource) {
             // The navigation response is assessed separately via row.status.
@@ -53,7 +59,7 @@ export function observeArticleLoad(page: Page) {
         if (status >= 400) failures.push({ resource, reason: 'http-' + status })
     })
     page.on('requestfailed', (request) => {
-        const resource = resourceKind(request)
+        const resource = resourceKind(request, page)
         if (!resource) return
         const reason = request
             .failure()
