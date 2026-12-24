@@ -15,12 +15,15 @@ PERF_OUTPUT=/dev/null mise exec -- node apps/docs/scripts/measure-deployed-perfo
 ```
 
 2. 시점 비교는 별도 모바일 실험이다. 같은 Chromium에서 ko-KR·터치로 제한 없음과 위 감속 조건을 번갈아 3회씩 적용한다. 탐색 전부터 load 후 5초까지 매 프레임 `document.fonts`의 한글 폰트 상태 및 모바일 목차의 링크 수와 `aria-current="location"` 개수 변화를 관찰한다. 첫 활성 시각과 폰트 로드 시각은 탐색 시작 기준이다.
-3. 로컬 회귀는 원문·키가 없는 **새 격리 복사본**에서만 실행한다. 저장소 의존성과 Chromium을 준비하고 기존 글이 없는지 확인한다. 첫 명령은 합성 문서를 생성하므로 일반 작업 트리에서는 실행하지 않는다.
+3. 로컬 회귀는 원문·키가 없는 **새 격리 복사본**에서만 실행한다. [격리 사본 준비](../../runbooks/docs-private-content-ci.md#기대-결과)의 `FIXTURE=$(mktemp -d)`부터 `cd "$FIXTURE"`까지만 실행한다. 이때 `git archive HEAD`는 커밋된 코드만 가져온다. `apps/docs/data`와 `apps/docs/category`는 빈 디렉터리나 심볼릭 링크도 없어야 한다. 어느 쪽이든 존재하면 원본을 지우지 말고 제외 조건을 확인한 뒤 새 사본에서 다시 시작한다. Chromium을 준비하고 아래 명령으로 합성 글을 한 번만 생성한다.
 
 ```sh
-mise exec -- node --input-type=module -e "import {writeSyntheticCorpus} from './scripts/prepare-ci-docs-content.mts'; writeSyntheticCorpus('apps/docs', false)"
+mise exec -- node --input-type=module -e "import {writeSyntheticCorpus} from './scripts/prepare-ci-docs-content.mts'; console.log({documents:writeSyntheticCorpus('apps/docs')})"
 export DOCS_CONTENT_SOURCE=legacy BLOG_CONTENT_INCLUDE_REMOTE_INDEX=false NEXT_TELEMETRY_DISABLED=1
 export DOCS_E2E_PORT=3987 DOCS_E2E_REQUIRE_OWN_SERVER=1
+mise exec -- pnpm install --frozen-lockfile --ignore-scripts
+mise exec -- pnpm --filter @web-tech/ui build
+mise exec -- pnpm --filter @web-tech/docs-content-contract build
 mise exec -- pnpm --filter docs test:lib
 mise exec -- pnpm --filter docs build
 NODE_ENV=production mise exec -- pnpm --filter docs exec playwright test --retries=0 --workers=2 --reporter=list article-resource-readiness.spec.ts article-initial-layout.spec.ts article-shell-stability.spec.ts article-toc-navigation.spec.ts article-reading-mode.spec.ts
@@ -154,6 +157,14 @@ mise exec -- pnpm --filter docs exec playwright test --retries=0 --workers=2 art
 - 수정 전에는 제목 우선순위 단위 검사와 모바일 이동 검사가 실패했다. 수정 후 단위 441건, 린트·타입 검사·합성 빌드가 통과했다. 세 화면에서 두 회귀 검사 6건이 통과했고, `article-resource-readiness`, `article-initial-layout`, `article-toc-navigation` 세 파일은 개발 서버와 프로덕션 빌드에서 각각 97건 통과, 기존 기기 조건 2건 제외, 재시도 0회였다.
 
 운영 원문과 실제 독자의 북마크는 조사하지 않았다. 기존에 중복된 명시 ID가 가리킨 모든 대상을 보존할 수 있다는 뜻은 아니다.
+
+### 구버전 JSX와 목차 판정
+
+2026-12-24(KST). 위 격리 사본에서 합성 글 17개를 생성했다. 재현 방법 3의 개발 서버 검사에서 파일과 필터를 `article-resource-readiness.spec.ts --project=chromium-mobile -g 'legacy TOC distinguishes'`로 지정한다. [수정 전 판정기](https://github.com/IMHOJEONG/web-tech/commit/820a65faa39473a91956fd2a15f95adced2681f6)와 비교할 때는 같은 새 검사를 사용한다.
+
+런타임 MDX로 `<h2 id="intro">Intro</h2>`와 `## Intro`를 각각 렌더링했다. 둘 다 `h2#intro`가 있지만 필터를 거친 목차 항목은 각각 0개와 1개다. 이 결과에 맞춰 구버전 열 배치를 재현하고 두 화면 모두에서 패널을 생략했다. 수정 전 모바일 검사에서 JSX 글은 `toc-missing`으로 잘못 제외됐다. 수정 후에는 JSX 글만 `absent`로 합성 입력 CLS 0.015를 유지하고, Markdown 글은 `missing`으로 CLS를 null 처리했다. 실제 사용자 CLS를 측정한 값은 아니다.
+
+기존 절차대로 이미지 생성을 끄면 격리 사본에서 도식 크기 검사가 파일 누락으로 실패했다. 위 절차처럼 기본값으로 합성 도식도 생성한 새 사본에서 린트·타입 검사, 단위 441건, 빌드가 통과했다. `article-resource-readiness`, `article-initial-layout`, `article-toc-navigation` 세 파일은 개발 서버와 프로덕션 빌드에서 각각 100건 통과, 기존 기기 조건 2건 제외, 재시도 0회였다.
 
 ## 한계와 후속 작업
 

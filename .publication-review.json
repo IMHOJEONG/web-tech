@@ -17,11 +17,11 @@
     },
     {
       "path": "docs/verification/performance/2026-12-22-article-font-toc.md",
-      "sha256": "02058977af5a668b6ab473da7db6f54db8a43779cb530b90bc58409b5bbbc9c2",
+      "sha256": "7e96dc51910b27931653666ddc4baf839be4d3b17a0be7b89cd366e7ddd7bc1e",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-23",
-      "note": "자동 제목 ID와 이름 앵커의 우선순위 및 호환 별칭 합성 검사 검수. 원문·원시 자료·개인 경로·인증정보 제외.",
+      "reviewedOn": "2026-12-24",
+      "note": "구버전 JSX 목차 판정 및 격리된 합성 재현 절차 검수. 원문·원시 자료·개인 경로·인증정보 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -45,11 +45,11 @@
     },
     {
       "path": "docs/worklog/2026-12/2026-12-22-article-font-toc.md",
-      "sha256": "8111a3d3c2547c81bb889c3b6d29236a84d66367c66697d928fef049fb0cb5cf",
+      "sha256": "32fa9ff85bda31622d5ad6d68916b110dc952d75c3a39b96d393feb102131537",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-23",
-      "note": "자동 제목 ID와 이름 앵커의 우선순위 및 호환 별칭 합성 검사 검수. 원문·원시 자료·개인 경로·인증정보 제외.",
+      "reviewedOn": "2026-12-24",
+      "note": "구버전 JSX 목차 판정 및 격리된 합성 재현 절차 검수. 원문·원시 자료·개인 경로·인증정보 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -4399,11 +4399,11 @@
     },
     {
       "path": "docs/runbooks/docs-deployed-performance-measurement.md",
-      "sha256": "428967715b5fce8e9032a2d9dea4ec41501b122b6258bd7beea79c2cdbeb4134",
+      "sha256": "187a7cb7e449d4ecb858fbbcb194ada438943cc1eee93a72bd2a696f33096ef2",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-23",
-      "note": "자동 제목 ID와 이름 앵커의 우선순위 및 호환 별칭 합성 검사 검수. 원문·원시 자료·개인 경로·인증정보 제외.",
+      "reviewedOn": "2026-12-24",
+      "note": "구버전 JSX 목차 판정 및 격리된 합성 재현 절차 검수. 원문·원시 자료·개인 경로·인증정보 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
