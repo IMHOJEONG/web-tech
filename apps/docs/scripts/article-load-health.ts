@@ -78,25 +78,75 @@ export function observeArticleLoad(page: Page) {
     const readHealth = async () => {
         const state = await page.evaluate(() => {
             const article = document.querySelector('main article.mdx-wrapper')
-            const isReadyImage = (image: HTMLImageElement) => {
-                // A pending or broken image can still occupy its declared size.
-                if (!image.complete || !image.naturalWidth) return false
-                const { width, height } = image.getBoundingClientRect()
-                return (
-                    width > 0 &&
-                    height > 0 &&
-                    image.checkVisibility({
-                        opacityProperty: true,
-                        visibilityProperty: true,
-                    })
+            const hasBodyText = (root: Element) => {
+                // Keep collapsed HTML content, but do not count SVG metadata as prose.
+                const walker = document.createTreeWalker(
+                    root,
+                    NodeFilter.SHOW_TEXT
                 )
+                while (walker.nextNode()) {
+                    const node = walker.currentNode
+                    if (
+                        node.textContent?.trim() &&
+                        !(node.parentElement instanceof SVGElement)
+                    )
+                        return true
+                }
+                return false
+            }
+            const visible = (element: Element) =>
+                element.checkVisibility({
+                    opacityProperty: true,
+                    visibilityProperty: true,
+                })
+            const hasArea = (element: Element) => {
+                const { width, height } = element.getBoundingClientRect()
+                return width > 0 && height > 0 && visible(element)
+            }
+            const isReadyImage = (image: HTMLImageElement) =>
+                image.complete && image.naturalWidth > 0 && hasArea(image)
+            const painted = (color: string, opacity: string) =>
+                Number(opacity) > 0 &&
+                color !== 'none' &&
+                !(color.startsWith('rgba(') && color.endsWith(', 0)')) &&
+                !color.endsWith(' / 0)')
+            const hasGraphic = (svg: SVGSVGElement) => {
+                if (!hasArea(svg)) return false
+                // The viewport, metadata and unreferenced definitions are not drawings.
+                const shapes = svg.querySelectorAll(
+                    'path, rect, circle, ellipse, line, polyline, polygon, text, use'
+                )
+                return Array.from(shapes).some((shape) => {
+                    if (
+                        !visible(shape) ||
+                        shape.closest(
+                            'defs, symbol, clipPath, mask, marker, pattern'
+                        )
+                    )
+                        return false
+                    const { width, height } = shape.getBoundingClientRect()
+                    const style = getComputedStyle(shape)
+                    // A horizontal or vertical stroke has only one nonzero dimension.
+                    return (
+                        (width > 0 &&
+                            height > 0 &&
+                            !(shape instanceof SVGLineElement) &&
+                            painted(style.fill, style.fillOpacity)) ||
+                        ((width > 0 || height > 0) &&
+                            parseFloat(style.strokeWidth) > 0 &&
+                            painted(style.stroke, style.strokeOpacity))
+                    )
+                })
             }
             const bodyReady = Boolean(
                 article?.getClientRects().length &&
                 !article.querySelector('[data-offline-loading]') &&
-                (article.textContent?.trim() ||
+                (hasBodyText(article) ||
                     Array.from(article.querySelectorAll('img')).some(
                         isReadyImage
+                    ) ||
+                    Array.from(article.querySelectorAll('svg')).some(
+                        hasGraphic
                     ))
             )
             const korean = document.documentElement.lang.split('-')[0] === 'ko'
