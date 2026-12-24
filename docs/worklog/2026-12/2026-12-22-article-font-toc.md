@@ -32,7 +32,9 @@
 
 2026-12-23 [재리뷰 두 건](https://github.com/IMHOJEONG/web-tech/pull/136#pullrequestreview-6480423456)을 반영했다. 기존 자동 제목 ID를 이름 앵커보다 먼저 예약하고, 새 번호와 대체 ID는 원래 이름 앵커를 피하도록 했다. [ADR-0027](../../architecture/adr-0027-article-heading-anchor-compatibility.md)의 기존 주소 우선 원칙을 유지했다. [합성 검증](../../verification/performance/2026-12-22-article-font-toc.md#기존-제목과-이름-앵커의-우선순위)에 실제 대상 변경과 제목 안의 호환 앵커를 구분했다.
 
-2026-12-24(KST). [재리뷰](https://github.com/IMHOJEONG/web-tech/pull/136#pullrequestreview-6481354149)에 따라 구버전 목차 판정에서 제목 추정을 제거했다. 기존 JSX 목차 정책과 렌더러는 바꾸지 않았다. [격리 사본 준비와 합성 회귀 결과](../../verification/performance/2026-12-22-article-font-toc.md#구버전-jsx와-목차-판정)를 보완했다. Jira·Confluence 반영과 원격 재검증은 대기 중이다.
+2026-12-24(KST). [재리뷰](https://github.com/IMHOJEONG/web-tech/pull/136#pullrequestreview-6481354149)에 따라 구버전 목차 판정에서 제목 추정을 제거했다. 기존 JSX 목차 정책과 렌더러는 바꾸지 않았다. [격리 사본 준비와 합성 회귀 결과](../../verification/performance/2026-12-22-article-font-toc.md#구버전-jsx와-목차-판정)를 보완하고 [원격 CI](https://github.com/IMHOJEONG/web-tech/actions/runs/51490487579) 통과를 확인했다.
+
+[후속 지적](https://github.com/IMHOJEONG/web-tech/pull/136#pullrequestreview-6489911339)에서 확인한 [인라인 SVG 단독 본문](../../verification/performance/2026-12-22-article-font-toc.md#인라인-svg-단독-본문) 오판을 수정했다. 측정기가 SVG의 외곽 크기만 보지 않고 도형의 표시 상태도 확인한다. 기존 이미지 로드 조건과 오프라인 로딩 차단은 유지했다. 운영 원문·방문자 수집 설정은 변경하지 않았다.
 
 ## Notes
 

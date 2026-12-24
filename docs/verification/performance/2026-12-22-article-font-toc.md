@@ -166,6 +166,18 @@ mise exec -- pnpm --filter docs exec playwright test --retries=0 --workers=2 art
 
 기존 절차대로 이미지 생성을 끄면 격리 사본에서 도식 크기 검사가 파일 누락으로 실패했다. 위 절차처럼 기본값으로 합성 도식도 생성한 새 사본에서 린트·타입 검사, 단위 441건, 빌드가 통과했다. `article-resource-readiness`, `article-initial-layout`, `article-toc-navigation` 세 파일은 개발 서버와 프로덕션 빌드에서 각각 100건 통과, 기존 기기 조건 2건 제외, 재시도 0회였다.
 
+### 인라인 SVG 단독 본문
+
+2026-12-24(KST). 재현 방법 3의 격리 사본에서 합성 글과 의존성을 준비한 뒤 아래 명령을 실행한다. 수정 전과 비교하려면 같은 회귀 검사와 [기준 판정기 491f0fab](https://github.com/IMHOJEONG/web-tech/blob/491f0fabd049a2d74b18bbc0fba0507732565f33/apps/docs/scripts/article-load-health.ts)를 별도 사본에서 조합한다.
+
+```sh
+mise exec -- pnpm --filter docs test:e2e article-resource-readiness.spec.ts --project=chromium-mobile -g 'inline SVG' --retries=0 --workers=2
+```
+
+런타임 MDX에 텍스트와 `img` 없이 160×90 사각형만 넣었다. 수정 전 모바일 Chromium에서 사각형이 표시됐지만 측정기는 `body-not-ready`로 합성 CLS 0.015를 null 처리했다. 수정 후 사각형과 수평선은 각각 입력값을 유지했다. 빈 SVG, 설명·정의만 있는 SVG, 숨김·투명·크기 없는 도형, 오프라인 로딩 중인 본문은 계속 제외했다. 실제 방문자 측정값이나 운영 장애 재현 결과는 아니다.
+
+첫 수정에서 `innerText`로 SVG 설명을 걸러내자 숨겨진 접이식 HTML의 텍스트도 사라져 기존 목차 검사가 세 화면에서 실패했다. 일반 텍스트 검사에서 SVG 요소의 텍스트만 분리하고 기존 기대값을 유지했다. 린트·타입 검사, 단위 441건, 합성 빌드가 통과했다. `article-resource-readiness`, `article-initial-layout`, `article-toc-navigation` 세 파일은 개발 서버와 프로덕션 빌드에서 각각 103건 통과, 기존 기기 조건 2건 제외, 재시도 0회였다.
+
 ## 한계와 후속 작업
 
 원래 실패의 원인은 미확정이다. 실제 사용자 p75·실기기·다른 엔진을 측정하지 않았다. `loaded`는 브라우저가 폰트를 로드했다는 뜻이며 첫 화면에 그 글꼴이 그려졌다는 보장은 없다. 오류 수집은 측정용 브라우저에서만 수행하며 운영 방문자 수집이나 배포 설정은 바꾸지 않았다. 재발 시 [측정 절차](../../runbooks/docs-deployed-performance-measurement.md)에 따라 동일 시각·배포의 서버 기록과 브라우저 실패 유형을 비교한다.
