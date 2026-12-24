@@ -192,6 +192,24 @@ mise exec -- pnpm --filter docs test:e2e article-resource-readiness.spec.ts --pr
 
 합성 도형 19가지의 기대값을 확인했다. 별도로 기존 7개 표본을 같은 Chromium에서 독립적으로 래스터화해 대조했다. 표시 픽셀이 없던 5개는 모두 제외했고, 수평선과 삼각형은 유지했다. 린트·타입 검사, 단위 441건과 합성 빌드가 통과했다. `article-resource-readiness`, `article-initial-layout`, `article-toc-navigation`은 개발 서버와 프로덕션 빌드에서 각각 106건 통과, 기존 기기 조건 2건 제외, 재시도 0회였다.
 
+### SVG 표시 영역 검증
+
+2026-12-24(KST). 재현 방법 3의 격리 사본에서 아래 명령을 실행한다. 이전 방식과 비교하려면 같은 새 검사와 [기준 판정기 90c1c564](https://github.com/IMHOJEONG/web-tech/blob/90c1c564a6b8c37051a37b7783ccef62c5992370/apps/docs/scripts/article-load-health.ts)를 별도 사본에서 조합한다. 위의 64×64 경로별 검사는 당시 구현이며 이번에 교체했다.
+
+```sh
+mise exec -- pnpm --filter docs test:e2e article-resource-readiness.spec.ts -g 'inline SVG' --workers=2 --retries=0
+```
+
+모바일에서 수정 전 새 표시 영역 검사가 실패했다. 같은 합성 SVG를 100×100 영역에 독립적으로 렌더링하고 알파 값이 0보다 큰 픽셀 수와 판정기의 결과를 대조했다. 단위는 픽셀 수이며 CLS는 합성 입력값 0.015의 유지 여부다.
+
+- 완전히 투명한 그라데이션과 빈 클리핑 영역은 각각 0개다. 수정 전 유지했던 두 표본을 수정 후에는 `body-not-ready`로 제외했다.
+- 길이 0인 획의 둥근 끝점은 90개다. 수정 전에는 제외했지만 수정 후 유지했다. 평평한 끝점은 0개로 계속 제외했다.
+- 사각형과 멀리 떨어진 별도 선분이 있는 경로는 사각형만 있는 경우와 같은 6,400개다. 수정 후 두 표본 모두 유지했다.
+
+별도 검사에서 본문에 빈 SVG와 로컬 정의를 참조하는 그림을 나란히 두었다. 두 번째 그림만 제거하면 준비 판정이 실패했다. 측정 전후 DOM과 본문 높이, 스크롤 위치가 같았고 새 HTTP 요청은 없었다. 이 검사는 합성 Chromium 결과이며 실제 독자의 화면이나 운영 원문을 수집하지 않았다.
+
+표시 영역 검사에서 합성 조건 12가지를 비교했다. 린트·타입 검사와 단위 검사 441건, 합성 빌드가 통과했다. `article-resource-readiness`, `article-initial-layout`, `article-toc-navigation`은 개발 서버와 프로덕션 빌드에서 각각 112건 통과, 기존 기기 조건 2건 제외, 재시도 0회였다.
+
 ## 한계와 후속 작업
 
 원래 실패의 원인은 미확정이다. 실제 사용자 p75·실기기·다른 엔진을 측정하지 않았다. `loaded`는 브라우저가 폰트를 로드했다는 뜻이며 첫 화면에 그 글꼴이 그려졌다는 보장은 없다. 오류 수집은 측정용 브라우저에서만 수행하며 운영 방문자 수집이나 배포 설정은 바꾸지 않았다. 재발 시 [측정 절차](../../runbooks/docs-deployed-performance-measurement.md)에 따라 동일 시각·배포의 서버 기록과 브라우저 실패 유형을 비교한다.

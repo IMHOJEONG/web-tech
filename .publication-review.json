@@ -17,11 +17,11 @@
     },
     {
       "path": "docs/verification/performance/2026-12-22-article-font-toc.md",
-      "sha256": "576d29c545fcdbd64735b53763f97286ffb2135b2273709216726f34260308e6",
+      "sha256": "5fef330f164afdcbe9c0ba103802c42c7c545e73744fb86277d798c1da4b3d32",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-24",
-      "note": "SVG 채우기 면적과 크기 0인 기본 도형의 획 판정 및 합성 회귀 검수. 원문·원시 자료·개인 경로·인증정보 제외.",
+      "note": "인라인 SVG 브라우저 렌더링 판정과 합성 회귀 결과 검수. 원문·원시 자료·개인 경로·인증정보 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -45,11 +45,11 @@
     },
     {
       "path": "docs/worklog/2026-12/2026-12-22-article-font-toc.md",
-      "sha256": "e9fdabd9225ea326792e8109fb2f321e7c1074532e534a4f47a91514575abc8f",
+      "sha256": "5139b916e4dc8ee6c89202f698455013f189390fab095e689d8cc4d2984c7560",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-24",
-      "note": "SVG 채우기 면적과 크기 0인 기본 도형의 획 판정 및 합성 회귀 검수. 원문·원시 자료·개인 경로·인증정보 제외.",
+      "note": "인라인 SVG 브라우저 렌더링 판정과 합성 회귀 결과 검수. 원문·원시 자료·개인 경로·인증정보 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -4399,11 +4399,11 @@
     },
     {
       "path": "docs/runbooks/docs-deployed-performance-measurement.md",
-      "sha256": "39951c3185dc95099e4128b9262720d05fd224d4a5bc4396c73da2e2eb2c9a6f",
+      "sha256": "5e8ad363eefcce5fbb37d0466fd809bfca280b6e46df9921bb415a7113c284bd",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-24",
-      "note": "SVG 채우기 면적과 크기 0인 기본 도형의 획 판정 및 합성 회귀 검수. 원문·원시 자료·개인 경로·인증정보 제외.",
+      "note": "인라인 SVG 브라우저 렌더링 판정과 합성 회귀 결과 검수. 원문·원시 자료·개인 경로·인증정보 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
