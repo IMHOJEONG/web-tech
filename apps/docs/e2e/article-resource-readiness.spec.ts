@@ -573,6 +573,79 @@ test('legacy TOC detection ignores empty headings without hiding a later target'
     })
 })
 
+test('inline SVG alone can make a runtime MDX article ready', async ({
+    page,
+}) => {
+    const { readHealth, readNetwork } = observeArticleLoad(page)
+    const rendered = await renderArticleContent(
+        {
+            contentFormat: 'mdx',
+            content:
+                '<svg width="160" height="90" viewBox="0 0 160 90" role="img" aria-label="Chart"><rect width="160" height="90" fill="orange" /></svg>',
+        },
+        { codeHighlight: false }
+    )
+    const body = renderToStaticMarkup(
+        createElement(Fragment, null, rendered.content)
+    )
+    await page.setContent(`<div class="article-content-grid" data-toc-count="0">
+        <main><h1>Title</h1><article class="mdx-wrapper">${body}</article></main>
+    </div>`)
+    await expect(page.locator('article svg rect')).toBeVisible()
+    await expect(page.locator('article')).toHaveText('')
+    const check = async (ready: boolean) => {
+        const health = await readHealth()
+        expect(
+            assessMeasurement(
+                { status: 200, errors: [], health, cls: 0.015 },
+                readNetwork()
+            )
+        ).toMatchObject({
+            valid: ready,
+            cls: ready ? 0.015 : null,
+            health: { bodyReady: ready, toc: 'absent' },
+            issues: ready ? [] : ['body-not-ready'],
+        })
+    }
+    await check(true)
+    const article = page.locator('article')
+    await article.evaluate((el) =>
+        el.insertAdjacentHTML('beforeend', '<span data-offline-loading></span>')
+    )
+    await check(false)
+    await page.locator('[data-offline-loading]').evaluate((el) => el.remove())
+    for (const css of ['display:none', 'opacity:0', 'width:0']) {
+        await page.locator('article svg').evaluate((el, style) => {
+            el.setAttribute('style', style)
+        }, css)
+        await check(false)
+    }
+    await page
+        .locator('article svg')
+        .evaluate((el) => el.removeAttribute('style'))
+    for (const inner of [
+        '',
+        '<title>Chart</title><desc>No rendered shapes</desc>',
+        '<defs><rect width="60" height="20"/></defs>',
+        '<rect width="60" height="20" visibility="hidden"/>',
+        '<rect width="60" height="20" fill="none"/>',
+        '<rect width="60" height="20" fill="rgba(255, 0, 0, 0)"/>',
+        '<g opacity="0"><circle cx="20" cy="20" r="10"/></g>',
+        '<rect width="0" height="20"/>',
+        '<path d="M1 1 H60" stroke="red" stroke-opacity="0"/>',
+    ]) {
+        await page.locator('article svg').evaluate((el, html) => {
+            el.innerHTML = html
+        }, inner)
+        await check(false)
+    }
+    await page.locator('article svg').evaluate((el) => {
+        el.innerHTML =
+            '<rect width="0" height="0"/><path d="M1 1 H60" stroke="red"/>'
+    })
+    await check(true)
+})
+
 test('image-only articles require a loaded, visible image inside the ready body', async ({
     page,
 }) => {
