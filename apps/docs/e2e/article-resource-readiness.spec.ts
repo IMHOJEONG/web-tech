@@ -698,6 +698,136 @@ test('inline SVG requires a filled region or a renderable stroke', async ({
     }
 })
 
+test('inline SVG readiness follows paint, clipping and the rendered viewport', async ({
+    page,
+}) => {
+    const { readHealth, readNetwork } = observeArticleLoad(page)
+    const cases = [
+        [
+            'transparent gradient',
+            '<rect class="fade" width="80" height="80"/>',
+            false,
+        ],
+        [
+            'visible gradient',
+            '<rect fill="url(#color)" width="80" height="80"/>',
+            true,
+        ],
+        [
+            'empty clip',
+            '<g clip-path="url(#empty)"><rect width="80" height="80"/></g>',
+            false,
+        ],
+        [
+            'partial clip',
+            '<rect clip-path="url(#corner)" width="80" height="80"/>',
+            true,
+        ],
+        ['round cap', '<path class="dot" d="M50 50L50 50"/>', true],
+        [
+            'square cap',
+            '<path stroke="red" stroke-width="10" stroke-linecap="square" d="M50 50L50 50"/>',
+            true,
+        ],
+        [
+            'butt cap',
+            '<path stroke="red" stroke-width="10" d="M50 50L50 50"/>',
+            false,
+        ],
+        ['empty path', '<path class="dot" d=""/>', false],
+        [
+            'collapsed dot',
+            '<path class="dot" transform="scale(0)" d="M50 50L50 50"/>',
+            false,
+        ],
+        [
+            'distant subpath',
+            '<path d="M10 10H90V90H10Z M1000000 1000000h1"/>',
+            true,
+        ],
+        [
+            'outside viewport',
+            '<rect x="200" y="200" width="80" height="80"/>',
+            false,
+        ],
+        [
+            'nested in empty clip',
+            '<g clip-path="url(#empty)"><svg><circle r="20"/></svg></g>',
+            false,
+        ],
+    ] as const
+    for (const [label, shape, ready] of cases) {
+        await page.setContent(`<style>
+            .fade { fill: url(#fade) }
+            .dot { stroke: red; stroke-width: 10; stroke-linecap: round }
+        </style><div class="article-content-grid" data-toc-count="0">
+            <main><article class="mdx-wrapper">
+                <svg width="100" height="100" viewBox="0 0 100 100">
+                    <defs>
+                        <linearGradient id="fade"><stop stop-opacity="0"/></linearGradient>
+                        <linearGradient id="color"><stop stop-color="red"/></linearGradient>
+                        <clipPath id="empty"/>
+                        <clipPath id="corner"><rect width="20" height="20"/></clipPath>
+                    </defs>
+                    ${shape}
+                </svg>
+            </article></main>
+        </div>`)
+        const health = await readHealth()
+        expect
+            .soft(
+                assessMeasurement(
+                    { status: 200, errors: [], health, cls: 0.015 },
+                    readNetwork()
+                ),
+                label
+            )
+            .toMatchObject({
+                valid: ready,
+                cls: ready ? 0.015 : null,
+                health: { bodyReady: ready },
+                issues: ready ? [] : ['body-not-ready'],
+            })
+    }
+})
+
+test('inline SVG measurement leaves the page intact and checks later diagrams', async ({
+    page,
+}) => {
+    const { readHealth } = observeArticleLoad(page)
+    const requests: string[] = []
+    page.on('request', (request) => {
+        if (/^https?:/.test(request.url()))
+            requests.push(request.resourceType())
+    })
+    await page.setContent(`<style>body { min-height: 300vh }</style>
+        <main><article class="mdx-wrapper">
+            <svg width="100" height="100"><rect width="80" height="80" fill="none"/></svg>
+            <svg width="100" height="100" viewBox="0 0 10 10">
+                <defs><circle id="mark" cx="5" cy="5" r="2"/></defs>
+                <use href="#mark"/>
+            </svg>
+        </article></main>`)
+    await page.evaluate(() => window.scrollTo(0, 400))
+    const snapshot = () =>
+        page.evaluate(() => ({
+            html: document.body.innerHTML,
+            top: window.scrollY,
+            height: document.querySelector('article')?.getBoundingClientRect()
+                .height,
+        }))
+    const before = await snapshot()
+    expect(before.top).toBe(400)
+    expect(await readHealth()).toMatchObject({ bodyReady: true, issues: [] })
+    expect(await snapshot()).toEqual(before)
+    await page
+        .locator('article svg')
+        .last()
+        .evaluate((el) => el.remove())
+    expect((await readHealth()).issues).toEqual(['body-not-ready'])
+    expect(requests).toEqual([])
+})
+
 test('image-only articles require a loaded, visible image inside the ready body', async ({
     page,
 }) => {
