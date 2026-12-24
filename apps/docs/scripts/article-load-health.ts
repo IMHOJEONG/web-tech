@@ -122,12 +122,14 @@ export function observeArticleLoad(page: Page) {
             const expected = count == null ? null : Number(count)
             let hasTargets = expected !== 0
             if (expected === null) {
-                // Remote HTML can retain an ID on a heading excluded for empty text.
+                // Legacy layouts reserve a column only for a filtered TOC.
+                // Native JSX and Markdown headings can have identical DOM.
+                const main = grid?.querySelector(':scope > main')
                 hasTargets =
                     tocSlots.length > 0 ||
-                    Array.from(
-                        article?.querySelectorAll('h2[id],h3[id],h4[id]') ?? []
-                    ).some((heading) => heading.textContent?.trim())
+                    (!!main &&
+                        main.classList.contains('min-w-0') &&
+                        !main.classList.contains('lg:col-span-2'))
             }
             const toc = !panel
                 ? hasTargets
