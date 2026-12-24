@@ -110,6 +110,44 @@ export function observeArticleLoad(page: Page) {
                 color !== 'none' &&
                 !(color.startsWith('rgba(') && color.endsWith(', 0)')) &&
                 !color.endsWith(' / 0)')
+            // An open diagonal has a bounding box but may enclose no area.
+            // Rasterize just the local fill, never the page or an external image.
+            const hasFillArea = (
+                shape: Element,
+                style: CSSStyleDeclaration
+            ) => {
+                if (shape instanceof SVGLineElement) return false
+                let path: Path2D
+                if (shape instanceof SVGPathElement) {
+                    const data = style.d.match(/^path\("([^"]+)"\)$/)?.[1]
+                    if (!data) return false
+                    path = new Path2D(data)
+                } else if (
+                    shape instanceof SVGPolygonElement ||
+                    shape instanceof SVGPolylineElement
+                ) {
+                    const points = shape.animatedPoints
+                    if (points.length < 3) return false
+                    path = new Path2D()
+                    for (const point of points) path.lineTo(point.x, point.y)
+                } else {
+                    return true
+                }
+                const { x, y, width, height } = shape.getBBox()
+                if (!width || !height) return false
+                const size = 64
+                const ctx = new OffscreenCanvas(size, size).getContext('2d')
+                if (!ctx) return false
+                ctx.scale(size / width, size / height)
+                ctx.translate(-x, -y)
+                ctx.fill(
+                    path,
+                    style.fillRule === 'evenodd' ? 'evenodd' : 'nonzero'
+                )
+                return ctx
+                    .getImageData(0, 0, size, size)
+                    .data.some((v) => v > 0)
+            }
             const hasGraphic = (svg: SVGSVGElement) => {
                 if (!hasArea(svg)) return false
                 // The viewport, metadata and unreferenced definitions are not drawings.
@@ -124,17 +162,29 @@ export function observeArticleLoad(page: Page) {
                         )
                     )
                         return false
+                    // A stroke cannot revive a disabled basic shape, even if rotated.
+                    if (
+                        shape instanceof SVGRectElement ||
+                        shape instanceof SVGEllipseElement ||
+                        shape instanceof SVGCircleElement
+                    ) {
+                        const box = shape.getBBox()
+                        if (!box.width || !box.height) return false
+                    }
                     const { width, height } = shape.getBoundingClientRect()
+                    if (!width && !height) return false
                     const style = getComputedStyle(shape)
                     // A horizontal or vertical stroke has only one nonzero dimension.
+                    if (
+                        parseFloat(style.strokeWidth) > 0 &&
+                        painted(style.stroke, style.strokeOpacity)
+                    )
+                        return true
                     return (
-                        (width > 0 &&
-                            height > 0 &&
-                            !(shape instanceof SVGLineElement) &&
-                            painted(style.fill, style.fillOpacity)) ||
-                        ((width > 0 || height > 0) &&
-                            parseFloat(style.strokeWidth) > 0 &&
-                            painted(style.stroke, style.strokeOpacity))
+                        width > 0 &&
+                        height > 0 &&
+                        painted(style.fill, style.fillOpacity) &&
+                        hasFillArea(shape, style)
                     )
                 })
             }
