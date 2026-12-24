@@ -646,6 +646,58 @@ test('inline SVG alone can make a runtime MDX article ready', async ({
     await check(true)
 })
 
+test('inline SVG requires a filled region or a renderable stroke', async ({
+    page,
+}) => {
+    const { readHealth, readNetwork } = observeArticleLoad(page)
+    const cases = [
+        ['<path d="M10 10 L90 60"/>', false],
+        ['<polyline points="10,10 90,60"/>', false],
+        ['<polygon points="10,10 50,35 90,60"/>', false],
+        ['<path d="M10 10 L90 60 Z"/>', false],
+        ['<rect width="0" height="60" stroke="black"/>', false],
+        ['<rect width="60" height="0" stroke="black"/>', false],
+        [
+            '<rect width="0" height="60" transform="rotate(30)" stroke="black"/>',
+            false,
+        ],
+        ['<circle cx="50" cy="50" r="0" stroke="black"/>', false],
+        ['<path fill-rule="evenodd" d="M10 10H90V90Z M10 10H90V90Z"/>', false],
+        ['<ellipse cx="50" cy="50" rx="0" ry="30" stroke="black"/>', false],
+        ['<ellipse cx="50" cy="50" rx="30" ry="0" stroke="black"/>', false],
+        ['<path d="M10 10 H90" stroke="black"/>', true],
+        ['<line x1="10" y1="10" x2="10" y2="90" stroke="black"/>', true],
+        ['<polyline points="10,10 90,60" stroke="black"/>', true],
+        ['<path d="M10 10 L90 60 L10 60 Z"/>', true],
+        ['<polyline points="10,10 90,60 10,60"/>', true],
+        ['<path d="M10 10 Q80 10 80 80 Z"/>', true],
+        ['<path style="d:path(&quot;M10 10H90V90Z&quot;)"/>', true],
+        ['<polygon points="10,10 90,60 10,60"/>', true],
+    ] as const
+    for (const [shape, ready] of cases) {
+        await page.setContent(`<div class="article-content-grid" data-toc-count="0">
+            <main><article class="mdx-wrapper">
+                <svg width="100" height="100">${shape}</svg>
+            </article></main>
+        </div>`)
+        const health = await readHealth()
+        expect
+            .soft(
+                assessMeasurement(
+                    { status: 200, errors: [], health, cls: 0.015 },
+                    readNetwork()
+                ),
+                shape
+            )
+            .toMatchObject({
+                valid: ready,
+                cls: ready ? 0.015 : null,
+                health: { bodyReady: ready },
+                issues: ready ? [] : ['body-not-ready'],
+            })
+    }
+})
+
 test('image-only articles require a loaded, visible image inside the ready body', async ({
     page,
 }) => {
