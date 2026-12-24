@@ -76,7 +76,7 @@ export function observeArticleLoad(page: Page) {
         failures: [...failures],
     })
     const readHealth = async () => {
-        const state = await page.evaluate(() => {
+        const state = await page.evaluate(async () => {
             const article = document.querySelector('main article.mdx-wrapper')
             const hasBodyText = (root: Element) => {
                 // Keep collapsed HTML content, but do not count SVG metadata as prose.
@@ -105,99 +105,125 @@ export function observeArticleLoad(page: Page) {
             }
             const isReadyImage = (image: HTMLImageElement) =>
                 image.complete && image.naturalWidth > 0 && hasArea(image)
-            const painted = (color: string, opacity: string) =>
-                Number(opacity) > 0 &&
-                color !== 'none' &&
-                !(color.startsWith('rgba(') && color.endsWith(', 0)')) &&
-                !color.endsWith(' / 0)')
-            // An open diagonal has a bounding box but may enclose no area.
-            // Rasterize just the local fill, never the page or an external image.
-            const hasFillArea = (
-                shape: Element,
-                style: CSSStyleDeclaration
-            ) => {
-                if (shape instanceof SVGLineElement) return false
-                let path: Path2D
-                if (shape instanceof SVGPathElement) {
-                    const data = style.d.match(/^path\("([^"]+)"\)$/)?.[1]
-                    if (!data) return false
-                    path = new Path2D(data)
-                } else if (
-                    shape instanceof SVGPolygonElement ||
-                    shape instanceof SVGPolylineElement
-                ) {
-                    const points = shape.animatedPoints
-                    if (points.length < 3) return false
-                    path = new Path2D()
-                    for (const point of points) path.lineTo(point.x, point.y)
-                } else {
-                    return true
-                }
-                const { x, y, width, height } = shape.getBBox()
-                if (!width || !height) return false
-                const size = 64
-                const ctx = new OffscreenCanvas(size, size).getContext('2d')
-                if (!ctx) return false
-                ctx.scale(size / width, size / height)
-                ctx.translate(-x, -y)
-                ctx.fill(
-                    path,
-                    style.fillRule === 'evenodd' ? 'evenodd' : 'nonzero'
+            // Render an inert image at the SVG viewport, not the bounds of its paths.
+            // Copy the page's CSS without inserting a probe into the measured layout.
+            const hasGraphic = async (svg: SVGSVGElement) => {
+                if (svg.ownerSVGElement || !hasArea(svg)) return false
+                const { clientWidth, clientHeight } = svg
+                if (!clientWidth || !clientHeight) return false
+                const isolated = document.implementation.createDocument(
+                    null,
+                    ''
                 )
-                return ctx
-                    .getImageData(0, 0, size, size)
-                    .data.some((v) => v > 0)
-            }
-            const hasGraphic = (svg: SVGSVGElement) => {
-                if (!hasArea(svg)) return false
-                // The viewport, metadata and unreferenced definitions are not drawings.
-                const shapes = svg.querySelectorAll(
-                    'path, rect, circle, ellipse, line, polyline, polygon, text, use'
-                )
-                return Array.from(shapes).some((shape) => {
+                const copy = isolated.importNode(svg, true)
+                const originals = [svg, ...svg.querySelectorAll('*')]
+                const clones = [copy, ...copy.querySelectorAll('*')]
+                const properties = [
+                    'display',
+                    'visibility',
+                    'opacity',
+                    'color',
+                    'fill',
+                    'fill-opacity',
+                    'fill-rule',
+                    'stroke',
+                    'stroke-opacity',
+                    'stroke-width',
+                    'stroke-linecap',
+                    'stroke-linejoin',
+                    'stroke-dasharray',
+                    'stroke-dashoffset',
+                    'clip-path',
+                    'clip-rule',
+                    'mask-image',
+                    'filter',
+                    'stop-color',
+                    'stop-opacity',
+                    'transform',
+                    'transform-origin',
+                    'transform-box',
+                    'vector-effect',
+                    'font-size',
+                    'font-family',
+                    'font-weight',
+                    'text-anchor',
+                    'd',
+                    'cx',
+                    'cy',
+                    'r',
+                    'rx',
+                    'ry',
+                    'x',
+                    'y',
+                    'width',
+                    'height',
+                ]
+                clones.forEach((clone, index) => {
+                    const original = originals[index]
                     if (
-                        !visible(shape) ||
-                        shape.closest(
-                            'defs, symbol, clipPath, mask, marker, pattern'
-                        )
+                        !(original instanceof SVGElement) ||
+                        !(clone instanceof SVGElement)
                     )
-                        return false
-                    // A stroke cannot revive a disabled basic shape, even if rotated.
-                    if (
-                        shape instanceof SVGRectElement ||
-                        shape instanceof SVGEllipseElement ||
-                        shape instanceof SVGCircleElement
-                    ) {
-                        const box = shape.getBBox()
-                        if (!box.width || !box.height) return false
+                        return
+                    const style = getComputedStyle(original)
+                    clone.removeAttribute('style')
+                    for (const property of properties) {
+                        const value = style.getPropertyValue(property)
+                        if (value) clone.style.setProperty(property, value)
                     }
-                    const { width, height } = shape.getBoundingClientRect()
-                    if (!width && !height) return false
-                    const style = getComputedStyle(shape)
-                    // A horizontal or vertical stroke has only one nonzero dimension.
-                    if (
-                        parseFloat(style.strokeWidth) > 0 &&
-                        painted(style.stroke, style.strokeOpacity)
-                    )
-                        return true
-                    return (
-                        width > 0 &&
-                        height > 0 &&
-                        painted(style.fill, style.fillOpacity) &&
-                        hasFillArea(shape, style)
-                    )
                 })
+                copy.querySelectorAll(
+                    'script, style, foreignObject, animate, animateMotion, animateTransform, set'
+                ).forEach((node) => node.remove())
+                // Bound the raster cost for large diagrams while preserving the viewport.
+                const scale = Math.min(
+                    1,
+                    2048 / Math.max(clientWidth, clientHeight)
+                )
+                const width = Math.max(1, Math.round(clientWidth * scale))
+                const height = Math.max(1, Math.round(clientHeight * scale))
+                const xml = new XMLSerializer().serializeToString(copy)
+                const url = URL.createObjectURL(
+                    new Blob([xml], { type: 'image/svg+xml' })
+                )
+                try {
+                    const image = new Image()
+                    image.src = url
+                    await image.decode()
+                    const ctx = new OffscreenCanvas(width, height).getContext(
+                        '2d'
+                    )
+                    if (!ctx) return false
+                    ctx.drawImage(image, 0, 0, width, height)
+                    const pixels = ctx.getImageData(0, 0, width, height).data
+                    for (let i = 3; i < pixels.length; i += 4) {
+                        if (pixels[i]) return true
+                    }
+                    return false
+                } catch {
+                    // An undecodable image is not evidence that the article is ready.
+                    return false
+                } finally {
+                    URL.revokeObjectURL(url)
+                }
+            }
+            const hasContent = async (root: Element) => {
+                if (
+                    hasBodyText(root) ||
+                    Array.from(root.querySelectorAll('img')).some(isReadyImage)
+                )
+                    return true
+                for (const svg of root.querySelectorAll('svg')) {
+                    if (await hasGraphic(svg)) return true
+                }
+                return false
             }
             const bodyReady = Boolean(
                 article?.getClientRects().length &&
                 !article.querySelector('[data-offline-loading]') &&
-                (hasBodyText(article) ||
-                    Array.from(article.querySelectorAll('img')).some(
-                        isReadyImage
-                    ) ||
-                    Array.from(article.querySelectorAll('svg')).some(
-                        hasGraphic
-                    ))
+                (await hasContent(article)) &&
+                article.isConnected &&
+                !article.querySelector('[data-offline-loading]')
             )
             const korean = document.documentElement.lang.split('-')[0] === 'ko'
             const font = Array.from(document.fonts).find((face) =>
