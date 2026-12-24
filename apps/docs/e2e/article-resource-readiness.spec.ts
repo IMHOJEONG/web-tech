@@ -5,6 +5,9 @@ import {
 } from '../scripts/article-load-health'
 import { build } from 'esbuild'
 import { fileURLToPath } from 'node:url'
+import { createElement, Fragment } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { renderArticleContent } from '../lib/render-article-content'
 import { sanitizeRemoteHtml } from '../lib/remote-html-sanitizer'
 import { normalizeRemoteArticleHtml } from '../widgets/article-detail/model/normalize-remote-article-html'
 import { filterTocItems } from '../widgets/article-toc/model/toc-items'
@@ -495,6 +498,48 @@ test('TOC discovery still checks both renderer slots without a count', async ({
     }
 })
 
+// Reproduce the pre-count layout with both TOC panels deliberately removed.
+function legacyLayout(body: string, count: number) {
+    const mainClass = count ? 'min-w-0' : 'min-w-0 lg:col-span-2'
+    return `<div class="article-content-grid">
+        <main class="${mainClass}"><article class="mdx-wrapper">${body}</article></main>
+    </div>`
+}
+
+test('legacy TOC distinguishes native JSX from missing Markdown navigation', async ({
+    page,
+}) => {
+    const { readHealth, readNetwork } = observeArticleLoad(page)
+    for (const [content, expected] of [
+        ['<h2 id="intro">Intro</h2>', 0],
+        ['## Intro', 1],
+    ] as const) {
+        const rendered = await renderArticleContent(
+            { contentFormat: 'mdx', content },
+            { codeHighlight: false }
+        )
+        const count = filterTocItems(rendered.toc).length
+        expect(count).toBe(expected)
+        const body = renderToStaticMarkup(
+            createElement(Fragment, null, rendered.content)
+        )
+        await page.setContent(legacyLayout(body, count))
+        await expect(page.locator('h2#intro')).toHaveText('Intro')
+        const health = await readHealth()
+        expect(
+            assessMeasurement(
+                { status: 200, errors: [], health, cls: 0.015 },
+                readNetwork()
+            )
+        ).toMatchObject({
+            valid: expected === 0,
+            cls: expected ? null : 0.015,
+            health: { toc: expected ? 'missing' : 'absent', bodyReady: true },
+            issues: expected ? ['toc-missing'] : [],
+        })
+    }
+})
+
 test('legacy TOC detection ignores empty headings without hiding a later target', async ({
     page,
 }) => {
@@ -502,10 +547,9 @@ test('legacy TOC detection ignores empty headings without hiding a later target'
     const empty = '<h2 id="empty"></h2><h3 id="blank"><span>&nbsp; </span></h3>'
     const measure = async (headings: string, expected: number) => {
         const remote = normalizeRemoteArticleHtml(headings + '<p>Body</p>')
-        expect(filterTocItems(remote.toc)).toHaveLength(expected)
-        await page.setContent(`<div class="article-content-grid">
-            <main><article class="mdx-wrapper">${remote.content}</article></main>
-        </div>`)
+        const count = filterTocItems(remote.toc).length
+        expect(count).toBe(expected)
+        await page.setContent(legacyLayout(remote.content, count))
         const health = await readHealth()
         return assessMeasurement(
             { status: 200, errors: [], health, cls: 0.015 },
