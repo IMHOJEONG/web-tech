@@ -36,6 +36,8 @@
 
 [후속 지적](https://github.com/IMHOJEONG/web-tech/pull/136#pullrequestreview-6489911339)에서 확인한 [인라인 SVG 단독 본문](../../verification/performance/2026-12-22-article-font-toc.md#인라인-svg-단독-본문) 오판을 수정했다. 측정기가 SVG의 외곽 크기만 보지 않고 도형의 표시 상태도 확인한다. 기존 이미지 로드 조건과 오프라인 로딩 차단은 유지했다. 운영 원문·방문자 수집 설정은 변경하지 않았다.
 
+2026-12-24(KST). [채우기 면적 지적](https://github.com/IMHOJEONG/web-tech/pull/136#discussion_r5041847870)과 [크기 0인 도형의 획에 대한 의견](https://github.com/IMHOJEONG/web-tech/pull/136#pullrequestreview-6490758154)을 모두 재현했다. 측정기에서 기본 도형의 크기, 경로의 채우기와 획을 나눠 검사했다. [수정 전후 판정과 한계](../../verification/performance/2026-12-22-article-font-toc.md#svg-채우기와-획)를 기록했다. 블로그 렌더러와 서비스 수집 설정은 변경하지 않았다.
+
 ## Notes
 
 기준 [cba1edc4](https://github.com/IMHOJEONG/web-tech/commit/cba1edc4d69d760fdd4b6e209992cf9d7c24f071). 운영은 읽기 전용으로 확인했다. 글꼴 정책·검사 기준·서비스 수집 설정은 그대로 유지했다. 이번 수정의 병합·배포와 운영 재검증은 별도다.

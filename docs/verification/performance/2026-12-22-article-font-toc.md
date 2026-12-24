@@ -178,6 +178,20 @@ mise exec -- pnpm --filter docs test:e2e article-resource-readiness.spec.ts --pr
 
 첫 수정에서 `innerText`로 SVG 설명을 걸러내자 숨겨진 접이식 HTML의 텍스트도 사라져 기존 목차 검사가 세 화면에서 실패했다. 일반 텍스트 검사에서 SVG 요소의 텍스트만 분리하고 기존 기대값을 유지했다. 린트·타입 검사, 단위 441건, 합성 빌드가 통과했다. `article-resource-readiness`, `article-initial-layout`, `article-toc-navigation` 세 파일은 개발 서버와 프로덕션 빌드에서 각각 103건 통과, 기존 기기 조건 2건 제외, 재시도 0회였다.
 
+### SVG 채우기와 획
+
+2026-12-24(KST). 재현 방법 3의 격리 사본에서 아래 명령으로 두 SVG 검사를 실행한다. 수정 전과 비교하려면 같은 새 검사와 [기준 판정기 d49805dc](https://github.com/IMHOJEONG/web-tech/blob/d49805dc7b80521f032475378c8febef04ae3348/apps/docs/scripts/article-load-health.ts)를 별도 사본에서 조합한다.
+
+```sh
+mise exec -- pnpm --filter docs test:e2e article-resource-readiness.spec.ts --project=chromium-mobile -g 'inline SVG' --retries=0 --workers=2
+```
+
+수정 전 합성 Chromium에서 두 점을 잇는 대각선 경로와 꺾은선, 너비 또는 높이가 0인 사각형과 한 축 반지름이 0인 타원은 그려진 픽셀이 없는데도 합성 CLS 0.015가 유지됐다. 새 모바일 검사도 수정 전 실패했다. 수정 후 이 도형들만 있는 글은 `body-not-ready`로 CLS가 null이 됐다. 실제 획이 있는 수평·수직선, 삼각형, 곡선으로 둘러싸인 영역은 0.015를 유지했다.
+
+사각형·원·타원은 변환 전 크기를 확인한다. 획이 없는 경로·다각형·꺾은선은 도형의 좌표 범위를 64×64 임시 캔버스에 맞춘 뒤 채우기 규칙을 적용한다. 본문이나 화면을 캡처하지 않는다. 이 검사는 매우 얇은 면적, 마스크, 다른 요소에 가려진 결과까지 정확히 판별하는 픽셀 비교가 아니다. 운영 원문은 사용하지 않았다.
+
+합성 도형 19가지의 기대값을 확인했다. 별도로 기존 7개 표본을 같은 Chromium에서 독립적으로 래스터화해 대조했다. 표시 픽셀이 없던 5개는 모두 제외했고, 수평선과 삼각형은 유지했다. 린트·타입 검사, 단위 441건과 합성 빌드가 통과했다. `article-resource-readiness`, `article-initial-layout`, `article-toc-navigation`은 개발 서버와 프로덕션 빌드에서 각각 106건 통과, 기존 기기 조건 2건 제외, 재시도 0회였다.
+
 ## 한계와 후속 작업
 
 원래 실패의 원인은 미확정이다. 실제 사용자 p75·실기기·다른 엔진을 측정하지 않았다. `loaded`는 브라우저가 폰트를 로드했다는 뜻이며 첫 화면에 그 글꼴이 그려졌다는 보장은 없다. 오류 수집은 측정용 브라우저에서만 수행하며 운영 방문자 수집이나 배포 설정은 바꾸지 않았다. 재발 시 [측정 절차](../../runbooks/docs-deployed-performance-measurement.md)에 따라 동일 시각·배포의 서버 기록과 브라우저 실패 유형을 비교한다.
