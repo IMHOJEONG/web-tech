@@ -75,8 +75,117 @@ export function installArticleObservers() {
     Object.assign(window, { __articleMetrics: snapshot })
 }
 
+// Only the measurement browser sees these cropped frames. Do not save or return them.
+export async function hasPaintedSvg(page: Page) {
+    const scroll = await page.evaluate(() => ({ left: scrollX, top: scrollY }))
+    const session = await page.context().newCDPSession(page)
+    try {
+        const diagrams = await page
+            .locator('main article.mdx-wrapper')
+            .first()
+            .locator('svg')
+            .elementHandles()
+        try {
+            for (const svg of diagrams) {
+                const clip = await svg.evaluate((el) => {
+                    if (
+                        !(el instanceof SVGSVGElement) ||
+                        el.ownerSVGElement ||
+                        !el.isConnected ||
+                        !el.checkVisibility({
+                            opacityProperty: true,
+                            visibilityProperty: true,
+                        })
+                    )
+                        return null
+                    const box = el.getBoundingClientRect()
+                    if (!box.width || !box.height) return null
+                    const x = Math.max(0, Math.floor(box.left + scrollX))
+                    const y = Math.max(0, Math.floor(box.top + scrollY))
+                    const width = Math.ceil(box.right + scrollX) - x
+                    const height = Math.ceil(box.bottom + scrollY) - y
+                    if (width <= 0 || height <= 0) return null
+                    const scale = Math.min(
+                        1,
+                        2048 / (Math.max(width, height) * devicePixelRatio)
+                    )
+                    return { x, y, width, height, scale }
+                })
+                if (!clip) continue
+                const capture = async () =>
+                    (
+                        await session.send('Page.captureScreenshot', {
+                            format: 'png',
+                            captureBeyondViewport: true,
+                            clip,
+                        })
+                    ).data
+                const before = await capture()
+                // Suppress only the artwork, not the SVG box's background or border.
+                // Web Animations leave attributes, layout and authored styles intact.
+                const masks = await svg.evaluateHandle((el) => {
+                    if (!(el instanceof SVGSVGElement)) return []
+                    return Array.from(el.children)
+                        .filter((child) => child instanceof SVGGraphicsElement)
+                        .map((child) => {
+                            const mask = child.animate(
+                                [{ opacity: 0 }, { opacity: 0 }],
+                                {
+                                    duration: 1,
+                                    fill: 'both',
+                                }
+                            )
+                            mask.pause()
+                            mask.currentTime = 0
+                            return mask
+                        })
+                })
+                let hidden: string
+                try {
+                    hidden = await capture()
+                } finally {
+                    try {
+                        await masks.evaluate((items) =>
+                            items.forEach((item) => item.cancel())
+                        )
+                    } finally {
+                        await masks.dispose()
+                    }
+                }
+                // Do not attribute unrelated movement to the diagram.
+                if (before === hidden || before !== (await capture())) continue
+                if (
+                    await svg.evaluate((el) => {
+                        const article = document.querySelector(
+                            'main article.mdx-wrapper'
+                        )
+                        return (
+                            !!article?.contains(el) &&
+                            !article.querySelector('[data-offline-loading]')
+                        )
+                    })
+                )
+                    return true
+            }
+            return false
+        } finally {
+            await Promise.all(diagrams.map((svg) => svg.dispose()))
+        }
+    } finally {
+        try {
+            // captureBeyondViewport can clamp scroll offsets on a viewport-relative page.
+            await page.evaluate(({ left, top }) => {
+                if (scrollX !== left || scrollY !== top)
+                    window.scrollTo({ left, top, behavior: 'instant' })
+            }, scroll)
+        } finally {
+            await session.detach()
+        }
+    }
+}
+
 // Record response and transport separately: HTTP errors can also trigger requestfailed.
-export function observeArticleLoad(page: Page) {
+export function observeArticleLoad(page: Page, probeSvg = hasPaintedSvg) {
     let koreanFontRequests = 0
     let koreanFontFinished = 0
     page.on('request', (request) => {
@@ -125,7 +234,7 @@ export function observeArticleLoad(page: Page) {
         failures: [...failures],
     })
     const readHealth = async () => {
-        const state = await page.evaluate(async () => {
+        const { needsPaint, ...state } = await page.evaluate(() => {
             const article = document.querySelector('main article.mdx-wrapper')
             const hasBodyText = (root: Element) => {
                 // Keep collapsed HTML content, but do not count SVG metadata as prose.
@@ -154,260 +263,19 @@ export function observeArticleLoad(page: Page) {
             }
             const isReadyImage = (image: HTMLImageElement) =>
                 image.complete && image.naturalWidth > 0 && hasArea(image)
-            // Render an inert image at the SVG viewport, not the bounds of its paths.
-            // Copy the page's CSS without inserting a probe into the measured layout.
-            const hasGraphic = async (svg: SVGSVGElement) => {
-                if (svg.ownerSVGElement || !hasArea(svg)) return false
-                const { clientWidth, clientHeight } = svg
-                if (!clientWidth || !clientHeight) return false
-                const isolated = document.implementation.createDocument(
-                    null,
-                    ''
-                )
-                const references = new Set<SVGElement>()
-                const copied = new Set<Element>()
-                const localTarget = (href: string) => {
-                    if (!href.startsWith('#')) return
-                    const target = document.getElementById(href.slice(1))
-                    if (target instanceof SVGElement && !target.contains(svg)) {
-                        references.add(target)
-                    }
-                }
-                const placement = ['transform', 'translate', 'rotate', 'scale']
-                const properties = [
-                    'display',
-                    'visibility',
-                    'opacity',
-                    'color',
-                    'fill',
-                    'fill-opacity',
-                    'fill-rule',
-                    'stroke',
-                    'stroke-opacity',
-                    'stroke-width',
-                    'stroke-linecap',
-                    'stroke-linejoin',
-                    'stroke-dasharray',
-                    'stroke-dashoffset',
-                    'clip-path',
-                    'clip-rule',
-                    'mask-image',
-                    'filter',
-                    'stop-color',
-                    'stop-opacity',
-                    ...placement,
-                    'transform-origin',
-                    'transform-box',
-                    'vector-effect',
-                    'font-size',
-                    'font-family',
-                    'font-weight',
-                    'text-anchor',
-                    'd',
-                    'cx',
-                    'cy',
-                    'r',
-                    'rx',
-                    'ry',
-                    'x',
-                    'y',
-                    'width',
-                    'height',
-                ]
-                const inherited = new Set([
-                    'visibility',
-                    'color',
-                    'fill',
-                    'fill-opacity',
-                    'fill-rule',
-                    'stroke',
-                    'stroke-opacity',
-                    'stroke-width',
-                    'stroke-linecap',
-                    'stroke-linejoin',
-                    'stroke-dasharray',
-                    'stroke-dashoffset',
-                    'clip-rule',
-                    'font-size',
-                    'font-family',
-                    'font-weight',
-                    'text-anchor',
-                ])
-                // Computed values alone cannot distinguish an explicit rule from inheritance.
-                const rules: CSSStyleRule[] = []
-                const sheets = new Set<CSSStyleSheet>()
-                function collectSheet(sheet: CSSStyleSheet) {
-                    if (sheets.has(sheet) || sheet.disabled) return
-                    sheets.add(sheet)
-                    const media = sheet.media.mediaText
-                    if (media && !matchMedia(media).matches) return
-                    try {
-                        collectRules(sheet.cssRules)
-                    } catch (error) {
-                        // Cross-origin sheets can apply without exposing their rules.
-                        if (
-                            !(
-                                error instanceof DOMException &&
-                                error.name === 'SecurityError'
-                            )
-                        )
-                            throw error
-                    }
-                }
-                function collectRules(list: CSSRuleList) {
-                    for (const rule of list) {
-                        if (rule instanceof CSSImportRule && rule.styleSheet)
-                            collectSheet(rule.styleSheet)
-                        if (
-                            rule instanceof CSSMediaRule &&
-                            !matchMedia(rule.conditionText).matches
-                        )
-                            continue
-                        if (
-                            rule instanceof CSSSupportsRule &&
-                            !CSS.supports(rule.conditionText)
-                        )
-                            continue
-                        if (
-                            rule instanceof CSSStyleRule &&
-                            Array.from(rule.style).some((key) =>
-                                inherited.has(key)
-                            )
-                        )
-                            rules.push(rule)
-                        if (rule instanceof CSSGroupingRule)
-                            collectRules(rule.cssRules)
-                    }
-                }
-                for (const sheet of [
-                    ...document.styleSheets,
-                    ...document.adoptedStyleSheets,
-                ])
-                    collectSheet(sheet)
-                const cloneTree = (root: SVGElement) => {
-                    const tree = isolated.importNode(root, true)
-                    const originals = [root, ...root.querySelectorAll('*')]
-                    const clones = [tree, ...tree.querySelectorAll('*')]
-                    clones.forEach((clone, index) => {
-                        const original = originals[index]
-                        if (
-                            !(original instanceof SVGElement) ||
-                            !(clone instanceof SVGElement)
-                        )
-                            return
-                        copied.add(original)
-                        const style = getComputedStyle(original)
-                        const matched = rules.filter((rule) =>
-                            original.matches(rule.selectorText)
-                        )
-                        const parent =
-                            original.parentElement &&
-                            getComputedStyle(original.parentElement)
-                        const href =
-                            original.getAttribute('href') ??
-                            original.getAttribute('xlink:href')
-                        if (href) localTarget(href)
-                        clone.removeAttribute('style')
-                        for (const property of properties) {
-                            // The outer transform places the image on the page, not inside itself.
-                            if (
-                                original === svg &&
-                                placement.includes(property)
-                            ) {
-                                clone.removeAttribute(property)
-                                continue
-                            }
-                            const value = style.getPropertyValue(property)
-                            if (!value) continue
-                            for (const match of value.matchAll(
-                                /url\(["']?(#[^"')]+)["']?\)/g
-                            )) {
-                                if (match[1]) localTarget(match[1])
-                            }
-                            // Do not pin a definition's inherited defaults over the use instance.
-                            if (
-                                original !== svg &&
-                                inherited.has(property) &&
-                                !original.style.getPropertyValue(property) &&
-                                !matched.some((rule) => {
-                                    const value =
-                                        rule.style.getPropertyValue(property)
-                                    return (
-                                        value &&
-                                        value !== 'inherit' &&
-                                        value !== 'unset'
-                                    )
-                                }) &&
-                                parent?.getPropertyValue(property) === value
-                            )
-                                continue
-                            clone.style.setProperty(property, value)
-                        }
-                    })
-                    return tree
-                }
-                const copy = cloneTree(svg)
-                const defs = isolated.createElementNS(
-                    'http://www.w3.org/2000/svg',
-                    'defs'
-                )
-                // Iterating the set also visits references discovered in copied definitions.
-                for (const target of references) {
-                    if (!copied.has(target)) defs.append(cloneTree(target))
-                }
-                if (defs.childElementCount) copy.prepend(defs)
-                copy.querySelectorAll(
-                    'script, style, foreignObject, animate, animateMotion, animateTransform, set'
-                ).forEach((node) => node.remove())
-                // Bound the raster cost for large diagrams while preserving the viewport.
-                const scale = Math.min(
-                    1,
-                    2048 / Math.max(clientWidth, clientHeight)
-                )
-                const width = Math.max(1, Math.round(clientWidth * scale))
-                const height = Math.max(1, Math.round(clientHeight * scale))
-                const xml = new XMLSerializer().serializeToString(copy)
-                const url = URL.createObjectURL(
-                    new Blob([xml], { type: 'image/svg+xml' })
-                )
-                try {
-                    const image = new Image()
-                    image.src = url
-                    await image.decode()
-                    const ctx = new OffscreenCanvas(width, height).getContext(
-                        '2d'
-                    )
-                    if (!ctx) return false
-                    ctx.drawImage(image, 0, 0, width, height)
-                    const pixels = ctx.getImageData(0, 0, width, height).data
-                    for (let i = 3; i < pixels.length; i += 4) {
-                        if (pixels[i]) return true
-                    }
-                    return false
-                } catch {
-                    // An undecodable image is not evidence that the article is ready.
-                    return false
-                } finally {
-                    URL.revokeObjectURL(url)
-                }
-            }
-            const hasContent = async (root: Element) => {
-                if (
-                    hasBodyText(root) ||
-                    Array.from(root.querySelectorAll('img')).some(isReadyImage)
-                )
-                    return true
-                for (const svg of root.querySelectorAll('svg')) {
-                    if (await hasGraphic(svg)) return true
-                }
-                return false
-            }
-            const bodyReady = Boolean(
+            const available =
                 article?.getClientRects().length &&
-                !article.querySelector('[data-offline-loading]') &&
-                (await hasContent(article)) &&
-                article.isConnected &&
                 !article.querySelector('[data-offline-loading]')
+            const bodyReady = Boolean(
+                available &&
+                article &&
+                (hasBodyText(article) ||
+                    Array.from(article.querySelectorAll('img')).some(
+                        isReadyImage
+                    ))
+            )
+            const needsPaint = Boolean(
+                available && !bodyReady && article?.querySelector('svg')
             )
             const korean = document.documentElement.lang.split('-')[0] === 'ko'
             const font = Array.from(document.fonts).find((face) =>
@@ -450,8 +318,15 @@ export function observeArticleLoad(page: Page) {
                     (expected !== null && links.length !== expected)
                   ? 'inactive'
                   : 'active'
-            return { bodyReady, korean, font: font?.status ?? 'missing', toc }
+            return {
+                bodyReady,
+                needsPaint,
+                korean,
+                font: font?.status ?? 'missing',
+                toc,
+            }
         })
+        if (needsPaint) state.bodyReady = await probeSvg(page)
         const issues: string[] = []
         if (!state.bodyReady) issues.push('body-not-ready')
         if (state.korean && state.font !== 'loaded')
@@ -465,7 +340,7 @@ export function observeArticleLoad(page: Page) {
             issues,
         }
     }
-    // Take a value snapshot before SVG decoding can extend the observation window.
+    // Take a value snapshot before paint validation can extend the observation window.
     const finishMeasurement = async () => {
         const snapshot = await page.evaluate(() => {
             const { __articleMetrics } = window as Window & {
