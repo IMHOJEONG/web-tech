@@ -88,26 +88,9 @@ function prepareDiagram(node: Node) {
         .getAnimations({ subtree: true })
         .filter((a) => a.playState === 'running')
     const resumeSmil = !svg.animationsPaused()
-    const original = new Map<SVGGraphicsElement, string | null>()
-    function suppressTransition(child: SVGGraphicsElement) {
-        child.style.setProperty('transition-duration', '0s', 'important')
-        child.style.setProperty('transition-delay', '0s', 'important')
-    }
+    const masks: Animation[] = []
     function restore() {
-        try {
-            // Flush the unmasked opacity before allowing authored transitions again.
-            for (const [child, style] of original) {
-                child.setAttribute('style', style ?? '')
-                suppressTransition(child)
-                void getComputedStyle(child).opacity
-            }
-        } finally {
-            for (const [child, style] of original) {
-                child.setAttribute('style', style ?? '')
-                if (style === null) child.removeAttribute('style')
-            }
-            original.clear()
-        }
+        for (const mask of masks.splice(0)) mask.cancel()
     }
     function release() {
         try {
@@ -152,13 +135,18 @@ function prepareDiagram(node: Node) {
             return { x, y, width, height, scale }
         },
         hide() {
-            // Author !important outranks Web Animations. Suppress transitions in
-            // both directions so no intermediate opacity enters the comparison.
+            // Never touch style attributes or the authored opacity transition.
+            // Either independent effect can hide paint when the other is overridden.
+            const frame = { filter: 'opacity(0)', clipPath: 'inset(100%)' }
             for (const child of svg.children) {
                 if (!(child instanceof SVGGraphicsElement)) continue
-                original.set(child, child.getAttribute('style'))
-                suppressTransition(child)
-                child.style.setProperty('opacity', '0', 'important')
+                const mask = child.animate([frame, frame], {
+                    duration: 1,
+                    fill: 'both',
+                })
+                masks.push(mask)
+                mask.pause()
+                mask.currentTime = 0
             }
         },
         reveal: restore,
