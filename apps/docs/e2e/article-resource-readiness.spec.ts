@@ -831,6 +831,74 @@ test('inline SVG measurement leaves the page intact and checks later diagrams', 
     expect(requests).toEqual([])
 })
 
+test('measurement cutoff cannot certify a body that arrives in a later microtask', async ({
+    page,
+}) => {
+    await page.goto('about:blank')
+    await page.setContent(`<main><article class="mdx-wrapper">
+        <p data-offline-loading>Loading</p>
+    </article></main>`)
+    await page.evaluate(() => {
+        Object.assign(window, {
+            __articleMetrics() {
+                queueMicrotask(() => {
+                    document.querySelector('article')!.textContent = 'Ready'
+                })
+                return { cls: 0, lcp: null }
+            },
+        })
+    })
+    const { finishMeasurement, readNetwork } = observeArticleLoad(page)
+    const first = await finishMeasurement()
+    expect(first.articleText.trim()).toBe('Loading')
+    await expect(page.locator('article')).toHaveText('Ready')
+    expect(
+        assessMeasurement({ ...first, status: 200, errors: [] }, readNetwork())
+    ).toMatchObject({ valid: false, issues: ['body-not-ready'], cls: null })
+    const next = await finishMeasurement()
+    expect(next.articleText).toBe('Ready')
+    expect(
+        assessMeasurement({ ...next, status: 200, errors: [] }, readNetwork())
+    ).toMatchObject({ valid: true, issues: [], cls: 0 })
+})
+
+test('inline SVG added or changed after the measurement cutoff cannot validate the old sample', async ({
+    page,
+}) => {
+    await page.goto('about:blank')
+    const { finishMeasurement } = observeArticleLoad(page)
+    for (const replace of [false, true]) {
+        await page.setContent(`<main><article class="mdx-wrapper">
+            <svg width="100" height="100"><rect width="60" height="60" fill="${replace ? 'red' : 'none'}"/></svg>
+        </article></main>`)
+        await page.evaluate((swap) => {
+            let first = true
+            Object.assign(window, {
+                __articleMetrics() {
+                    if (first) {
+                        first = false
+                        queueMicrotask(() => {
+                            const svg = document.querySelector('svg')!
+                            if (swap) {
+                                svg.replaceWith(svg.cloneNode(true))
+                                return
+                            }
+                            document
+                                .querySelector('rect')!
+                                .setAttribute('fill', 'red')
+                        })
+                    }
+                    return { cls: 0, lcp: null }
+                },
+            })
+        }, replace)
+        expect((await finishMeasurement()).health.issues).toEqual([
+            'body-not-ready',
+        ])
+        expect((await finishMeasurement()).health.issues).toEqual([])
+    }
+})
+
 test('inline SVG validation cannot extend the CLS and LCP snapshot', async ({
     page,
 }) => {
@@ -1112,6 +1180,29 @@ test('inline SVG follows Chromium cascade, scope, containers and namespaces', as
                 health: { bodyReady: visible },
                 issues: visible ? [] : ['body-not-ready'],
             })
+    }
+})
+
+test('inline SVG survives important filter and clip overrides without counting blank paint', async ({
+    page,
+}) => {
+    const { readHealth } = observeArticleLoad(page)
+    for (const fill of ['red', 'none']) {
+        await page.setContent(`<main><article class="mdx-wrapper">
+            <svg width="100" height="100">
+                <rect width="60" height="60" fill="${fill}"
+                    style="filter:none!important;clip-path:none!important;opacity:1!important"/>
+            </svg>
+        </article></main>`)
+        const before = await page.locator('article').innerHTML()
+        expect.soft(await readHealth(), fill).toMatchObject({
+            bodyReady: fill === 'red',
+            issues: fill === 'red' ? [] : ['body-not-ready'],
+        })
+        expect(await page.locator('article').innerHTML()).toBe(before)
+        expect(await page.evaluate(() => document.getAnimations().length)).toBe(
+            0
+        )
     }
 })
 
