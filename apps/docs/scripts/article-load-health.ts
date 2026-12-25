@@ -115,9 +115,16 @@ export function observeArticleLoad(page: Page) {
                     null,
                     ''
                 )
-                const copy = isolated.importNode(svg, true)
-                const originals = [svg, ...svg.querySelectorAll('*')]
-                const clones = [copy, ...copy.querySelectorAll('*')]
+                const references = new Set<SVGElement>()
+                const copied = new Set<Element>()
+                const localTarget = (href: string) => {
+                    if (!href.startsWith('#')) return
+                    const target = document.getElementById(href.slice(1))
+                    if (target instanceof SVGElement && !target.contains(svg)) {
+                        references.add(target)
+                    }
+                }
+                const placement = ['transform', 'translate', 'rotate', 'scale']
                 const properties = [
                     'display',
                     'visibility',
@@ -139,7 +146,7 @@ export function observeArticleLoad(page: Page) {
                     'filter',
                     'stop-color',
                     'stop-opacity',
-                    'transform',
+                    ...placement,
                     'transform-origin',
                     'transform-box',
                     'vector-effect',
@@ -158,20 +165,85 @@ export function observeArticleLoad(page: Page) {
                     'width',
                     'height',
                 ]
-                clones.forEach((clone, index) => {
-                    const original = originals[index]
-                    if (
-                        !(original instanceof SVGElement) ||
-                        !(clone instanceof SVGElement)
-                    )
-                        return
-                    const style = getComputedStyle(original)
-                    clone.removeAttribute('style')
-                    for (const property of properties) {
-                        const value = style.getPropertyValue(property)
-                        if (value) clone.style.setProperty(property, value)
-                    }
-                })
+                const inherited = new Set([
+                    'visibility',
+                    'color',
+                    'fill',
+                    'fill-opacity',
+                    'fill-rule',
+                    'stroke',
+                    'stroke-opacity',
+                    'stroke-width',
+                    'stroke-linecap',
+                    'stroke-linejoin',
+                    'stroke-dasharray',
+                    'stroke-dashoffset',
+                    'clip-rule',
+                    'font-size',
+                    'font-family',
+                    'font-weight',
+                    'text-anchor',
+                ])
+                const cloneTree = (root: SVGElement) => {
+                    const tree = isolated.importNode(root, true)
+                    const originals = [root, ...root.querySelectorAll('*')]
+                    const clones = [tree, ...tree.querySelectorAll('*')]
+                    clones.forEach((clone, index) => {
+                        const original = originals[index]
+                        if (
+                            !(original instanceof SVGElement) ||
+                            !(clone instanceof SVGElement)
+                        )
+                            return
+                        copied.add(original)
+                        const style = getComputedStyle(original)
+                        const parent =
+                            original.parentElement &&
+                            getComputedStyle(original.parentElement)
+                        const href =
+                            original.getAttribute('href') ??
+                            original.getAttribute('xlink:href')
+                        if (href) localTarget(href)
+                        clone.removeAttribute('style')
+                        for (const property of properties) {
+                            // The outer transform places the image on the page, not inside itself.
+                            if (
+                                original === svg &&
+                                placement.includes(property)
+                            ) {
+                                clone.removeAttribute(property)
+                                continue
+                            }
+                            const value = style.getPropertyValue(property)
+                            if (!value) continue
+                            for (const match of value.matchAll(
+                                /url\(["']?(#[^"')]+)["']?\)/g
+                            )) {
+                                if (match[1]) localTarget(match[1])
+                            }
+                            // Do not pin a definition's inherited defaults over the use instance.
+                            if (
+                                original !== svg &&
+                                inherited.has(property) &&
+                                !original.style.getPropertyValue(property) &&
+                                parent?.getPropertyValue(property) === value
+                            )
+                                continue
+                            clone.style.setProperty(property, value)
+                        }
+                    })
+                    return tree
+                }
+                const copy = cloneTree(svg)
+                const defs = isolated.createElementNS(
+                    'http://www.w3.org/2000/svg',
+                    'defs'
+                )
+                // Iterating the set also visits references discovered in copied definitions.
+                for (const target of references) {
+                    if (!copied.has(target)) defs.append(cloneTree(target))
+                }
+                if (defs.childElementCount) copy.prepend(defs)
                 copy.querySelectorAll(
                     'script, style, foreignObject, animate, animateMotion, animateTransform, set'
                 ).forEach((node) => node.remove())
@@ -281,7 +353,44 @@ export function observeArticleLoad(page: Page) {
             issues,
         }
     }
-    return { readHealth, readNetwork }
+    // Take a value snapshot before SVG decoding can extend the observation window.
+    const finishMeasurement = async () => {
+        const snapshot = await page.evaluate(() => {
+            const { __perf } = window as Window & {
+                __perf?: { cls: number; lcp: { ms: number } | null }
+            }
+            if (!__perf) throw new Error('Missing performance observation')
+            const observedUntilMs = performance.now()
+            const n = performance.getEntriesByType(
+                'navigation'
+            )[0] as PerformanceNavigationTiming
+            const p = performance.getEntriesByType('paint')
+            return {
+                navigation: n.toJSON(),
+                ttfbMs: n.responseStart - n.startTime,
+                requestToFirstByteMs: n.responseStart - n.requestStart,
+                fcpMs: p.find((x) => x.name === 'first-contentful-paint')
+                    ?.startTime,
+                lcp: __perf.lcp,
+                cls: PerformanceObserver.supportedEntryTypes.includes(
+                    'layout-shift'
+                )
+                    ? __perf.cls
+                    : null,
+                observedUntilMs,
+                title: document.title,
+                articleText:
+                    document.querySelector('.mdx-wrapper')?.textContent || '',
+                imageCount: document.images.length,
+                brokenImages: [...document.images]
+                    .filter((i) => i.complete && !i.naturalWidth)
+                    .map((i) => i.currentSrc),
+            }
+        })
+        const health = await readHealth()
+        return { ...snapshot, health }
+    }
+    return { readHealth, readNetwork, finishMeasurement }
 }
 
 export function assessMeasurement(

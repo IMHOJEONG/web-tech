@@ -28,7 +28,8 @@ try {
                     locale: 'ko-KR',
                 })
                 const page = await context.newPage()
-                const { readHealth, readNetwork } = observeArticleLoad(page)
+                const { finishMeasurement, readNetwork } =
+                    observeArticleLoad(page)
                 const errors = []
                 page.on('pageerror', () => errors.push('page-error'))
                 if (profile !== 'desktop') {
@@ -115,41 +116,7 @@ try {
                         .waitForLoadState('load', { timeout: 30000 })
                         .catch(() => errors.push('load-timeout'))
                     await page.waitForTimeout(5000)
-                    row.health = await readHealth()
-                    Object.assign(
-                        row,
-                        await page.evaluate(() => {
-                            const n =
-                                performance.getEntriesByType('navigation')[0]
-                            const p = performance.getEntriesByType('paint')
-                            return {
-                                navigation: n.toJSON(),
-                                ttfbMs: n.responseStart - n.startTime,
-                                requestToFirstByteMs:
-                                    n.responseStart - n.requestStart,
-                                fcpMs: p.find(
-                                    (x) => x.name === 'first-contentful-paint'
-                                )?.startTime,
-                                lcp: window.__perf.lcp,
-                                cls: PerformanceObserver.supportedEntryTypes.includes(
-                                    'layout-shift'
-                                )
-                                    ? window.__perf.cls
-                                    : null,
-                                observedUntilMs: performance.now(),
-                                title: document.title,
-                                articleText:
-                                    document.querySelector('.mdx-wrapper')
-                                        ?.textContent || '',
-                                imageCount: document.images.length,
-                                brokenImages: [...document.images]
-                                    .filter(
-                                        (i) => i.complete && !i.naturalWidth
-                                    )
-                                    .map((i) => i.currentSrc),
-                            }
-                        })
-                    )
+                    Object.assign(row, await finishMeasurement())
                     row.articleHash = createHash('sha256')
                         .update(row.articleText)
                         .digest('hex')
