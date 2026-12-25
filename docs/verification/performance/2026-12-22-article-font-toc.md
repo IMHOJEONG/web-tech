@@ -281,6 +281,23 @@ mise exec -- pnpm --filter docs test:e2e article-resource-readiness.spec.ts -g '
 
 위 Chromium 렌더링 대조의 세 파일 전체 검사도 같은 조건으로 다시 실행했다. 실행기 구문·린트·타입 검사, 단위 441건과 합성 빌드가 통과했다. 프로덕션 빌드와 개발 서버 각각 136건 통과, 기존 기기 조건 2건 제외, 재시도 0회였다. 운영 환경이나 실제 원문에서는 오류를 주입하지 않았다.
 
+### 속성 변경 없는 비교
+
+2026-12-25(KST). [기준 088397bb](https://github.com/IMHOJEONG/web-tech/commit/088397bbd28aff28af39cb09adda7e554a2479d1)에서 인라인 스타일을 잠시 바꾸는 방식의 한계를 확인했다. 위의 인라인 숨김 절차는 당시 구현이다. 현재는 필터와 클리핑을 임시 애니메이션으로 적용하고 비교 후 두 효과를 취소한다.
+
+재현 방법 3의 격리 사본에서 아래 명령을 실행한다. 수정 전 비교는 별도 기준 사본의 기존 검사 파일에 `inline SVG never toggles` 검사만 추가한다. 두 조건을 따로 재현하려면 각 합성 화면에서 `readHealth()`를 한 번씩 실행한다.
+
+```sh
+mise exec -- pnpm --filter docs test:e2e article-resource-readiness.spec.ts -g 'inline SVG' --workers=2 --retries=0
+NODE_ENV=production mise exec -- pnpm --filter docs test:e2e article-resource-readiness.spec.ts article-initial-layout.spec.ts article-toc-navigation.spec.ts --workers=2 --retries=0
+mise exec -- pnpm --filter docs test:e2e article-resource-readiness.spec.ts article-initial-layout.spec.ts article-toc-navigation.spec.ts --workers=2 --retries=0
+```
+
+1. 채우기가 없는 사각형에 `svg:has(rect[style])`로 배경색을 주면 이전 구현은 검사 중에만 생긴 배경을 그림으로 오판했다. 수정 후에는 빈 본문으로 제외했다.
+2. 불투명도가 0.25에서 1로 바뀌는 20초 전환을 실제로 시작하고 같은 전환 객체를 비교했다. 이전 구현은 실행 중인 전환을 취소해 `idle`이 됐다. 수정 후에는 검사 전후 모두 `running`이고 사각형에 스타일 속성이 남지 않았다.
+
+합성 Chromium에서 SVG 검사 39건이 통과했다. 관련 세 파일은 프로덕션 빌드와 개발 서버 각각 139건 통과, 기존 기기 조건 2건 제외, 재시도 0회였다. 측정 전용 브라우저의 결과이며 실제 방문자의 화면이나 운영 글을 측정한 값은 아니다.
+
 ## 한계와 후속 작업
 
 원래 실패의 원인은 미확정이다. 실제 사용자 p75·실기기·다른 엔진을 측정하지 않았다. `loaded`는 브라우저가 폰트를 로드했다는 뜻이며 첫 화면에 그 글꼴이 그려졌다는 보장은 없다. 오류 수집은 측정용 브라우저에서만 수행하며 운영 방문자 수집이나 배포 설정은 바꾸지 않았다. 재발 시 [측정 절차](../../runbooks/docs-deployed-performance-measurement.md)에 따라 동일 시각·배포의 서버 기록과 브라우저 실패 유형을 비교한다.

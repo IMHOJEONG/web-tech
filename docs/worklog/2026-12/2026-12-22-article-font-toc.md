@@ -48,6 +48,8 @@
 
 2026-12-25(KST). [재리뷰 두 건](https://github.com/IMHOJEONG/web-tech/pull/136#pullrequestreview-6504458997)에 따라 SVG 중요도 선언을 고려해 임시로 그림을 숨기고 비교 중에만 애니메이션을 멈춘다. 화면이 바뀌면 한 번 더 비교하되 성능 지표는 다시 수집하지 않는다. [오류 시 원래 상태 복원과 회귀 검증](../../verification/performance/2026-12-22-article-font-toc.md#동적-svg와-중요도-선언)을 기록했다.
 
+2026-12-25(KST). [재리뷰 본문의 추가 위험](https://github.com/IMHOJEONG/web-tech/pull/136#pullrequestreview-6505635895)을 합성 화면에서 재현했다. 인라인 스타일을 수정하는 대신 임시 필터와 클리핑으로 그림을 숨긴다. [배경 오판과 진행 중인 전환의 검증 결과](../../verification/performance/2026-12-22-article-font-toc.md#속성-변경-없는-비교)를 기록했다.
+
 ## Notes
 
 기준 [cba1edc4](https://github.com/IMHOJEONG/web-tech/commit/cba1edc4d69d760fdd4b6e209992cf9d7c24f071). 운영은 읽기 전용으로 확인했다. 글꼴 정책·검사 기준·서비스 수집 설정은 그대로 유지했다. 이번 수정의 병합·배포와 운영 재검증은 별도다.
