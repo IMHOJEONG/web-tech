@@ -242,6 +242,29 @@ mise exec -- pnpm --filter docs test:e2e article-resource-readiness.spec.ts -g '
 
 세 기기에서 집중 검사 3개를 각각 4회 반복해 36건 모두 통과했다. 구문·린트·타입 검사, 단위 441건, 합성 빌드도 통과했다. 위 세 파일 전체 회귀는 개발 서버와 프로덕션 빌드 각각 121건 통과, 기존 기기 조건 2건 제외, 재시도 0회였다.
 
+### Chromium 렌더링 대조
+
+2026-12-25(KST). [기준 5810cc21](https://github.com/IMHOJEONG/web-tech/commit/5810cc21b818b535e44cb524d2a97ad8b2f4a826)의 판정기는 부모와 계산 색상이 같은 경우에 적용 가능한 선언을 직접 찾았다. 그 결과 비활성 규칙과 우선순위에서 진 규칙까지 채우기로 인정했고, 네임스페이스 선택자는 예외를 일으켰다. 위 SVG 복제 및 디코딩 절차는 과거 비교용이다. 현재 판정기는 [렌더링 비교 절차](../../runbooks/docs-deployed-performance-measurement.md#글-상세-표본-판정)를 따른다.
+
+재현 방법 3의 격리 사본에서 아래 명령을 실행한다. 수정 전에는 별도 기준 사본의 기존 검사 파일에 `inline SVG follows Chromium` 검사만 추가해 실행한다. 수정 후에는 같은 세 기기에서 아래 전체 SVG 검사를 실행한다.
+
+```sh
+mise exec -- pnpm --filter docs test:e2e article-resource-readiness.spec.ts -g 'inline SVG' --workers=2 --retries=0 --repeat-each=3
+```
+
+폭 300px의 컨테이너에 100×100 SVG를 넣고 60×60 사각형을 `use`로 참조했다. 인스턴스의 채우기는 `none`이다. 활성 컨테이너·범위 안 선언·우선하는 명시 색상·네임스페이스 규칙에서 본문 준비와 합성 CLS 0.015를 확인했다. 비활성 컨테이너·범위 밖·최종 `inherit`에서는 `body-not-ready`와 CLS 제외를 확인했다.
+
+별도 Chromium 대조에서 크기만 0인 형제 SVG의 그라데이션과 빈 클리핑은 각각 3,600픽셀과 0픽셀이었다. 정의를 감싼 SVG에 `display:none`을 주자 각각 0픽셀과 3,600픽셀이었다. 두 조건을 분리해 검사했다. 배경과 같은 색이나 테두리만 남은 경우는 그림이 화면에 기여하지 않았다.
+
+화면 밖 그림을 검사할 때 처음에는 스크롤이 400px에서 215px로 바뀌었다. 복원 후 DOM·높이·스크롤·애니메이션 수가 검사 전과 같고 추가 HTTP 요청이 없었다. 관측 종료 후 실제 검증 단계에 늦은 CLS와 LCP를 발생시켜 기존 값이 바뀌지 않는지도 확인했다. 서비스 방문자나 운영 글을 측정한 결과가 아니다.
+
+실행기 구문·린트·타입 검사와 단위 441건, 합성 빌드가 통과했다. SVG 검사 8개를 세 기기에서 3회씩 반복해 72건이 통과했다. 격리 사본에서 다음 명령을 각각 실행한 결과는 프로덕션 빌드와 개발 서버 모두 124건 통과, 기존 기기 조건 2건 제외, 재시도 0회였다.
+
+```sh
+NODE_ENV=production mise exec -- pnpm --filter docs test:e2e article-resource-readiness.spec.ts article-initial-layout.spec.ts article-toc-navigation.spec.ts --workers=2 --retries=0
+mise exec -- pnpm --filter docs test:e2e article-resource-readiness.spec.ts article-initial-layout.spec.ts article-toc-navigation.spec.ts --workers=2 --retries=0
+```
+
 ## 한계와 후속 작업
 
 원래 실패의 원인은 미확정이다. 실제 사용자 p75·실기기·다른 엔진을 측정하지 않았다. `loaded`는 브라우저가 폰트를 로드했다는 뜻이며 첫 화면에 그 글꼴이 그려졌다는 보장은 없다. 오류 수집은 측정용 브라우저에서만 수행하며 운영 방문자 수집이나 배포 설정은 바꾸지 않았다. 재발 시 [측정 절차](../../runbooks/docs-deployed-performance-measurement.md)에 따라 동일 시각·배포의 서버 기록과 브라우저 실패 유형을 비교한다.
