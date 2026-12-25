@@ -265,6 +265,22 @@ NODE_ENV=production mise exec -- pnpm --filter docs test:e2e article-resource-re
 mise exec -- pnpm --filter docs test:e2e article-resource-readiness.spec.ts article-initial-layout.spec.ts article-toc-navigation.spec.ts --workers=2 --retries=0
 ```
 
+### 동적 SVG와 중요도 선언
+
+2026-12-25(KST). [기준 2bc29de9](https://github.com/IMHOJEONG/web-tech/commit/2bc29de99a52c53300c9117fcfc80182bdef5ea9)에서는 `opacity: 1 !important`가 임시 숨김보다 우선했다. 계속 움직이는 그림은 검증 중 위치가 달라져 복원 화면이 일치하지 않았다. 둘 다 그림이 보이는데도 본문 미준비로 판정했다.
+
+재현 방법 3의 격리 사본에서 다음 명령을 실행한다. 수정 전 비교는 기준 사본의 검사 파일에 새 `masks`와 `compares` 검사 두 개만 추가해 모바일 기기에서 실행한다. 아래 네 검사는 수정된 판정기와 함께 실행한다.
+
+```sh
+mise exec -- pnpm --filter docs test:e2e article-resource-readiness.spec.ts -g 'inline SVG (masks|compares|rechecks|restores)' --workers=2 --retries=0 --repeat-each=3
+```
+
+수정 전 모바일에서 두 검사가 모두 실패했다. 수정 후에는 스타일시트와 인라인 중요도 선언, 전환 지연이 있는 도형도 정상 CLS 0을 유지했다. CSS·Web Animations·SMIL로 움직이는 도형은 합성 CLS 0.015를 유지했고, 비어 있거나 투명한 경우는 계속 제외했다. 같은 도형으로 별도 Chromium 대조를 3회씩 실행했을 때 일반 사각형·중요도 선언·CSS·SMIL은 모두 본문 준비, 빈 대조군은 모두 미준비였다.
+
+첫 비교에서만 너비를 바꾸면 두 번째에 인정하고, 매번 바꾸면 두 번째에도 제외했다. 두 번째 도형에서 숨김 오류를 유도한 첫 검사에서는 원래 없던 빈 스타일 속성이 남았다. 복원 로직을 고친 뒤에는 DOM과 재생 상태가 검사 전과 일치했다. 기존 일시정지 상태도 유지했다. 세 기기에서 네 검사를 3회씩 반복해 36건 모두 통과했다.
+
+위 Chromium 렌더링 대조의 세 파일 전체 검사도 같은 조건으로 다시 실행했다. 실행기 구문·린트·타입 검사, 단위 441건과 합성 빌드가 통과했다. 프로덕션 빌드와 개발 서버 각각 136건 통과, 기존 기기 조건 2건 제외, 재시도 0회였다. 운영 환경이나 실제 원문에서는 오류를 주입하지 않았다.
+
 ## 한계와 후속 작업
 
 원래 실패의 원인은 미확정이다. 실제 사용자 p75·실기기·다른 엔진을 측정하지 않았다. `loaded`는 브라우저가 폰트를 로드했다는 뜻이며 첫 화면에 그 글꼴이 그려졌다는 보장은 없다. 오류 수집은 측정용 브라우저에서만 수행하며 운영 방문자 수집이나 배포 설정은 바꾸지 않았다. 재발 시 [측정 절차](../../runbooks/docs-deployed-performance-measurement.md)에 따라 동일 시각·배포의 서버 기록과 브라우저 실패 유형을 비교한다.

@@ -17,11 +17,11 @@
     },
     {
       "path": "docs/verification/performance/2026-12-22-article-font-toc.md",
-      "sha256": "cc5250d7eb0dd08863471cd1066869e506d775767846544a585cdc2968fd0fce",
+      "sha256": "70d578cec20d66a9a9becfb5005955aa8724cd93b82de63854d95bb6dffcfcd0",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-25",
-      "note": "Chromium 렌더링 대조와 SVG 회귀·스크롤 복원 검수. 캡처 제외. 원문·원시 자료·개인 경로·인증정보 제외.",
+      "note": "SVG 중요도·동적 도형·마스크와 재생 상태 복원 검수. 캡처 제외. 원문·원시 자료·개인 경로·인증정보 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -45,11 +45,11 @@
     },
     {
       "path": "docs/worklog/2026-12/2026-12-22-article-font-toc.md",
-      "sha256": "8e9b729ba68e1231e3e3ba27e30bcfba14fd0bdd7ee15eb45cb653ebf243c272",
+      "sha256": "5adbebba8f5edf5ba8f22636c19e62884d199263456b30bb2e368ed65e0bbd10",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-25",
-      "note": "Chromium 렌더링 대조와 SVG 회귀·스크롤 복원 검수. 캡처 제외. 원문·원시 자료·개인 경로·인증정보 제외.",
+      "note": "SVG 중요도·동적 도형·마스크와 재생 상태 복원 검수. 캡처 제외. 원문·원시 자료·개인 경로·인증정보 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -4399,11 +4399,11 @@
     },
     {
       "path": "docs/runbooks/docs-deployed-performance-measurement.md",
-      "sha256": "fe8d7947e5ff623fee967e6a942fbcecb194c5f0c70352af6d6708d1f59370fa",
+      "sha256": "962fc479933e6a4588db15aaf7856050b0eaeb4bbfc6833026ce71617a20a869",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-25",
-      "note": "Chromium 렌더링 대조와 SVG 회귀·스크롤 복원 검수. 캡처 제외. 원문·원시 자료·개인 경로·인증정보 제외.",
+      "note": "SVG 중요도·동적 도형·마스크와 재생 상태 복원 검수. 캡처 제외. 원문·원시 자료·개인 경로·인증정보 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
