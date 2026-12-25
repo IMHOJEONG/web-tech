@@ -42,6 +42,8 @@
 
 2026-12-25(KST). [재리뷰](https://github.com/IMHOJEONG/web-tech/pull/136#pullrequestreview-6496846865)의 관측 지연과 SVG 오판을 수정했다. CLS·LCP를 먼저 읽고 표본 검증을 분리했다. 같은 문서의 정의와 인스턴스 상속을 보존하고 바깥 배치와 내부 변환을 구분했다. [합성 검증 결과와 재현 절차](../../verification/performance/2026-12-22-article-font-toc.md#관측-종료와-svg-검증)를 기록했다. 운영 글·방문자 계측·서비스 렌더러는 변경하지 않았다.
 
+2026-12-25(KST). [후속 리뷰](https://github.com/IMHOJEONG/web-tech/pull/136#pullrequestreview-6503218310)에 따라 SVG 클래스의 명시 색상과 상속을 구분했다. 실제 관측기에서 대기 중인 항목은 포함하고 검증 중 발생한 변화는 제외하도록 보완했다. [검증 절차와 한계](../../verification/performance/2026-12-22-article-font-toc.md#css-선언과-브라우저-관측-대기열)를 기록했다.
+
 ## Notes
 
 기준 [cba1edc4](https://github.com/IMHOJEONG/web-tech/commit/cba1edc4d69d760fdd4b6e209992cf9d7c24f071). 운영은 읽기 전용으로 확인했다. 글꼴 정책·검사 기준·서비스 수집 설정은 그대로 유지했다. 이번 수정의 병합·배포와 운영 재검증은 별도다.

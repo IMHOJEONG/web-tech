@@ -17,11 +17,11 @@
     },
     {
       "path": "docs/verification/performance/2026-12-22-article-font-toc.md",
-      "sha256": "f6adeb2bb7c9920dace469569bc676685e9790865aa77ca30b671ae4e2ca8486",
+      "sha256": "072cdfab5905599b9e2839596fb8c92b40c0896e9d414d5c2d661bbbe1dc6c01",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-25",
-      "note": "CLS·LCP 관측 시점과 SVG 참조·상속·변환 합성 회귀 검수. 원문·원시 자료·개인 경로·인증정보 제외.",
+      "note": "SVG 클래스 선언과 PerformanceObserver 대기 항목·관측 경계 합성 회귀 검수. 원문·원시 자료·개인 경로·인증정보 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -45,11 +45,11 @@
     },
     {
       "path": "docs/worklog/2026-12/2026-12-22-article-font-toc.md",
-      "sha256": "6f72ad615f45716a1f4b113b04f91e77775fdce9e5c8fff8ec332cdf6b5ac234",
+      "sha256": "510cf5704e470cf33150b3391e4b6bd3dad87db2bcd599f487c49349664dacc1",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-25",
-      "note": "CLS·LCP 관측 시점과 SVG 참조·상속·변환 합성 회귀 검수. 원문·원시 자료·개인 경로·인증정보 제외.",
+      "note": "SVG 클래스 선언과 PerformanceObserver 대기 항목·관측 경계 합성 회귀 검수. 원문·원시 자료·개인 경로·인증정보 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -4399,11 +4399,11 @@
     },
     {
       "path": "docs/runbooks/docs-deployed-performance-measurement.md",
-      "sha256": "d23cc8c2b363df72cdc1b895893c6cc6456f037f8d26d11eba5144acc6cf0223",
+      "sha256": "bdedfca30c5527b4304b27d1b586bf94ce2ae2445c838bc3969d496554dbe37c",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-25",
-      "note": "CLS·LCP 관측 시점과 SVG 참조·상속·변환 합성 회귀 검수. 원문·원시 자료·개인 경로·인증정보 제외.",
+      "note": "SVG 클래스 선언과 PerformanceObserver 대기 항목·관측 경계 합성 회귀 검수. 원문·원시 자료·개인 경로·인증정보 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,

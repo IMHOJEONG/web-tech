@@ -226,6 +226,22 @@ mise exec -- pnpm --filter docs test:e2e article-resource-readiness.spec.ts -g '
 
 SVG 참조·상속·배치 조합 15가지를 확인했다. 실행기 구문 검사, 린트·타입 검사, 단위 441건과 합성 빌드가 통과했다. `article-resource-readiness`, `article-initial-layout`, `article-toc-navigation`은 개발 서버와 프로덕션 빌드에서 각각 118건 통과, 기존 기기 조건 2건 제외, 재시도 0회였다.
 
+### CSS 선언과 브라우저 관측 대기열
+
+2026-12-25(KST). [기준 판정기 7b774f6f](https://github.com/IMHOJEONG/web-tech/blob/7b774f6fa4d43ded95716fcaf81db3886f6ccb7d/apps/docs/scripts/article-load-health.ts)에서는 부모와 계산된 색이 같으면 명시한 클래스 색상도 상속값으로 간주했다. 재현 방법 3의 격리 사본에서 아래 명령을 실행한다. 수정 전 비교는 별도 사본에서 기준 판정기와 새 SVG 조합만 사용한다. 새 관측기 검사는 수정된 실행기와 판정기를 함께 사용한다.
+
+```sh
+mise exec -- pnpm --filter docs test:e2e article-resource-readiness.spec.ts -g 'inline SVG (keeps|snapshot|validation)' --workers=2 --retries=0 --repeat-each=4
+```
+
+100×100 SVG의 60×60 사각형을 `use`로 참조하고 인스턴스에 `fill="none"`을 준다. 별도 Chromium 대조에서는 배경 없이 렌더링한 알파 값이 양수인 픽셀을 메모리에서만 셌다. 검정을 클래스로 지정하면 기존 판정기가 놓쳤지만 수정 후에는 인라인 지정과 동일하게 3,600픽셀인 본문을 인정했다. 지정 없이 상속한 경우와 채우기 없이 클래스가 획을 끈 경우는 0픽셀로 제외했다. 인쇄 전용 규칙은 화면 판정에 반영하지 않았다.
+
+기존 합성값 검사를 유지하고 실제 Chromium에서 초기 텍스트와 배치 이동을 관측했다. 첫 모바일 검사에서는 CLS가 0이었다. 별도 4회 실험에서 초기 이동 12건 모두 `hadRecentInput: true`였다. 해당 항목은 계속 제외하고 집계 가능한 이동이 생길 때까지 합성 여백을 바꿨다. 새 관측기가 버퍼를 구독한 같은 작업 안에서 콜백 전달 전의 값과 초기 집계값이 일치했다. SVG 검증 도중 더 큰 글자와 여백을 추가하면 실제 CLS와 LCP 후보가 증가했지만 측정 결과에는 초기값만 남았다.
+
+대기열 처리만 분리해 확인하려면 위 합성 문서에서 초기 LCP와 집계 가능한 이동을 먼저 기다린다. `installArticleObservers`를 새로 실행하는 작업 안에서 즉시 `window.__articleMetrics()`를 읽는다. 메모리에서만 `consume(observer.takeRecords())`를 제거한 대조군은 CLS 0·LCP 후보 없음, 수정본은 CLS 양수·LCP 후보 있음이었다. 운영 파일이나 페이지는 변경하지 않았다.
+
+세 기기에서 집중 검사 3개를 각각 4회 반복해 36건 모두 통과했다. 구문·린트·타입 검사, 단위 441건, 합성 빌드도 통과했다. 위 세 파일 전체 회귀는 개발 서버와 프로덕션 빌드 각각 121건 통과, 기존 기기 조건 2건 제외, 재시도 0회였다.
+
 ## 한계와 후속 작업
 
 원래 실패의 원인은 미확정이다. 실제 사용자 p75·실기기·다른 엔진을 측정하지 않았다. `loaded`는 브라우저가 폰트를 로드했다는 뜻이며 첫 화면에 그 글꼴이 그려졌다는 보장은 없다. 오류 수집은 측정용 브라우저에서만 수행하며 운영 방문자 수집이나 배포 설정은 바꾸지 않았다. 재발 시 [측정 절차](../../runbooks/docs-deployed-performance-measurement.md)에 따라 동일 시각·배포의 서버 기록과 브라우저 실패 유형을 비교한다.
