@@ -828,6 +828,121 @@ test('inline SVG measurement leaves the page intact and checks later diagrams', 
     expect(requests).toEqual([])
 })
 
+test('inline SVG validation cannot extend the CLS and LCP snapshot', async ({
+    page,
+}) => {
+    const { finishMeasurement, readNetwork } = observeArticleLoad(page)
+    await page.goto('about:blank')
+    await page.setContent(`<main><article class="mdx-wrapper">
+        <svg width="100" height="100"><rect width="80" height="80"/></svg>
+    </article></main>`)
+    await page.evaluate(() => {
+        const perf = { cls: 0.015, lcp: { ms: 100 }, decodeStarted: 0 }
+        Object.assign(window, { __perf: perf })
+        const decode = HTMLImageElement.prototype.decode
+        HTMLImageElement.prototype.decode = async function () {
+            perf.decodeStarted = performance.now()
+            await decode.call(this)
+            document.body.style.paddingTop = '50px'
+            // Simulate late observer deliveries while the image check is pending.
+            perf.cls = 0.25
+            perf.lcp.ms = 600
+        }
+    })
+    const sample = await finishMeasurement()
+    const late = await page.evaluate(
+        () =>
+            (
+                window as Window & {
+                    __perf?: {
+                        cls: number
+                        lcp: { ms: number }
+                        decodeStarted: number
+                    }
+                }
+            ).__perf
+    )
+    expect(late).toMatchObject({ cls: 0.25, lcp: { ms: 600 } })
+    if (!late) throw new Error('Missing synthetic observer data')
+    expect(sample.observedUntilMs).toBeLessThanOrEqual(late.decodeStarted)
+    expect(sample).toMatchObject({ cls: 0.015, lcp: { ms: 100 } })
+    expect(
+        assessMeasurement({ ...sample, errors: [], status: 200 }, readNetwork())
+    ).toMatchObject({
+        valid: true,
+        cls: 0.015,
+        issues: [],
+    })
+})
+
+test('inline SVG keeps document references and use inheritance apart from placement', async ({
+    page,
+}) => {
+    const { readHealth, readNetwork } = observeArticleLoad(page)
+    const definitions = `<svg width="0" height="0" style="display:none">
+        <defs>
+            <rect id="tile" width="60" height="60"/>
+            <g id="group"><use href="#tile"/></g>
+            <linearGradient id="paint"><stop stop-color="red"/></linearGradient>
+            <clipPath id="empty"/>
+        </defs>
+    </svg>`
+    const tile = '<rect width="60" height="60"/>'
+    const local = '<defs><rect id="local" width="60" height="60"/></defs>'
+    const cases = [
+        ['sibling', '<use href="#tile"/>', '', true],
+        ['transitive sibling', '<use href="#group"/>', '', true],
+        [
+            'sibling paint',
+            '<rect width="60" height="60" fill="url(#paint)"/>',
+            '',
+            true,
+        ],
+        ['sibling clip', `<g clip-path="url(#empty)">${tile}</g>`, '', false],
+        ['missing', '<use href="#unknown"/>', '', false],
+        [
+            'instance none',
+            local + '<use href="#local" fill="none"/>',
+            '',
+            false,
+        ],
+        ['instance red', local + '<use href="#local" fill="red"/>', '', true],
+        ['nested inheritance', '<use href="#group" fill="none"/>', '', false],
+        [
+            'specified paint',
+            '<defs><rect id="solid" width="60" height="60" fill="black"/></defs><use href="#solid" fill="none"/>',
+            '',
+            true,
+        ],
+        ['scale', `<g style="scale:0">${tile}</g>`, '', false],
+        ['translate', `<g style="translate:200px">${tile}</g>`, '', false],
+        ['rotate', `<g style="rotate:180deg">${tile}</g>`, '', false],
+        ['page placement', tile, 'transform:translateX(200px)', true],
+        ['individual placement', tile, 'translate:200px', true],
+        ['collapsed root', tile, 'scale:0', false],
+    ] as const
+    for (const [label, content, style, ready] of cases) {
+        await page.setContent(`${definitions}<main><article class="mdx-wrapper">
+            <svg style="${style}" width="100" height="100">${content}</svg>
+        </article></main>`)
+        const health = await readHealth()
+        expect
+            .soft(
+                assessMeasurement(
+                    { status: 200, errors: [], health, cls: 0.015 },
+                    readNetwork()
+                ),
+                label
+            )
+            .toMatchObject({
+                valid: ready,
+                cls: ready ? 0.015 : null,
+                health: { bodyReady: ready },
+                issues: ready ? [] : ['body-not-ready'],
+            })
+    }
+})
+
 test('image-only articles require a loaded, visible image inside the ready body', async ({
     page,
 }) => {
