@@ -1115,6 +1115,184 @@ test('inline SVG follows Chromium cascade, scope, containers and namespaces', as
     }
 })
 
+test('inline SVG masks important opacity and preserves the original styles', async ({
+    page,
+}) => {
+    const { readHealth, readNetwork } = observeArticleLoad(page)
+    for (const [style, fill, visible] of [
+        ['', 'red', true],
+        ['opacity:1!important;transition:opacity 4s 1s', 'red', true],
+        ['opacity:1!important', 'none', false],
+        ['opacity:0!important', 'red', false],
+    ] as const) {
+        await page.setContent(`<style>rect { opacity: 1 !important }</style>
+            <main><article class="mdx-wrapper"><svg width="100" height="100">
+                <rect style="${style}" width="60" height="60" fill="${fill}"/>
+            </svg></article></main>`)
+        const before = await page.locator('article').innerHTML()
+        const health = await readHealth()
+        expect
+            .soft(
+                assessMeasurement(
+                    { status: 200, errors: [], cls: 0, health },
+                    readNetwork()
+                ),
+                style
+            )
+            .toMatchObject({
+                valid: visible,
+                cls: visible ? 0 : null,
+                issues: visible ? [] : ['body-not-ready'],
+            })
+        expect(await page.locator('article').innerHTML()).toBe(before)
+        expect(await page.evaluate(() => document.getAnimations().length)).toBe(
+            0
+        )
+    }
+})
+
+test('inline SVG compares continuous CSS, Web Animations and SMIL without changing playback', async ({
+    page,
+}) => {
+    const { readHealth, readNetwork } = observeArticleLoad(page)
+    for (const kind of ['css', 'web', 'smil', 'paused', 'blank']) {
+        await page.setContent(`<style>
+            @keyframes drift { to { transform: translateX(65px) } }
+            .css { animation: drift 1s linear infinite alternate }
+        </style><main><article class="mdx-wrapper"><svg width="100" height="100">
+            <rect class="${kind}" width="20" height="40" fill="${kind === 'blank' ? 'none' : 'red'}">
+                ${kind === 'smil' || kind === 'paused' ? '<animate attributeName="x" from="0" to="65" dur="2s" repeatCount="indefinite"/>' : ''}
+            </rect>
+        </svg></article></main>`)
+        await page.evaluate(async (kind) => {
+            const svg = document.querySelector('svg')!
+            if (kind === 'web' || kind === 'paused' || kind === 'blank') {
+                const motion = svg
+                    .querySelector('rect')!
+                    .animate(
+                        [
+                            { transform: 'translateX(0)' },
+                            { transform: 'translateX(65px)' },
+                        ],
+                        {
+                            duration: 1000,
+                            iterations: Infinity,
+                            direction: 'alternate',
+                        }
+                    )
+                if (kind === 'paused') {
+                    motion.pause()
+                    svg.pauseAnimations()
+                }
+            }
+            await Promise.all(
+                svg
+                    .getAnimations({ subtree: true })
+                    .map((animation) => animation.ready)
+            )
+        }, kind)
+        const state = () =>
+            page.evaluate(() => {
+                const svg = document.querySelector('svg')!
+                return {
+                    smilPaused: svg.animationsPaused(),
+                    states: svg
+                        .getAnimations({ subtree: true })
+                        .map((a) => a.playState),
+                }
+            })
+        const before = await state()
+        expect(before.smilPaused).toBe(kind === 'paused')
+        if (kind !== 'smil')
+            expect(before.states).toEqual([
+                kind === 'paused' ? 'paused' : 'running',
+            ])
+        const health = await readHealth()
+        expect
+            .soft(
+                assessMeasurement(
+                    { status: 200, errors: [], cls: 0.015, health },
+                    readNetwork()
+                ),
+                kind
+            )
+            .toMatchObject({
+                valid: kind !== 'blank',
+                cls: kind === 'blank' ? null : 0.015,
+                issues: kind === 'blank' ? ['body-not-ready'] : [],
+            })
+        expect(await state()).toEqual(before)
+    }
+})
+
+test('inline SVG rechecks a changed frame once and rejects lasting instability', async ({
+    page,
+}) => {
+    const { readHealth } = observeArticleLoad(page)
+    for (const stable of [true, false]) {
+        await page.setContent(
+            '<main><article class="mdx-wrapper"><svg width="100" height="100"><rect width="20" height="40"/></svg></article></main>'
+        )
+        await page.evaluate((settles) => {
+            const rect = document.querySelector('rect')!
+            let changes = 0
+            new MutationObserver(() => {
+                if (rect.style.opacity !== '0') return
+                changes++
+                rect.dataset.comparisons = String(changes)
+                if (!settles || changes === 1)
+                    rect.setAttribute('width', String(20 + 10 * changes))
+            }).observe(rect, { attributes: true, attributeFilter: ['style'] })
+        }, stable)
+        expect(await readHealth()).toMatchObject({
+            bodyReady: stable,
+            issues: stable ? [] : ['body-not-ready'],
+        })
+        await expect(page.locator('rect')).toHaveAttribute(
+            'data-comparisons',
+            '2'
+        )
+    }
+})
+
+test('inline SVG restores masked siblings and playback on a failed comparison', async ({
+    page,
+}) => {
+    await page.setContent(`<main><article class="mdx-wrapper"><svg width="100" height="100">
+        <rect width="30" height="30" style="opacity:1!important"/>
+        <circle cx="60" cy="60" r="10"/>
+    </svg></article></main>`)
+    await page.evaluate(async () => {
+        const motion = document
+            .querySelector('rect')!
+            .animate(
+                [
+                    { transform: 'translateX(0)' },
+                    { transform: 'translateX(10px)' },
+                ],
+                { duration: 1000, iterations: Infinity }
+            )
+        await motion.ready
+        const style = document.querySelector('circle')!.style
+        const set = style.setProperty.bind(style)
+        style.setProperty = (key, value, priority) => {
+            if (key === 'opacity') throw new Error('synthetic mask failure')
+            set(key, value, priority)
+        }
+    })
+    const before = await page.locator('article').innerHTML()
+    await expect(hasPaintedSvg(page)).rejects.toThrow('synthetic mask failure')
+    expect(await page.locator('article').innerHTML()).toBe(before)
+    expect(
+        await page.evaluate(() => ({
+            paused: document.querySelector('svg')!.animationsPaused(),
+            playback: document
+                .getAnimations()
+                .map((animation) => animation.playState),
+        }))
+    ).toEqual({ paused: false, playback: ['running'] })
+})
+
 test('image-only articles require a loaded, visible image inside the ready body', async ({
     page,
 }) => {
