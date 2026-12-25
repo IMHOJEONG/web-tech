@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import {
     observeArticleLoad,
+    hasPaintedSvg,
     installArticleObservers,
     assessMeasurement,
 } from '../scripts/article-load-health'
@@ -814,6 +815,7 @@ test('inline SVG measurement leaves the page intact and checks later diagrams', 
         page.evaluate(() => ({
             html: document.body.innerHTML,
             top: window.scrollY,
+            animations: document.getAnimations().length,
             height: document.querySelector('article')?.getBoundingClientRect()
                 .height,
         }))
@@ -832,40 +834,36 @@ test('inline SVG measurement leaves the page intact and checks later diagrams', 
 test('inline SVG validation cannot extend the CLS and LCP snapshot', async ({
     page,
 }) => {
-    const { finishMeasurement, readNetwork } = observeArticleLoad(page)
     await page.goto('about:blank')
     await page.setContent(`<main><article class="mdx-wrapper">
         <svg width="100" height="100"><rect width="80" height="80"/></svg>
     </article></main>`)
+    type Metrics = { cls: number; lcp: { ms: number } }
+    type ObservedWindow = typeof window & { __articleMetrics: () => Metrics }
     await page.evaluate(() => {
-        const perf = { cls: 0.015, lcp: { ms: 100 }, decodeStarted: 0 }
-        Object.assign(window, { __perf: perf, __articleMetrics: () => perf })
-        const decode = HTMLImageElement.prototype.decode
-        HTMLImageElement.prototype.decode = async function () {
-            perf.decodeStarted = performance.now()
-            await decode.call(this)
-            document.body.style.paddingTop = '50px'
-            // Simulate late observer deliveries while the image check is pending.
-            perf.cls = 0.25
-            perf.lcp.ms = 600
-        }
+        const perf = { cls: 0.015, lcp: { ms: 100 } }
+        Object.assign(window, { __articleMetrics: () => perf })
     })
+    let validationStarted = 0
+    const { finishMeasurement, readNetwork } = observeArticleLoad(
+        page,
+        async (target) => {
+            validationStarted = await target.evaluate(() => {
+                const perf = (window as ObservedWindow).__articleMetrics()
+                document.body.style.paddingTop = '50px'
+                perf.cls = 0.25
+                perf.lcp.ms = 600
+                return performance.now()
+            })
+            return hasPaintedSvg(target)
+        }
+    )
     const sample = await finishMeasurement()
-    const late = await page.evaluate(
-        () =>
-            (
-                window as Window & {
-                    __perf?: {
-                        cls: number
-                        lcp: { ms: number }
-                        decodeStarted: number
-                    }
-                }
-            ).__perf
+    const late = await page.evaluate(() =>
+        (window as ObservedWindow).__articleMetrics()
     )
     expect(late).toMatchObject({ cls: 0.25, lcp: { ms: 600 } })
-    if (!late) throw new Error('Missing synthetic observer data')
-    expect(sample.observedUntilMs).toBeLessThanOrEqual(late.decodeStarted)
+    expect(sample.observedUntilMs).toBeLessThanOrEqual(validationStarted)
     expect(sample).toMatchObject({ cls: 0.015, lcp: { ms: 100 } })
     expect(
         assessMeasurement({ ...sample, errors: [], status: 200 }, readNetwork())
@@ -879,7 +877,6 @@ test('inline SVG validation cannot extend the CLS and LCP snapshot', async ({
 test('inline SVG snapshot drains real PerformanceObserver entries before validation', async ({
     page,
 }) => {
-    const { finishMeasurement, readNetwork } = observeArticleLoad(page)
     await page.addInitScript(installArticleObservers)
     await page.route('https://example.test/metrics', (route) =>
         route.fulfill({
@@ -922,26 +919,25 @@ test('inline SVG snapshot drains real PerformanceObserver entries before validat
             () => (window as typeof window & { queued: Metrics }).queued
         )
     ).toEqual(early)
-    await page.evaluate(() => {
-        const decode = HTMLImageElement.prototype.decode
-        HTMLImageElement.prototype.decode = async function () {
-            await decode.call(this)
-            const metrics = (window as ObservedWindow).__articleMetrics
-            const before = metrics()
-            document.body.style.paddingTop = '100px'
-            const banner = document.createElement('div')
-            banner.style.fontSize = '44px'
-            banner.textContent = 'Larger late paint'
-            document.body.prepend(banner)
-            // Keep validation pending until Chromium has actually reported both changes.
-            while (
-                metrics().cls <= before.cls ||
-                (metrics().lcp?.size ?? 0) <= (before.lcp?.size ?? 0)
-            ) {
-                await new Promise(requestAnimationFrame)
-            }
+    const { finishMeasurement, readNetwork } = observeArticleLoad(
+        page,
+        async (target) => {
+            await target.evaluate(() => {
+                document.body.style.paddingTop = '100px'
+                const banner = document.createElement('div')
+                banner.style.fontSize = '44px'
+                banner.textContent = 'Larger late paint'
+                document.body.prepend(banner)
+            })
+            await expect
+                .poll(async () => (await read()).cls)
+                .toBeGreaterThan(early.cls)
+            await expect
+                .poll(async () => (await read()).lcp?.size)
+                .toBeGreaterThan(early.lcp?.size ?? 0)
+            return hasPaintedSvg(target)
         }
-    })
+    )
     const sample = await finishMeasurement()
     const late = await read()
     expect(late.cls).toBeGreaterThan(early.cls)
@@ -960,6 +956,12 @@ test('inline SVG keeps document references and use inheritance apart from placem
         <defs>
             <rect id="tile" width="60" height="60"/>
             <g id="group"><use href="#tile"/></g>
+            <linearGradient id="hidden-paint"><stop stop-color="red"/></linearGradient>
+            <clipPath id="hidden-clip"/>
+        </defs>
+    </svg>
+    <svg width="0" height="0" style="position:absolute">
+        <defs>
             <linearGradient id="paint"><stop stop-color="red"/></linearGradient>
             <clipPath id="empty"/>
         </defs>
@@ -976,6 +978,18 @@ test('inline SVG keeps document references and use inheritance apart from placem
             true,
         ],
         ['sibling clip', `<g clip-path="url(#empty)">${tile}</g>`, '', false],
+        [
+            'display none paint',
+            '<rect width="60" height="60" fill="url(#hidden-paint)"/>',
+            '',
+            false,
+        ],
+        [
+            'display none clip',
+            `<g clip-path="url(#hidden-clip)">${tile}</g>`,
+            '',
+            true,
+        ],
         ['missing', '<use href="#unknown"/>', '', false],
         [
             'instance none',
@@ -1017,6 +1031,8 @@ test('inline SVG keeps document references and use inheritance apart from placem
         ['page placement', tile, 'transform:translateX(200px)', true],
         ['individual placement', tile, 'translate:200px', true],
         ['collapsed root', tile, 'scale:0', false],
+        ['background only', '', 'background:red;border:2px solid black', false],
+        ['same as background', tile, 'background:black', false],
     ] as const
     for (const [label, content, style, ready] of cases) {
         await page.setContent(`${definitions}<main><article class="mdx-wrapper">
@@ -1036,6 +1052,65 @@ test('inline SVG keeps document references and use inheritance apart from placem
                 cls: ready ? 0.015 : null,
                 health: { bodyReady: ready },
                 issues: ready ? [] : ['body-not-ready'],
+            })
+    }
+})
+
+test('inline SVG follows Chromium cascade, scope, containers and namespaces', async ({
+    page,
+}) => {
+    const { readHealth, readNetwork } = observeArticleLoad(page)
+    const cases = [
+        [
+            'container active',
+            '@container (min-width: 100px) { .solid { fill: black } }',
+            true,
+        ],
+        [
+            'container inactive',
+            '@container (min-width: 500px) { .solid { fill: black } }',
+            false,
+        ],
+        ['in scope', '@scope (.solid) { :scope { fill: black } }', true],
+        ['out of scope', '@scope (.absent) { .solid { fill: black } }', false],
+        [
+            'inherit wins',
+            '.solid { fill: red } .solid { fill: inherit }',
+            false,
+        ],
+        [
+            'important wins',
+            '.solid { fill: red !important } #tile { fill: inherit }',
+            true,
+        ],
+        [
+            'namespace',
+            '@namespace s url("http://www.w3.org/2000/svg"); s|rect { fill: red }',
+            true,
+        ],
+    ] as const
+    for (const [label, css, visible] of cases) {
+        await page.setContent(`<main style="container-type:inline-size;width:300px">
+          <article class="mdx-wrapper">
+            <svg width="100" height="100"><style>${css}</style>
+              <defs><rect id="tile" class="solid" width="60" height="60"/></defs>
+              <use href="#tile" fill="none"/>
+            </svg>
+          </article></main>`)
+        const health = await readHealth()
+        expect
+            .soft(
+                assessMeasurement(
+                    { status: 200, errors: [], health, cls: 0.015 },
+                    readNetwork()
+                ),
+                label
+            )
+            .toMatchObject({
+                valid: visible,
+                cls: visible ? 0.015 : null,
+                health: { bodyReady: visible },
+                issues: visible ? [] : ['body-not-ready'],
             })
     }
 })
