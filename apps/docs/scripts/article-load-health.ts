@@ -1,4 +1,4 @@
-import type { Page, Request } from '@playwright/test'
+import type { JSHandle, Page, Request } from '@playwright/test'
 
 type NetworkSnapshot = {
     koreanFontRequests: number
@@ -136,8 +136,13 @@ function prepareDiagram(node: Node) {
         },
         hide() {
             // Never touch style attributes or the authored opacity transition.
-            // Either independent effect can hide paint when the other is overridden.
-            const frame = { filter: 'opacity(0)', clipPath: 'inset(100%)' }
+            // A transparent mask still suppresses paint when both filter and
+            // clip-path are pinned by the author's important declarations.
+            const frame = {
+                filter: 'opacity(0)',
+                clipPath: 'inset(100%)',
+                maskImage: 'linear-gradient(transparent, transparent)',
+            }
             for (const child of svg.children) {
                 if (!(child instanceof SVGGraphicsElement)) continue
                 const mask = child.animate([frame, frame], {
@@ -161,8 +166,142 @@ function prepareDiagram(node: Node) {
     }
 }
 
+// Runs as one browser task: streaming cannot replace the body between these reads.
+function captureArticle(measure: boolean) {
+    const article = document.querySelector('main article.mdx-wrapper')
+    const readMetrics = () => {
+        const { __articleMetrics } = window as Window & {
+            __articleMetrics?: () => {
+                cls: number
+                lcp: { ms: number } | null
+            }
+        }
+        if (!__articleMetrics)
+            throw new Error('Missing performance observation')
+        const observedUntilMs = performance.now()
+        const metrics = __articleMetrics()
+        const n = performance.getEntriesByType(
+            'navigation'
+        )[0] as PerformanceNavigationTiming
+        const p = performance.getEntriesByType('paint')
+        return {
+            navigation: n.toJSON(),
+            ttfbMs: n.responseStart - n.startTime,
+            requestToFirstByteMs: n.responseStart - n.requestStart,
+            fcpMs: p.find((x) => x.name === 'first-contentful-paint')
+                ?.startTime,
+            lcp: metrics.lcp && { ...metrics.lcp },
+            cls: PerformanceObserver.supportedEntryTypes.includes(
+                'layout-shift'
+            )
+                ? metrics.cls
+                : null,
+            observedUntilMs,
+            title: document.title,
+            articleText: article?.textContent || '',
+            imageCount: document.images.length,
+            brokenImages: [...document.images]
+                .filter((i) => i.complete && !i.naturalWidth)
+                .map((i) => i.currentSrc),
+        }
+    }
+    const snapshot = measure ? readMetrics() : null
+    const hasBodyText = (root: Element) => {
+        // Keep collapsed HTML content, but do not count SVG metadata as prose.
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+        while (walker.nextNode()) {
+            const node = walker.currentNode
+            if (
+                node.textContent?.trim() &&
+                !(node.parentElement instanceof SVGElement)
+            )
+                return true
+        }
+        return false
+    }
+    const visible = (element: Element) =>
+        element.checkVisibility({
+            opacityProperty: true,
+            visibilityProperty: true,
+        })
+    const hasArea = (element: Element) => {
+        const { width, height } = element.getBoundingClientRect()
+        return width > 0 && height > 0 && visible(element)
+    }
+    const isReadyImage = (image: HTMLImageElement) =>
+        image.complete && image.naturalWidth > 0 && hasArea(image)
+    const available =
+        article?.getClientRects().length &&
+        !article.querySelector('[data-offline-loading]')
+    const bodyReady = Boolean(
+        available &&
+        article &&
+        (hasBodyText(article) ||
+            Array.from(article.querySelectorAll('img')).some(isReadyImage))
+    )
+    const needsPaint = Boolean(
+        available && !bodyReady && article?.querySelector('svg')
+    )
+    const korean = document.documentElement.lang.split('-')[0] === 'ko'
+    const font = Array.from(document.fonts).find((face) =>
+        /^["']?notoSansKr["']?$/i.test(face.family)
+    )
+    const grid = article?.closest('.article-content-grid')
+    // Remote bodies can retain the same classes and data attributes as the layout.
+    const tocSlots = Array.from(
+        grid?.querySelectorAll(
+            ':scope > aside, :scope > main > [data-testid="article-mobile-toc"]'
+        ) ?? []
+    )
+    const panel = tocSlots
+        .map((slot) => slot.querySelector('details'))
+        .find((el) => el?.getClientRects().length)
+    const links = panel?.querySelectorAll('nav a[data-toc-depth]')
+    const current = panel?.querySelectorAll('nav a[aria-current="location"]')
+    // Older deployments have the conditional TOC wrappers but no count.
+    const count = grid?.getAttribute('data-toc-count')
+    const expected = count == null ? null : Number(count)
+    let hasTargets = expected !== 0
+    if (expected === null) {
+        // Legacy layouts reserve a column only for a filtered TOC.
+        // Native JSX and Markdown headings can have identical DOM.
+        const main = grid?.querySelector(':scope > main')
+        hasTargets =
+            tocSlots.length > 0 ||
+            (!!main &&
+                main.classList.contains('min-w-0') &&
+                !main.classList.contains('lg:col-span-2'))
+    }
+    const toc = !panel
+        ? hasTargets
+            ? 'missing'
+            : 'absent'
+        : !links?.length ||
+            current?.length !== 1 ||
+            (expected !== null && links.length !== expected)
+          ? 'inactive'
+          : 'active'
+    const state = {
+        bodyReady,
+        needsPaint,
+        korean,
+        font: font?.status ?? 'missing',
+        toc,
+    }
+    // Keep SVG identity and markup inside Chromium, not in the measurement output.
+    const diagrams = new Map<Element, string>()
+    if (measure && needsPaint && article) {
+        for (const svg of article.querySelectorAll('svg')) {
+            if (!svg.ownerSVGElement) diagrams.set(svg, svg.outerHTML)
+        }
+    }
+    return { state, snapshot, diagrams }
+}
+
+type Cutoff = JSHandle<ReturnType<typeof captureArticle>>
+
 // Only the measurement browser sees these cropped frames. Do not save or return them.
-export async function hasPaintedSvg(page: Page) {
+export async function hasPaintedSvg(page: Page, cutoff?: Cutoff) {
     const scroll = await page.evaluate(() => ({ left: scrollX, top: scrollY }))
     const session = await page.context().newCDPSession(page)
     try {
@@ -173,6 +312,15 @@ export async function hasPaintedSvg(page: Page) {
             .elementHandles()
         try {
             for (const svg of diagrams) {
+                const matchesCutoff = () =>
+                    !cutoff ||
+                    svg.evaluate(
+                        (element, sample) =>
+                            element instanceof SVGSVGElement &&
+                            sample.diagrams.get(element) === element.outerHTML,
+                        cutoff
+                    )
+                if (!(await matchesCutoff())) continue
                 const probe = await svg.evaluateHandle(prepareDiagram)
                 try {
                     // A one-off change in the crop is not evidence of SVG paint.
@@ -198,6 +346,7 @@ export async function hasPaintedSvg(page: Page) {
                         if (before !== (await capture())) continue
                         if (
                             before !== hidden &&
+                            (await matchesCutoff()) &&
                             (await probe.evaluate((p) => p?.inArticle()))
                         )
                             return true
@@ -277,100 +426,11 @@ export function observeArticleLoad(page: Page, probeSvg = hasPaintedSvg) {
         httpWarnings: [...httpWarnings],
         failures: [...failures],
     })
-    const readHealth = async () => {
-        const { needsPaint, ...state } = await page.evaluate(() => {
-            const article = document.querySelector('main article.mdx-wrapper')
-            const hasBodyText = (root: Element) => {
-                // Keep collapsed HTML content, but do not count SVG metadata as prose.
-                const walker = document.createTreeWalker(
-                    root,
-                    NodeFilter.SHOW_TEXT
-                )
-                while (walker.nextNode()) {
-                    const node = walker.currentNode
-                    if (
-                        node.textContent?.trim() &&
-                        !(node.parentElement instanceof SVGElement)
-                    )
-                        return true
-                }
-                return false
-            }
-            const visible = (element: Element) =>
-                element.checkVisibility({
-                    opacityProperty: true,
-                    visibilityProperty: true,
-                })
-            const hasArea = (element: Element) => {
-                const { width, height } = element.getBoundingClientRect()
-                return width > 0 && height > 0 && visible(element)
-            }
-            const isReadyImage = (image: HTMLImageElement) =>
-                image.complete && image.naturalWidth > 0 && hasArea(image)
-            const available =
-                article?.getClientRects().length &&
-                !article.querySelector('[data-offline-loading]')
-            const bodyReady = Boolean(
-                available &&
-                article &&
-                (hasBodyText(article) ||
-                    Array.from(article.querySelectorAll('img')).some(
-                        isReadyImage
-                    ))
-            )
-            const needsPaint = Boolean(
-                available && !bodyReady && article?.querySelector('svg')
-            )
-            const korean = document.documentElement.lang.split('-')[0] === 'ko'
-            const font = Array.from(document.fonts).find((face) =>
-                /^["']?notoSansKr["']?$/i.test(face.family)
-            )
-            const grid = article?.closest('.article-content-grid')
-            // Remote bodies can retain the same classes and data attributes as the layout.
-            const tocSlots = Array.from(
-                grid?.querySelectorAll(
-                    ':scope > aside, :scope > main > [data-testid="article-mobile-toc"]'
-                ) ?? []
-            )
-            const panel = tocSlots
-                .map((slot) => slot.querySelector('details'))
-                .find((el) => el?.getClientRects().length)
-            const links = panel?.querySelectorAll('nav a[data-toc-depth]')
-            const current = panel?.querySelectorAll(
-                'nav a[aria-current="location"]'
-            )
-            // Older deployments have the conditional TOC wrappers but no count.
-            const count = grid?.getAttribute('data-toc-count')
-            const expected = count == null ? null : Number(count)
-            let hasTargets = expected !== 0
-            if (expected === null) {
-                // Legacy layouts reserve a column only for a filtered TOC.
-                // Native JSX and Markdown headings can have identical DOM.
-                const main = grid?.querySelector(':scope > main')
-                hasTargets =
-                    tocSlots.length > 0 ||
-                    (!!main &&
-                        main.classList.contains('min-w-0') &&
-                        !main.classList.contains('lg:col-span-2'))
-            }
-            const toc = !panel
-                ? hasTargets
-                    ? 'missing'
-                    : 'absent'
-                : !links?.length ||
-                    current?.length !== 1 ||
-                    (expected !== null && links.length !== expected)
-                  ? 'inactive'
-                  : 'active'
-            return {
-                bodyReady,
-                needsPaint,
-                korean,
-                font: font?.status ?? 'missing',
-                toc,
-            }
-        })
-        if (needsPaint) state.bodyReady = await probeSvg(page)
+    const assess = async (
+        { needsPaint, ...state }: ReturnType<typeof captureArticle>['state'],
+        cutoff?: Cutoff
+    ) => {
+        if (needsPaint) state.bodyReady = await probeSvg(page, cutoff)
         const issues: string[] = []
         if (!state.bodyReady) issues.push('body-not-ready')
         if (state.korean && state.font !== 'loaded')
@@ -384,47 +444,21 @@ export function observeArticleLoad(page: Page, probeSvg = hasPaintedSvg) {
             issues,
         }
     }
-    // Take a value snapshot before paint validation can extend the observation window.
+    const readHealth = async () => {
+        const { state } = await page.evaluate(captureArticle, false)
+        return assess(state)
+    }
     const finishMeasurement = async () => {
-        const snapshot = await page.evaluate(() => {
-            const { __articleMetrics } = window as Window & {
-                __articleMetrics?: () => {
-                    cls: number
-                    lcp: { ms: number } | null
-                }
-            }
-            if (!__articleMetrics)
-                throw new Error('Missing performance observation')
-            const observedUntilMs = performance.now()
-            const metrics = __articleMetrics()
-            const n = performance.getEntriesByType(
-                'navigation'
-            )[0] as PerformanceNavigationTiming
-            const p = performance.getEntriesByType('paint')
-            return {
-                navigation: n.toJSON(),
-                ttfbMs: n.responseStart - n.startTime,
-                requestToFirstByteMs: n.responseStart - n.requestStart,
-                fcpMs: p.find((x) => x.name === 'first-contentful-paint')
-                    ?.startTime,
-                lcp: metrics.lcp,
-                cls: PerformanceObserver.supportedEntryTypes.includes(
-                    'layout-shift'
-                )
-                    ? metrics.cls
-                    : null,
-                observedUntilMs,
-                title: document.title,
-                articleText:
-                    document.querySelector('.mdx-wrapper')?.textContent || '',
-                imageCount: document.images.length,
-                brokenImages: [...document.images]
-                    .filter((i) => i.complete && !i.naturalWidth)
-                    .map((i) => i.currentSrc),
-            }
-        })
-        const health = await readHealth()
-        return { ...snapshot, health }
+        const cutoff = await page.evaluateHandle(captureArticle, true)
+        try {
+            const { state, snapshot } = await cutoff.evaluate(
+                ({ state, snapshot }) => ({ state, snapshot })
+            )
+            if (!snapshot) throw new Error('Missing performance snapshot')
+            return { ...snapshot, health: await assess(state, cutoff) }
+        } finally {
+            await cutoff.dispose()
+        }
     }
     return { readHealth, readNetwork, finishMeasurement }
 }
