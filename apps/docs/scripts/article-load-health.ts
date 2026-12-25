@@ -207,13 +207,27 @@ function captureArticle(measure: boolean) {
     }
     const snapshot = measure ? readMetrics() : null
     const hasBodyText = (root: Element) => {
-        // Keep collapsed HTML content, but do not count SVG metadata as prose.
+        // Check ancestry, not visibility: closed disclosures still contain prose.
+        // Inline SVG must go through the paint probe, including foreignObject.
+        const nonContent = [
+            'style',
+            'script',
+            'noscript',
+            'template',
+            'title',
+            'svg',
+            'iframe',
+            'canvas',
+            'audio',
+            'video',
+            'datalist',
+        ].join(',')
         const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
         while (walker.nextNode()) {
             const node = walker.currentNode
             if (
                 node.textContent?.trim() &&
-                !(node.parentElement instanceof SVGElement)
+                !node.parentElement?.closest(nonContent)
             )
                 return true
         }
