@@ -575,6 +575,87 @@ test('legacy TOC detection ignores empty headings without hiding a later target'
     })
 })
 
+test('article prose ignores non-content text without certifying a zero CLS', async ({
+    page,
+}) => {
+    await page.goto('about:blank')
+    const { finishMeasurement, readNetwork } = observeArticleLoad(page)
+    for (const markup of [
+        '<style>p { color: red }</style>',
+        '<script type="application/json">{"example":true}</script>',
+        '<noscript>Fallback</noscript>',
+        '<template><p>Placeholder</p></template>',
+        '<title>Metadata</title>',
+        '<iframe>Frame fallback</iframe>',
+        '<canvas>Canvas fallback</canvas>',
+        '<audio>Audio fallback</audio>',
+        '<video>Video fallback</video>',
+        '<datalist><option>Suggestion</option></datalist>',
+        '<svg width="60" height="60"><foreignObject width="0" height="0"><p>Not painted</p></foreignObject></svg>',
+        '<details><summary></summary><style>p { color: red }</style></details>',
+    ]) {
+        await page.setContent(
+            `<main><article class="mdx-wrapper">${markup}</article></main>`
+        )
+        await page.evaluate(() => {
+            Object.assign(window, {
+                __articleMetrics: () => ({ cls: 0, lcp: null }),
+            })
+        })
+        const sample = await finishMeasurement()
+        expect
+            .soft(
+                assessMeasurement(
+                    { ...sample, status: 200, errors: [] },
+                    readNetwork()
+                ),
+                markup
+            )
+            .toMatchObject({
+                valid: false,
+                cls: null,
+                issues: ['body-not-ready'],
+            })
+    }
+})
+
+test('article prose leaves styled inline SVG eligibility to the paint probe', async ({
+    page,
+}) => {
+    let probes = 0
+    const { readHealth } = observeArticleLoad(page, (...args) => {
+        probes++
+        return hasPaintedSvg(...args)
+    })
+    for (const fill of ['none', 'red']) {
+        await page.setContent(`<main><article class="mdx-wrapper">
+            <style>rect { fill: ${fill} }</style>
+            <svg width="60" height="60"><rect width="40" height="40"/></svg>
+        </article></main>`)
+        expect.soft(await readHealth(), fill).toMatchObject({
+            bodyReady: fill === 'red',
+            issues: fill === 'red' ? [] : ['body-not-ready'],
+        })
+    }
+    expect(probes).toBe(2)
+})
+
+test('article prose retains closed disclosures and escaped code examples', async ({
+    page,
+}) => {
+    const { readHealth } = observeArticleLoad(page)
+    await page.setContent(`<main><article class="mdx-wrapper">
+        <details><summary></summary><p>Read this after expanding.</p></details>
+    </article></main>`)
+    await expect(page.locator('article p')).toBeHidden()
+    expect(await readHealth()).toMatchObject({ bodyReady: true, issues: [] })
+    await expect(page.locator('details')).toHaveJSProperty('open', false)
+    await page.setContent(`<main><article class="mdx-wrapper">
+        <pre><code>&lt;style&gt;p { color: red }&lt;/style&gt;</code></pre>
+    </article></main>`)
+    expect(await readHealth()).toMatchObject({ bodyReady: true, issues: [] })
+})
+
 test('inline SVG alone can make a runtime MDX article ready', async ({
     page,
 }) => {
