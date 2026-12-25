@@ -1,3 +1,4 @@
+import { decodeHTMLAttribute } from 'entities'
 import type { HeadingDepth, TocItem } from 'remark-flexible-toc'
 import {
     getCalloutLabel,
@@ -166,6 +167,45 @@ function normalizeRemoteCallouts(content: string) {
     )
 }
 
+// Skip attribute-like text inside other quoted values in sanitized HTML.
+function readTargetAttribute(attributes: string, key: 'id' | 'name') {
+    for (const match of attributes.matchAll(
+        /"[^"]*"|'[^']*'|\s(id|name)=(?:"([^"]*)"|'([^']*)')/gi
+    )) {
+        if (match[1]?.toLowerCase() === key) {
+            // HTML normalizes literal CR/CRLF before decoding character references.
+            const raw = match[2] ?? match[3]!
+            return {
+                value: decodeHTMLAttribute(raw.replace(/\r\n?/g, '\n')),
+                index: match.index,
+                length: match[0].length,
+            }
+        }
+    }
+    return null
+}
+
+function decodeBookmarkBase(base: string) {
+    if (!base.includes('%')) return base
+    // Use forgiving URL percent-decoding, but keep literal + and & as fragment data.
+    const escaped = base.replaceAll('+', '%2B').replaceAll('&', '%26')
+    return new URLSearchParams('id=' + escaped).get('id')!
+}
+
+function remoteHeadingHref(id: string, owners: ReadonlyMap<string, number>) {
+    const href = `#${id.replace(/[%\t\n\f\r ]/g, encodeURIComponent)}`
+    // Native navigation tries the serialized fragment literally before decoding it.
+    // The hydrated TOC always decodes once, so both lookups must agree.
+    const literal = new URL(href, 'https://example.invalid/').hash.slice(1)
+    if (literal === id || !owners.has(literal)) return href
+
+    const alternate = Array.from(
+        new TextEncoder().encode(id),
+        (byte) => '%' + byte.toString(16).padStart(2, '0')
+    ).join('')
+    return owners.has(alternate) ? null : '#' + alternate
+}
+
 export function normalizeRemoteArticleHtml(content: string) {
     const toc: TocItem[] = []
 
@@ -175,36 +215,108 @@ export function normalizeRemoteArticleHtml(content: string) {
         )
     )
 
-    const normalizedContent = normalizedContentBlocks.replace(
-        /<h([1-4])([^>]*)>([\s\S]*?)<\/h\1>/gi,
-        (match, depthValue, rawAttributes, innerHtml) => {
-            const depth = Number(depthValue) as HeadingDepth
-            const value = toPlainText(innerHtml)
-
-            if (!value) {
-                return match
-            }
-
-            const existingIdMatch = rawAttributes.match(/\sid=(["'])(.*?)\1/i)
-            const id = existingIdMatch?.[2]?.trim() || slugifyHeading(value)
-            const attributes = existingIdMatch
-                ? rawAttributes
-                : `${rawAttributes} id="${id}"`
-
-            toc.push({
-                value,
-                depth,
-                href: `#${id}`,
-                numbering: [],
-                parent: 'root',
-            })
-
-            return `<h${depth}${attributes}>${innerHtml}</h${depth}>`
+    // As in ADR-0027, an authored ID wins even if an earlier generated
+    // heading previously shared it. Never duplicate it as a legacy alias.
+    const owners = new Map<string, number>()
+    const namedAnchors = new Set<string>()
+    for (const tag of normalizedContentBlocks.matchAll(/<[a-z][^<>]*>/gi)) {
+        const id = readTargetAttribute(tag[0], 'id')?.value
+        if (id && !owners.has(id)) owners.set(id, tag.index)
+        if (/^<a\s/i.test(tag[0])) {
+            const name = readTargetAttribute(tag[0], 'name')?.value
+            if (name) namedAnchors.add(name)
         }
-    )
-
-    return {
-        content: normalizedContent,
-        toc,
     }
+
+    const headings = normalizedContentBlocks.matchAll(
+        /<h([1-4])\b([^>]*)>([\s\S]*?)<\/h\1>/gi
+    )
+    const targets = []
+    for (const match of headings) {
+        const value = toPlainText(match[3]!)
+        if (!value) continue
+        const attributes = match[2]!
+        const attr = readTargetAttribute(attributes, 'id')
+        const base = attr?.value || slugifyHeading(value)
+        // The old renderer emitted a slug only when the ID attribute was absent.
+        // Those IDs already took precedence over a[name], even if the link came first.
+        if (!attr && base && !owners.has(base)) owners.set(base, match.index)
+        targets.push({
+            match,
+            value,
+            attributes,
+            attr,
+            id: base || 'section',
+        })
+    }
+
+    // Reserve remaining names before assigning any new suffix or fallback ID.
+    for (const name of namedAnchors) {
+        if (!owners.has(name)) owners.set(name, -1)
+    }
+
+    // A later duplicate's suffix can itself be an earlier link's literal fragment.
+    const nextSuffix = new Map<string, number>()
+    for (const target of targets) {
+        const offset = target.match.index
+        const base = target.id
+        if (owners.has(base) && owners.get(base) !== offset) {
+            // Never turn a saved encoded URL into a literal match for a different heading.
+            const decoded = decodeBookmarkBase(base)
+            let suffix = nextSuffix.get(base) ?? 1
+            while (
+                owners.has(`${base}-${suffix}`) ||
+                (decoded !== base && owners.has(`${decoded}-${suffix}`))
+            ) {
+                suffix++
+            }
+            target.id = `${base}-${suffix}`
+            nextSuffix.set(base, suffix + 1)
+        }
+        owners.set(target.id, offset)
+    }
+
+    let nextAnchor = 1
+    const chunks: string[] = []
+    let cursor = 0
+    for (const target of targets) {
+        const { match, value, attributes, attr } = target
+        const offset = match.index
+        let id = target.id
+        let href = remoteHeadingHref(id, owners)
+        let alias = ''
+        if (!href) {
+            // For example, "%" has only one encoded spelling and "%25" may be taken.
+            // Keep the old target at this heading, like the MDX compatibility anchors.
+            alias = `<span class="mdx-heading-alias" aria-hidden="true" id="${escapeAttribute(id)}"></span>`
+            do {
+                id = `toc-section-${nextAnchor++}`
+            } while (owners.has(id))
+            owners.set(id, offset)
+            href = '#' + id
+        }
+        const idAttribute = ` id="${escapeAttribute(id)}"`
+        const updated =
+            attr?.value === id
+                ? attributes
+                : attr
+                  ? attributes.slice(0, attr.index) +
+                    idAttribute +
+                    attributes.slice(attr.index + attr.length)
+                  : attributes + idAttribute
+        chunks.push(
+            normalizedContentBlocks.slice(cursor, offset),
+            `<h${match[1]}${updated}>${alias}`
+        )
+        cursor = offset + match[0].indexOf('>') + 1
+        toc.push({
+            value,
+            depth: Number(match[1]) as HeadingDepth,
+            href,
+            numbering: [],
+            parent: 'root',
+        })
+    }
+    chunks.push(normalizedContentBlocks.slice(cursor))
+    return { content: chunks.join(''), toc }
 }

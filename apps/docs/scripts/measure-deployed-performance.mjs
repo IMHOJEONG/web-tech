@@ -1,6 +1,12 @@
 import { chromium } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
+import {
+    observeArticleLoad,
+    assessMeasurement,
+    installArticleObservers,
+} from './article-load-health.ts'
+
 const browser = await chromium.launch({ headless: true })
 const paths = process.argv.slice(2).length
     ? process.argv.slice(2)
@@ -26,14 +32,10 @@ try {
                     locale: 'ko-KR',
                 })
                 const page = await context.newPage()
+                const { finishMeasurement, readNetwork } =
+                    observeArticleLoad(page)
                 const errors = []
-                page.on('pageerror', (e) =>
-                    errors.push(e.message.slice(0, 200))
-                )
-                page.on('response', (r) => {
-                    if (r.status() >= 400)
-                        errors.push(`${r.status()} ${r.url().split('?')[0]}`)
-                })
+                page.on('pageerror', () => errors.push('page-error'))
                 if (profile !== 'desktop') {
                     const cdp = await context.newCDPSession(page)
                     await cdp.send('Network.enable')
@@ -47,44 +49,7 @@ try {
                         rate: 4,
                     })
                 }
-                await page.addInitScript(() => {
-                    window.__perf = {
-                        lcp: null,
-                        cls: 0,
-                        windowValue: 0,
-                        windowStart: 0,
-                        lastShift: 0,
-                    }
-                    new PerformanceObserver((list) => {
-                        for (const e of list.getEntries())
-                            window.__perf.lcp = {
-                                ms: e.startTime,
-                                size: e.size,
-                                tag: e.element?.tagName,
-                                url: e.url,
-                                text: e.element?.textContent?.slice(0, 100),
-                            }
-                    }).observe({
-                        type: 'largest-contentful-paint',
-                        buffered: true,
-                    })
-                    new PerformanceObserver((list) => {
-                        for (const e of list.getEntries()) {
-                            if (e.hadRecentInput) continue
-                            const p = window.__perf
-                            if (
-                                e.startTime - p.lastShift > 1000 ||
-                                e.startTime - p.windowStart > 5000
-                            ) {
-                                p.windowStart = e.startTime
-                                p.windowValue = 0
-                            }
-                            p.windowValue += e.value
-                            p.lastShift = e.startTime
-                            p.cls = Math.max(p.cls, p.windowValue)
-                        }
-                    }).observe({ type: 'layout-shift', buffered: true })
-                })
+                await page.addInitScript(installArticleObservers)
                 const row = { profile, path, run, at: new Date().toISOString() }
                 try {
                     const response = await page.goto(
@@ -116,47 +81,23 @@ try {
                     )
                     await page
                         .waitForLoadState('load', { timeout: 30000 })
-                        .catch(() => {})
+                        .catch(() => errors.push('load-timeout'))
                     await page.waitForTimeout(5000)
-                    Object.assign(
-                        row,
-                        await page.evaluate(() => {
-                            const n =
-                                performance.getEntriesByType('navigation')[0]
-                            const p = performance.getEntriesByType('paint')
-                            return {
-                                navigation: n.toJSON(),
-                                ttfbMs: n.responseStart - n.startTime,
-                                requestToFirstByteMs:
-                                    n.responseStart - n.requestStart,
-                                fcpMs: p.find(
-                                    (x) => x.name === 'first-contentful-paint'
-                                )?.startTime,
-                                lcp: window.__perf.lcp,
-                                cls: window.__perf.cls,
-                                observedUntilMs: performance.now(),
-                                title: document.title,
-                                articleText:
-                                    document.querySelector('.mdx-wrapper')
-                                        ?.textContent || '',
-                                imageCount: document.images.length,
-                                brokenImages: [...document.images]
-                                    .filter(
-                                        (i) => i.complete && !i.naturalWidth
-                                    )
-                                    .map((i) => i.currentSrc),
-                            }
-                        })
-                    )
+                    Object.assign(row, await finishMeasurement())
                     row.articleHash = createHash('sha256')
                         .update(row.articleText)
                         .digest('hex')
                     row.articleChars = row.articleText.length
                     delete row.articleText
                 } catch (e) {
-                    row.error = e.message.slice(0, 350)
+                    row.error =
+                        e.name === 'TimeoutError'
+                            ? 'timeout'
+                            : 'measurement-error'
                 }
                 row.errors = errors
+                Object.assign(row, assessMeasurement(row, readNetwork()))
+                if (!row.valid) process.exitCode = 1
                 results.push(row)
                 console.log(
                     JSON.stringify({
@@ -167,6 +108,9 @@ try {
                         ttfb: row.ttfbMs,
                         lcp: row.lcp?.ms,
                         cls: row.cls,
+                        valid: row.valid,
+                        issues: row.issues,
+                        health: row.health,
                         error: row.error,
                         errors,
                     })
