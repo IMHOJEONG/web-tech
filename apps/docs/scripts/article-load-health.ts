@@ -26,6 +26,55 @@ function resourceKind(request: Request, page: Page) {
     return null
 }
 
+// Runs in Chromium via addInitScript. Keep callbacks and the final drain on one reducer.
+export function installArticleObservers() {
+    let windowStart = 0
+    let lastShift = 0
+    let windowValue = 0
+    let cls = 0
+    const candidate = (entry: LargestContentfulPaint) => ({
+        ms: entry.startTime,
+        size: entry.size,
+        tag: entry.element?.tagName,
+        url: entry.url,
+        text: entry.element?.textContent?.slice(0, 100),
+    })
+    let lcp: ReturnType<typeof candidate> | null = null
+    const consume = (entries: PerformanceEntry[]) => {
+        for (const entry of entries) {
+            if (entry.entryType === 'largest-contentful-paint') {
+                lcp = candidate(entry as LargestContentfulPaint)
+                continue
+            }
+            const shift = entry as PerformanceEntry & {
+                hadRecentInput: boolean
+                value: number
+            }
+            if (shift.hadRecentInput) continue
+            if (
+                shift.startTime - lastShift > 1000 ||
+                shift.startTime - windowStart > 5000
+            ) {
+                windowStart = shift.startTime
+                windowValue = 0
+            }
+            windowValue += shift.value
+            lastShift = shift.startTime
+            cls = Math.max(cls, windowValue)
+        }
+    }
+    const observer = new PerformanceObserver((list) =>
+        consume(list.getEntries())
+    )
+    observer.observe({ type: 'largest-contentful-paint', buffered: true })
+    observer.observe({ type: 'layout-shift', buffered: true })
+    const snapshot = () => {
+        consume(observer.takeRecords())
+        return { cls, lcp }
+    }
+    Object.assign(window, { __articleMetrics: snapshot })
+}
+
 // Record response and transport separately: HTTP errors can also trigger requestfailed.
 export function observeArticleLoad(page: Page) {
     let koreanFontRequests = 0
@@ -184,6 +233,57 @@ export function observeArticleLoad(page: Page) {
                     'font-weight',
                     'text-anchor',
                 ])
+                // Computed values alone cannot distinguish an explicit rule from inheritance.
+                const rules: CSSStyleRule[] = []
+                const sheets = new Set<CSSStyleSheet>()
+                function collectSheet(sheet: CSSStyleSheet) {
+                    if (sheets.has(sheet) || sheet.disabled) return
+                    sheets.add(sheet)
+                    const media = sheet.media.mediaText
+                    if (media && !matchMedia(media).matches) return
+                    try {
+                        collectRules(sheet.cssRules)
+                    } catch (error) {
+                        // Cross-origin sheets can apply without exposing their rules.
+                        if (
+                            !(
+                                error instanceof DOMException &&
+                                error.name === 'SecurityError'
+                            )
+                        )
+                            throw error
+                    }
+                }
+                function collectRules(list: CSSRuleList) {
+                    for (const rule of list) {
+                        if (rule instanceof CSSImportRule && rule.styleSheet)
+                            collectSheet(rule.styleSheet)
+                        if (
+                            rule instanceof CSSMediaRule &&
+                            !matchMedia(rule.conditionText).matches
+                        )
+                            continue
+                        if (
+                            rule instanceof CSSSupportsRule &&
+                            !CSS.supports(rule.conditionText)
+                        )
+                            continue
+                        if (
+                            rule instanceof CSSStyleRule &&
+                            Array.from(rule.style).some((key) =>
+                                inherited.has(key)
+                            )
+                        )
+                            rules.push(rule)
+                        if (rule instanceof CSSGroupingRule)
+                            collectRules(rule.cssRules)
+                    }
+                }
+                for (const sheet of [
+                    ...document.styleSheets,
+                    ...document.adoptedStyleSheets,
+                ])
+                    collectSheet(sheet)
                 const cloneTree = (root: SVGElement) => {
                     const tree = isolated.importNode(root, true)
                     const originals = [root, ...root.querySelectorAll('*')]
@@ -197,6 +297,9 @@ export function observeArticleLoad(page: Page) {
                             return
                         copied.add(original)
                         const style = getComputedStyle(original)
+                        const matched = rules.filter((rule) =>
+                            original.matches(rule.selectorText)
+                        )
                         const parent =
                             original.parentElement &&
                             getComputedStyle(original.parentElement)
@@ -226,6 +329,15 @@ export function observeArticleLoad(page: Page) {
                                 original !== svg &&
                                 inherited.has(property) &&
                                 !original.style.getPropertyValue(property) &&
+                                !matched.some((rule) => {
+                                    const value =
+                                        rule.style.getPropertyValue(property)
+                                    return (
+                                        value &&
+                                        value !== 'inherit' &&
+                                        value !== 'unset'
+                                    )
+                                }) &&
                                 parent?.getPropertyValue(property) === value
                             )
                                 continue
@@ -356,11 +468,16 @@ export function observeArticleLoad(page: Page) {
     // Take a value snapshot before SVG decoding can extend the observation window.
     const finishMeasurement = async () => {
         const snapshot = await page.evaluate(() => {
-            const { __perf } = window as Window & {
-                __perf?: { cls: number; lcp: { ms: number } | null }
+            const { __articleMetrics } = window as Window & {
+                __articleMetrics?: () => {
+                    cls: number
+                    lcp: { ms: number } | null
+                }
             }
-            if (!__perf) throw new Error('Missing performance observation')
+            if (!__articleMetrics)
+                throw new Error('Missing performance observation')
             const observedUntilMs = performance.now()
+            const metrics = __articleMetrics()
             const n = performance.getEntriesByType(
                 'navigation'
             )[0] as PerformanceNavigationTiming
@@ -371,11 +488,11 @@ export function observeArticleLoad(page: Page) {
                 requestToFirstByteMs: n.responseStart - n.requestStart,
                 fcpMs: p.find((x) => x.name === 'first-contentful-paint')
                     ?.startTime,
-                lcp: __perf.lcp,
+                lcp: metrics.lcp,
                 cls: PerformanceObserver.supportedEntryTypes.includes(
                     'layout-shift'
                 )
-                    ? __perf.cls
+                    ? metrics.cls
                     : null,
                 observedUntilMs,
                 title: document.title,

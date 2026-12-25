@@ -1,7 +1,11 @@
 import { chromium } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
-import { observeArticleLoad, assessMeasurement } from './article-load-health.ts'
+import {
+    observeArticleLoad,
+    assessMeasurement,
+    installArticleObservers,
+} from './article-load-health.ts'
 
 const browser = await chromium.launch({ headless: true })
 const paths = process.argv.slice(2).length
@@ -45,44 +49,7 @@ try {
                         rate: 4,
                     })
                 }
-                await page.addInitScript(() => {
-                    window.__perf = {
-                        lcp: null,
-                        cls: 0,
-                        windowValue: 0,
-                        windowStart: 0,
-                        lastShift: 0,
-                    }
-                    new PerformanceObserver((list) => {
-                        for (const e of list.getEntries())
-                            window.__perf.lcp = {
-                                ms: e.startTime,
-                                size: e.size,
-                                tag: e.element?.tagName,
-                                url: e.url,
-                                text: e.element?.textContent?.slice(0, 100),
-                            }
-                    }).observe({
-                        type: 'largest-contentful-paint',
-                        buffered: true,
-                    })
-                    new PerformanceObserver((list) => {
-                        for (const e of list.getEntries()) {
-                            if (e.hadRecentInput) continue
-                            const p = window.__perf
-                            if (
-                                e.startTime - p.lastShift > 1000 ||
-                                e.startTime - p.windowStart > 5000
-                            ) {
-                                p.windowStart = e.startTime
-                                p.windowValue = 0
-                            }
-                            p.windowValue += e.value
-                            p.lastShift = e.startTime
-                            p.cls = Math.max(p.cls, p.windowValue)
-                        }
-                    }).observe({ type: 'layout-shift', buffered: true })
-                })
+                await page.addInitScript(installArticleObservers)
                 const row = { profile, path, run, at: new Date().toISOString() }
                 try {
                     const response = await page.goto(
