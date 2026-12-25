@@ -1236,13 +1236,14 @@ test('inline SVG rechecks a changed frame once and rejects lasting instability',
         await page.evaluate((settles) => {
             const rect = document.querySelector('rect')!
             let changes = 0
-            new MutationObserver(() => {
-                if (rect.style.opacity !== '0') return
+            const animate = rect.animate.bind(rect)
+            rect.animate = (...args) => {
                 changes++
                 rect.dataset.comparisons = String(changes)
                 if (!settles || changes === 1)
                     rect.setAttribute('width', String(20 + 10 * changes))
-            }).observe(rect, { attributes: true, attributeFilter: ['style'] })
+                return animate(...args)
+            }
         }, stable)
         expect(await readHealth()).toMatchObject({
             bodyReady: stable,
@@ -1273,11 +1274,8 @@ test('inline SVG restores masked siblings and playback on a failed comparison', 
                 { duration: 1000, iterations: Infinity }
             )
         await motion.ready
-        const style = document.querySelector('circle')!.style
-        const set = style.setProperty.bind(style)
-        style.setProperty = (key, value, priority) => {
-            if (key === 'opacity') throw new Error('synthetic mask failure')
-            set(key, value, priority)
+        document.querySelector('circle')!.animate = () => {
+            throw new Error('synthetic mask failure')
         }
     })
     const before = await page.locator('article').innerHTML()
@@ -1291,6 +1289,44 @@ test('inline SVG restores masked siblings and playback on a failed comparison', 
                 .map((animation) => animation.playState),
         }))
     ).toEqual({ paused: false, playback: ['running'] })
+})
+
+test('inline SVG never toggles style selectors or cancels an active opacity transition', async ({
+    page,
+}) => {
+    const { readHealth } = observeArticleLoad(page)
+    await page.setContent(`<style>svg:has(rect[style]) { background: red }</style>
+        <main><article class="mdx-wrapper"><svg width="100" height="100">
+          <rect width="80" height="80" fill="none"/>
+        </svg></article></main>`)
+    expect((await readHealth()).issues).toEqual(['body-not-ready'])
+    await page.setContent(`<style>
+        rect { opacity: .25; transition: opacity 20s linear }
+        rect.active { opacity: 1 }
+        </style><main><article class="mdx-wrapper"><svg width="100" height="100">
+          <rect width="80" height="80"/>
+        </svg></article></main>`)
+    const fade = await page.evaluateHandle(async () => {
+        const rect = document.querySelector('rect')!
+        void getComputedStyle(rect).opacity
+        rect.classList.add('active')
+        const animation = rect.getAnimations()[0]
+        if (!(animation instanceof CSSTransition))
+            throw new Error('Missing transition')
+        return animation.ready
+    })
+    try {
+        expect(await fade.evaluate((a) => a.playState)).toBe('running')
+        expect((await readHealth()).issues).toEqual([])
+        expect(await fade.evaluate((a) => a.playState)).toBe('running')
+        expect(
+            await page
+                .locator('rect')
+                .evaluate((el) => el.hasAttribute('style'))
+        ).toBe(false)
+    } finally {
+        await fade.dispose()
+    }
 })
 
 test('image-only articles require a loaded, visible image inside the ready body', async ({
