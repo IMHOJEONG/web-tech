@@ -75,6 +75,104 @@ export function installArticleObservers() {
     Object.assign(window, { __articleMetrics: snapshot })
 }
 
+// Runs in the measurement browser. Keep the original timeline and inline styles.
+function prepareDiagram(node: Node) {
+    if (
+        !(node instanceof SVGSVGElement) ||
+        node.ownerSVGElement ||
+        !node.isConnected
+    )
+        return null
+    const svg = node
+    const running = svg
+        .getAnimations({ subtree: true })
+        .filter((a) => a.playState === 'running')
+    const resumeSmil = !svg.animationsPaused()
+    const original = new Map<SVGGraphicsElement, string | null>()
+    function suppressTransition(child: SVGGraphicsElement) {
+        child.style.setProperty('transition-duration', '0s', 'important')
+        child.style.setProperty('transition-delay', '0s', 'important')
+    }
+    function restore() {
+        try {
+            // Flush the unmasked opacity before allowing authored transitions again.
+            for (const [child, style] of original) {
+                child.setAttribute('style', style ?? '')
+                suppressTransition(child)
+                void getComputedStyle(child).opacity
+            }
+        } finally {
+            for (const [child, style] of original) {
+                child.setAttribute('style', style ?? '')
+                if (style === null) child.removeAttribute('style')
+            }
+            original.clear()
+        }
+    }
+    function release() {
+        try {
+            restore()
+        } finally {
+            if (resumeSmil) svg.unpauseAnimations()
+            for (const animation of running) {
+                if (animation.playState === 'paused') animation.play()
+            }
+        }
+    }
+    try {
+        if (resumeSmil) svg.pauseAnimations()
+        for (const animation of running) animation.pause()
+    } catch (error) {
+        release()
+        throw error
+    }
+    return {
+        async clip() {
+            // Pause takes effect on the animation timeline's next frame.
+            await new Promise(requestAnimationFrame)
+            if (
+                !svg.isConnected ||
+                !svg.checkVisibility({
+                    opacityProperty: true,
+                    visibilityProperty: true,
+                })
+            )
+                return null
+            const box = svg.getBoundingClientRect()
+            if (!box.width || !box.height) return null
+            const x = Math.max(0, Math.floor(box.left + scrollX))
+            const y = Math.max(0, Math.floor(box.top + scrollY))
+            const width = Math.ceil(box.right + scrollX) - x
+            const height = Math.ceil(box.bottom + scrollY) - y
+            if (width <= 0 || height <= 0) return null
+            const scale = Math.min(
+                1,
+                2048 / (Math.max(width, height) * devicePixelRatio)
+            )
+            return { x, y, width, height, scale }
+        },
+        hide() {
+            // Author !important outranks Web Animations. Suppress transitions in
+            // both directions so no intermediate opacity enters the comparison.
+            for (const child of svg.children) {
+                if (!(child instanceof SVGGraphicsElement)) continue
+                original.set(child, child.getAttribute('style'))
+                suppressTransition(child)
+                child.style.setProperty('opacity', '0', 'important')
+            }
+        },
+        reveal: restore,
+        inArticle() {
+            const article = document.querySelector('main article.mdx-wrapper')
+            return (
+                !!article?.contains(svg) &&
+                !article.querySelector('[data-offline-loading]')
+            )
+        },
+        release,
+    }
+}
+
 // Only the measurement browser sees these cropped frames. Do not save or return them.
 export async function hasPaintedSvg(page: Page) {
     const scroll = await page.evaluate(() => ({ left: scrollX, top: scrollY }))
@@ -87,85 +185,43 @@ export async function hasPaintedSvg(page: Page) {
             .elementHandles()
         try {
             for (const svg of diagrams) {
-                const clip = await svg.evaluate((el) => {
-                    if (
-                        !(el instanceof SVGSVGElement) ||
-                        el.ownerSVGElement ||
-                        !el.isConnected ||
-                        !el.checkVisibility({
-                            opacityProperty: true,
-                            visibilityProperty: true,
-                        })
-                    )
-                        return null
-                    const box = el.getBoundingClientRect()
-                    if (!box.width || !box.height) return null
-                    const x = Math.max(0, Math.floor(box.left + scrollX))
-                    const y = Math.max(0, Math.floor(box.top + scrollY))
-                    const width = Math.ceil(box.right + scrollX) - x
-                    const height = Math.ceil(box.bottom + scrollY) - y
-                    if (width <= 0 || height <= 0) return null
-                    const scale = Math.min(
-                        1,
-                        2048 / (Math.max(width, height) * devicePixelRatio)
-                    )
-                    return { x, y, width, height, scale }
-                })
-                if (!clip) continue
-                const capture = async () =>
-                    (
-                        await session.send('Page.captureScreenshot', {
-                            format: 'png',
-                            captureBeyondViewport: true,
-                            clip,
-                        })
-                    ).data
-                const before = await capture()
-                // Suppress only the artwork, not the SVG box's background or border.
-                // Web Animations leave attributes, layout and authored styles intact.
-                const masks = await svg.evaluateHandle((el) => {
-                    if (!(el instanceof SVGSVGElement)) return []
-                    return Array.from(el.children)
-                        .filter((child) => child instanceof SVGGraphicsElement)
-                        .map((child) => {
-                            const mask = child.animate(
-                                [{ opacity: 0 }, { opacity: 0 }],
-                                {
-                                    duration: 1,
-                                    fill: 'both',
-                                }
-                            )
-                            mask.pause()
-                            mask.currentTime = 0
-                            return mask
-                        })
-                })
-                let hidden: string
+                const probe = await svg.evaluateHandle(prepareDiagram)
                 try {
-                    hidden = await capture()
+                    // A one-off change in the crop is not evidence of SVG paint.
+                    for (let attempt = 0; attempt < 2; attempt++) {
+                        const clip = await probe.evaluate((p) => p?.clip())
+                        if (!clip) break
+                        const capture = async () =>
+                            (
+                                await session.send('Page.captureScreenshot', {
+                                    format: 'png',
+                                    captureBeyondViewport: true,
+                                    clip,
+                                })
+                            ).data
+                        const before = await capture()
+                        let hidden: string
+                        try {
+                            await probe.evaluate((p) => p?.hide())
+                            hidden = await capture()
+                        } finally {
+                            await probe.evaluate((p) => p?.reveal())
+                        }
+                        if (before !== (await capture())) continue
+                        if (
+                            before !== hidden &&
+                            (await probe.evaluate((p) => p?.inArticle()))
+                        )
+                            return true
+                        break
+                    }
                 } finally {
                     try {
-                        await masks.evaluate((items) =>
-                            items.forEach((item) => item.cancel())
-                        )
+                        await probe.evaluate((p) => p?.release())
                     } finally {
-                        await masks.dispose()
+                        await probe.dispose()
                     }
                 }
-                // Do not attribute unrelated movement to the diagram.
-                if (before === hidden || before !== (await capture())) continue
-                if (
-                    await svg.evaluate((el) => {
-                        const article = document.querySelector(
-                            'main article.mdx-wrapper'
-                        )
-                        return (
-                            !!article?.contains(el) &&
-                            !article.querySelector('[data-offline-loading]')
-                        )
-                    })
-                )
-                    return true
             }
             return false
         } finally {
