@@ -320,6 +320,23 @@ mise exec -- pnpm --filter docs test:e2e article-resource-readiness.spec.ts arti
 
 합성 검사 3건을 모바일·태블릿·데스크톱에서 3회씩 반복해 27건 통과했다. 관련 세 파일은 프로덕션 빌드와 개발 서버 각각 148건 통과, 기존 기기 조건 2건 제외, 재시도 0회였다. ESLint와 TypeScript 검사도 통과했다.
 
+### 비콘텐츠 텍스트와 접힌 본문
+
+2026-12-25(KST). [기준 55a1fae3](https://github.com/IMHOJEONG/web-tech/commit/55a1fae3ec074178d5af379d437b9b4a412bc448)에서 HTML의 `style`에 든 CSS를 본문으로 세는 문제를 합성 Chromium으로 재현했다. 같은 빈 SVG에 스타일시트만 추가하면 그림 검사 횟수가 1회에서 0회로 줄고, 무효여야 할 표본이 정상 CLS 0으로 바뀌었다. 수정 후에는 두 경우 모두 그림 검사를 1회 거쳐 `body-not-ready`, CLS `null`로 제외했다.
+
+재현 방법 3의 격리 사본을 사용한다. 수정 전 비교는 별도 기준 사본에 수정된 `article-resource-readiness.spec.ts`만 적용해 첫 명령을 실행한다. 수정 후에는 판정기도 적용한 사본에서 나머지 명령을 실행한다.
+
+```sh
+mise exec -- pnpm --filter docs test:e2e article-resource-readiness.spec.ts -g 'article prose' --project=chromium-desktop --workers=2 --retries=0
+mise exec -- pnpm --filter docs test:e2e article-resource-readiness.spec.ts -g 'article prose' --workers=2 --retries=0 --repeat-each=3
+NODE_ENV=production mise exec -- pnpm --filter docs test:e2e article-resource-readiness.spec.ts article-initial-layout.spec.ts article-toc-navigation.spec.ts --workers=2 --retries=0
+mise exec -- pnpm --filter docs test:e2e article-resource-readiness.spec.ts article-initial-layout.spec.ts article-toc-navigation.spec.ts --workers=2 --retries=0
+```
+
+수정 전 새 검사 3건 중 비콘텐츠 텍스트와 SVG 대조 2건이 실패했다. 접힌 문장과 화면에 표시한 태그 예제는 전후 모두 통과했다. 수정 후에는 CSS로 색을 채운 SVG만 인정하고, 스타일 규칙이나 스크립트만 있는 글은 인정하지 않았다. 닫힌 `details`는 열지 않았다. 임의의 CSS에 따른 모든 텍스트의 가시성을 검사한 것은 아니다.
+
+모바일·태블릿·데스크톱에서 새 검사 3건을 3회씩 반복해 27건 통과했다. 관련 세 파일은 프로덕션 빌드와 개발 서버 각각 157건 통과, 기존 기기 조건 2건 제외, 재시도 0회였다. ESLint와 TypeScript 검사도 통과했다. 운영 글은 측정하지 않았다.
+
 ## 한계와 후속 작업
 
 원래 실패의 원인은 미확정이다. 실제 사용자 p75·실기기·다른 엔진을 측정하지 않았다. `loaded`는 브라우저가 폰트를 로드했다는 뜻이며 첫 화면에 그 글꼴이 그려졌다는 보장은 없다. 오류 수집은 측정용 브라우저에서만 수행하며 운영 방문자 수집이나 배포 설정은 바꾸지 않았다. 재발 시 [측정 절차](../../runbooks/docs-deployed-performance-measurement.md)에 따라 동일 시각·배포의 서버 기록과 브라우저 실패 유형을 비교한다.

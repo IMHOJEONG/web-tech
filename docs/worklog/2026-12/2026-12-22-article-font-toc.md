@@ -52,6 +52,8 @@
 
 2026-12-25(KST). [추가 검토 2건](https://github.com/IMHOJEONG/web-tech/pull/136#pullrequestreview-6506029129)을 재현했다. 로딩 중인 표본이 뒤늦게 도착한 본문으로 통과하지 않도록 관측 종료 시점에 준비 상태를 함께 읽는다. 필터와 클리핑이 모두 고정된 그림에는 투명 마스크를 함께 적용한다. [재현 절차와 로컬 검증 결과](../../verification/performance/2026-12-22-article-font-toc.md#관측-종료와-투명-마스크)를 기록했다.
 
+2026-12-25(KST). [재리뷰에서 지적한 CSS 오판](https://github.com/IMHOJEONG/web-tech/pull/136#pullrequestreview-6506427275)을 재현했다. 본문 준비 여부를 판단할 때 스타일·스크립트 등의 텍스트를 제외한다. 닫힌 접이식 영역의 문장과 코드 예제는 유지하고, CSS와 그림만 있는 경우 SVG 렌더링을 확인한다. [재현 절차와 합성 검사 결과](../../verification/performance/2026-12-22-article-font-toc.md#비콘텐츠-텍스트와-접힌-본문)를 기록했다.
+
 ## Notes
 
 기준 [cba1edc4](https://github.com/IMHOJEONG/web-tech/commit/cba1edc4d69d760fdd4b6e209992cf9d7c24f071). 운영은 읽기 전용으로 확인했다. 글꼴 정책·검사 기준·서비스 수집 설정은 그대로 유지했다. 이번 수정의 병합·배포와 운영 재검증은 별도다.
