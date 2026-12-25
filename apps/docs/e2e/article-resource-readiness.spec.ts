@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import {
     observeArticleLoad,
+    installArticleObservers,
     assessMeasurement,
 } from '../scripts/article-load-health'
 import { build } from 'esbuild'
@@ -838,7 +839,7 @@ test('inline SVG validation cannot extend the CLS and LCP snapshot', async ({
     </article></main>`)
     await page.evaluate(() => {
         const perf = { cls: 0.015, lcp: { ms: 100 }, decodeStarted: 0 }
-        Object.assign(window, { __perf: perf })
+        Object.assign(window, { __perf: perf, __articleMetrics: () => perf })
         const decode = HTMLImageElement.prototype.decode
         HTMLImageElement.prototype.decode = async function () {
             perf.decodeStarted = performance.now()
@@ -875,6 +876,82 @@ test('inline SVG validation cannot extend the CLS and LCP snapshot', async ({
     })
 })
 
+test('inline SVG snapshot drains real PerformanceObserver entries before validation', async ({
+    page,
+}) => {
+    const { finishMeasurement, readNetwork } = observeArticleLoad(page)
+    await page.addInitScript(installArticleObservers)
+    await page.route('https://example.test/metrics', (route) =>
+        route.fulfill({
+            contentType: 'text/html',
+            body: `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
+                <body style="margin:0"><header>First paint</header>
+                <main><article class="mdx-wrapper">
+                    <svg width="100" height="100"><rect width="80" height="80"/></svg>
+                </article></main></body>`,
+        })
+    )
+    await page.goto('https://example.test/metrics')
+    type Metrics = { cls: number; lcp: { ms: number; size: number } | null }
+    type ObservedWindow = typeof window & { __articleMetrics: () => Metrics }
+    const read = () =>
+        page.evaluate(() => (window as ObservedWindow).__articleMetrics())
+    await expect.poll(async () => (await read()).lcp?.size).toBeGreaterThan(0)
+    // Initial mobile viewport changes can mark the first shifts as recent input.
+    await expect
+        .poll(() =>
+            page.evaluate(() => {
+                const { cls } = (window as ObservedWindow).__articleMetrics()
+                if (!cls) {
+                    const style = document.body.style
+                    style.paddingTop =
+                        style.paddingTop === '24px' ? '48px' : '24px'
+                }
+                return cls
+            })
+        )
+        .toBeGreaterThan(0)
+    const early = await read()
+
+    // Buffered entries are queued immediately. No delivery callback can run in this task.
+    await page.addScriptTag({
+        content: `(${installArticleObservers.toString()})(); window.queued = window.__articleMetrics()`,
+    })
+    expect(
+        await page.evaluate(
+            () => (window as typeof window & { queued: Metrics }).queued
+        )
+    ).toEqual(early)
+    await page.evaluate(() => {
+        const decode = HTMLImageElement.prototype.decode
+        HTMLImageElement.prototype.decode = async function () {
+            await decode.call(this)
+            const metrics = (window as ObservedWindow).__articleMetrics
+            const before = metrics()
+            document.body.style.paddingTop = '100px'
+            const banner = document.createElement('div')
+            banner.style.fontSize = '44px'
+            banner.textContent = 'Larger late paint'
+            document.body.prepend(banner)
+            // Keep validation pending until Chromium has actually reported both changes.
+            while (
+                metrics().cls <= before.cls ||
+                (metrics().lcp?.size ?? 0) <= (before.lcp?.size ?? 0)
+            ) {
+                await new Promise(requestAnimationFrame)
+            }
+        }
+    })
+    const sample = await finishMeasurement()
+    const late = await read()
+    expect(late.cls).toBeGreaterThan(early.cls)
+    expect(late.lcp?.ms).toBeGreaterThan(sample.observedUntilMs)
+    expect(sample).toMatchObject(early)
+    expect(
+        assessMeasurement({ ...sample, errors: [], status: 200 }, readNetwork())
+    ).toMatchObject({ valid: true, issues: [], cls: early.cls })
+})
+
 test('inline SVG keeps document references and use inheritance apart from placement', async ({
     page,
 }) => {
@@ -908,6 +985,26 @@ test('inline SVG keeps document references and use inheritance apart from placem
         ],
         ['instance red', local + '<use href="#local" fill="red"/>', '', true],
         ['nested inheritance', '<use href="#group" fill="none"/>', '', false],
+        [
+            'class matches parent paint',
+            '<style>.solid { fill: black }</style><defs><rect id="solid" class="solid" width="60" height="60"/></defs><use href="#solid" fill="none"/>',
+            '',
+            true,
+        ],
+        [
+            'nested class overrides instance stroke',
+            '<style>@media (min-width: 1px) { .outline { stroke: none } }</style><defs><rect id="outline" class="outline" width="60" height="60" fill="none"/></defs><use href="#outline" stroke="red"/>',
+            '',
+            false,
+        ],
+        [
+            'inactive class still inherits instance paint',
+            '<style>@media print { #local { fill: black } }</style>' +
+                local +
+                '<use href="#local" fill="none"/>',
+            '',
+            false,
+        ],
         [
             'specified paint',
             '<defs><rect id="solid" width="60" height="60" fill="black"/></defs><use href="#solid" fill="none"/>',
