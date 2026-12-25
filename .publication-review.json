@@ -17,11 +17,11 @@
     },
     {
       "path": "docs/verification/performance/2026-12-22-article-font-toc.md",
-      "sha256": "5fef330f164afdcbe9c0ba103802c42c7c545e73744fb86277d798c1da4b3d32",
+      "sha256": "f6adeb2bb7c9920dace469569bc676685e9790865aa77ca30b671ae4e2ca8486",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-24",
-      "note": "인라인 SVG 브라우저 렌더링 판정과 합성 회귀 결과 검수. 원문·원시 자료·개인 경로·인증정보 제외.",
+      "reviewedOn": "2026-12-25",
+      "note": "CLS·LCP 관측 시점과 SVG 참조·상속·변환 합성 회귀 검수. 원문·원시 자료·개인 경로·인증정보 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -45,11 +45,11 @@
     },
     {
       "path": "docs/worklog/2026-12/2026-12-22-article-font-toc.md",
-      "sha256": "5139b916e4dc8ee6c89202f698455013f189390fab095e689d8cc4d2984c7560",
+      "sha256": "6f72ad615f45716a1f4b113b04f91e77775fdce9e5c8fff8ec332cdf6b5ac234",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-24",
-      "note": "인라인 SVG 브라우저 렌더링 판정과 합성 회귀 결과 검수. 원문·원시 자료·개인 경로·인증정보 제외.",
+      "reviewedOn": "2026-12-25",
+      "note": "CLS·LCP 관측 시점과 SVG 참조·상속·변환 합성 회귀 검수. 원문·원시 자료·개인 경로·인증정보 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -4399,11 +4399,11 @@
     },
     {
       "path": "docs/runbooks/docs-deployed-performance-measurement.md",
-      "sha256": "5e8ad363eefcce5fbb37d0466fd809bfca280b6e46df9921bb415a7113c284bd",
+      "sha256": "d23cc8c2b363df72cdc1b895893c6cc6456f037f8d26d11eba5144acc6cf0223",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-24",
-      "note": "인라인 SVG 브라우저 렌더링 판정과 합성 회귀 결과 검수. 원문·원시 자료·개인 경로·인증정보 제외.",
+      "reviewedOn": "2026-12-25",
+      "note": "CLS·LCP 관측 시점과 SVG 참조·상속·변환 합성 회귀 검수. 원문·원시 자료·개인 경로·인증정보 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,

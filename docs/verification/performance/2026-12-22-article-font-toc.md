@@ -210,6 +210,22 @@ mise exec -- pnpm --filter docs test:e2e article-resource-readiness.spec.ts -g '
 
 표시 영역 검사에서 합성 조건 12가지를 비교했다. 린트·타입 검사와 단위 검사 441건, 합성 빌드가 통과했다. `article-resource-readiness`, `article-initial-layout`, `article-toc-navigation`은 개발 서버와 프로덕션 빌드에서 각각 112건 통과, 기존 기기 조건 2건 제외, 재시도 0회였다.
 
+### 관측 종료와 SVG 검증
+
+2026-12-25(KST). [이전 실행기 be98c5d4](https://github.com/IMHOJEONG/web-tech/blob/be98c5d4efe532f4b67a9f569bdcbd8bbe26217b/apps/docs/scripts/measure-deployed-performance.mjs)는 5초 대기 뒤 본문 검사가 끝나야 CLS와 LCP를 읽었다. 재현 방법 3의 격리 사본에서 다음 명령을 실행한다.
+
+```sh
+mise exec -- pnpm --filter docs test:e2e article-resource-readiness.spec.ts -g 'inline SVG' --workers=2 --retries=0
+```
+
+회귀 검사에서는 SVG 디코딩 도중 합성 관측값을 CLS 0.015에서 0.25로, LCP 후보를 100ms에서 600ms로 바꿨다. 관측 종료 시각은 디코딩 시작보다 늦지 않았고 결과는 0.015와 100ms였다.
+
+별도 Chromium 실험에서는 400×200 화면의 합성 SVG 본문에서 `layout-shift` 관측기를 등록했다. 5초 뒤 검증을 시작하고 이미지 디코딩 완료 60ms 뒤에 본문 위쪽 여백을 50px 늘리면서 검증을 300ms 지연시켰다. 이전 방식은 대기 중의 이동까지 읽어 0.09375가 됐다. 수정 후 관측값은 0으로 고정됐고 검증 뒤 관측기 값은 0.09375였다. 의도적으로 만든 지연과 이동이며 운영 지연이나 실제 독자 CLS가 아니다.
+
+수정 전에는 형제 SVG 참조와 외부 이동 변환에서 보이는 그림이 누락됐고, 내부 `scale: 0`과 `use`의 `fill="none"`은 보이지 않는데도 포함됐다. 수정 후 합성 화면과 대조한 6개 표본에서 기본 사각형·형제 참조·색상 상속·외부 이동은 각각 6,400픽셀로 인정했고, 축소와 채우기 없음은 0픽셀로 제외했다. 별도 회귀 검사에서 연쇄 참조, 누락된 대상, 클리핑, 명시 색상, 내부 회전·이동도 확인했다.
+
+SVG 참조·상속·배치 조합 15가지를 확인했다. 실행기 구문 검사, 린트·타입 검사, 단위 441건과 합성 빌드가 통과했다. `article-resource-readiness`, `article-initial-layout`, `article-toc-navigation`은 개발 서버와 프로덕션 빌드에서 각각 118건 통과, 기존 기기 조건 2건 제외, 재시도 0회였다.
+
 ## 한계와 후속 작업
 
 원래 실패의 원인은 미확정이다. 실제 사용자 p75·실기기·다른 엔진을 측정하지 않았다. `loaded`는 브라우저가 폰트를 로드했다는 뜻이며 첫 화면에 그 글꼴이 그려졌다는 보장은 없다. 오류 수집은 측정용 브라우저에서만 수행하며 운영 방문자 수집이나 배포 설정은 바꾸지 않았다. 재발 시 [측정 절차](../../runbooks/docs-deployed-performance-measurement.md)에 따라 동일 시각·배포의 서버 기록과 브라우저 실패 유형을 비교한다.
