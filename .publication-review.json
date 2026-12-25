@@ -17,11 +17,11 @@
     },
     {
       "path": "docs/verification/performance/2026-12-22-article-font-toc.md",
-      "sha256": "5f01630de1bae1cb7016993204e12e8f09a615bd77c27053468b31548164ee20",
+      "sha256": "69f8a6e1f029aa2934716333afcb972827f58db438c90c5e36217359627763d6",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-25",
-      "note": "SVG 필터·클리핑과 스타일 선택자·실행 중인 전환 합성 회귀 검수. 캡처 제외. 원문·원시 자료·개인 경로·인증정보 제외.",
+      "note": "관측 종료 시점과 SVG 투명 마스크 합성 회귀 검수. 캡처 제외. 원문·원시 자료·개인 경로·인증정보 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -45,11 +45,11 @@
     },
     {
       "path": "docs/worklog/2026-12/2026-12-22-article-font-toc.md",
-      "sha256": "1793952f0fd117c8a9dbaa3977ae99f71d773cb430c085ad2ee0e2ade8156c12",
+      "sha256": "3712cd54b8ccff6d78c3b0c364cb277939f9830dead77412facc9a1cd11c8e16",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-25",
-      "note": "SVG 필터·클리핑과 스타일 선택자·실행 중인 전환 합성 회귀 검수. 캡처 제외. 원문·원시 자료·개인 경로·인증정보 제외.",
+      "note": "관측 종료 시점과 SVG 투명 마스크 합성 회귀 검수. 캡처 제외. 원문·원시 자료·개인 경로·인증정보 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -4399,11 +4399,11 @@
     },
     {
       "path": "docs/runbooks/docs-deployed-performance-measurement.md",
-      "sha256": "4d8770c3ef321953617304c5b76e6385d2873a933e2037e8772187592e3c017a",
+      "sha256": "92335c9c123d2dbafe2b967b285a45d9ea6ab828bdcc8909d7963e9954d561a4",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-25",
-      "note": "SVG 필터·클리핑과 스타일 선택자·실행 중인 전환 합성 회귀 검수. 캡처 제외. 원문·원시 자료·개인 경로·인증정보 제외.",
+      "note": "관측 종료 시점과 SVG 투명 마스크 합성 회귀 검수. 캡처 제외. 원문·원시 자료·개인 경로·인증정보 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,

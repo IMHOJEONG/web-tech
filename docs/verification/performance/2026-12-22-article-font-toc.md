@@ -298,6 +298,28 @@ mise exec -- pnpm --filter docs test:e2e article-resource-readiness.spec.ts arti
 
 합성 Chromium에서 SVG 검사 39건이 통과했다. 관련 세 파일은 프로덕션 빌드와 개발 서버 각각 139건 통과, 기존 기기 조건 2건 제외, 재시도 0회였다. 측정 전용 브라우저의 결과이며 실제 방문자의 화면이나 운영 글을 측정한 값은 아니다.
 
+### 관측 종료와 투명 마스크
+
+2026-12-25(KST). [기준 88f01c7b](https://github.com/IMHOJEONG/web-tech/commit/88f01c7b05c691c4ef2846efd509d9fcc8e39660)에서 다음 두 실패를 데스크톱 Chromium으로 재현했다. 운영 글이나 실제 장애 로그를 사용하지 않았다.
+
+| 합성 조건                                                     | 수정 전                        | 수정 후                                                        |
+| ------------------------------------------------------------- | ------------------------------ | -------------------------------------------------------------- |
+| 지표를 읽은 직후 마이크로태스크에서 로딩 표시를 본문으로 교체 | 로딩 중 텍스트인데 정상 CLS 0  | 첫 표본은 `body-not-ready`, CLS `null`. 다음 표본은 정상 CLS 0 |
+| 채운 사각형의 필터·클리핑·불투명도를 `!important`로 고정      | 보이는 그림을 빈 본문으로 오판 | 투명 마스크로 차이 확인. 같은 조건의 `fill="none"`은 제외      |
+
+관측 시점에 본문과 목차·폰트 상태를 함께 읽고 그림 대조만 뒤로 분리했다. 같은 요소의 채우기를 바꾸거나 동일한 마크업의 새 SVG로 교체해도 이전 표본을 통과시키지 않았다. 다음 표본에서 그림을 다시 확인했다. 외부 CSS 변경이나 모든 숨김 효과의 동시 무효화까지 검증한 것은 아니다.
+
+재현 방법 3의 격리 사본에서 실행한다. 수정 전에는 별도 기준 사본에 변경된 `article-resource-readiness.spec.ts`만 적용하고 첫 명령을 실행한다. 아래 나머지 명령은 수정본에서 실행한다.
+
+```sh
+mise exec -- pnpm --filter docs test:e2e article-resource-readiness.spec.ts -g 'measurement cutoff cannot certify|inline SVG survives' --project=chromium-desktop --workers=2 --retries=0
+mise exec -- pnpm --filter docs test:e2e article-resource-readiness.spec.ts -g 'measurement cutoff|inline SVG survives' --workers=2 --retries=0 --repeat-each=3
+NODE_ENV=production mise exec -- pnpm --filter docs test:e2e article-resource-readiness.spec.ts article-initial-layout.spec.ts article-toc-navigation.spec.ts --workers=2 --retries=0
+mise exec -- pnpm --filter docs test:e2e article-resource-readiness.spec.ts article-initial-layout.spec.ts article-toc-navigation.spec.ts --workers=2 --retries=0
+```
+
+합성 검사 3건을 모바일·태블릿·데스크톱에서 3회씩 반복해 27건 통과했다. 관련 세 파일은 프로덕션 빌드와 개발 서버 각각 148건 통과, 기존 기기 조건 2건 제외, 재시도 0회였다. ESLint와 TypeScript 검사도 통과했다.
+
 ## 한계와 후속 작업
 
 원래 실패의 원인은 미확정이다. 실제 사용자 p75·실기기·다른 엔진을 측정하지 않았다. `loaded`는 브라우저가 폰트를 로드했다는 뜻이며 첫 화면에 그 글꼴이 그려졌다는 보장은 없다. 오류 수집은 측정용 브라우저에서만 수행하며 운영 방문자 수집이나 배포 설정은 바꾸지 않았다. 재발 시 [측정 절차](../../runbooks/docs-deployed-performance-measurement.md)에 따라 동일 시각·배포의 서버 기록과 브라우저 실패 유형을 비교한다.
