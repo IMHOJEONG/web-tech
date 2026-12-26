@@ -1,0 +1,46 @@
+name: Docs production smoke
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  deployments: read
+
+concurrency:
+  group: docs-production-smoke
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    if: github.repository == 'IMHOJEONG/web-tech'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --init --ipc=host
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - run: node scripts/check-node-runtime.mts
+      - name: Wait for this main commit on the blog project
+        id: production
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node apps/docs/scripts/production-deployment.ts >> "$GITHUB_OUTPUT"
+      - run: pnpm --filter docs... install --frozen-lockfile --ignore-scripts
+      - run: node scripts/check-browser-runtime.mts
+      - name: Verify public journeys without content credentials
+        run: node apps/docs/scripts/production-smoke.ts
+      - name: Confirm main and deployment are still current
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_DEPLOYMENT: ${{ steps.production.outputs.deployment }}
+        run: node apps/docs/scripts/production-deployment.ts --confirm
