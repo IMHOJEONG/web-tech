@@ -1,5 +1,7 @@
 # 검증 보고서
 
+- [12-26 Dependabot #373–384](security/2026-12-26-dependabot-373-384.md): 의존성 7종의 취약 범위 대조, 감사와 앱 회귀 검사.
+
 - [12-25 블로그 배포와 공개 독자 경로](deployment/2026-12-25-docs-production-smoke.md): 대상 SHA 선별과 모바일·데스크톱 검색부터 오프라인 재열람까지의 로컬 검사.
 
 - [12-23 첫 article과 스트리밍](performance/2026-12-23-article-initial-html.md): 합성 글 3종의 본문 포함률, 응답 시간과 지연 회귀 검사.
