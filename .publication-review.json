@@ -17,11 +17,11 @@
     },
     {
       "path": "docs/verification/deployment/2026-12-25-docs-production-smoke.md",
-      "sha256": "26a19fbd300cb344bc3a7a7ee74f7d4cc88cb0e013095bba249a03b946e78d3d",
+      "sha256": "e37dbe0369a2a30a926ddcad6ab3443795161cc47466fcfd16a816e16af358e8",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-26",
-      "note": "배포 검사 실행 그룹의 SHA별 분리와 합성 회귀 검증을 반영한 운영 절차·검증 보고서·작업 기록 재검수. 원문·원시 로그·인증정보 제외.",
+      "note": "배포 검사 이력 대조와 격리 실험 집계·미검증 범위·목차 재검수. 알림 상세·원시 로그·비공개 원문·인증정보 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -31,11 +31,11 @@
     },
     {
       "path": "docs/worklog/2026-12/2026-12-25-docs-production-smoke.md",
-      "sha256": "1e10e7cb65225b1bf03be59ec0d9b684992d3251b7451f6ee3712a55836e3c86",
+      "sha256": "66b4546b4fe3bedc9dc8e59e387a29ffce27cb0f48a851064cf0dc42f499aa1a",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-26",
-      "note": "배포 검사 실행 그룹의 SHA별 분리와 합성 회귀 검증을 반영한 운영 절차·검증 보고서·작업 기록 재검수. 원문·원시 로그·인증정보 제외.",
+      "note": "배포 검사 이력 대조와 격리 실험 집계·미검증 범위·목차 재검수. 알림 상세·원시 로그·비공개 원문·인증정보 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -367,11 +367,11 @@
     },
     {
       "path": "docs/worklog/2026-12/README.md",
-      "sha256": "641db310d2857b7b41047d70e319e7084941507b2e233560d00eb108c701af3a",
+      "sha256": "a2649ced8b26edaed73804170164dde6d4c53fcb52f430107631174f8734e2b3",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-26",
-      "note": "배포 후 공개 경로 검사 절차·정제 검증 결과·작업 기록·개선 목록과 두 목차 공개 승인. 원문·원시 응답·캡처·인증정보 제외.",
+      "note": "배포 검사 이력 대조와 격리 실험 집계·미검증 범위·목차 재검수. 알림 상세·원시 로그·비공개 원문·인증정보 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -1053,11 +1053,11 @@
     },
     {
       "path": "docs/verification/README.md",
-      "sha256": "8f70db5870f63ba6d8519a9519ec53cc3aa16ecc7939f802a4b92a1e8f7782a9",
+      "sha256": "e0aecf64947d8a2ac2938dbf0da3d10642a9a05b6bf07f3a79628f237f8e7d27",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-26",
-      "note": "배포 후 공개 경로 검사 절차·정제 검증 결과·작업 기록·개선 목록과 두 목차 공개 승인. 원문·원시 응답·캡처·인증정보 제외.",
+      "note": "배포 검사 이력 대조와 격리 실험 집계·미검증 범위·목차 재검수. 알림 상세·원시 로그·비공개 원문·인증정보 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -1277,11 +1277,11 @@
     },
     {
       "path": "docs/verification/artifacts/README.md",
-      "sha256": "602f53324f7bdd4155ffe723179e959fa06ab6336fb4088244bc1f8f4a98e9b9",
+      "sha256": "2b03b010af7df0043b0cae0c181e02578e57fda3c1985ea42020f4233a240b2a",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-07",
-      "note": "PR #123 자동 새로고침·수동 재시도 경합의 정제 검증과 문서 변경을 사용자가 파일별로 공개 승인함. 기존 공개 목차의 main 변경을 보존함. 비밀값·개인 환경 경로·원시 자료는 제외함.",
+      "reviewedOn": "2026-12-26",
+      "note": "배포 검사 이력 대조와 격리 실험 집계·미검증 범위·목차 재검수. 알림 상세·원시 로그·비공개 원문·인증정보 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,

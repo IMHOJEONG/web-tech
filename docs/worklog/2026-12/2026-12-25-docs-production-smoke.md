@@ -15,10 +15,12 @@
 
 12월 26일 [PR #139](https://github.com/IMHOJEONG/web-tech/pull/139) 리뷰 후 실행 그룹을 커밋 SHA별로 분리했다. 과거 실행을 재시도해도 최신 검사가 취소되지 않도록 워크플로 설정을 회귀 검사에 포함했다. 기존 main SHA·배포 ID 재확인, 대기 횟수와 작업 제한 시간은 유지했다.
 
+같은 날 main `e1b92a3a`의 [CI](https://github.com/IMHOJEONG/web-tech/actions/runs/51896282832)와 [첫 운영 검사](https://github.com/IMHOJEONG/web-tech/actions/runs/51896282862)가 성공했다. 공개 도메인 연결도 별도 확인했다. 후속 점검은 기존 실행·알림 집계와 [로컬 합성 실험](../../verification/artifacts/2026-12-26-docs-smoke-isolation.test.mts)으로 한정했다. 실제 운영 실패나 재배포를 유도하지 않았다.
+
 ## Open Questions
 
-실제 Actions 실행에서 배포 생략·지연과 도메인 연결 지연을 어떻게 구분할지 첫 실행을 확인해야 한다.
+전용 검사에서 자연 발생한 실패가 알림으로 전달되는지, 최신 SHA의 검사가 과거 실행과 겹쳐도 끝까지 진행되는지 확인할 표본이 아직 없다. 일반 CI 이력과 모의 실험은 이를 대신하지 않는다.
 
 ## Next
 
-[KAN-113](https://web-tech-service.atlassian.net/browse/KAN-113)과 [배포 성공의 판단 기준](https://web-tech-service.atlassian.net/wiki/pages/20217870)을 연결했다. main 반영 후 자동 실행·alias·실패 알림 수신을 구분해 확인한다.
+[KAN-113](https://web-tech-service.atlassian.net/browse/KAN-113)은 두 항목을 분리해 추적한다. [배포 성공의 판단 기준](https://web-tech-service.atlassian.net/wiki/pages/20217870)에 따라 다음 자연 발생 시 실제 수신·중첩을 확인한다.

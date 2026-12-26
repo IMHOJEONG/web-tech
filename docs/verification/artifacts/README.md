@@ -1,5 +1,7 @@
 # 검증 원본 증거
 
+- [12-26 배포 검사 격리 실험](2026-12-26-docs-smoke-isolation.test.mts): 네트워크 없이 취소 그룹·최신 SHA·실패 종료를 검사하는 합성 코드. [결과와 한계](../deployment/2026-12-25-docs-production-smoke.md).
+
 - [10-24 AI 신원 분리 사전 점검](2026-10-24-ai-github-isolation-preflight.json): [후속 검증](../security/2026-10-24-shared-config-approval.md#app-등록-후-신원-분리-준비-점검). App 설치 사용자 보고·조회404/403과 미완료 경계, 키/토큰 발급 없음.
 
 - [10-24 공통 설정 승인 정책](2026-10-24-shared-config-approval.json): [검증 보고서](../security/2026-10-24-shared-config-approval.md). 로컬119개·소스 해시·기존 서버 설정과 미완료 상태.
