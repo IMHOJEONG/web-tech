@@ -1,5 +1,7 @@
 # 검증 보고서
 
+- [12-26 오프라인 저장본 버전 비교](resilience/2026-12-26-offline-article-freshness.md): 이전 형식 열람, 변경 감지와 명시적 갱신 실패 시 기존 사본 보존.
+
 - [12-26 Dependabot #373–384](security/2026-12-26-dependabot-373-384.md): 의존성 7종의 취약 범위 대조, 감사와 앱 회귀 검사.
 
 - [12-25 블로그 배포와 공개 독자 경로](deployment/2026-12-25-docs-production-smoke.md): 대상 SHA 선별과 모바일·데스크톱 검색부터 오프라인 재열람까지의 로컬 검사.
