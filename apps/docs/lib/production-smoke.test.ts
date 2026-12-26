@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import {
     deploymentState,
@@ -11,6 +12,35 @@ const creator = { login: 'vercel[bot]' }
 const environment = 'Production – web-tech'
 const deployment = { id: 7, sha, creator, environment }
 const success = { creator, environment, state: 'success' }
+
+test('only duplicate checks of the same SHA share a cancellation group', () => {
+    const workflow = readFileSync(
+        new URL(
+            '../../../.github/workflows/docs-production-smoke.yml',
+            import.meta.url
+        ),
+        'utf8'
+    )
+    const lines = workflow.split(/\r?\n/)
+    const start = lines.indexOf('concurrency:')
+    assert.notEqual(start, -1)
+    assert.deepEqual(
+        lines.filter((line) => /^\s*concurrency:/.test(line)),
+        ['concurrency:']
+    )
+    const settings = lines
+        .slice(start + 1)
+        .findIndex((line) => /^\S/.test(line))
+    assert.ok(settings > 0)
+    const group = lines
+        .slice(start + 1, start + 1 + settings)
+        .map((line) => line.trim())
+        .filter((line) => line && !line.startsWith('#'))
+    assert.deepEqual(group.sort(), [
+        'cancel-in-progress: true',
+        'group: docs-production-smoke-${{ github.sha }}',
+    ])
+})
 
 test('only the blog production project and reviewed SHA can start a smoke run', () => {
     assert.equal(deploymentState(sha, deployment, success), 'ready')

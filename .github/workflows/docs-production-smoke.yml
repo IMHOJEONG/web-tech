@@ -9,7 +9,7 @@ permissions:
   deployments: read
 
 concurrency:
-  group: docs-production-smoke
+  group: docs-production-smoke-${{ github.sha }}
   cancel-in-progress: true
 
 jobs:

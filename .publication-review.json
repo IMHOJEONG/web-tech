@@ -3,11 +3,11 @@
   "entries": [
     {
       "path": "docs/verification/deployment/2026-12-25-docs-production-smoke.md",
-      "sha256": "7c32212940b84511ecc76f4023635827d6da6daa8debaaa749ab047f88634e53",
+      "sha256": "26a19fbd300cb344bc3a7a7ee74f7d4cc88cb0e013095bba249a03b946e78d3d",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-26",
-      "note": "배포 후 공개 경로 검사 절차·정제 검증 결과·작업 기록·개선 목록과 두 목차 공개 승인. 원문·원시 응답·캡처·인증정보 제외.",
+      "note": "배포 검사 실행 그룹의 SHA별 분리와 합성 회귀 검증을 반영한 운영 절차·검증 보고서·작업 기록 재검수. 원문·원시 로그·인증정보 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -17,11 +17,11 @@
     },
     {
       "path": "docs/worklog/2026-12/2026-12-25-docs-production-smoke.md",
-      "sha256": "5f732383478fd30e6f464a4bce0a2b9b024252df33b3dc5bd94a7e27e96217f0",
+      "sha256": "1e10e7cb65225b1bf03be59ec0d9b684992d3251b7451f6ee3712a55836e3c86",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-26",
-      "note": "배포 후 공개 경로 검사 절차·정제 검증 결과·작업 기록·개선 목록과 두 목차 공개 승인. 원문·원시 응답·캡처·인증정보 제외.",
+      "note": "배포 검사 실행 그룹의 SHA별 분리와 합성 회귀 검증을 반영한 운영 절차·검증 보고서·작업 기록 재검수. 원문·원시 로그·인증정보 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -31,11 +31,11 @@
     },
     {
       "path": "docs/runbooks/docs-main-production-deployment.md",
-      "sha256": "b18e82060d5e18ad16592092f6d41dc3dce04dac081b9596aacd25a539424a87",
+      "sha256": "924835790f3c021b97d2493a98ef4ee066a1c5f67156971b297fc546637c670a",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-26",
-      "note": "배포 후 공개 경로 검사 절차·정제 검증 결과·작업 기록·개선 목록과 두 목차 공개 승인. 원문·원시 응답·캡처·인증정보 제외.",
+      "note": "배포 검사 실행 그룹의 SHA별 분리와 합성 회귀 검증을 반영한 운영 절차·검증 보고서·작업 기록 재검수. 원문·원시 로그·인증정보 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
