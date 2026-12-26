@@ -401,7 +401,12 @@ export class IngestService {
       vulnerability.riskScore = score.score;
       vulnerability.priority = score.priority;
 
-      await client.vulnerability.upsert({
+      const matches = matchedEntries.map((entry) => ({
+        vulnerabilityCveId: vulnerability.cveId,
+        watchlistEntryId: entry.id,
+        matchedValue: entry.value,
+      }));
+      const write = {
         where: {
           cveId: vulnerability.cveId,
         },
@@ -446,34 +451,22 @@ export class IngestService {
           lastModifiedAt: vulnerability.lastModifiedAt,
           rawSourceJson: vulnerability.rawSourceJson,
         },
-      });
+      };
 
-      await client.watchMatch.deleteMany({
-        where: {
-          vulnerabilityCveId: vulnerability.cveId,
+      const savedCount = await client.$transaction(
+        async (tx) => {
+          // Lock this CVE first so concurrent writers replace, rather than mix, matches.
+          await tx.vulnerability.upsert(write);
+          await tx.watchMatch.deleteMany({
+            where: { vulnerabilityCveId: vulnerability.cveId },
+          });
+          if (!matches.length) return 0;
+          const { count } = await tx.watchMatch.createMany({ data: matches });
+          return count;
         },
-      });
-
-      for (const matchedEntry of matchedEntries) {
-        watchMatchCount += 1;
-
-        await client.watchMatch.upsert({
-          where: {
-            vulnerabilityCveId_watchlistEntryId: {
-              vulnerabilityCveId: vulnerability.cveId,
-              watchlistEntryId: matchedEntry.id,
-            },
-          },
-          update: {
-            matchedValue: matchedEntry.value,
-          },
-          create: {
-            vulnerabilityCveId: vulnerability.cveId,
-            watchlistEntryId: matchedEntry.id,
-            matchedValue: matchedEntry.value,
-          },
-        });
-      }
+        { isolationLevel: 'ReadCommitted' },
+      );
+      watchMatchCount += savedCount;
     }
 
     for (const kevEntry of kevEntries) {
