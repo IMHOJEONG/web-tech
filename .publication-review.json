@@ -2,6 +2,48 @@
   "version": 1,
   "entries": [
     {
+      "path": "docs/verification/deployment/2026-12-25-docs-production-smoke.md",
+      "sha256": "26a19fbd300cb344bc3a7a7ee74f7d4cc88cb0e013095bba249a03b946e78d3d",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-26",
+      "note": "배포 검사 실행 그룹의 SHA별 분리와 합성 회귀 검증을 반영한 운영 절차·검증 보고서·작업 기록 재검수. 원문·원시 로그·인증정보 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2026-12/2026-12-25-docs-production-smoke.md",
+      "sha256": "1e10e7cb65225b1bf03be59ec0d9b684992d3251b7451f6ee3712a55836e3c86",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-26",
+      "note": "배포 검사 실행 그룹의 SHA별 분리와 합성 회귀 검증을 반영한 운영 절차·검증 보고서·작업 기록 재검수. 원문·원시 로그·인증정보 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/runbooks/docs-main-production-deployment.md",
+      "sha256": "924835790f3c021b97d2493a98ef4ee066a1c5f67156971b297fc546637c670a",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-26",
+      "note": "배포 검사 실행 그룹의 SHA별 분리와 합성 회귀 검증을 반영한 운영 절차·검증 보고서·작업 기록 재검수. 원문·원시 로그·인증정보 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
       "path": "docs/runbooks/docs-seo-metadata-routes.md",
       "sha256": "559547afd3723a65c6bb9f0002948893c79137b3facd2cdc394453d76fa7c498",
       "kind": "document",
@@ -311,11 +353,11 @@
     },
     {
       "path": "docs/worklog/2026-12/README.md",
-      "sha256": "807d85428c45a290548dbdead5ac220a7263a27e0e86af6a8c7a3ce5cc0f3598",
+      "sha256": "641db310d2857b7b41047d70e319e7084941507b2e233560d00eb108c701af3a",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-23",
-      "note": "첫 article 본문·스트리밍 합성 검증 및 작업 기록·목차 4개. 원시 응답·개인 경로·인증정보 제외.",
+      "reviewedOn": "2026-12-26",
+      "note": "배포 후 공개 경로 검사 절차·정제 검증 결과·작업 기록·개선 목록과 두 목차 공개 승인. 원문·원시 응답·캡처·인증정보 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -997,11 +1039,11 @@
     },
     {
       "path": "docs/verification/README.md",
-      "sha256": "53487c12d6fbee706d8c1effd780869147c1846fb6ba31695c510153a97f4763",
+      "sha256": "8f70db5870f63ba6d8519a9519ec53cc3aa16ecc7939f802a4b92a1e8f7782a9",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-23",
-      "note": "첫 article 본문·스트리밍 합성 검증 및 작업 기록·목차 4개. 원시 응답·개인 경로·인증정보 제외.",
+      "reviewedOn": "2026-12-26",
+      "note": "배포 후 공개 경로 검사 절차·정제 검증 결과·작업 기록·개선 목록과 두 목차 공개 승인. 원문·원시 응답·캡처·인증정보 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -1641,11 +1683,11 @@
     },
     {
       "path": "docs/todo/todo.md",
-      "sha256": "78a60870902426625987731c36a8814b320413a2eec9ac8e7e978af8c0e9eaa7",
+      "sha256": "9b660a12c7bdfe85d239d86ed886026b01df878d82d227a33e350e80f8ef7ba5",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-21",
-      "note": "명시 승인된 오프라인 보관함 절차·합성 검증 집계·작업 기록과 관련 목차만 검수함. 미검증 범위를 구분하고 원시 응답·화면·비공개 원문·개인 경로·비밀값을 제외함.",
+      "reviewedOn": "2026-12-26",
+      "note": "배포 후 공개 경로 검사 절차·정제 검증 결과·작업 기록·개선 목록과 두 목차 공개 승인. 원문·원시 응답·캡처·인증정보 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,

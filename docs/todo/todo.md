@@ -20,6 +20,19 @@
 - `P1` 가까운 시일 내 반영 권장
 - `P2` 품질 향상용 중기 과제
 
+## 2026-12-25 FE·BE·인프라 개선 순서
+
+[전체 아키텍처](../architecture/web-tech-system-overview.md) 기준으로 운영 블로그는 비공개 Git 발행본을 빌드에 사용한다. NAS API의 이전 경로는 생산 트래픽을 확인하기 전까지 확장하지 않는다. 아래는 실행 순서이며, 1번에서 얻은 운영 지표는 4번의 입력으로 쓴다.
+
+1. [-] **P1 · Infra | 배포 후 독자 경로 검증** ([KAN-113](https://web-tech-service.atlassian.net/browse/KAN-113)). 블로그 배포와 CI를 구분한다. [운영 절차](../runbooks/docs-main-production-deployment.md)에 따라 같은 main SHA의 배포 성공과 공개 경로 검사 결과를 대조하고, 실패 알림 수신까지 검증한다.
+2. [ ] **P1 · FE | 오프라인 저장본 최신성**. [저장 모델](../../apps/docs/feature/offline/model/use-offline-save.ts)의 경로 확인에 문서별 발행 버전 비교를 추가한다. 이전 저장본은 읽을 수 있고, 명시적 갱신에 실패해도 원래 사본이 남아야 한다.
+3. [ ] **P1 · BE | Vuln Radar 수집 정합성**. [수집 서비스](../../apps/vuln-radar-backend/src/modules/ingest/ingest.service.ts)의 취약점과 관심 대상 매칭 변경을 한 단위로 처리한다. 동시 실행 두 건·재실행·삭제 직후 실패를 주입해 중복과 부분 반영이 없음을 검증한다.
+4. [ ] **P1 · Infra | 요청 관측과 알림**. [요청 계측](../../apps/docs/instrumentation.ts)과 플랫폼 로그를 대조한다. 실제 탐색과 사전 요청, 취소와 실패를 구분해 지연 분포·실패율과 표본 수를 기록한다. 민감정보 없이 실패 알림을 시험한다.
+5. [ ] **P2 · FE/BE | 발행본 검색 인덱스**. [현행 캐시](../../apps/docs/lib/local-search-cache.ts)와 빌드 시 생성한 인덱스의 첫 요청 지연·메모리·빌드 시간을 같은 문서 집합에서 비교한다. 검색 순위·초안 제외·버전 일치를 통과한 경우에만 교체한다.
+6. [ ] **P2 · FE | 읽던 위치 복원**. [본문 집중 기능](../verification/accessibility/2026-12-16-article-reading-mode.md)의 화면 전환 보정과 재방문 복원을 구분한다. 명시적 앵커를 우선하고 제목 변경·저장 거부·위치 삭제 시에도 읽기를 방해하지 않는다.
+7. [ ] **P1 · BE/Infra | DB 복구 리허설**. [격리 복구 절차](../runbooks/platform-recovery-drill.md)로 PostgreSQL 데이터·권한·API와 실제 복구 시간·유실 구간을 검증한다. 외부 백업이 없는 NAS의 보류 조건은 유지한다.
+8. [ ] **P2 · FE/Infra | 브라우저 호환성**. [기존 Chromium 검사](../../apps/docs/playwright.config.ts)는 유지하고 WebKit·Firefox에서 검색·키보드 탐색·본문·오프라인 저장을 비교한다. 지원 차이와 회귀를 따로 기록한다.
+
 ## 2026-10-28 잔여 작업 분리
 
 아래 표는 10월28일 당시의 분리 계획을 보존한 기록이며 현재의 미완료 작업 목록이 아니다. 11월20일 운영 기록 통합에서는 이력과 링크만 보존하고 각 과제의 현재 상태를 다시 검증하지 않았다. 현재 판단은 연결된 Jira와 후속 보고서를 따른다.
