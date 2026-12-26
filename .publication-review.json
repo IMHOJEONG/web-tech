@@ -3,11 +3,11 @@
   "entries": [
     {
       "path": "docs/verification/integration/2026-12-26-vuln-radar-ingest-atomicity.md",
-      "sha256": "9f352403e5795c3887c17a6fcfea8336056c3681ec7f4c10a54d55f4d43c1bc7",
+      "sha256": "30e8a92bb6ca84deac3bac0ffe61b6d152d3307a101a7c2c5580f3de3b939e86",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-26",
-      "note": "수집 정합성의 합성 검증과 절차·목차 변경 검수. 실제 DB 정보·비밀값·원시 로그·개인 경로 제외.",
+      "note": "관심 항목 삭제 경합과 테스트 DB 정리의 합성 검증 및 절차를 재검수했다. 운영 자료·비밀값·원시 로그 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -17,11 +17,11 @@
     },
     {
       "path": "docs/worklog/2026-12/2026-12-26-vuln-radar-ingest-atomicity.md",
-      "sha256": "59a259d07c051c76394adbd2c71f29d72d886972786a5392028e40b83e9c97dc",
+      "sha256": "730db990311bc8780f2950bd6e1f2c10bfcc5bda44dd82e26d2eb3f2d93e08e0",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-26",
-      "note": "수집 정합성의 합성 검증과 절차·목차 변경 검수. 실제 DB 정보·비밀값·원시 로그·개인 경로 제외.",
+      "note": "관심 항목 삭제 경합과 테스트 DB 정리의 합성 검증 및 절차를 재검수했다. 운영 자료·비밀값·원시 로그 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
