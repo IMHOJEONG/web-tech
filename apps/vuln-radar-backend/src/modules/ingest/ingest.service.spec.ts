@@ -20,24 +20,38 @@ describe('IngestService', () => {
       ingestSourceTimeoutMs: overrides?.ingestSourceTimeoutMs ?? 60_000,
     }) as AppConfigService;
 
-  const createClient = () => ({
-    advisory: {
-      upsert: jest.fn(),
-    },
-    epssScore: {
-      upsert: jest.fn(),
-    },
-    vulnerability: {
-      upsert: jest.fn(),
-    },
-    watchlistEntry: {
-      findMany: jest.fn(async () => []),
-    },
-    watchMatch: {
-      deleteMany: jest.fn(),
-      upsert: jest.fn(),
-    },
-  });
+  const createClient = () => {
+    // No write delegates on the root: a write outside the transaction must fail.
+    const tx = {
+      $queryRaw: jest.fn(
+        async (): Promise<Array<{ id: string; value: string }>> => [],
+      ),
+      vulnerability: { upsert: jest.fn() },
+      watchMatch: {
+        deleteMany: jest.fn(),
+        createMany: jest.fn(async ({ data }: { data: unknown[] }) => ({
+          count: data.length,
+        })),
+      },
+    };
+    return {
+      tx,
+      $transaction: jest.fn(
+        async (write: (transaction: typeof tx) => Promise<number>) => write(tx),
+      ),
+      advisory: {
+        upsert: jest.fn(),
+      },
+      epssScore: {
+        upsert: jest.fn(),
+      },
+      watchlistEntry: {
+        findMany: jest.fn(
+          async (): Promise<Array<{ id: string; value: string }>> => [],
+        ),
+      },
+    };
+  };
 
   const createSourceDefinition = (id: string) => ({
     id,
@@ -95,13 +109,110 @@ describe('IngestService', () => {
       },
     ]);
     expect(response.counts.processedVulnerabilities).toBe(1);
-    expect(client.vulnerability.upsert).toHaveBeenCalledTimes(1);
+    expect(client.$transaction).toHaveBeenCalledTimes(1);
+    expect(client.tx.watchMatch.deleteMany).toHaveBeenCalledWith({
+      where: { vulnerabilityCveId: 'CVE-2026-0001' },
+    });
+    expect(client.tx.watchMatch.createMany).not.toHaveBeenCalled();
+    expect(client.tx.vulnerability.upsert).toHaveBeenCalledTimes(1);
     expect(
-      client.vulnerability.upsert.mock.calls[0]?.[0].update,
+      client.tx.vulnerability.upsert.mock.calls[0]?.[0].update,
     ).not.toHaveProperty('epssScore');
     expect(
-      client.vulnerability.upsert.mock.calls[0]?.[0].update,
+      client.tx.vulnerability.upsert.mock.calls[0]?.[0].update,
     ).not.toHaveProperty('riskScore');
+  });
+
+  it('replaces matches per CVE and propagates a failure before retrying', async () => {
+    const client = createClient();
+    client.watchlistEntry.findMany.mockResolvedValue([
+      { id: 'a', value: 'alpha' },
+      { id: 'b', value: 'Beta' },
+    ]);
+    const source = {
+      getSourceDefinition: () => createSourceDefinition('fixture'),
+    };
+    const service = new IngestService(
+      createAppConfigService(),
+      { getClient: async () => client } as unknown as PrismaService,
+      {
+        ...source,
+        fetchRecent: async () => [
+          {
+            cveId: 'CVE-2099-0001',
+            title: 'Alpha beta',
+            description: '',
+            rawSourceJson: {},
+          },
+          {
+            cveId: 'CVE-2099-0002',
+            title: 'Other',
+            description: '',
+            rawSourceJson: {},
+          },
+        ],
+      } as unknown as NvdCollector,
+      { ...source, fetchCatalog: async () => [] } as unknown as KevCollector,
+      { ...source, fetchScores: async () => [] } as unknown as EpssCollector,
+    );
+    const { vulnerability, watchMatch, $queryRaw } = client.tx;
+    $queryRaw.mockResolvedValue([
+      { id: 'a', value: 'alpha' },
+      { id: 'b', value: 'Beta' },
+    ]);
+    watchMatch.createMany.mockRejectedValueOnce(new Error('injected failure'));
+    await expect(service.syncRecent()).rejects.toThrow('injected failure');
+    expect(client.$transaction).toHaveBeenCalledTimes(1);
+    expect($queryRaw).toHaveBeenCalledWith(expect.any(Array), ['a', 'b']);
+    expect($queryRaw.mock.invocationCallOrder[0]).toBeLessThan(
+      vulnerability.upsert.mock.invocationCallOrder[0]!,
+    );
+    expect(vulnerability.upsert.mock.invocationCallOrder[0]).toBeLessThan(
+      watchMatch.deleteMany.mock.invocationCallOrder[0]!,
+    );
+    expect(watchMatch.deleteMany.mock.invocationCallOrder[0]).toBeLessThan(
+      watchMatch.createMany.mock.invocationCallOrder[0]!,
+    );
+    expect(watchMatch.createMany).toHaveBeenCalledWith({
+      data: [
+        {
+          vulnerabilityCveId: 'CVE-2099-0001',
+          watchlistEntryId: 'a',
+          matchedValue: 'alpha',
+        },
+        {
+          vulnerabilityCveId: 'CVE-2099-0001',
+          watchlistEntryId: 'b',
+          matchedValue: 'Beta',
+        },
+      ],
+    });
+    client.$transaction.mockClear();
+    watchMatch.createMany.mockClear();
+    const result = await service.syncRecent();
+    expect(result.counts).toMatchObject({
+      processedVulnerabilities: 2,
+      watchMatches: 2,
+    });
+    expect(client.$transaction).toHaveBeenCalledTimes(2);
+    expect(client.$transaction).toHaveBeenCalledWith(expect.any(Function), {
+      isolationLevel: 'ReadCommitted',
+    });
+    expect(watchMatch.deleteMany).toHaveBeenLastCalledWith({
+      where: { vulnerabilityCveId: 'CVE-2099-0002' },
+    });
+    expect(watchMatch.createMany).toHaveBeenCalledTimes(1);
+    // An entry disappeared and the other was renamed while the writer waited.
+    $queryRaw.mockResolvedValue([{ id: 'b', value: 'renamed' }]);
+    const changed = await service.syncRecent();
+    expect(changed.counts.watchMatches).toBe(0);
+    expect(watchMatch.createMany).toHaveBeenCalledTimes(1);
+    expect(vulnerability.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { cveId: 'CVE-2099-0001' },
+        update: expect.objectContaining({ riskScore: 0 }),
+      }),
+    );
   });
 
   it('rejects backfills larger than the configured maximum lookback window', async () => {

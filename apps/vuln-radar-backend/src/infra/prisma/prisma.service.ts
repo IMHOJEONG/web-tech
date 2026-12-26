@@ -11,9 +11,12 @@ import { resolveDirectDatabaseUrl } from './direct-connection';
 
 interface PrismaLikeClient {
   $transaction<T>(
-    task: (tx: Pick<PrismaLikeClient, 'vulnerability'>) => Promise<T>,
-    options: { isolationLevel: 'RepeatableRead' },
+    task: (
+      tx: Pick<PrismaLikeClient, 'vulnerability' | 'watchMatch' | '$queryRaw'>,
+    ) => Promise<T>,
+    options: { isolationLevel: 'RepeatableRead' | 'ReadCommitted' },
   ): Promise<T>;
+  $queryRaw<T>(query: TemplateStringsArray, ...values: unknown[]): Promise<T>;
   $connect(): Promise<void>;
   $disconnect(): Promise<void>;
   vulnerability: {
@@ -38,8 +41,16 @@ interface PrismaLikeClient {
     upsert: (args: unknown) => Promise<unknown>;
   };
   watchMatch: {
-    deleteMany: (args?: unknown) => Promise<unknown>;
-    upsert: (args: unknown) => Promise<unknown>;
+    deleteMany: (args: {
+      where: { vulnerabilityCveId: string };
+    }) => Promise<unknown>;
+    createMany: (args: {
+      data: Array<{
+        vulnerabilityCveId: string;
+        watchlistEntryId: string;
+        matchedValue: string;
+      }>;
+    }) => Promise<{ count: number }>;
   };
   advisory: {
     findMany: (args?: unknown) => Promise<unknown[]>;
