@@ -2,6 +2,34 @@
   "version": 1,
   "entries": [
     {
+      "path": "docs/verification/integration/2026-12-26-vuln-radar-ingest-atomicity.md",
+      "sha256": "9f352403e5795c3887c17a6fcfea8336056c3681ec7f4c10a54d55f4d43c1bc7",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-26",
+      "note": "수집 정합성의 합성 검증과 절차·목차 변경 검수. 실제 DB 정보·비밀값·원시 로그·개인 경로 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2026-12/2026-12-26-vuln-radar-ingest-atomicity.md",
+      "sha256": "59a259d07c051c76394adbd2c71f29d72d886972786a5392028e40b83e9c97dc",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-26",
+      "note": "수집 정합성의 합성 검증과 절차·목차 변경 검수. 실제 DB 정보·비밀값·원시 로그·개인 경로 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
       "path": "docs/verification/resilience/2026-12-26-offline-article-freshness.md",
       "sha256": "44aecf12a1ba7cd61dac04708d75aab15773fafdbe3a4145704698a8ae448908",
       "kind": "document",
@@ -409,11 +437,11 @@
     },
     {
       "path": "docs/worklog/2026-12/README.md",
-      "sha256": "fe0107e539a272faaafc4142a984f3b86563ce9d426ea3a70bd8a70d19afae70",
+      "sha256": "91e6cf988cbc0d12f292f8c10b7677a2888d9376a74331a0caf9d75effd1c439",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-26",
-      "note": "오프라인 저장본 비교 안내와 합성 검증 결과·목차 공개 검수. 실제 글·인증 정보·원시 자료 제외.",
+      "note": "수집 정합성의 합성 검증과 절차·목차 변경 검수. 실제 DB 정보·비밀값·원시 로그·개인 경로 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -1095,11 +1123,11 @@
     },
     {
       "path": "docs/verification/README.md",
-      "sha256": "a8a2b6d58632195d9e831054470511984d885a0e0e95e3ff14ff695535cca99a",
+      "sha256": "e48f81f1c26244adc1ba0df73788f4295c623a80473e56147c7be53657c4840f",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-26",
-      "note": "오프라인 저장본 비교 안내와 합성 검증 결과·목차 공개 검수. 실제 글·인증 정보·원시 자료 제외.",
+      "note": "수집 정합성의 합성 검증과 절차·목차 변경 검수. 실제 DB 정보·비밀값·원시 로그·개인 경로 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -1445,11 +1473,11 @@
     },
     {
       "path": "docs/knowledge/README.md",
-      "sha256": "6b005ebc847272f638d17ad9f20a826abc29e402c85996a38d680491b4fc6069",
+      "sha256": "431ce7c24e727f6d92c6957b2e71a5a6ffdc493351f1cdaeffd6512e282e1824",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-11-27",
-      "note": "사용자가 Next manifest 패치·회귀·정제 문서의 공개 검수·작업별 커밋·푸시·PR·원격 CI/보조 리뷰 확인을 승인함. 합성 실험·공식 MIT 수정 출처·과거 원인 미확정·검증 범위·정제 수치·실제 추적 링크를 검수함. 원문·키·원시 로그/trace·기존 미커밋·stash·main 병합·배포는 제외함.",
+      "reviewedOn": "2026-12-26",
+      "note": "수집 정합성의 합성 검증과 절차·목차 변경 검수. 실제 DB 정보·비밀값·원시 로그·개인 경로 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -1739,11 +1767,11 @@
     },
     {
       "path": "docs/todo/todo.md",
-      "sha256": "7fce971ad80b407ee379707454cf9400d8032e0d5a1b52527a675823a3cc1c3b",
+      "sha256": "927373a855eb55b72b39c07eab27af06342e54deee9c87193119259335f8a393",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-26",
-      "note": "오프라인 저장본 비교 안내와 합성 검증 결과·목차 공개 검수. 실제 글·인증 정보·원시 자료 제외.",
+      "note": "수집 정합성의 합성 검증과 절차·목차 변경 검수. 실제 DB 정보·비밀값·원시 로그·개인 경로 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
