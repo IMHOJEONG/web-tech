@@ -9,7 +9,7 @@ type Reply = {
     ok: boolean
     error?: string
     stage?: string
-    articles?: { path: string; title: string }[]
+    articles?: { path: string; title: string; revision?: string }[]
 }
 type WorkerEvent = {
     data?: unknown
@@ -107,7 +107,8 @@ function worker() {
         path = '/ko/docs/web/test',
         source = origin + path,
         body = '<p>Saved text</p>',
-        currentPath?: string
+        currentPath?: string,
+        revision?: string
     ) {
         const id = String(clients.size)
         clients.set(id, {
@@ -138,6 +139,7 @@ function worker() {
                     locale: 'ko',
                     body,
                     missingImages: 0,
+                    ...(revision === undefined ? {} : { revision }),
                 },
             },
             ports: [
@@ -180,6 +182,35 @@ function worker() {
         },
     }
 }
+
+test('revision and body are replaced together; legacy copies, rejected inputs and failed writes are safe', async () => {
+    const w = worker()
+    const path = '/ko/docs/web/test'
+    const cache = await w.caches.open(articleCache)
+    const write = (body: string, revision?: string) =>
+        w.send('save', path, origin + path, body, path, revision)
+    const a = 'a'.repeat(64)
+    const b = 'b'.repeat(64)
+    const legacy = await write('<p>legacy</p>')
+    assert.equal(legacy.ok, true)
+    assert.equal(legacy.articles?.[0]?.revision, undefined)
+    assert.match(await (await cache.match(path))!.text(), /legacy/)
+    assert.equal((await write('<p>first</p>', a)).articles?.[0]?.revision, a)
+    for (const invalid of ['', 'short', a + '\r\nextra', 'z'.repeat(64)]) {
+        const rejected = await write('<p>invalid</p>', invalid)
+        assert.equal(rejected.ok, false)
+        assert.equal(rejected.stage, 'validation')
+    }
+    w.fail('put', 'QuotaExceededError')
+    const failed = await write('<p>second</p>', b)
+    assert.equal(failed.ok, false)
+    assert.equal(failed.stage, 'storage-write')
+    w.fail()
+    assert.equal((await w.send('list')).articles?.[0]?.revision, a)
+    assert.match(await (await cache.match(path))!.text(), /<p>first<\/p>/)
+    assert.equal((await write('<p>second</p>', b)).articles?.[0]?.revision, b)
+    assert.match(await (await cache.match(path))!.text(), /<p>second<\/p>/)
+})
 
 test('SPA saves verify the current article with the originating client, not its initial Feed URL', async () => {
     const w = worker()

@@ -92,7 +92,7 @@ export function isOfflineArticleLoading(root: HTMLElement) {
 
 export async function buildOfflineSnapshot(
     root: HTMLElement,
-    metadata: Pick<OfflineSnapshot, 'path' | 'title' | 'locale'>
+    metadata: Pick<OfflineSnapshot, 'path' | 'title' | 'locale' | 'revision'>
 ): Promise<OfflineSnapshot> {
     if (isOfflineArticleLoading(root)) throw new Error('loading')
     if (

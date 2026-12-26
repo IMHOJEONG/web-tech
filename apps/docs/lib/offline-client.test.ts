@@ -148,6 +148,16 @@ test('worker replies validate shape and expose only allowlisted error codes and 
         [{ ok: true, articles: [null] }, 'message-invalid', 'message'],
         [{ ok: true, articles: [] }, undefined, undefined],
         [{ ok: true, articles: [article] }, undefined, undefined],
+        [
+            { ok: true, articles: [{ ...article, revision: 'a'.repeat(64) }] },
+            undefined,
+            undefined,
+        ],
+        [
+            { ok: true, articles: [{ ...article, revision: 'invalid' }] },
+            'message-invalid',
+            'message',
+        ],
     ] as const) {
         const active = {
             postMessage(_request: unknown, ports: MessagePort[]) {
