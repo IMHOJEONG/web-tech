@@ -543,6 +543,82 @@ test('English saved reader works offline and clears every saved copy only after 
 })
 
 for (const locale of ['ko', 'en'] as const) {
+    test(`${locale}: compare legacy and changed copies without replacing them until an explicit update`, async ({
+        page,
+    }) => {
+        const ko = locale === 'ko'
+        const path = article.replace('/ko/', `/${locale}/`)
+        const section = page.getByRole('region', {
+            name: ko ? '오프라인 열람' : 'Offline reading',
+        })
+        const status = section.getByRole('status')
+        const success = ko
+            ? '이 브라우저에 저장했습니다'
+            : 'Saved in this browser'
+        const same = ko
+            ? '지금 열린 글의 내용이 같습니다'
+            : 'matches this article'
+        await page.goto(path)
+        await section
+            .getByRole('button', {
+                name: ko ? '오프라인 저장' : 'Save offline',
+                exact: true,
+            })
+            .click()
+        await expect(status).toContainText(success)
+        await page.reload()
+        await expect(status).toContainText(same)
+        for (const legacy of [true, false]) {
+            const revision = await page.evaluate(
+                async ({ path, legacy }) => {
+                    const cache = await caches.open(
+                        'heap-forge-offline-articles-v1'
+                    )
+                    const stored = await cache.match(path)
+                    if (!stored) throw new Error('Missing snapshot')
+                    const headers = new Headers(stored.headers)
+                    const original = headers.get('X-Offline-Revision')
+                    if (legacy) headers.delete('X-Offline-Revision')
+                    else
+                        headers.set(
+                            'X-Offline-Revision',
+                            original === 'a'.repeat(64)
+                                ? 'b'.repeat(64)
+                                : 'a'.repeat(64)
+                        )
+                    await cache.put(
+                        path,
+                        new Response('<p>previous-copy-marker</p>', { headers })
+                    )
+                    return original
+                },
+                { path, legacy }
+            )
+            expect(revision).toMatch(/^[a-f0-9]{64}$/)
+            await page.reload()
+            const unknown = ko ? '버전 정보가 없어' : 'no version information'
+            const changed = ko
+                ? '저장본과 내용이 다릅니다'
+                : 'saved copy differs'
+            await expect(status).toContainText(legacy ? unknown : changed)
+            expect(await savedHtml(page, path)).toContain(
+                'previous-copy-marker'
+            )
+            await section
+                .getByRole('button', {
+                    name: ko ? '저장본 업데이트' : 'Update saved copy',
+                    exact: true,
+                })
+                .click()
+            await expect(status).toContainText(success)
+            expect(await savedHtml(page, path)).not.toContain(
+                'previous-copy-marker'
+            )
+            await page.reload()
+            await expect(status).toContainText(same)
+        }
+    })
+
     test(`${locale}: first save immediately after DOMContentLoaded confirms the current article`, async ({
         page,
     }) => {
