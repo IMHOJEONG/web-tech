@@ -12,10 +12,11 @@ import { resolveDirectDatabaseUrl } from './direct-connection';
 interface PrismaLikeClient {
   $transaction<T>(
     task: (
-      tx: Pick<PrismaLikeClient, 'vulnerability' | 'watchMatch'>,
+      tx: Pick<PrismaLikeClient, 'vulnerability' | 'watchMatch' | '$queryRaw'>,
     ) => Promise<T>,
     options: { isolationLevel: 'RepeatableRead' | 'ReadCommitted' },
   ): Promise<T>;
+  $queryRaw<T>(query: TemplateStringsArray, ...values: unknown[]): Promise<T>;
   $connect(): Promise<void>;
   $disconnect(): Promise<void>;
   vulnerability: {

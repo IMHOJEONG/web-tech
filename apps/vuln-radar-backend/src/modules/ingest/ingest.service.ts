@@ -384,79 +384,74 @@ export class IngestService {
           vulnerability.rawSourceJson,
         )}`.toLowerCase();
 
-      const matchedEntries = watchlistEntries.filter((entry) =>
-        searchableText.includes(entry.value.toLowerCase()),
-      );
-      vulnerability.matchedValues = matchedEntries.map((entry) => entry.value);
-
-      const score = calculateRiskScore({
-        severity: vulnerability.severity,
-        isKev: vulnerability.isKev,
-        epssPercentile: vulnerability.epssPercentile,
-        matchedValues: vulnerability.matchedValues,
-        title: vulnerability.title,
-        description: vulnerability.description,
-      });
-
-      vulnerability.riskScore = score.score;
-      vulnerability.priority = score.priority;
-
-      const matches = matchedEntries.map((entry) => ({
-        vulnerabilityCveId: vulnerability.cveId,
-        watchlistEntryId: entry.id,
-        matchedValue: entry.value,
-      }));
-      const write = {
-        where: {
-          cveId: vulnerability.cveId,
-        },
-        update: {
-          title: vulnerability.title,
-          description: vulnerability.description,
-          severity: vulnerability.severity,
-          cvssScore: vulnerability.cvssScore,
-          publishedAt: vulnerability.publishedAt,
-          lastModifiedAt: vulnerability.lastModifiedAt,
-          rawSourceJson: vulnerability.rawSourceJson,
-          ...(hasEpssData
-            ? {
-                epssScore: vulnerability.epssScore,
-                epssPercentile: vulnerability.epssPercentile,
-              }
-            : {}),
-          ...(hasKevData
-            ? {
-                isKev: vulnerability.isKev,
-              }
-            : {}),
-          ...(shouldUpdateRiskFields
-            ? {
-                riskScore: vulnerability.riskScore,
-                priority: vulnerability.priority,
-              }
-            : {}),
-        },
-        create: {
-          cveId: vulnerability.cveId,
-          title: vulnerability.title,
-          description: vulnerability.description,
-          severity: vulnerability.severity,
-          cvssScore: vulnerability.cvssScore,
-          epssScore: vulnerability.epssScore,
-          epssPercentile: vulnerability.epssPercentile,
-          isKev: vulnerability.isKev,
-          riskScore: vulnerability.riskScore,
-          priority: vulnerability.priority,
-          publishedAt: vulnerability.publishedAt,
-          lastModifiedAt: vulnerability.lastModifiedAt,
-          rawSourceJson: vulnerability.rawSourceJson,
-        },
-      };
+      const candidates = watchlistEntries
+        .filter((entry) => searchableText.includes(entry.value.toLowerCase()))
+        .map((entry) => entry.id);
 
       const savedCount = await client.$transaction(
         async (tx) => {
-          // Lock this CVE first so concurrent writers replace, rather than mix, matches.
-          await tx.vulnerability.upsert(write);
+          // Take the admin delete's parent-before-child lock order. A delete
+          // that already won must not leave an obsolete FK or score bonus.
+          const locked = candidates.length
+            ? await tx.$queryRaw<Array<{ id: string; value: string }>>`
+                SELECT "id", "value" FROM "WatchlistEntry"
+                WHERE "id" = ANY(${candidates}::text[]) AND "enabled"
+                ORDER BY "id" FOR SHARE
+              `
+            : [];
+          const matches = locked
+            .filter((entry) =>
+              searchableText.includes(entry.value.toLowerCase()),
+            )
+            .map((entry) => ({
+              vulnerabilityCveId: vulnerability.cveId,
+              watchlistEntryId: entry.id,
+              matchedValue: entry.value,
+            }));
+          const { score: riskScore, priority } = calculateRiskScore({
+            ...vulnerability,
+            matchedValues: matches.map((match) => match.matchedValue),
+          });
+          const {
+            cveId,
+            title,
+            description,
+            severity,
+            cvssScore,
+            publishedAt,
+            lastModifiedAt,
+            rawSourceJson,
+            epssScore,
+            epssPercentile,
+            isKev,
+          } = vulnerability;
+          const fields = {
+            title,
+            description,
+            severity,
+            cvssScore,
+            publishedAt,
+            lastModifiedAt,
+            rawSourceJson,
+          };
+          await tx.vulnerability.upsert({
+            where: { cveId },
+            update: {
+              ...fields,
+              ...(hasEpssData ? { epssScore, epssPercentile } : {}),
+              ...(hasKevData ? { isKev } : {}),
+              ...(shouldUpdateRiskFields ? { riskScore, priority } : {}),
+            },
+            create: {
+              cveId,
+              ...fields,
+              epssScore,
+              epssPercentile,
+              isKev,
+              riskScore,
+              priority,
+            },
+          });
           await tx.watchMatch.deleteMany({
             where: { vulnerabilityCveId: vulnerability.cveId },
           });

@@ -23,6 +23,9 @@ describe('IngestService', () => {
   const createClient = () => {
     // No write delegates on the root: a write outside the transaction must fail.
     const tx = {
+      $queryRaw: jest.fn(
+        async (): Promise<Array<{ id: string; value: string }>> => [],
+      ),
       vulnerability: { upsert: jest.fn() },
       watchMatch: {
         deleteMany: jest.fn(),
@@ -152,10 +155,18 @@ describe('IngestService', () => {
       { ...source, fetchCatalog: async () => [] } as unknown as KevCollector,
       { ...source, fetchScores: async () => [] } as unknown as EpssCollector,
     );
-    const { vulnerability, watchMatch } = client.tx;
+    const { vulnerability, watchMatch, $queryRaw } = client.tx;
+    $queryRaw.mockResolvedValue([
+      { id: 'a', value: 'alpha' },
+      { id: 'b', value: 'Beta' },
+    ]);
     watchMatch.createMany.mockRejectedValueOnce(new Error('injected failure'));
     await expect(service.syncRecent()).rejects.toThrow('injected failure');
     expect(client.$transaction).toHaveBeenCalledTimes(1);
+    expect($queryRaw).toHaveBeenCalledWith(expect.any(Array), ['a', 'b']);
+    expect($queryRaw.mock.invocationCallOrder[0]).toBeLessThan(
+      vulnerability.upsert.mock.invocationCallOrder[0]!,
+    );
     expect(vulnerability.upsert.mock.invocationCallOrder[0]).toBeLessThan(
       watchMatch.deleteMany.mock.invocationCallOrder[0]!,
     );
@@ -191,6 +202,17 @@ describe('IngestService', () => {
       where: { vulnerabilityCveId: 'CVE-2099-0002' },
     });
     expect(watchMatch.createMany).toHaveBeenCalledTimes(1);
+    // An entry disappeared and the other was renamed while the writer waited.
+    $queryRaw.mockResolvedValue([{ id: 'b', value: 'renamed' }]);
+    const changed = await service.syncRecent();
+    expect(changed.counts.watchMatches).toBe(0);
+    expect(watchMatch.createMany).toHaveBeenCalledTimes(1);
+    expect(vulnerability.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { cveId: 'CVE-2099-0001' },
+        update: expect.objectContaining({ riskScore: 0 }),
+      }),
+    );
   });
 
   it('rejects backfills larger than the configured maximum lookback window', async () => {
