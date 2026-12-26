@@ -71,6 +71,29 @@ vercel logs DEPLOYMENT_ID --no-follow --no-branch --status-code 5xx --since 20m 
 main push가 곧 CI 통과를 의미하지 않는다. 현재 자동 Vercel 배포는 GitHub CI 성공을 기다리도록 새로 설정하지 않았다.
 주요 라우트 회귀·실제 5xx·timeout·hydration 장애가 있으면 배포 성공 표시만 보고 유지하지 않는다.
 
+## 공개 블로그 핵심 경로 검사
+
+[전용 워크플로](../../.github/workflows/docs-production-smoke.yml)는 main에 반영된 뒤부터 push마다 시작한다. 일반 CI나 Vercel의 배포 순서를 바꾸지 않는다. 배포 확인과 화면 확인을 다음 순서로 구분한다.
+
+1. [배포 확인기](../../apps/docs/scripts/production-deployment.ts)는 해당 SHA의 `Production – web-tech` 배포 중 `vercel[bot]`이 만든 최신 건만 본다. 첫 조회 후 15초 간격으로 최대 32회 확인한다. 최신 상태가 같은 프로젝트·발행자의 성공이고 main이 해당 SHA일 때만 브라우저를 실행한다. 이전 성공이나 다른 앱의 성공으로 대체하지 않는다.
+2. [브라우저 검사](../../apps/docs/scripts/production-smoke.ts)는 고정 도메인에서 390px와 1280px로 목록 → 본문 검색 → 추천 API 대조 → 상세 → 한글 폰트·목차 → 첫 오프라인 저장·재열람을 확인한다. 모바일에서는 사이트맵 등재와 OG PNG도 검사한다. 각 화면은 별도 임시 세션이며 종료 시 저장본을 폐기한다.
+3. 검사 후 main SHA와 배포 ID를 다시 확인한다. 새 push는 이전 실행을 취소한다. 검사 전후 ID가 같아도 검사 시점의 도메인 연결까지 증명하지는 못하므로 위 alias 확인을 유지한다.
+
+로컬에서는 저장소 루트에서 의존성과 Playwright Chromium을 준비한 뒤 다음을 실행한다. 첫 명령은 합성 회귀 검사이고, 두 번째는 배포 대기 없이 현재 공개 사이트를 직접 읽는다.
+
+```bash
+mise exec -- node --test apps/docs/lib/production-smoke.test.ts
+mise exec -- node apps/docs/scripts/production-smoke.ts
+```
+
+GitHub 읽기 토큰은 배포 확인 두 단계에만 전달한다. 브라우저에는 콘텐츠 키나 로그인 세션이 필요 없다. 실패 시 단계 이름과 소요 시간을 먼저 확인한다. 원문·응답·스크린샷·trace는 수집하지 않는다.
+
+- 배포 확인 실패: 해당 SHA로 블로그가 실제 배포됐는지, 프로젝트명·최신 상태·main 교체·API 접근 여부를 확인한다. 배포 생략이나 지연을 서비스 장애로 단정하지 않는다.
+- 화면 검사 실패: 같은 화면 폭의 새 브라우저에서 재현한다. `React` 검색 첫 글이 추천 목록에 있고, 목차와 H2가 있는지 확인한다. 글 구성이 바뀌었다면 조건에 맞는 검색어를 다시 선정한다. 봇 차단이나 네트워크 문제도 분리한다.
+- 성공해도 전체 경로·영문·다른 브라우저·Runtime Logs 검사는 별도다. 실패 시 Actions 알림 수신과 담당자 확인을 거쳐 아래 복구 절차를 판단한다. 자동 롤백은 없다.
+
+[로컬 검증 결과와 남은 확인](../verification/deployment/2026-12-25-docs-production-smoke.md)
+
 ## 실패 대응과 복구
 
 스테이징 검증 실패 시 승격하지 않고 현재 Production을 유지한다. 전환 후 회귀 시 이전 정상 Production ID를 확인해 롤백한다.
