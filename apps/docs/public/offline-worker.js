@@ -117,12 +117,18 @@ function offlineSnapshotDocument(snapshot, savedAt) {
 </header><main>${heading}${snapshot.body}</main></body></html>`
 }
 
+function offlineValidRevision(value) {
+    return typeof value === 'string' && /^[a-f0-9]{64}$/.test(value)
+}
+
 async function offlineList(cache) {
     const entries = []
     for (const request of await cache.keys()) {
         const response = await cache.match(request)
         if (!response) continue
+        const revision = response.headers.get('X-Offline-Revision')
         entries.push({
+            ...(offlineValidRevision(revision) ? { revision } : {}),
             path: new URL(request.url).pathname,
             title: decodeURIComponent(
                 response.headers.get('X-Offline-Title') || ''
@@ -226,6 +232,8 @@ self.addEventListener('message', (event) => {
                     typeof snapshot.title !== 'string' ||
                     !snapshot.title.trim() ||
                     snapshot.title.length > 300 ||
+                    (snapshot.revision !== undefined &&
+                        !offlineValidRevision(snapshot.revision)) ||
                     typeof snapshot.body !== 'string' ||
                     !snapshot.body.trim() ||
                     !Number.isInteger(snapshot.missingImages) ||
@@ -257,6 +265,9 @@ self.addEventListener('message', (event) => {
                                 snapshot.title
                             ),
                             'X-Offline-Saved-At': savedAt,
+                            ...(snapshot.revision
+                                ? { 'X-Offline-Revision': snapshot.revision }
+                                : {}),
                         },
                     })
                 )

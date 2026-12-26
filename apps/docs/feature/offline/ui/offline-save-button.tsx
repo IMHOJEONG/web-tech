@@ -8,17 +8,20 @@ import { OfflineErrorDetails } from './offline-error-details'
 export function OfflineSaveButton({
     path,
     title,
+    revision,
 }: {
     path: string
     title: string
+    revision: string
 }) {
     const t = useTranslations('offline')
     const locale = useLocale() === 'en' ? 'en' : 'ko'
-    const { sectionRef, supported, articleReady, hasSavedCopy, status, save } =
+    const { sectionRef, supported, articleReady, savedCopy, status, save } =
         useOfflineSave({
             path,
             title,
             locale,
+            revision,
         })
     const busy = status.kind === 'saving'
     const failure = status.kind === 'failed' ? status.failure : null
@@ -35,6 +38,13 @@ export function OfflineSaveButton({
         message = status.missingImages
             ? t('partial', { count: status.missingImages })
             : t('saved')
+    } else if (savedCopy && !busy) {
+        if (!savedCopy.revision) message = t('versionUnknown')
+        else
+            message =
+                savedCopy.revision === revision
+                    ? t('versionMatches')
+                    : t('versionDiffers')
     }
 
     return (
@@ -50,11 +60,7 @@ export function OfflineSaveButton({
                     disabled={!supported || !articleReady || busy}
                     className="ds-focus-ring min-h-11 rounded-lg border border-outline-variant bg-surface-container-low px-3 py-2 font-medium text-on-surface transition-colors hover:border-primary/50 disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                    {busy
-                        ? t('saving')
-                        : hasSavedCopy
-                          ? t('update')
-                          : t('save')}
+                    {busy ? t('saving') : savedCopy ? t('update') : t('save')}
                 </button>
                 <a
                     href={`/offline.html?lang=${locale}`}

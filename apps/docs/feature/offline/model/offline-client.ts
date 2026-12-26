@@ -8,8 +8,14 @@ import {
     OfflineOperationError,
 } from './offline-error.ts'
 
-export type OfflineArticle = { path: string; title: string; savedAt: string }
+export type OfflineArticle = {
+    path: string
+    title: string
+    savedAt: string
+    revision?: string
+}
 export type OfflineSnapshot = {
+    revision?: string
     path: string
     title: string
     locale: 'ko' | 'en'
@@ -99,7 +105,10 @@ export async function sendOfflineMessage(
                         article &&
                         typeof article.path === 'string' &&
                         typeof article.title === 'string' &&
-                        typeof article.savedAt === 'string'
+                        typeof article.savedAt === 'string' &&
+                        (article.revision === undefined ||
+                            (typeof article.revision === 'string' &&
+                                /^[a-f0-9]{64}$/.test(article.revision)))
                 )
             ) {
                 finish(undefined, reply.articles)

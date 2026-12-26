@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import {
     listenForOfflineArticleContext,
     sendOfflineMessage,
+    type OfflineArticle,
     type OfflineSnapshot,
 } from './offline-client'
 import {
@@ -36,7 +37,8 @@ export function useOfflineSave({
     path,
     title,
     locale,
-}: Pick<OfflineSnapshot, 'path' | 'title' | 'locale'>) {
+    revision,
+}: Pick<OfflineSnapshot, 'path' | 'title' | 'locale'> & { revision: string }) {
     const supported = useSyncExternalStore(
         subscribe,
         capabilities,
@@ -44,7 +46,7 @@ export function useOfflineSave({
     )
     const sectionRef = useRef<HTMLElement>(null)
     const [articleReady, setArticleReady] = useState(false)
-    const [hasSavedCopy, setHasSavedCopy] = useState(false)
+    const [savedCopy, setSavedCopy] = useState<OfflineArticle>()
     const [status, setStatus] = useState<OfflineSaveStatus>({ kind: 'idle' })
 
     useEffect(() => {
@@ -71,9 +73,12 @@ export function useOfflineSave({
         const stopContext = listenForOfflineArticleContext(path)
         void sendOfflineMessage('list')
             .then((articles) => {
+                // A slow initial list must not supersede a completed save.
                 if (active)
-                    setHasSavedCopy(
-                        articles.some((article) => article.path === path)
+                    setSavedCopy(
+                        (current) =>
+                            current ??
+                            articles.find((article) => article.path === path)
                     )
             })
             .catch(() => {})
@@ -93,18 +98,23 @@ export function useOfflineSave({
                 path,
                 title,
                 locale,
+                revision,
             })
             const articles = await sendOfflineMessage(
                 'save',
                 { snapshot },
                 true
             )
-            if (!articles.some((article) => article.path === path))
+            const saved = articles.find((article) => article.path === path)
+            if (
+                !saved ||
+                (saved.revision !== undefined && saved.revision !== revision)
+            )
                 throw new OfflineOperationError(
                     'confirmation',
                     'storage-confirmation'
                 )
-            setHasSavedCopy(true)
+            setSavedCopy(saved)
             window.dispatchEvent(new Event(offlineLibraryChanged))
             setStatus({ kind: 'saved', missingImages: snapshot.missingImages })
         } catch (error) {
@@ -115,5 +125,5 @@ export function useOfflineSave({
         }
     }
 
-    return { sectionRef, supported, articleReady, hasSavedCopy, status, save }
+    return { sectionRef, supported, articleReady, savedCopy, status, save }
 }

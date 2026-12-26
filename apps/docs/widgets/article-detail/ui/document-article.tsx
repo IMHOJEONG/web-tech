@@ -20,6 +20,7 @@ import { ArticleContentLayout } from '~/widgets/article-detail/ui/article-conten
 import { ArticleSupplementary } from '~/widgets/article-detail/ui/article-supplementary'
 import { ArticleStructuredData } from '~/widgets/article-detail/ui/article-structured-data'
 import { OfflineSaveButton } from '~/feature/offline/ui/offline-save-button'
+import { offlineArticleRevision } from '~/lib/offline-revision'
 
 export const getCachedDocByRoutePath = cache(async (routePath: string) => {
     const { measure } = await getRequestObservation()
@@ -89,6 +90,15 @@ export async function DocumentArticle({
         )
     }
 
+    const title = target.title || 'HEAP-FORGE'
+    const revision =
+        target.status === 'published'
+            ? offlineArticleRevision({
+                  title,
+                  content: target.content ?? '',
+                  contentFormat: target.contentFormat,
+              })
+            : null
     const supplementary = (
         <ArticleSupplementary target={target} measure={measure} />
     )
@@ -98,10 +108,12 @@ export async function DocumentArticle({
             <ArticleContentLayout
                 readingModeKey={routePath}
                 actions={
-                    target.status === 'published' && (
+                    revision && (
                         <OfflineSaveButton
+                            key={routePath + ':' + revision}
+                            revision={revision}
                             path={localizePath(getDocHref(target), locale)}
-                            title={target.title || 'HEAP-FORGE'}
+                            title={title}
                         />
                     )
                 }

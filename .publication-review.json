@@ -2005,11 +2005,11 @@
     },
     {
       "path": "apps/docs/public/offline-worker.js",
-      "sha256": "4d72f8151f3d1778145022f3c0bbec880256a42b536401261ff53efbc0f28521",
+      "sha256": "5ae184bba40f933ee84f0c63681a6e65421cc880ae0473af78f6d31dff8a762d",
       "kind": "asset",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-21",
-      "note": "명시 승인된 저장한 글 보관함의 자체 작성 정적 리더와 Worker 수정만 검수함. 원문·사용자 저장본·식별 정보·외부 매체·비밀값을 포함하지 않음.",
+      "reviewedOn": "2026-12-26",
+      "note": "오프라인 버전 비교용 정적 Worker 검수. 원문·인증 정보·원시 자료 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
