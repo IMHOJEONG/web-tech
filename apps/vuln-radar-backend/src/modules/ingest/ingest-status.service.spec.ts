@@ -33,7 +33,10 @@ function harness() {
     advisory: { findMany: jest.fn(async () => []), upsert: jest.fn() },
     epssScore: { findMany: jest.fn(async () => []), upsert: jest.fn() },
     watchlistEntry: { findMany: jest.fn(async () => []) },
-    watchMatch: { deleteMany: jest.fn(), upsert: jest.fn() },
+    watchMatch: { deleteMany: jest.fn(), createMany: jest.fn() },
+    $transaction<T>(write: (tx: unknown) => Promise<T>) {
+      return write(this);
+    },
   };
   const nvd = {
     getSourceDefinition: () => source('nvd'),
