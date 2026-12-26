@@ -2,6 +2,20 @@
   "version": 1,
   "entries": [
     {
+      "path": "docs/verification/artifacts/2026-12-26-docs-smoke-isolation.test.mts",
+      "sha256": "ea1eb71ddba2a166413e78eef9626b46bacdd3d3ff2d232cbe3f11bfb476ec59",
+      "kind": "sanitized-evidence",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-26",
+      "note": "공개 승인된 배포 검사 격리 실험 코드. 합성 SHA·응답만 사용하며 실제 자격 증명·개인 정보·원시 자료 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
       "path": "docs/verification/deployment/2026-12-25-docs-production-smoke.md",
       "sha256": "26a19fbd300cb344bc3a7a7ee74f7d4cc88cb0e013095bba249a03b946e78d3d",
       "kind": "document",
