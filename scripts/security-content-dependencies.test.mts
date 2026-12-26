@@ -36,6 +36,56 @@ function packageVersion(request: NodeJS.Require, name: string): string {
 const sanitize: (html: string, options: Record<string, unknown>) => string =
   docs("sanitize-html");
 
+test("all locked copies meet the security floors for Dependabot #373–384", () => {
+  const { satisfies } = docs("next/dist/compiled/semver");
+  const { parseAllDocuments } = backend("yaml");
+  const lock = parseAllDocuments(
+    readFileSync(join(root, "pnpm-lock.yaml"), "utf8"),
+  )
+    .at(-1)
+    .toJSON();
+  const floors = {
+    domutils: "4.1.0",
+    "es-toolkit": "1.53.1",
+    hono: "4.13.26",
+    mysql2: "3.25.0",
+    parse5: "8.1.1",
+    "postcss-selector-parser": "7.1.8",
+    "sanitize-html": "2.18.2",
+  };
+  for (const section of [lock.packages, lock.snapshots]) {
+    for (const [name, minimum] of Object.entries(floors)) {
+      const prefix = name + "@";
+      const copies = Object.keys(section).filter((key) =>
+        key.startsWith(prefix),
+      );
+      assert.ok(copies.length, `Missing inventory for ${name}`);
+      for (const copy of copies) {
+        const version = copy.slice(prefix.length).split("(")[0];
+        assert.ok(satisfies(version, `>=${minimum}`), copy);
+      }
+    }
+  }
+});
+
+test("docs HTML parsing and sanitization preserve multilingual text and safe links", async () => {
+  const katex = createRequire(docs.resolve("rehype-katex"));
+  const html = await import(
+    pathToFileURL(katex.resolve("hast-util-from-html-isomorphic")).href
+  );
+  const clean = sanitize(
+    '<p>한글 &amp; English <a href="/docs">Docs</a><script>ignored</script></p>',
+    { allowedTags: ["p", "a"], allowedAttributes: { a: ["href"] } },
+  );
+  const paragraph = html.fromHtmlIsomorphic(clean, { fragment: true })
+    .children[0];
+  assert.equal(paragraph.tagName, "p");
+  assert.equal(paragraph.children.length, 2);
+  assert.equal(paragraph.children[0].value, "한글 & English ");
+  assert.equal(paragraph.children[1].properties.href, "/docs");
+  assert.equal(paragraph.children[1].children[0].value, "Docs");
+});
+
 test("sanitize-html rejects namespaced SMIL URL sinks without executing markup", () => {
   for (const prefix of ["svg", "xml", "xlink", "SVG"]) {
     for (const tag of [
