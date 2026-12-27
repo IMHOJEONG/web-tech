@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -85,16 +86,110 @@ test("a completed runner does not mask a stuck package manager", async () => {
   );
 });
 
-async function assertProcessGone(pid: number) {
+function readProcessState(pid: number) {
+  return execFileSync("ps", ["-p", String(pid), "-o", "stat="], {
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "pipe"],
+    timeout: 500,
+  }).trim();
+}
+
+function hasTerminated(
+  pid: number,
+  probe: (pid: number) => void = (id) => process.kill(id, 0),
+  state = readProcessState,
+) {
   assert.ok(Number.isSafeInteger(pid) && pid > 0);
-  const deadline = performance.now() + 2_000;
-  do {
+  function missing() {
     try {
-      process.kill(pid, 0);
+      probe(pid);
+      return false;
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === "ESRCH") return;
+      if ((error as NodeJS.ErrnoException).code === "ESRCH") return true;
       throw error;
     }
+  }
+  if (missing()) return true;
+  // A zombie still has a PID, but no longer runs. ps may also race reaping.
+  let status: string;
+  try {
+    status = state(pid);
+  } catch (error) {
+    if ((error as { status?: number }).status === 1 && missing()) return true;
+    throw error;
+  }
+  if (!status && missing()) return true;
+  assert.match(status, /^[A-Za-z?]\S*$/, "unavailable process state");
+  return status.startsWith("Z");
+}
+
+test("a zombie has terminated, but live and stopped processes have not", () => {
+  const present = () => {};
+  for (const status of ["Z", "Z+"]) {
+    assert.equal(
+      hasTerminated(42, present, () => status),
+      true,
+    );
+  }
+  for (const status of ["R", "S+", "T", "D"]) {
+    assert.equal(
+      hasTerminated(42, present, () => status),
+      false,
+    );
+  }
+  assert.equal(hasTerminated(process.pid), false);
+});
+
+test("reaping before or during ps requires confirmed PID disappearance", () => {
+  const gone = () => {
+    throw Object.assign(new Error(), { code: "ESRCH" });
+  };
+  const noMatch = () => {
+    throw Object.assign(new Error(), { status: 1 });
+  };
+  assert.equal(
+    hasTerminated(42, gone, () => assert.fail("unexpected ps")),
+    true,
+  );
+  for (const state of [noMatch, () => ""]) {
+    let probes = 0;
+    assert.equal(
+      hasTerminated(
+        42,
+        () => {
+          if (++probes === 2) gone();
+        },
+        state,
+      ),
+      true,
+    );
+    assert.equal(probes, 2);
+    assert.throws(() => hasTerminated(42, () => {}, state));
+  }
+});
+
+test("permission and process inspection errors are not successful exits", () => {
+  const denied = () => {
+    throw Object.assign(new Error("denied"), { code: "EPERM" });
+  };
+  assert.throws(() => hasTerminated(42, denied, () => "Z"), /denied/);
+  assert.throws(
+    () =>
+      hasTerminated(
+        42,
+        () => {},
+        () => {
+          throw new Error("ps unavailable");
+        },
+      ),
+    /ps unavailable/,
+  );
+});
+
+async function assertProcessTerminated(pid: number) {
+  const deadline = performance.now() + 2_000;
+  do {
+    if (hasTerminated(pid)) return;
     await delay(25);
   } while (performance.now() < deadline);
   assert.fail("descendant survived shutdown");
@@ -131,7 +226,7 @@ test("output timeout terminates a descendant that ignores SIGTERM", async () => 
       `),
       /shutdown timeout at output/,
     );
-    await assertProcessGone(Number(readFileSync(pidFile, "utf8")));
+    await assertProcessTerminated(Number(readFileSync(pidFile, "utf8")));
     assert.ok(
       existsSync(termFile),
       "descendant missed SIGTERM before escalation",

@@ -51,7 +51,7 @@ mise exec -- pnpm --filter docs exec eslint ui-e2e/primary-contrast.spec.ts ui-e
 
 기준 `004d975c`의 [Linux CI](https://github.com/IMHOJEONG/web-tech/actions/runs/52053782868/job/160950736045)는 68건 통과(51.2초) 후 결과·리포터·러너 표식, pnpm 코드 0·신호 없음과 출력 닫힘을 기록했다. [소비자 검사](https://github.com/IMHOJEONG/web-tech/actions/runs/52053782868/job/160950736204)도 16건 통과했다. 이 실행은 아래 [리뷰 보완](https://github.com/IMHOJEONG/web-tech/pull/143#pullrequestreview-6519088869) 전 결과다.
 
-실행기가 출력 스트림만 닫아도 시간 초과 검사는 통과할 수 있었다. 강화한 합성 검사는 하위 프로세스가 신호 처리기를 설치하고 자신의 PID를 임시 경로에 쓴 뒤 준비를 알려야 부모를 종료한다. 하위 프로세스는 표준 오류를 유지하며 `SIGTERM` 수신을 기록하되 스스로 종료하지 않는다. `output` 시간 초과와 300ms 정리 유예 후, 최대 2초간 25ms 간격으로 신호 0을 보내 PID가 사라졌는지 검사한다. `ESRCH`만 종료로 인정하고 수신 기록도 요구한다.
+실행기가 출력 스트림만 닫아도 시간 초과 검사는 통과할 수 있었다. 강화한 합성 검사는 하위 프로세스가 신호 처리기를 설치하고 자신의 PID를 임시 경로에 쓴 뒤 준비를 알려야 부모를 종료한다. 하위 프로세스는 표준 오류를 유지하며 `SIGTERM` 수신을 기록하되 스스로 종료하지 않는다. `output` 시간 초과와 300ms 정리 유예 후, 기존 2초 대기 한도와 25ms 재조회 간격을 유지하면서 종료 여부와 첫 신호 수신 기록을 모두 확인한다.
 
 ```bash
 mise exec -- node --test --test-name-pattern='output timeout terminates' scripts/run-shared-ui.test.mts
@@ -66,6 +66,19 @@ macOS에서 위 검사를 10회 실행해 모두 통과했다. 종료 회귀와 
 | `SIGTERM` 호출 생략              | 하위 PID가 사라져도 첫 신호 수신 기록이 없어 실패했다. |
 
 세 경우 모두 시간 초과 자체는 발생했다. 실행기 정리와 별개로 검사가 끝나면 임시 디렉터리를 삭제한다. 이를 감시하는 하위 프로세스는 경로가 사라지거나 30초가 지나면 종료한다. 대조군 실행 후 남은 합성 프로세스는 0개였다. 실제 PID·경로·원시 로그는 보관하지 않는다.
+
+### PR #143: 종료와 PID 회수 구분
+
+[이전 검사](https://github.com/IMHOJEONG/web-tech/actions/runs/52055295238/job/160955595731)는 통과했지만 [후속 리뷰](https://github.com/IMHOJEONG/web-tech/pull/143#discussion_r5065759202)에서 PID만 확인하는 한계가 지적됐다. 종료 후 아직 회수되지 않은 좀비는 신호 0 조회에 성공할 수 있다. [Linux kill(2)](https://man7.org/linux/man-pages/man2/kill.2.html) · [wait(2)](https://man7.org/linux/man-pages/man2/wait.2.html)
+
+- 신호 0이 `ESRCH`를 반환하거나 지정한 PID의 `ps -o stat=` 상태 첫 글자가 `Z`인 경우에만 종료로 본다. 실행·대기·정지 중인 프로세스는 계속 검사한다.
+- 두 조회 사이에 회수되어 상태가 비거나 `ps`가 코드 1을 반환하면 신호 0으로 다시 확인한다. 사라졌다는 증거가 없거나 권한·도구 오류가 발생하면 통과하지 않는다.
+
+```bash
+env CI=true mise exec -- node --experimental-strip-types --test scripts/run-shared-ui.test.mts scripts/browser-ci.test.mts scripts/docs-e2e-owned-process.test.mts
+```
+
+`4b572bee`에 보완한 로컬 버전에서 위 32건과 타입 검사가 통과했다. 별도로 macOS에서 Node가 즉시 종료하는 자식(`/usr/bin/true`)을 생성하고, 부모 이벤트 루프를 100ms 멈춰 회수를 늦췄다. 5회 모두 회수 전 신호 0 조회는 성공했지만 상태는 `Z`였고, 새 판정기는 회수 전후 모두 종료로 판단했다. 이 실험은 과거 Linux CI에서 좀비가 발생했다는 증거가 아니다.
 
 ## 한계와 후속 작업
 

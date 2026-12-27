@@ -3,11 +3,11 @@
   "entries": [
     {
       "path": "docs/verification/content/2026-12-27-shared-ui-exit.md",
-      "sha256": "10052b0af7af084783cd35b295a8e08be90c0aa007889d069f7e60987b498a7b",
+      "sha256": "c7719139cb8a741c7de4ea17ac1ced12a0eb0c5e4f0df989bdb6475a20f105a4",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-27",
-      "note": "공용 UI 합성 하위 프로세스의 종료 검증·대조군 결과와 기존 PR 실행 범위 검수. 실제 PID·개인 경로·원시 자료 제외.",
+      "note": "공용 UI 좀비·실행 중 상태·조회 오류 판정과 정제된 합성 검사 결과 검수. 실제 PID·원시 자료·개인 경로 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -17,11 +17,11 @@
     },
     {
       "path": "docs/worklog/2026-12/2026-12-27-shared-ui-exit.md",
-      "sha256": "636492b85dc27565ac8589e8af7abb6d56fd9eb51a1b2cdd23d1d59f6cb8e150",
+      "sha256": "997b9171cb05ea2d5bdf6233958e5a2a36aee097f34524342d66daa32193f13e",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-27",
-      "note": "공용 UI 합성 하위 프로세스의 종료 검증·대조군 결과와 기존 PR 실행 범위 검수. 실제 PID·개인 경로·원시 자료 제외.",
+      "note": "공용 UI 좀비·실행 중 상태·조회 오류 판정과 정제된 합성 검사 결과 검수. 실제 PID·원시 자료·개인 경로 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
