@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
+import { setTimeout as delay } from "node:timers/promises";
 import { supervise } from "./run-shared-ui.mts";
 
 const reporter = new URL("./shared-ui-lifecycle.mts", import.meta.url).href;
@@ -82,16 +85,60 @@ test("a completed runner does not mask a stuck package manager", async () => {
   );
 });
 
-test("exited parent with an inherited open output pipe is not a pass", async () => {
-  await assert.rejects(
-    run(
-      passed +
-        `
-    spawn(process.execPath,["-e","setTimeout(()=>{},5000)"],{stdio:["ignore","ignore","inherit"]}).unref()
-  `,
-    ),
-    /shutdown timeout at output/,
-  );
+async function assertProcessGone(pid: number) {
+  assert.ok(Number.isSafeInteger(pid) && pid > 0);
+  const deadline = performance.now() + 2_000;
+  do {
+    try {
+      process.kill(pid, 0);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === "ESRCH") return;
+      throw error;
+    }
+    await delay(25);
+  } while (performance.now() < deadline);
+  assert.fail("descendant survived shutdown");
+}
+
+test("output timeout terminates a descendant that ignores SIGTERM", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "shared-ui-descendant-"));
+  const pidFile = join(dir, "pid");
+  const termFile = join(dir, "term");
+  // Removing the fixture directory stops even a leaked process without
+  // signalling a possibly reused PID. The timer also bounds an aborted test.
+  const descendant = `
+    const {existsSync, writeFileSync} = require("node:fs");
+    process.on("SIGTERM", () => writeFileSync(${JSON.stringify(termFile)}, "received"));
+    const watch = setInterval(() => {
+      if (!existsSync(${JSON.stringify(dir)})) clearInterval(watch);
+    }, 50);
+    setTimeout(() => clearInterval(watch), 30_000).unref();
+    writeFileSync(${JSON.stringify(pidFile)}, String(process.pid));
+    process.send("ready");
+  `;
+
+  try {
+    await assert.rejects(
+      run(`
+        const child = spawn(process.execPath, ["-e", ${JSON.stringify(descendant)}], {
+          stdio: ["ignore", "ignore", "inherit", "ipc"]
+        });
+        child.once("message", () => {
+          child.disconnect();
+          child.unref();
+          ${passed}
+        });
+      `),
+      /shutdown timeout at output/,
+    );
+    await assertProcessGone(Number(readFileSync(pidFile, "utf8")));
+    assert.ok(
+      existsSync(termFile),
+      "descendant missed SIGTERM before escalation",
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test("startup error cannot pass or leave the supervisor running", async () => {
