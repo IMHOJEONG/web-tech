@@ -16,12 +16,54 @@
       }
     },
     {
+      "path": "docs/architecture/adr-0042-vuln-radar-ingest-freshness.md",
+      "sha256": "cd26ebb2882bd293dc0613b7e5a780966c4fb7e8205457398ef077d15d4f78f5",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-27",
+      "note": "CVE별 최신성 정책·격리 회귀와 정제 결과 검수. 운영 데이터·개인 경로·비밀값·원시 로그 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
       "path": "docs/worklog/2026-12/2026-12-27-shared-ui-exit.md",
       "sha256": "997b9171cb05ea2d5bdf6233958e5a2a36aee097f34524342d66daa32193f13e",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-27",
       "note": "공용 UI 좀비·실행 중 상태·조회 오류 판정과 정제된 합성 검사 결과 검수. 실제 PID·원시 자료·개인 경로 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/verification/integration/2026-12-26-vuln-radar-ingest-atomicity.md",
+      "sha256": "091f4c6d2f939f1c5577d6d6cae994a25fc69a50269102ff5a37449328a55b6d",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-27",
+      "note": "CVE별 최신성 정책·격리 회귀와 정제 결과 검수. 운영 데이터·개인 경로·비밀값·원시 로그 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2026-12/2026-12-26-vuln-radar-ingest-atomicity.md",
+      "sha256": "656eac9412a967479ebd688a15c80e774e4708b02cb76bb682b882f5efa721ea",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-27",
+      "note": "CVE별 최신성 정책·격리 회귀와 정제 결과 검수. 운영 데이터·개인 경로·비밀값·원시 로그 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -437,11 +479,11 @@
     },
     {
       "path": "docs/worklog/2026-12/README.md",
-      "sha256": "29c47a11babe66759ec7aebac918715e5ed130562006fd21fc57665b7d068358",
+      "sha256": "99f6cd3750053daad98c622a540718515d11a50aa8531fc17e340d0a88aa63bd",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-27",
-      "note": "공용 UI 종료 조건·합성 검사와 정제 결과 및 목차 공개 검수. 과거 원인 미확정 명시, 원시 자료·비밀값 제외.",
+      "note": "수집 정합성과 공용 UI 종료 검사의 기존 공개 색인 통합 검수. 원시 자료와 비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -1067,11 +1109,11 @@
     },
     {
       "path": "docs/architecture/README.md",
-      "sha256": "c4fe6e8ec1d14ca1ccc841dc040b8934813373ad09e36a2182d27dafb79df1a0",
+      "sha256": "d1d20b8d77f6dfc84866e2db3c31a08aaf32684d2428abc44efbb9d7864020d3",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-20",
-      "note": "사용자가 JavaScript 비활성 환경의 목록·본문 지원에 관한 ADR·검증 보고서·작업 기록·목차·TODO의 공개를 승인함. 원문·원시 자료·비밀값은 제외하고 합성 검사와 한계만 기록함.",
+      "reviewedOn": "2026-12-27",
+      "note": "CVE별 최신성 정책·격리 회귀와 정제 결과 검수. 운영 데이터·개인 경로·비밀값·원시 로그 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -1123,11 +1165,11 @@
     },
     {
       "path": "docs/verification/README.md",
-      "sha256": "1222bd5f3621ab946d4803e42cfb8d127aba34f844e31ab6c3044b13a4d0df47",
+      "sha256": "63bfd853097ab58972971072cb939555834587e2111b2dbb6698bd13cfbbfd69",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-27",
-      "note": "공용 UI 종료 조건·합성 검사와 정제 결과 및 목차 공개 검수. 과거 원인 미확정 명시, 원시 자료·비밀값 제외.",
+      "note": "수집 정합성과 공용 UI 종료 검사의 기존 공개 색인 통합 검수. 원시 자료와 비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -1473,11 +1515,11 @@
     },
     {
       "path": "docs/knowledge/README.md",
-      "sha256": "535fbe062ba73ea6507670506d70a0833f2240e162b0e525104bf0ccd87ad657",
+      "sha256": "b6530970ccc94e452995c0734f938205bfedbb2fbf35839312fc6f952a990754",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-27",
-      "note": "공용 UI 종료 조건·합성 검사와 정제 결과 및 목차 공개 검수. 과거 원인 미확정 명시, 원시 자료·비밀값 제외.",
+      "note": "수집 정합성과 공용 UI 종료 검사의 기존 공개 색인 통합 검수. 원시 자료와 비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -1767,11 +1809,11 @@
     },
     {
       "path": "docs/todo/todo.md",
-      "sha256": "7fce971ad80b407ee379707454cf9400d8032e0d5a1b52527a675823a3cc1c3b",
+      "sha256": "927373a855eb55b72b39c07eab27af06342e54deee9c87193119259335f8a393",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-26",
-      "note": "오프라인 저장본 비교 안내와 합성 검증 결과·목차 공개 검수. 실제 글·인증 정보·원시 자료 제외.",
+      "note": "수집 정합성의 합성 검증과 절차·목차 변경 검수. 실제 DB 정보·비밀값·원시 로그·개인 경로 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,

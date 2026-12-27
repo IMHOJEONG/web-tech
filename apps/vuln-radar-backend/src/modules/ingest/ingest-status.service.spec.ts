@@ -27,13 +27,18 @@ function harness() {
   });
   const client = {
     vulnerability: {
+      findUnique: jest.fn(async () => null),
       findMany: jest.fn(async () => []),
       upsert: jest.fn(async () => ({})),
     },
     advisory: { findMany: jest.fn(async () => []), upsert: jest.fn() },
     epssScore: { findMany: jest.fn(async () => []), upsert: jest.fn() },
     watchlistEntry: { findMany: jest.fn(async () => []) },
-    watchMatch: { deleteMany: jest.fn(), upsert: jest.fn() },
+    $queryRaw: jest.fn(async () => []),
+    watchMatch: { deleteMany: jest.fn(), createMany: jest.fn() },
+    $transaction<T>(write: (tx: unknown) => Promise<T>) {
+      return write(this);
+    },
   };
   const nvd = {
     getSourceDefinition: () => source('nvd'),
@@ -124,6 +129,77 @@ describe('IngestService observed status', () => {
       'not_attempted',
     ]);
     expect(epss.fetchScores).not.toHaveBeenCalled();
+  });
+
+  it('defers only the locked CVE and re-reads candidates without re-fetching sources', async () => {
+    const { service, client, nvd } = harness();
+    const second = { ...vulnerability, cveId: 'CVE-2099-2002' };
+    nvd.fetchRecent.mockResolvedValueOnce([vulnerability, second]);
+    const timeout = Object.assign(new Error('busy'), {
+      code: 'P2010',
+      meta: { code: '55P03' },
+    });
+    client.vulnerability.upsert.mockRejectedValueOnce(timeout);
+    const result = await service.syncRecent();
+    expect(nvd.fetchRecent).toHaveBeenCalledTimes(1);
+    expect(client.watchlistEntry.findMany).toHaveBeenCalledTimes(3);
+    expect(client.vulnerability.upsert.mock.calls).toMatchObject([
+      [{ where: { cveId: vulnerability.cveId } }],
+      [{ where: { cveId: second.cveId } }],
+      [{ where: { cveId: vulnerability.cveId } }],
+    ]);
+    expect(result.status).toBe('completed');
+    expect(result.counts.processedVulnerabilities).toBe(2);
+  });
+
+  it('stops after a single lock retry and retains the last complete success', async () => {
+    const { service, client } = harness();
+    await service.syncRecent();
+    const success = (await service.getStatus()).observation.lastSuccessAt;
+    client.vulnerability.upsert.mockClear();
+    const busy = Object.assign(new Error('busy'), { code: '55P03' });
+    client.vulnerability.upsert.mockRejectedValue(busy);
+    await expect(service.syncRecent()).rejects.toBe(busy);
+    expect(client.vulnerability.upsert).toHaveBeenCalledTimes(2);
+    expect((await service.getStatus()).observation).toMatchObject({
+      outcome: 'failed',
+      lastSuccessAt: success,
+    });
+  });
+
+  it('reports every failed transaction without retrying non-lock errors', async () => {
+    const { service, client, nvd } = harness();
+    nvd.fetchRecent.mockResolvedValueOnce([
+      vulnerability,
+      { ...vulnerability, cveId: 'CVE-2099-2002' },
+      { ...vulnerability, cveId: 'CVE-2099-2003' },
+    ]);
+    const errors = [new Error('first failure'), new Error('second failure')];
+    client.vulnerability.upsert
+      .mockRejectedValueOnce(errors[0])
+      .mockRejectedValueOnce(errors[1]);
+    await expect(service.syncRecent()).rejects.toMatchObject({
+      name: 'AggregateError',
+      errors,
+    });
+    expect(client.vulnerability.upsert).toHaveBeenCalledTimes(3);
+    expect(client.watchMatch.deleteMany).toHaveBeenCalledTimes(1);
+    expect((await service.getStatus()).observation).toMatchObject({
+      outcome: 'failed',
+      lastSuccessAt: null,
+    });
+  });
+
+  it('does not retry unrelated raw query failures', async () => {
+    const { service, client } = harness();
+    const invalid = Object.assign(new Error('not a lock timeout'), {
+      code: 'P2010',
+      meta: { code: '23514' },
+    });
+    client.$queryRaw.mockRejectedValueOnce(invalid);
+    await expect(service.syncRecent()).rejects.toBe(invalid);
+    expect(client.$queryRaw).toHaveBeenCalledTimes(1);
+    expect(client.vulnerability.upsert).not.toHaveBeenCalled();
   });
 
   it('preserves the last complete success after a database write failure', async () => {

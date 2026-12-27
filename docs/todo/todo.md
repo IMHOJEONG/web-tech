@@ -26,7 +26,7 @@
 
 1. [-] **P1 · Infra | 배포 후 독자 경로 검증** ([KAN-113](https://web-tech-service.atlassian.net/browse/KAN-113)). 블로그 배포와 CI를 구분한다. [운영 절차](../runbooks/docs-main-production-deployment.md)에 따라 같은 main SHA의 배포 성공과 공개 경로 검사 결과를 대조하고, 실패 알림 수신까지 검증한다.
 2. [-] **P1 · FE | 오프라인 저장본 최신성**. [저장 모델](../../apps/docs/feature/offline/model/use-offline-save.ts)에 현재 글과 저장본의 버전 비교를 추가했다. [구버전 호환·명시적 갱신·쓰기 실패 보존](../verification/resilience/2026-12-26-offline-article-freshness.md)은 로컬 검증 범위다. 실제 Worker 교체와 배포 후 확인은 남아 있다.
-3. [ ] **P1 · BE | Vuln Radar 수집 정합성**. [수집 서비스](../../apps/vuln-radar-backend/src/modules/ingest/ingest.service.ts)의 취약점과 관심 대상 매칭 변경을 한 단위로 처리한다. 동시 실행 두 건·재실행·삭제 직후 실패를 주입해 중복과 부분 반영이 없음을 검증한다.
+3. [-] **P1 · BE | Vuln Radar 수집 정합성** ([KAN-116](https://web-tech-service.atlassian.net/browse/KAN-116)). [수집 서비스](../../apps/vuln-radar-backend/src/modules/ingest/ingest.service.ts)에서 CVE와 매칭을 한 단위로 교체한다. [격리 PostgreSQL 동시 실행·재실행·롤백 검사](../verification/integration/2026-12-26-vuln-radar-ingest-atomicity.md)는 로컬 통과, 운영 반영 전이다.
 4. [ ] **P1 · Infra | 요청 관측과 알림**. [요청 계측](../../apps/docs/instrumentation.ts)과 플랫폼 로그를 대조한다. 실제 탐색과 사전 요청, 취소와 실패를 구분해 지연 분포·실패율과 표본 수를 기록한다. 민감정보 없이 실패 알림을 시험한다.
 5. [ ] **P2 · FE/BE | 발행본 검색 인덱스**. [현행 캐시](../../apps/docs/lib/local-search-cache.ts)와 빌드 시 생성한 인덱스의 첫 요청 지연·메모리·빌드 시간을 같은 문서 집합에서 비교한다. 검색 순위·초안 제외·버전 일치를 통과한 경우에만 교체한다.
 6. [ ] **P2 · FE | 읽던 위치 복원**. [본문 집중 기능](../verification/accessibility/2026-12-16-article-reading-mode.md)의 화면 전환 보정과 재방문 복원을 구분한다. 명시적 앵커를 우선하고 제목 변경·저장 거부·위치 삭제 시에도 읽기를 방해하지 않는다.

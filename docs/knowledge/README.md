@@ -14,6 +14,7 @@
 
 작업 실행 이력과 배운 지식은 [분리 기준](../process/issue-tracking.md#작업-기록과-배운-지식의-분리)을 따릅니다. Confluence에는 재사용할 개념·교훈을 주제별로 설명하고 이 저장소에는 구현에 결합된 원본과 탐색 링크를 유지합니다. 아래 지식 페이지는 실제 생성된 문서이며, 이 색인과 공통 지침의 main 반영 여부는 작업 기록과 구분합니다.
 
+- [CVE별 매칭 교체와 중복 방지의 차이](https://web-tech-service.atlassian.net/wiki/pages/31752276): 동시 실행의 집합 일관성과 실패 복구. [로컬 검증](../verification/integration/2026-12-26-vuln-radar-ingest-atomicity.md).
 - [웹 현대화 판단: Baseline·타입 설정·런타임](https://web-tech-service.atlassian.net/wiki/pages/19464193)
 - [보안 업데이트 운영: 패치·병합·배포·알림 해소](https://web-tech-service.atlassian.net/wiki/pages/19496961)
 - [콘텐츠 캐시 운영: 무효화와 최신 게시 완료](https://web-tech-service.atlassian.net/wiki/pages/19234822)
