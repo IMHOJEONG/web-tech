@@ -12,10 +12,17 @@ import type { PrismaService } from '../src/infra/prisma/prisma.service';
 
 const cveId = 'CVE-2099-1234';
 
-function service(db: PrismaClient, title: string) {
+const nextId = 'CVE-2099-1235';
+
+function service(
+  db: PrismaClient,
+  title: string,
+  nextTitle?: string,
+  firstId = cveId,
+) {
   const source = { getSourceDefinition: () => ({}) };
   const fixture = {
-    cveId,
+    cveId: firstId,
     title,
     description: 'Synthetic fixture',
     severity: 'high',
@@ -27,9 +34,37 @@ function service(db: PrismaClient, title: string) {
   const args = [
     { ingestLookbackHours: 24, ingestMaxLookbackHours: 72 },
     { getClient: async () => db },
-    { ...source, fetchRecent: async () => [fixture] },
-    { ...source, fetchCatalog: async () => [] },
-    { ...source, fetchScores: async () => [] },
+    {
+      ...source,
+      fetchRecent: async () =>
+        nextTitle
+          ? [fixture, { ...fixture, cveId: nextId, title: nextTitle }]
+          : [fixture],
+    },
+    {
+      ...source,
+      fetchCatalog: async () =>
+        nextTitle
+          ? [cveId, nextId].map((id) => ({
+              cveId: id,
+              vulnerabilityName: 'fixture',
+              shortDescription: 'fixture',
+              dateAdded: '2026-01-01',
+            }))
+          : [],
+    },
+    {
+      ...source,
+      fetchScores: async () =>
+        nextTitle
+          ? [cveId, nextId].map((id) => ({
+              cveId: id,
+              observedAt: fixture.publishedAt,
+              score: 0.1,
+              percentile: 0.3,
+            }))
+          : [],
+    },
   ] as unknown as ConstructorParameters<typeof IngestService>;
   return new IngestService(...args);
 }
@@ -61,7 +96,8 @@ async function checkWrites(sql: Client, a: PrismaClient, b: PrismaClient) {
     for (;;) {
       const result = await sql.query<{ waiting: number }>(
         `SELECT count(DISTINCT pid)::int AS waiting FROM pg_locks
-          WHERE relation = '"Vulnerability"'::regclass AND NOT granted`,
+          WHERE NOT granted AND (relation = '"Vulnerability"'::regclass OR locktype = 'advisory')
+          HAVING bool_or(relation = '"Vulnerability"'::regclass) AND bool_or(locktype = 'advisory')`,
       );
       if (result.rows[0]?.waiting === 2) break;
       assert(Date.now() < deadline, 'Expected two overlapping writers');
@@ -129,6 +165,123 @@ async function waitForLock(sql: Client, kind: 'advisory' | 'transactionid') {
     await delay(10);
   }
   assert.fail('Expected a waiting ' + kind + ' lock');
+}
+
+async function checkContention(sql: Client, a: PrismaClient, b: PrismaClient) {
+  const previous = await snapshot(a);
+  await sql.query('BEGIN');
+  await sql.query(
+    `SELECT 1 FROM "WatchlistEntry" WHERE value = 'gamma' FOR UPDATE`,
+  );
+  const pending = Promise.allSettled([
+    service(a, 'gamma', 'independent').syncRecent(),
+  ]);
+  try {
+    await waitForLock(sql, 'transactionid');
+    const [result] = await Promise.race([
+      pending,
+      delay(6500, undefined, { ref: false }).then(() => {
+        throw new Error('blocked sync did not return');
+      }),
+    ]);
+    assert.equal(result.status, 'rejected');
+    assert.match(String(result.reason), /lock timeout|55P03/);
+    assert.deepEqual(await snapshot(b), previous);
+    assert.equal(
+      (await b.vulnerability.findUniqueOrThrow({ where: { cveId: nextId } }))
+        .title,
+      'independent',
+    );
+    assert.deepEqual(
+      (await b.advisory.findMany()).map((r) => r.vulnerabilityCveId),
+      [nextId],
+    );
+    assert.deepEqual(
+      (await b.epssScore.findMany()).map((r) => r.vulnerabilityCveId),
+      [nextId],
+    );
+    console.log(
+      'PASS sustained contention preserves previous CVE and saves later CVE and histories',
+    );
+  } finally {
+    await sql.query('ROLLBACK');
+    await pending;
+  }
+}
+
+async function checkRecovery(sql: Client, a: PrismaClient, b: PrismaClient) {
+  await sql.query('BEGIN');
+  await sql.query(
+    `SELECT 1 FROM "Vulnerability" WHERE "cveId" = $1 FOR UPDATE`,
+    [cveId],
+  );
+  const pending = Promise.allSettled([
+    service(a, 'gamma', 'recovery').syncRecent(),
+  ]);
+  try {
+    await waitForLock(sql, 'transactionid');
+    const deadline = Date.now() + 4000;
+    while (
+      !(await b.vulnerability.count({
+        where: { cveId: nextId, title: 'recovery' },
+      }))
+    ) {
+      assert(Date.now() < deadline, 'Later CVE was blocked by the earlier row');
+      await delay(10);
+    }
+  } finally {
+    await sql.query('ROLLBACK');
+  }
+  const [result] = await pending;
+  if (result.status === 'rejected') throw result.reason;
+  assert.equal(result.value.status, 'completed');
+  assert.equal(result.value.counts.watchMatches, 1);
+  assert.equal((await snapshot(a)).title, 'gamma');
+  assert.equal(await a.advisory.count(), 2);
+  assert.equal(await a.epssScore.count(), 2);
+  console.log(
+    'PASS retry recovers after a locked parent without duplicate history',
+  );
+}
+
+async function checkEnable(sql: Client, a: PrismaClient, b: PrismaClient) {
+  const entry = await a.watchlistEntry.create({
+    data: { type: 'keyword', value: 'newly-enabled', enabled: false },
+  });
+  await sql.query('BEGIN');
+  await sql.query(
+    `SELECT 1 FROM "WatchlistEntry" WHERE value = 'gamma' FOR UPDATE`,
+  );
+  const older = Promise.allSettled([
+    service(a, 'gamma', entry.value).syncRecent(),
+  ]);
+  try {
+    await waitForLock(sql, 'transactionid');
+    await b.watchlistEntry.update({
+      where: { id: entry.id },
+      data: { enabled: true },
+    });
+    await service(b, entry.value, undefined, nextId).syncRecent();
+    assert.equal(
+      await b.watchMatch.count({ where: { watchlistEntryId: entry.id } }),
+      1,
+    );
+  } finally {
+    await sql.query('ROLLBACK');
+  }
+  const [outcome] = await older;
+  if (outcome.status === 'rejected') throw outcome.reason;
+  const saved = await b.vulnerability.findUniqueOrThrow({
+    where: { cveId: nextId },
+    include: { watchMatches: true },
+  });
+  assert.deepEqual(
+    saved.watchMatches.map((m) => m.watchlistEntryId),
+    [entry.id],
+  );
+  assert.equal(saved.riskScore, 75);
+  assert.equal(outcome.value.counts.watchMatches, 2);
+  console.log('PASS older batch retains a newly enabled match');
 }
 
 async function checkAdminDelete(sql: Client, a: PrismaClient, b: PrismaClient) {
@@ -330,6 +483,9 @@ async function main() {
         await sql.query(schema);
         await checkWrites(sql, a, b);
         await checkAdminDelete(sql, a, b);
+        await checkContention(sql, a, b);
+        await checkRecovery(sql, a, b);
+        await checkEnable(sql, a, b);
       } finally {
         await Promise.allSettled([sql.end(), a.$disconnect(), b.$disconnect()]);
       }
