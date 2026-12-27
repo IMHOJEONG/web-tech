@@ -33,6 +33,7 @@ function harness() {
     advisory: { findMany: jest.fn(async () => []), upsert: jest.fn() },
     epssScore: { findMany: jest.fn(async () => []), upsert: jest.fn() },
     watchlistEntry: { findMany: jest.fn(async () => []) },
+    $queryRaw: jest.fn(async () => []),
     watchMatch: { deleteMany: jest.fn(), createMany: jest.fn() },
     $transaction<T>(write: (tx: unknown) => Promise<T>) {
       return write(this);
@@ -127,6 +128,54 @@ describe('IngestService observed status', () => {
       'not_attempted',
     ]);
     expect(epss.fetchScores).not.toHaveBeenCalled();
+  });
+
+  it('defers only the locked CVE and re-reads candidates without re-fetching sources', async () => {
+    const { service, client, nvd } = harness();
+    const second = { ...vulnerability, cveId: 'CVE-2099-2002' };
+    nvd.fetchRecent.mockResolvedValueOnce([vulnerability, second]);
+    const timeout = Object.assign(new Error('busy'), {
+      code: 'P2010',
+      meta: { code: '55P03' },
+    });
+    client.vulnerability.upsert.mockRejectedValueOnce(timeout);
+    const result = await service.syncRecent();
+    expect(nvd.fetchRecent).toHaveBeenCalledTimes(1);
+    expect(client.watchlistEntry.findMany).toHaveBeenCalledTimes(3);
+    expect(client.vulnerability.upsert.mock.calls).toMatchObject([
+      [{ where: { cveId: vulnerability.cveId } }],
+      [{ where: { cveId: second.cveId } }],
+      [{ where: { cveId: vulnerability.cveId } }],
+    ]);
+    expect(result.status).toBe('completed');
+    expect(result.counts.processedVulnerabilities).toBe(2);
+  });
+
+  it('stops after a single lock retry and retains the last complete success', async () => {
+    const { service, client } = harness();
+    await service.syncRecent();
+    const success = (await service.getStatus()).observation.lastSuccessAt;
+    client.vulnerability.upsert.mockClear();
+    const busy = Object.assign(new Error('busy'), { code: '55P03' });
+    client.vulnerability.upsert.mockRejectedValue(busy);
+    await expect(service.syncRecent()).rejects.toBe(busy);
+    expect(client.vulnerability.upsert).toHaveBeenCalledTimes(2);
+    expect((await service.getStatus()).observation).toMatchObject({
+      outcome: 'failed',
+      lastSuccessAt: success,
+    });
+  });
+
+  it('does not retry unrelated raw query failures', async () => {
+    const { service, client } = harness();
+    const invalid = Object.assign(new Error('not a lock timeout'), {
+      code: 'P2010',
+      meta: { code: '23514' },
+    });
+    client.$queryRaw.mockRejectedValueOnce(invalid);
+    await expect(service.syncRecent()).rejects.toBe(invalid);
+    expect(client.$queryRaw).toHaveBeenCalledTimes(1);
+    expect(client.vulnerability.upsert).not.toHaveBeenCalled();
   });
 
   it('preserves the last complete success after a database write failure', async () => {

@@ -31,6 +31,26 @@ type SourceCollectionResult<T> =
       failure: IngestSourceFailure;
     };
 
+function isLockTimeout(error: unknown): boolean {
+  // Prisma wraps raw SQL (P2010) and model writes differently.
+  if (!error || typeof error !== 'object') return false;
+  const { code, cause, meta } = error as {
+    code?: string;
+    cause?: { originalCode?: string };
+    meta?: {
+      code?: string;
+      driverAdapterError?: { cause?: { originalCode?: string } };
+    };
+  };
+  return (
+    code === '55P03' ||
+    cause?.originalCode === '55P03' ||
+    (code === 'P2010' &&
+      (meta?.code === '55P03' ||
+        meta?.driverAdapterError?.cause?.originalCode === '55P03'))
+  );
+}
+
 type DbWatchlistEntry = {
   id: string;
   type: 'vendor' | 'product' | 'ecosystem' | 'keyword';
@@ -366,30 +386,31 @@ export class IngestService {
       vulnerability.epssPercentile = epssScore.percentile;
     }
 
-    const watchlistEntries = (await client.watchlistEntry.findMany({
-      where: { enabled: true },
-      select: {
-        id: true,
-        type: true,
-        value: true,
-        enabled: true,
-      },
-    })) as DbWatchlistEntry[];
-
-    let watchMatchCount = 0;
-
-    for (const vulnerability of vulnerabilityMap.values()) {
+    const save = (vulnerability: ProcessedVulnerabilitySnapshot) => {
       const searchableText =
         `${vulnerability.title} ${vulnerability.description} ${JSON.stringify(
           vulnerability.rawSourceJson,
         )}`.toLowerCase();
 
-      const candidates = watchlistEntries
-        .filter((entry) => searchableText.includes(entry.value.toLowerCase()))
-        .map((entry) => entry.id);
-
-      const savedCount = await client.$transaction(
+      return client.$transaction(
         async (tx) => {
+          // Serialize even first inserts. ReadCommitted takes a fresh snapshot
+          // for the next statement after the previous writer releases the key.
+          await tx.$queryRaw`SELECT set_config('lock_timeout', '1s', true)`;
+          await tx.$queryRaw`
+            SELECT 1 FROM pg_advisory_xact_lock(
+              hashtextextended('vuln-radar:ingest:' || ${vulnerability.cveId}::text, 0)
+            )
+          `;
+          const entries = (await tx.watchlistEntry.findMany({
+            where: { enabled: true },
+            select: { id: true, value: true },
+          })) as Pick<DbWatchlistEntry, 'id' | 'value'>[];
+          const candidates = entries
+            .filter((entry) =>
+              searchableText.includes(entry.value.toLowerCase()),
+            )
+            .map((entry) => entry.id);
           // Take the admin delete's parent-before-child lock order. A delete
           // that already won must not leave an obsolete FK or score bonus.
           const locked = candidates.length
@@ -461,10 +482,29 @@ export class IngestService {
         },
         { isolationLevel: 'ReadCommitted' },
       );
-      watchMatchCount += savedCount;
+    };
+
+    let watchMatchCount = 0;
+    const delayed: ProcessedVulnerabilitySnapshot[] = [];
+    const failed = new Map<string, unknown>();
+    // Retry only rolled-back lock waits, in new transactions after other CVEs.
+    for (const retry of [false, true]) {
+      for (const vulnerability of retry ? delayed : vulnerabilityMap.values()) {
+        try {
+          watchMatchCount += await save(vulnerability);
+        } catch (error) {
+          if (!isLockTimeout(error)) throw error;
+          if (retry) {
+            failed.set(vulnerability.cveId, error);
+          } else {
+            delayed.push(vulnerability);
+          }
+        }
+      }
     }
 
     for (const kevEntry of kevEntries) {
+      if (failed.has(kevEntry.cveId)) continue;
       await client.advisory.upsert({
         where: {
           vulnerabilityCveId_source_externalId: {
@@ -498,6 +538,7 @@ export class IngestService {
     }
 
     for (const epssScore of epssScores) {
+      if (failed.has(epssScore.cveId)) continue;
       await client.epssScore.upsert({
         where: {
           vulnerabilityCveId_observedAt: {
@@ -517,6 +558,10 @@ export class IngestService {
         },
       });
     }
+
+    if (failed.size === 1) throw failed.values().next().value;
+    if (failed.size > 1)
+      throw new AggregateError(failed.values(), 'CVE lock timeout after retry');
 
     const completedAt = new Date();
     const status = failures.length > 0 ? 'partial' : 'completed';

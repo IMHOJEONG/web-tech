@@ -23,6 +23,11 @@ describe('IngestService', () => {
   const createClient = () => {
     // No write delegates on the root: a write outside the transaction must fail.
     const tx = {
+      watchlistEntry: {
+        findMany: jest.fn(
+          async (): Promise<Array<{ id: string; value: string }>> => [],
+        ),
+      },
       $queryRaw: jest.fn(
         async (): Promise<Array<{ id: string; value: string }>> => [],
       ),
@@ -44,11 +49,6 @@ describe('IngestService', () => {
       },
       epssScore: {
         upsert: jest.fn(),
-      },
-      watchlistEntry: {
-        findMany: jest.fn(
-          async (): Promise<Array<{ id: string; value: string }>> => [],
-        ),
       },
     };
   };
@@ -125,7 +125,7 @@ describe('IngestService', () => {
 
   it('replaces matches per CVE and propagates a failure before retrying', async () => {
     const client = createClient();
-    client.watchlistEntry.findMany.mockResolvedValue([
+    client.tx.watchlistEntry.findMany.mockResolvedValue([
       { id: 'a', value: 'alpha' },
       { id: 'b', value: 'Beta' },
     ]);
@@ -164,7 +164,10 @@ describe('IngestService', () => {
     await expect(service.syncRecent()).rejects.toThrow('injected failure');
     expect(client.$transaction).toHaveBeenCalledTimes(1);
     expect($queryRaw).toHaveBeenCalledWith(expect.any(Array), ['a', 'b']);
-    expect($queryRaw.mock.invocationCallOrder[0]).toBeLessThan(
+    expect($queryRaw.mock.invocationCallOrder[1]).toBeLessThan(
+      client.tx.watchlistEntry.findMany.mock.invocationCallOrder[0]!,
+    );
+    expect($queryRaw.mock.invocationCallOrder[2]).toBeLessThan(
       vulnerability.upsert.mock.invocationCallOrder[0]!,
     );
     expect(vulnerability.upsert.mock.invocationCallOrder[0]).toBeLessThan(
@@ -188,6 +191,7 @@ describe('IngestService', () => {
       ],
     });
     client.$transaction.mockClear();
+    client.tx.watchlistEntry.findMany.mockClear();
     watchMatch.createMany.mockClear();
     const result = await service.syncRecent();
     expect(result.counts).toMatchObject({
@@ -195,6 +199,7 @@ describe('IngestService', () => {
       watchMatches: 2,
     });
     expect(client.$transaction).toHaveBeenCalledTimes(2);
+    expect(client.tx.watchlistEntry.findMany).toHaveBeenCalledTimes(2);
     expect(client.$transaction).toHaveBeenCalledWith(expect.any(Function), {
       isolationLevel: 'ReadCommitted',
     });
