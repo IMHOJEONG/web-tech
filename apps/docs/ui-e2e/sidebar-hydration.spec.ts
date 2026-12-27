@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { build } from 'esbuild'
+import { build, stop } from 'esbuild'
 import { createElement } from 'react'
 import { renderToString } from 'react-dom/server'
 import { fileURLToPath } from 'node:url'
@@ -25,7 +25,7 @@ test.beforeAll(async () => {
         platform: 'browser',
         jsx: 'automatic',
         define: { 'process.env.NODE_ENV': '"development"' },
-    })
+    }).finally(stop)
     bundle = result.outputFiles[0]!.text
 })
 

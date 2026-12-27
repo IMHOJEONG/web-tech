@@ -126,7 +126,8 @@ export async function preparePackedUiConsumer() {
             })
         )
         await run(['exec', 'tsc', '-p', 'tsconfig.json'], directory)
-        const { build } = require('esbuild') as typeof import('esbuild')
+        // This copy belongs to the temporary consumer, not the workspace.
+        const { build, stop } = require('esbuild') as typeof import('esbuild')
         const result = await build({
             entryPoints: [path.join(directory, 'consumer.tsx')],
             bundle: true,
@@ -136,7 +137,7 @@ export async function preparePackedUiConsumer() {
             jsx: 'automatic',
             metafile: true,
             define: { 'process.env.NODE_ENV': '"production"' },
-        })
+        }).finally(stop)
         assert.ok(
             Object.keys(result.metafile!.inputs).every(
                 (input) =>
