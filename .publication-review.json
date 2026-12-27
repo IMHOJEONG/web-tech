@@ -2,6 +2,34 @@
   "version": 1,
   "entries": [
     {
+      "path": "docs/verification/content/2026-12-27-shared-ui-exit.md",
+      "sha256": "18b9096dfa840ce8f728769d9c82455f00ed29c6aa7fce47aacb8d24855f92d4",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-27",
+      "note": "공용 UI 종료 조건·합성 검사와 정제 결과 및 목차 공개 검수. 과거 원인 미확정 명시, 원시 자료·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2026-12/2026-12-27-shared-ui-exit.md",
+      "sha256": "0190fd91a10c687ef9a7b444ab0f2558e742cd19059b1d003e80509cffc44b84",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-27",
+      "note": "공용 UI 종료 조건·합성 검사와 정제 결과 및 목차 공개 검수. 과거 원인 미확정 명시, 원시 자료·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
       "path": "docs/verification/resilience/2026-12-26-offline-article-freshness.md",
       "sha256": "44aecf12a1ba7cd61dac04708d75aab15773fafdbe3a4145704698a8ae448908",
       "kind": "document",
@@ -409,11 +437,11 @@
     },
     {
       "path": "docs/worklog/2026-12/README.md",
-      "sha256": "fe0107e539a272faaafc4142a984f3b86563ce9d426ea3a70bd8a70d19afae70",
+      "sha256": "29c47a11babe66759ec7aebac918715e5ed130562006fd21fc57665b7d068358",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-26",
-      "note": "오프라인 저장본 비교 안내와 합성 검증 결과·목차 공개 검수. 실제 글·인증 정보·원시 자료 제외.",
+      "reviewedOn": "2026-12-27",
+      "note": "공용 UI 종료 조건·합성 검사와 정제 결과 및 목차 공개 검수. 과거 원인 미확정 명시, 원시 자료·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -1095,11 +1123,11 @@
     },
     {
       "path": "docs/verification/README.md",
-      "sha256": "a8a2b6d58632195d9e831054470511984d885a0e0e95e3ff14ff695535cca99a",
+      "sha256": "1222bd5f3621ab946d4803e42cfb8d127aba34f844e31ab6c3044b13a4d0df47",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-26",
-      "note": "오프라인 저장본 비교 안내와 합성 검증 결과·목차 공개 검수. 실제 글·인증 정보·원시 자료 제외.",
+      "reviewedOn": "2026-12-27",
+      "note": "공용 UI 종료 조건·합성 검사와 정제 결과 및 목차 공개 검수. 과거 원인 미확정 명시, 원시 자료·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -1445,11 +1473,11 @@
     },
     {
       "path": "docs/knowledge/README.md",
-      "sha256": "6b005ebc847272f638d17ad9f20a826abc29e402c85996a38d680491b4fc6069",
+      "sha256": "535fbe062ba73ea6507670506d70a0833f2240e162b0e525104bf0ccd87ad657",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-11-27",
-      "note": "사용자가 Next manifest 패치·회귀·정제 문서의 공개 검수·작업별 커밋·푸시·PR·원격 CI/보조 리뷰 확인을 승인함. 합성 실험·공식 MIT 수정 출처·과거 원인 미확정·검증 범위·정제 수치·실제 추적 링크를 검수함. 원문·키·원시 로그/trace·기존 미커밋·stash·main 병합·배포는 제외함.",
+      "reviewedOn": "2026-12-27",
+      "note": "공용 UI 종료 조건·합성 검사와 정제 결과 및 목차 공개 검수. 과거 원인 미확정 명시, 원시 자료·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
