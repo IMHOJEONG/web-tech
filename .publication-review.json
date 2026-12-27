@@ -2,12 +2,26 @@
   "version": 1,
   "entries": [
     {
-      "path": "docs/verification/integration/2026-12-26-vuln-radar-ingest-atomicity.md",
-      "sha256": "6df1606da79801c88bd139a29d56556798b1323b4f621c5edab5e99e36093673",
+      "path": "docs/architecture/adr-0042-vuln-radar-ingest-freshness.md",
+      "sha256": "cd26ebb2882bd293dc0613b7e5a780966c4fb7e8205457398ef077d15d4f78f5",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-27",
-      "note": "관심 항목 활성화 경합과 잠금 대기 후 재시도의 합성 검증·절차만 공개. 운영 데이터·원시 로그·비밀값 제외.",
+      "note": "CVE별 최신성 정책·격리 회귀와 정제 결과 검수. 운영 데이터·개인 경로·비밀값·원시 로그 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/verification/integration/2026-12-26-vuln-radar-ingest-atomicity.md",
+      "sha256": "091f4c6d2f939f1c5577d6d6cae994a25fc69a50269102ff5a37449328a55b6d",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-27",
+      "note": "CVE별 최신성 정책·격리 회귀와 정제 결과 검수. 운영 데이터·개인 경로·비밀값·원시 로그 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -17,11 +31,11 @@
     },
     {
       "path": "docs/worklog/2026-12/2026-12-26-vuln-radar-ingest-atomicity.md",
-      "sha256": "c483136bb6afd9ac609d9b6c4af5aa73e18126c6fb85df71f42c1fe99d2684df",
+      "sha256": "656eac9412a967479ebd688a15c80e774e4708b02cb76bb682b882f5efa721ea",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-27",
-      "note": "관심 항목 활성화 경합과 잠금 대기 후 재시도의 합성 검증·절차만 공개. 운영 데이터·원시 로그·비밀값 제외.",
+      "note": "CVE별 최신성 정책·격리 회귀와 정제 결과 검수. 운영 데이터·개인 경로·비밀값·원시 로그 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -1067,11 +1081,11 @@
     },
     {
       "path": "docs/architecture/README.md",
-      "sha256": "c4fe6e8ec1d14ca1ccc841dc040b8934813373ad09e36a2182d27dafb79df1a0",
+      "sha256": "d1d20b8d77f6dfc84866e2db3c31a08aaf32684d2428abc44efbb9d7864020d3",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-20",
-      "note": "사용자가 JavaScript 비활성 환경의 목록·본문 지원에 관한 ADR·검증 보고서·작업 기록·목차·TODO의 공개를 승인함. 원문·원시 자료·비밀값은 제외하고 합성 검사와 한계만 기록함.",
+      "reviewedOn": "2026-12-27",
+      "note": "CVE별 최신성 정책·격리 회귀와 정제 결과 검수. 운영 데이터·개인 경로·비밀값·원시 로그 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
