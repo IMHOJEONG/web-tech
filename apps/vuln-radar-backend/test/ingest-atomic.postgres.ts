@@ -19,6 +19,8 @@ function service(
   title: string,
   nextTitle?: string,
   firstId = cveId,
+  day = '2026-01-01',
+  options: { kevOnly?: boolean; score?: number } = {},
 ) {
   const source = { getSourceDefinition: () => ({}) };
   const fixture = {
@@ -28,7 +30,7 @@ function service(
     severity: 'high',
     cvssScore: 8,
     publishedAt: new Date('2026-01-01Z'),
-    lastModifiedAt: new Date('2026-01-01Z'),
+    lastModifiedAt: new Date(day + 'Z'),
     rawSourceJson: {},
   };
   const args = [
@@ -37,9 +39,11 @@ function service(
     {
       ...source,
       fetchRecent: async () =>
-        nextTitle
-          ? [fixture, { ...fixture, cveId: nextId, title: nextTitle }]
-          : [fixture],
+        options.kevOnly
+          ? []
+          : nextTitle
+            ? [fixture, { ...fixture, cveId: nextId, title: nextTitle }]
+            : [fixture],
     },
     {
       ...source,
@@ -47,9 +51,9 @@ function service(
         nextTitle
           ? [cveId, nextId].map((id) => ({
               cveId: id,
-              vulnerabilityName: 'fixture',
+              vulnerabilityName: 'fixture ' + day,
               shortDescription: 'fixture',
-              dateAdded: '2026-01-01',
+              dateAdded: day,
             }))
           : [],
     },
@@ -59,9 +63,9 @@ function service(
         nextTitle
           ? [cveId, nextId].map((id) => ({
               cveId: id,
-              observedAt: fixture.publishedAt,
-              score: 0.1,
-              percentile: 0.3,
+              observedAt: fixture.lastModifiedAt,
+              score: options.score ?? 0.1,
+              percentile: options.score ?? 0.3,
             }))
           : [],
     },
@@ -284,6 +288,201 @@ async function checkEnable(sql: Client, a: PrismaClient, b: PrismaClient) {
   console.log('PASS older batch retains a newly enabled match');
 }
 
+async function checkStaleRetry(sql: Client, a: PrismaClient, b: PrismaClient) {
+  // Pause the next CVE between the timeout and the retry of the first.
+  await sql.query(`
+    CREATE FUNCTION pause_second() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN
+      PERFORM pg_advisory_xact_lock(143);
+      RETURN NEW;
+    END $$;
+    CREATE TRIGGER pause_second BEFORE UPDATE ON "Vulnerability"
+      FOR EACH ROW WHEN (NEW.title = 'pause-second') EXECUTE FUNCTION pause_second();
+  `);
+  await sql.query(`
+    BEGIN;
+    SELECT pg_advisory_xact_lock(143);
+    SELECT 1 FROM "WatchlistEntry" WHERE value = 'gamma' FOR UPDATE;
+  `);
+  const older = Promise.allSettled([
+    service(a, 'gamma', 'pause-second', cveId, '2026-02-01').syncRecent(),
+  ]);
+  try {
+    await waitForLock(sql, 'transactionid');
+    await waitForLock(sql, 'advisory');
+    await service(
+      b,
+      'newly-enabled',
+      undefined,
+      cveId,
+      '2026-03-01',
+    ).syncRecent();
+  } finally {
+    await sql.query('ROLLBACK');
+    await sql.query('DROP TRIGGER pause_second ON "Vulnerability"');
+  }
+  const [outcome] = await older;
+  if (outcome.status === 'rejected') throw outcome.reason;
+  const saved = await snapshot(b);
+  assert.equal(saved.title, 'newly-enabled');
+  assert.deepEqual(saved.lastModifiedAt, new Date('2026-03-01Z'));
+  assert.deepEqual(
+    saved.watchMatches.map((m) => m.matchedValue),
+    ['newly-enabled'],
+  );
+  console.log('PASS delayed retry retains newer source and matches');
+}
+
+async function checkHistory(sql: Client, a: PrismaClient) {
+  const before = await a.vulnerability.findUniqueOrThrow({
+    where: { cveId: nextId },
+  });
+  await sql.query(
+    `ALTER TABLE "WatchMatch" ADD CONSTRAINT reject_second CHECK ("matchedValue" <> 'blocked')`,
+  );
+  try {
+    await assert.rejects(
+      service(a, 'healthy', 'blocked', cveId, '2026-04-01').syncRecent(),
+      /reject_second/,
+    );
+  } finally {
+    await sql.query('ALTER TABLE "WatchMatch" DROP CONSTRAINT reject_second');
+  }
+  assert.deepEqual(
+    await a.vulnerability.findUniqueOrThrow({ where: { cveId: nextId } }),
+    before,
+  );
+  assert.equal((await snapshot(a)).title, 'healthy');
+  assert.deepEqual(
+    (
+      await a.epssScore.findMany({
+        where: { observedAt: new Date('2026-04-01Z') },
+      })
+    ).map((row) => row.vulnerabilityCveId),
+    [cveId],
+  );
+  assert.deepEqual(
+    (await a.advisory.findMany({ where: { title: 'fixture 2026-04-01' } })).map(
+      (row) => row.vulnerabilityCveId,
+    ),
+    [cveId],
+  );
+  console.log('PASS non-lock failure retains successful CVE histories');
+}
+
+async function checkSources(a: PrismaClient) {
+  await service(a, 'unused', 'unused', cveId, '2026-05-01', {
+    kevOnly: true,
+    score: 0.98,
+  }).syncRecent();
+  const current = await snapshot(a);
+  assert.equal(current.title, 'healthy');
+  assert.deepEqual(current.lastModifiedAt, new Date('2026-04-01Z'));
+  assert.equal(current.epssScore, 0.98);
+  assert.equal(current.riskScore, 85);
+  await service(a, 'gamma', 'other', cveId, '2026-03-15').syncRecent();
+  const retained = await snapshot(a);
+  assert.equal(retained.title, 'healthy');
+  assert.equal(retained.watchMatches.length, 0);
+  assert.equal(retained.riskScore, 85);
+  assert.equal(retained.epssScore, 0.98);
+  assert.equal(
+    await a.epssScore.count({
+      where: { vulnerabilityCveId: cveId, observedAt: new Date('2026-03-15Z') },
+    }),
+    1,
+  );
+  assert.equal(
+    (
+      await a.advisory.findFirstOrThrow({
+        where: { vulnerabilityCveId: cveId },
+      })
+    ).title,
+    'fixture 2026-05-01',
+  );
+  await service(a, 'updated', undefined, cveId, '2026-06-01').syncRecent();
+  assert.equal((await snapshot(a)).epssScore, 0.98);
+  console.log(
+    'PASS independent NVD, KEV and EPSS dates and missing observation',
+  );
+}
+
+async function checkHistoryRollback(sql: Client, a: PrismaClient) {
+  const before = await snapshot(a);
+  const previous = await a.advisory.findFirstOrThrow({
+    where: { vulnerabilityCveId: cveId },
+  });
+  await sql.query(
+    `ALTER TABLE "EpssScore" ADD CONSTRAINT reject_history CHECK ("vulnerabilityCveId" <> 'CVE-2099-1234' OR score <> 0.5)`,
+  );
+  try {
+    await assert.rejects(
+      service(a, 'gamma', 'other-success', cveId, '2026-07-01', {
+        score: 0.5,
+      }).syncRecent(),
+      /reject_history/,
+    );
+  } finally {
+    await sql.query('ALTER TABLE "EpssScore" DROP CONSTRAINT reject_history');
+  }
+  assert.deepEqual(await snapshot(a), before);
+  assert.deepEqual(
+    await a.advisory.findFirstOrThrow({ where: { vulnerabilityCveId: cveId } }),
+    previous,
+  );
+  assert.equal(
+    (await a.vulnerability.findUniqueOrThrow({ where: { cveId: nextId } }))
+      .title,
+    'other-success',
+  );
+  assert.deepEqual(
+    (
+      await a.epssScore.findMany({
+        where: { observedAt: new Date('2026-07-01Z') },
+      })
+    ).map((row) => row.vulnerabilityCveId),
+    [nextId],
+  );
+  console.log(
+    'PASS EPSS failure rolls back only its CVE, matches and advisory',
+  );
+}
+
+async function checkPromotion(sql: Client, a: PrismaClient) {
+  // Start without parent rows so both initially come only from the KEV catalog.
+  await sql.query('DELETE FROM "Vulnerability"');
+  await service(a, 'unused', 'unused', cveId, '2026-08-01', {
+    kevOnly: true,
+    score: 0.6,
+  }).syncRecent();
+  assert.equal((await snapshot(a)).title, 'fixture 2026-08-01');
+  await service(
+    a,
+    'authoritative',
+    undefined,
+    cveId,
+    '2026-07-01',
+  ).syncRecent();
+  const promoted = await snapshot(a);
+  assert.equal(promoted.title, 'authoritative');
+  assert.deepEqual(promoted.lastModifiedAt, new Date('2026-07-01Z'));
+  assert.equal(promoted.epssScore, 0.6);
+  await service(a, 'unused', 'unused', cveId, '2026-08-01', {
+    kevOnly: true,
+    score: 0.9,
+  }).syncRecent();
+  const corrected = await snapshot(a);
+  assert.equal(corrected.title, 'authoritative');
+  assert.equal(corrected.epssScore, 0.9);
+  assert.equal(
+    await a.epssScore.count({ where: { vulnerabilityCveId: cveId } }),
+    1,
+  );
+  console.log(
+    'PASS NVD replaces placeholder and same-date EPSS correction stays unique',
+  );
+}
+
 async function checkAdminDelete(sql: Client, a: PrismaClient, b: PrismaClient) {
   const admin = new WatchlistRepository({
     getClient: async () => b,
@@ -486,6 +685,11 @@ async function main() {
         await checkContention(sql, a, b);
         await checkRecovery(sql, a, b);
         await checkEnable(sql, a, b);
+        await checkStaleRetry(sql, a, b);
+        await checkHistory(sql, a);
+        await checkSources(a);
+        await checkHistoryRollback(sql, a);
+        await checkPromotion(sql, a);
       } finally {
         await Promise.allSettled([sql.end(), a.$disconnect(), b.$disconnect()]);
       }
