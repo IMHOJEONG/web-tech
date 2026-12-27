@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { build } from 'esbuild'
+import { build, stop } from 'esbuild'
 import postcss from 'postcss'
 import tailwind from '@tailwindcss/postcss'
 import { fileURLToPath } from 'node:url'
@@ -23,7 +23,7 @@ test.beforeAll(async () => {
         jsx: 'automatic',
         metafile: true,
         define: { 'process.env.NODE_ENV': '"development"' },
-    })
+    }).finally(stop)
     bundle = result.outputFiles[0]!.text
     bundleInputs = Object.keys(result.metafile.inputs)
     css = (

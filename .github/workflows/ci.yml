@@ -171,7 +171,12 @@ jobs:
         run: node scripts/check-browser-runtime.mts
 
       - name: Run shared UI regression tests
-        run: pnpm --filter docs ${{ matrix.suite }}
+        run: |
+          if [ "${{ matrix.suite }}" = "test:ui" ]; then
+            node scripts/run-shared-ui.mts
+          else
+            pnpm --filter docs ${{ matrix.suite }}
+          fi
 
   offline-reading:
     name: Docs Offline Reading

@@ -2,12 +2,40 @@
   "version": 1,
   "entries": [
     {
+      "path": "docs/verification/content/2026-12-27-shared-ui-exit.md",
+      "sha256": "c7719139cb8a741c7de4ea17ac1ced12a0eb0c5e4f0df989bdb6475a20f105a4",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-27",
+      "note": "공용 UI 좀비·실행 중 상태·조회 오류 판정과 정제된 합성 검사 결과 검수. 실제 PID·원시 자료·개인 경로 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
       "path": "docs/architecture/adr-0042-vuln-radar-ingest-freshness.md",
       "sha256": "cd26ebb2882bd293dc0613b7e5a780966c4fb7e8205457398ef077d15d4f78f5",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-27",
       "note": "CVE별 최신성 정책·격리 회귀와 정제 결과 검수. 운영 데이터·개인 경로·비밀값·원시 로그 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2026-12/2026-12-27-shared-ui-exit.md",
+      "sha256": "997b9171cb05ea2d5bdf6233958e5a2a36aee097f34524342d66daa32193f13e",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-27",
+      "note": "공용 UI 좀비·실행 중 상태·조회 오류 판정과 정제된 합성 검사 결과 검수. 실제 PID·원시 자료·개인 경로 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -451,11 +479,11 @@
     },
     {
       "path": "docs/worklog/2026-12/README.md",
-      "sha256": "91e6cf988cbc0d12f292f8c10b7677a2888d9376a74331a0caf9d75effd1c439",
+      "sha256": "99f6cd3750053daad98c622a540718515d11a50aa8531fc17e340d0a88aa63bd",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-26",
-      "note": "수집 정합성의 합성 검증과 절차·목차 변경 검수. 실제 DB 정보·비밀값·원시 로그·개인 경로 제외.",
+      "reviewedOn": "2026-12-27",
+      "note": "수집 정합성과 공용 UI 종료 검사의 기존 공개 색인 통합 검수. 원시 자료와 비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -1137,11 +1165,11 @@
     },
     {
       "path": "docs/verification/README.md",
-      "sha256": "e48f81f1c26244adc1ba0df73788f4295c623a80473e56147c7be53657c4840f",
+      "sha256": "63bfd853097ab58972971072cb939555834587e2111b2dbb6698bd13cfbbfd69",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-26",
-      "note": "수집 정합성의 합성 검증과 절차·목차 변경 검수. 실제 DB 정보·비밀값·원시 로그·개인 경로 제외.",
+      "reviewedOn": "2026-12-27",
+      "note": "수집 정합성과 공용 UI 종료 검사의 기존 공개 색인 통합 검수. 원시 자료와 비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -1487,11 +1515,11 @@
     },
     {
       "path": "docs/knowledge/README.md",
-      "sha256": "431ce7c24e727f6d92c6957b2e71a5a6ffdc493351f1cdaeffd6512e282e1824",
+      "sha256": "b6530970ccc94e452995c0734f938205bfedbb2fbf35839312fc6f952a990754",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-26",
-      "note": "수집 정합성의 합성 검증과 절차·목차 변경 검수. 실제 DB 정보·비밀값·원시 로그·개인 경로 제외.",
+      "reviewedOn": "2026-12-27",
+      "note": "수집 정합성과 공용 UI 종료 검사의 기존 공개 색인 통합 검수. 원시 자료와 비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
