@@ -1,5 +1,7 @@
 # 검증 보고서
 
+- [12-27 공용 UI 검사 종료](content/2026-12-27-shared-ui-exit.md): 결과 출력 후 종료 지연, 출력 상속 재현과 단계별 실패 판정.
+
 - [12-26 오프라인 저장본 버전 비교](resilience/2026-12-26-offline-article-freshness.md): 이전 형식 열람, 변경 감지와 명시적 갱신 실패 시 기존 사본 보존.
 
 - [12-26 Dependabot #373–384](security/2026-12-26-dependabot-373-384.md): 의존성 7종의 취약 범위 대조, 감사와 앱 회귀 검사.

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { build } from 'esbuild'
+import { build, stop } from 'esbuild'
 import postcss from 'postcss'
 import tailwind from '@tailwindcss/postcss'
 import { fileURLToPath } from 'node:url'
@@ -21,7 +21,7 @@ test.beforeAll(async () => {
             platform: 'browser',
             jsx: 'automatic',
             define: { 'process.env.NODE_ENV': '"development"' },
-        })
+        }).finally(stop)
     ).outputFiles[0]!.text
     css = (
         await postcss([tailwind()]).process(
