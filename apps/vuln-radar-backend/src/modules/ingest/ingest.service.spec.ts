@@ -31,7 +31,12 @@ describe('IngestService', () => {
       $queryRaw: jest.fn(
         async (): Promise<Array<{ id: string; value: string }>> => [],
       ),
-      vulnerability: { upsert: jest.fn() },
+      vulnerability: {
+        findUnique: jest.fn(async () => null),
+        upsert: jest.fn(),
+      },
+      advisory: { upsert: jest.fn() },
+      epssScore: { upsert: jest.fn() },
       watchMatch: {
         deleteMany: jest.fn(),
         createMany: jest.fn(async ({ data }: { data: unknown[] }) => ({
@@ -44,12 +49,6 @@ describe('IngestService', () => {
       $transaction: jest.fn(
         async (write: (transaction: typeof tx) => Promise<number>) => write(tx),
       ),
-      advisory: {
-        upsert: jest.fn(),
-      },
-      epssScore: {
-        upsert: jest.fn(),
-      },
     };
   };
 
@@ -123,7 +122,7 @@ describe('IngestService', () => {
     ).not.toHaveProperty('riskScore');
   });
 
-  it('replaces matches per CVE and propagates a failure before retrying', async () => {
+  it('keeps the next CVE independent and propagates a replacement failure', async () => {
     const client = createClient();
     client.tx.watchlistEntry.findMany.mockResolvedValue([
       { id: 'a', value: 'alpha' },
@@ -162,7 +161,15 @@ describe('IngestService', () => {
     ]);
     watchMatch.createMany.mockRejectedValueOnce(new Error('injected failure'));
     await expect(service.syncRecent()).rejects.toThrow('injected failure');
-    expect(client.$transaction).toHaveBeenCalledTimes(1);
+    expect(client.$transaction).toHaveBeenCalledTimes(2);
+    expect(vulnerability.upsert.mock.calls).toMatchObject([
+      [{ where: { cveId: 'CVE-2099-0001' } }],
+      [{ where: { cveId: 'CVE-2099-0002' } }],
+    ]);
+    expect(watchMatch.createMany).toHaveBeenCalledTimes(1);
+    expect($queryRaw.mock.invocationCallOrder[1]).toBeLessThan(
+      vulnerability.findUnique.mock.invocationCallOrder[0]!,
+    );
     expect($queryRaw).toHaveBeenCalledWith(expect.any(Array), ['a', 'b']);
     expect($queryRaw.mock.invocationCallOrder[1]).toBeLessThan(
       client.tx.watchlistEntry.findMany.mock.invocationCallOrder[0]!,

@@ -12,6 +12,7 @@ import { EpssCollector } from './collectors/epss/epss.collector';
 import { KevCollector } from './collectors/kev/kev.collector';
 import { NvdCollector } from './collectors/nvd/nvd.collector';
 import { IngestObservation } from './ingest-observation';
+import { resolveSource, type StoredSource } from './ingest-freshness';
 import {
   ExternalApiSource,
   IngestSourceFailure,
@@ -307,6 +308,9 @@ export class IngestService {
     const vulnerabilityMap = new Map<string, ProcessedVulnerabilitySnapshot>();
 
     for (const vulnerability of nvdVulnerabilities) {
+      const existing = vulnerabilityMap.get(vulnerability.cveId);
+      if (existing && existing.lastModifiedAt > vulnerability.lastModifiedAt)
+        continue;
       vulnerabilityMap.set(vulnerability.cveId, {
         cveId: vulnerability.cveId,
         title: vulnerability.title,
@@ -325,7 +329,13 @@ export class IngestService {
       });
     }
 
-    for (const kevEntry of kevEntries) {
+    const listings = new Map<string, (typeof kevEntries)[number]>();
+    for (const entry of kevEntries) {
+      const previous = listings.get(entry.cveId);
+      if (!previous || previous.dateAdded <= entry.dateAdded)
+        listings.set(entry.cveId, entry);
+    }
+    for (const kevEntry of listings.values()) {
       const existing = vulnerabilityMap.get(kevEntry.cveId);
 
       if (existing) {
@@ -375,23 +385,16 @@ export class IngestService {
     const hasEpssData = epssResult.data !== null;
     const shouldUpdateRiskFields = hasKevData && hasEpssData;
 
-    for (const epssScore of epssScores) {
-      const vulnerability = vulnerabilityMap.get(epssScore.cveId);
-
-      if (!vulnerability) {
-        continue;
-      }
-
-      vulnerability.epssScore = epssScore.score;
-      vulnerability.epssPercentile = epssScore.percentile;
+    const byCve = new Map<string, typeof epssScores>();
+    for (const observation of epssScores) {
+      const scores = byCve.get(observation.cveId) ?? [];
+      scores.push(observation);
+      byCve.set(observation.cveId, scores);
     }
 
     const save = (vulnerability: ProcessedVulnerabilitySnapshot) => {
-      const searchableText =
-        `${vulnerability.title} ${vulnerability.description} ${JSON.stringify(
-          vulnerability.rawSourceJson,
-        )}`.toLowerCase();
-
+      const { cveId } = vulnerability;
+      const observations = byCve.get(cveId) ?? [];
       return client.$transaction(
         async (tx) => {
           // Serialize even first inserts. ReadCommitted takes a fresh snapshot
@@ -402,6 +405,26 @@ export class IngestService {
               hashtextextended('vuln-radar:ingest:' || ${vulnerability.cveId}::text, 0)
             )
           `;
+          const stored = (await tx.vulnerability.findUnique({
+            where: { cveId },
+            include: {
+              epssHistory: { orderBy: { observedAt: 'desc' }, take: 1 },
+              advisories: {
+                where: { source: 'cisa-kev', externalId: `kev-${cveId}` },
+                select: { publishedAt: true },
+                take: 1,
+              },
+            },
+          })) as StoredSource | null;
+          const { body, retained, advisory, isKev, epssScore, epssPercentile } =
+            resolveSource(
+              vulnerability,
+              stored,
+              listings.get(cveId),
+              observations,
+            );
+          const searchableText =
+            `${body.title} ${body.description} ${JSON.stringify(body.rawSourceJson)}`.toLowerCase();
           const entries = (await tx.watchlistEntry.findMany({
             where: { enabled: true },
             select: { id: true, value: true },
@@ -430,11 +453,12 @@ export class IngestService {
               matchedValue: entry.value,
             }));
           const { score: riskScore, priority } = calculateRiskScore({
-            ...vulnerability,
+            ...body,
+            isKev,
+            epssPercentile,
             matchedValues: matches.map((match) => match.matchedValue),
           });
           const {
-            cveId,
             title,
             description,
             severity,
@@ -442,10 +466,7 @@ export class IngestService {
             publishedAt,
             lastModifiedAt,
             rawSourceJson,
-            epssScore,
-            epssPercentile,
-            isKev,
-          } = vulnerability;
+          } = body;
           const fields = {
             title,
             description,
@@ -458,7 +479,7 @@ export class IngestService {
           await tx.vulnerability.upsert({
             where: { cveId },
             update: {
-              ...fields,
+              ...(retained ? {} : fields),
               ...(hasEpssData ? { epssScore, epssPercentile } : {}),
               ...(hasKevData ? { isKev } : {}),
               ...(shouldUpdateRiskFields ? { riskScore, priority } : {}),
@@ -476,8 +497,56 @@ export class IngestService {
           await tx.watchMatch.deleteMany({
             where: { vulnerabilityCveId: vulnerability.cveId },
           });
-          if (!matches.length) return 0;
-          const { count } = await tx.watchMatch.createMany({ data: matches });
+          const count = matches.length
+            ? (await tx.watchMatch.createMany({ data: matches })).count
+            : 0;
+          if (advisory) {
+            const source = 'cisa-kev';
+            const externalId = `kev-${cveId}`;
+            const listingDate = new Date(`${advisory.dateAdded}T00:00:00.000Z`);
+            const data = {
+              title: advisory.vulnerabilityName,
+              summary: advisory.shortDescription,
+              sourceUrl:
+                'https://www.cisa.gov/known-exploited-vulnerabilities-catalog',
+              publishedAt: listingDate,
+              lastModifiedAt: listingDate,
+              rawSourceJson: advisory,
+            };
+            await tx.advisory.upsert({
+              where: {
+                vulnerabilityCveId_source_externalId: {
+                  vulnerabilityCveId: cveId,
+                  source,
+                  externalId,
+                },
+              },
+              update: data,
+              create: {
+                vulnerabilityCveId: cveId,
+                source,
+                externalId,
+                ...data,
+              },
+            });
+          }
+          for (const { observedAt, score, percentile } of observations) {
+            await tx.epssScore.upsert({
+              where: {
+                vulnerabilityCveId_observedAt: {
+                  vulnerabilityCveId: cveId,
+                  observedAt,
+                },
+              },
+              update: { score, percentile },
+              create: {
+                vulnerabilityCveId: cveId,
+                observedAt,
+                score,
+                percentile,
+              },
+            });
+          }
           return count;
         },
         { isolationLevel: 'ReadCommitted' },
@@ -493,75 +562,21 @@ export class IngestService {
         try {
           watchMatchCount += await save(vulnerability);
         } catch (error) {
-          if (!isLockTimeout(error)) throw error;
-          if (retry) {
-            failed.set(vulnerability.cveId, error);
-          } else {
+          if (!retry && isLockTimeout(error)) {
             delayed.push(vulnerability);
+          } else {
+            failed.set(vulnerability.cveId, error);
           }
         }
       }
     }
 
-    for (const kevEntry of kevEntries) {
-      if (failed.has(kevEntry.cveId)) continue;
-      await client.advisory.upsert({
-        where: {
-          vulnerabilityCveId_source_externalId: {
-            vulnerabilityCveId: kevEntry.cveId,
-            source: 'cisa-kev',
-            externalId: `kev-${kevEntry.cveId}`,
-          },
-        },
-        update: {
-          title: kevEntry.vulnerabilityName,
-          summary: kevEntry.shortDescription,
-          sourceUrl:
-            'https://www.cisa.gov/known-exploited-vulnerabilities-catalog',
-          publishedAt: new Date(`${kevEntry.dateAdded}T00:00:00.000Z`),
-          lastModifiedAt: new Date(`${kevEntry.dateAdded}T00:00:00.000Z`),
-          rawSourceJson: kevEntry as unknown as Record<string, unknown>,
-        },
-        create: {
-          vulnerabilityCveId: kevEntry.cveId,
-          source: 'cisa-kev',
-          externalId: `kev-${kevEntry.cveId}`,
-          title: kevEntry.vulnerabilityName,
-          summary: kevEntry.shortDescription,
-          sourceUrl:
-            'https://www.cisa.gov/known-exploited-vulnerabilities-catalog',
-          publishedAt: new Date(`${kevEntry.dateAdded}T00:00:00.000Z`),
-          lastModifiedAt: new Date(`${kevEntry.dateAdded}T00:00:00.000Z`),
-          rawSourceJson: kevEntry as unknown as Record<string, unknown>,
-        },
-      });
-    }
-
-    for (const epssScore of epssScores) {
-      if (failed.has(epssScore.cveId)) continue;
-      await client.epssScore.upsert({
-        where: {
-          vulnerabilityCveId_observedAt: {
-            vulnerabilityCveId: epssScore.cveId,
-            observedAt: epssScore.observedAt,
-          },
-        },
-        update: {
-          score: epssScore.score,
-          percentile: epssScore.percentile,
-        },
-        create: {
-          vulnerabilityCveId: epssScore.cveId,
-          score: epssScore.score,
-          percentile: epssScore.percentile,
-          observedAt: epssScore.observedAt,
-        },
-      });
-    }
-
     if (failed.size === 1) throw failed.values().next().value;
     if (failed.size > 1)
-      throw new AggregateError(failed.values(), 'CVE lock timeout after retry');
+      throw new AggregateError(
+        failed.values(),
+        'Multiple CVE transactions failed',
+      );
 
     const completedAt = new Date();
     const status = failures.length > 0 ? 'partial' : 'completed';

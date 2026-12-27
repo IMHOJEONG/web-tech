@@ -27,6 +27,7 @@ function harness() {
   });
   const client = {
     vulnerability: {
+      findUnique: jest.fn(async () => null),
       findMany: jest.fn(async () => []),
       upsert: jest.fn(async () => ({})),
     },
@@ -163,6 +164,29 @@ describe('IngestService observed status', () => {
     expect((await service.getStatus()).observation).toMatchObject({
       outcome: 'failed',
       lastSuccessAt: success,
+    });
+  });
+
+  it('reports every failed transaction without retrying non-lock errors', async () => {
+    const { service, client, nvd } = harness();
+    nvd.fetchRecent.mockResolvedValueOnce([
+      vulnerability,
+      { ...vulnerability, cveId: 'CVE-2099-2002' },
+      { ...vulnerability, cveId: 'CVE-2099-2003' },
+    ]);
+    const errors = [new Error('first failure'), new Error('second failure')];
+    client.vulnerability.upsert
+      .mockRejectedValueOnce(errors[0])
+      .mockRejectedValueOnce(errors[1]);
+    await expect(service.syncRecent()).rejects.toMatchObject({
+      name: 'AggregateError',
+      errors,
+    });
+    expect(client.vulnerability.upsert).toHaveBeenCalledTimes(3);
+    expect(client.watchMatch.deleteMany).toHaveBeenCalledTimes(1);
+    expect((await service.getStatus()).observation).toMatchObject({
+      outcome: 'failed',
+      lastSuccessAt: null,
     });
   });
 

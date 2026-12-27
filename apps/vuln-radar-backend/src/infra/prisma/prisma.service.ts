@@ -14,7 +14,12 @@ interface PrismaLikeClient {
     task: (
       tx: Pick<
         PrismaLikeClient,
-        'vulnerability' | 'watchMatch' | 'watchlistEntry' | '$queryRaw'
+        | 'vulnerability'
+        | 'watchMatch'
+        | 'watchlistEntry'
+        | 'advisory'
+        | 'epssScore'
+        | '$queryRaw'
       >,
     ) => Promise<T>,
     options: { isolationLevel: 'RepeatableRead' | 'ReadCommitted' },
