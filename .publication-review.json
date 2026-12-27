@@ -3,11 +3,11 @@
   "entries": [
     {
       "path": "docs/verification/integration/2026-12-26-vuln-radar-ingest-atomicity.md",
-      "sha256": "30e8a92bb6ca84deac3bac0ffe61b6d152d3307a101a7c2c5580f3de3b939e86",
+      "sha256": "6df1606da79801c88bd139a29d56556798b1323b4f621c5edab5e99e36093673",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-26",
-      "note": "관심 항목 삭제 경합과 테스트 DB 정리의 합성 검증 및 절차를 재검수했다. 운영 자료·비밀값·원시 로그 제외.",
+      "reviewedOn": "2026-12-27",
+      "note": "관심 항목 활성화 경합과 잠금 대기 후 재시도의 합성 검증·절차만 공개. 운영 데이터·원시 로그·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -17,11 +17,11 @@
     },
     {
       "path": "docs/worklog/2026-12/2026-12-26-vuln-radar-ingest-atomicity.md",
-      "sha256": "730db990311bc8780f2950bd6e1f2c10bfcc5bda44dd82e26d2eb3f2d93e08e0",
+      "sha256": "c483136bb6afd9ac609d9b6c4af5aa73e18126c6fb85df71f42c1fe99d2684df",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-26",
-      "note": "관심 항목 삭제 경합과 테스트 DB 정리의 합성 검증 및 절차를 재검수했다. 운영 자료·비밀값·원시 로그 제외.",
+      "reviewedOn": "2026-12-27",
+      "note": "관심 항목 활성화 경합과 잠금 대기 후 재시도의 합성 검증·절차만 공개. 운영 데이터·원시 로그·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
