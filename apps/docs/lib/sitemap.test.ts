@@ -114,7 +114,7 @@ test('sitemap uses the public content pipeline', async (t) => {
     )
 
     await t.test(
-        'includes remote articles, modified dates and locale alternates',
+        'lists originals once and keeps locale alternates on translated navigation',
         async () => {
             payload = [
                 {
@@ -165,15 +165,24 @@ test('sitemap uses the public content pipeline', async (t) => {
                 (article.lastModified as Date).toISOString(),
                 '2026-09-18T00:00:00.000Z'
             )
-            assert.deepEqual(article.alternates?.languages, {
-                ko: 'https://docs.example.com/ko/docs/web/remote-only',
-                en: 'https://docs.example.com/en/docs/web/remote-only',
-            })
-            assert.ok(
-                entries.some((entry) =>
-                    entry.url.endsWith('/en/docs/web/remote-only')
+            for (const entry of entries) {
+                if (new URL(entry.url).pathname.includes('/docs/')) {
+                    assert.match(
+                        entry.url,
+                        /^https:\/\/docs\.example\.com\/ko\/docs\//
+                    )
+                    assert.equal(entry.alternates, undefined)
+                }
+            }
+            for (const locale of ['ko', 'en']) {
+                const index = entries.find((entry) =>
+                    entry.url.endsWith('/' + locale + '/docs')
                 )
-            )
+                assert.deepEqual(index?.alternates?.languages, {
+                    ko: 'https://docs.example.com/ko/docs',
+                    en: 'https://docs.example.com/en/docs',
+                })
+            }
             assert.ok(
                 !entries.some((entry) =>
                     /draft-only|archived-only/.test(entry.url)
@@ -219,7 +228,11 @@ test('sitemap uses the public content pipeline', async (t) => {
             const articles = entries.filter((entry) =>
                 entry.url.endsWith('/docs/web/javascript-event-loop-runtime')
             )
-            assert.equal(articles.length, 2)
+            assert.equal(articles.length, 1)
+            assert.equal(
+                articles[0]?.url,
+                'https://docs.example.com/ko/docs/web/javascript-event-loop-runtime'
+            )
             const directoryText = await (await directory()).text()
             assert.equal(
                 directoryText.split('/docs/web/javascript-event-loop-runtime)')

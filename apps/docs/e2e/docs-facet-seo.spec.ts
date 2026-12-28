@@ -8,6 +8,64 @@ for (const locale of ['ko', 'en']) {
     const missing = '?q=React&section=mobile&tag=react'
 
     test(
+        locale + ': list canonical and alternates follow the displayed page',
+        async ({ page, request }) => {
+            for (const [query, suffix] of [
+                ['', ''],
+                ['?page=1', ''],
+                ['?page=2', '?page=2'],
+                ['?page=02&utm_source=test', '?page=2'],
+            ] as const) {
+                const response = await request.get(docs + query)
+                expect(response.status()).toBe(200)
+                expect(response.headers().link ?? '').not.toMatch(/hreflang/i)
+                const links = await page.evaluate(
+                    (html) => {
+                        const doc = new DOMParser().parseFromString(
+                            html,
+                            'text/html'
+                        )
+                        return Array.from(
+                            doc.querySelectorAll(
+                                'link[rel=canonical], link[rel=alternate][hreflang], meta[property="og:url"]'
+                            ),
+                            (el) => [
+                                el.getAttribute('hreflang') ??
+                                    el.getAttribute('rel') ??
+                                    'og',
+                                new URL(
+                                    el.getAttribute('href') ??
+                                        el.getAttribute('content')!
+                                ).href,
+                            ]
+                        )
+                    },
+                    await response.text()
+                )
+                const origin = new URL(links[0]![1]!).origin
+                expect(links.sort()).toEqual(
+                    [
+                        ['canonical', origin + docs + suffix],
+                        ['og', origin + docs + suffix],
+                        ['ko', origin + '/ko/docs' + suffix],
+                        ['en', origin + '/en/docs' + suffix],
+                    ].sort()
+                )
+            }
+            await page.goto(docs + '?page=9999')
+            const last = await page
+                .locator('main:visible nav [aria-current="page"]')
+                .innerText()
+            expect(Number(last)).toBeGreaterThan(1)
+            expect(Number(last)).toBeLessThan(9999)
+            const canonical = await page
+                .locator('link[rel=canonical]')
+                .getAttribute('href')
+            expect(new URL(canonical!).search).toBe('?page=' + last)
+        }
+    )
+
+    test(
         locale +
             ': facet URLs remain streamable and noindex, not the base list',
         async ({ request, page }) => {
@@ -23,7 +81,11 @@ for (const locale of ['ko', 'en']) {
                     maxRedirects: 0,
                 })
                 expect(response.status()).toBe(200)
+                expect(response.headers().link ?? '').not.toMatch(/hreflang/i)
                 const html = await response.text()
+                expect(html).not.toMatch(
+                    /<link rel="canonical"|<link rel="alternate" hrefLang=/i
+                )
                 expect(html).toContain(
                     '<meta name="robots" content="noindex, follow"'
                 )
