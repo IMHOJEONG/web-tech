@@ -193,7 +193,10 @@ test('real content selection and search isolate remote failures from local docum
             assert.ok(
                 partial.docs.every((doc) => doc.contentSource === 'local')
             )
-            const miss = await api.getSearchDataWithAvailability('nomatchzz928')
+            const miss = await api.getSearchDataWithAvailability(
+                'nomatchzz928',
+                { suggestOnMiss: true }
+            )
             assert.deepEqual(miss, { docs: [], remoteUnavailable: true })
             assert.deepEqual(requests, ['/api/posts', '/api/posts'])
         }

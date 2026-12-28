@@ -68,7 +68,7 @@ for (const locale of ['ko', 'en']) {
                 new RegExp(`/${locale}/docs\\?q=React$`)
             )
             await expect(
-                page.getByRole('main').locator('input[name="q"]')
+                searchForm(page, 'index').getByRole('searchbox')
             ).toHaveValue('React')
             await page.goForward()
             await expect(page).toHaveURL(new RegExp(`/${locale}/docs$`))
