@@ -2,6 +2,48 @@
   "version": 1,
   "entries": [
     {
+      "path": "docs/worklog/2026-12/2026-12-28-docs-facet-indexing.md",
+      "sha256": "d591a055ec35d3ac467f2b00bee070c0d9ad198aad1229e254332f6e3c253ad8",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-28",
+      "note": "문서 목록 필터 URL·빈 결과 정책 및 합성 회귀 결과와 목차 검수. 검색 원본·원시 자료·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/architecture/adr-0043-docs-facet-indexing.md",
+      "sha256": "e1f97febc4dec6288a5d557014eecfca94b58b35f5200c0da728b15c3511dc4f",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-28",
+      "note": "문서 목록 필터 URL·빈 결과 정책 및 합성 회귀 결과와 목차 검수. 검색 원본·원시 자료·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/verification/seo/2026-12-28-docs-facet-indexing.md",
+      "sha256": "c3bbe76f999da969cad352da933472b75b3ccc1d1605992b926b64658bb6463e",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-28",
+      "note": "문서 목록 필터 URL·빈 결과 정책 및 합성 회귀 결과와 목차 검수. 검색 원본·원시 자료·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
       "path": "docs/verification/content/2026-12-27-shared-ui-exit.md",
       "sha256": "c7719139cb8a741c7de4ea17ac1ced12a0eb0c5e4f0df989bdb6475a20f105a4",
       "kind": "document",
@@ -479,11 +521,11 @@
     },
     {
       "path": "docs/worklog/2026-12/README.md",
-      "sha256": "99f6cd3750053daad98c622a540718515d11a50aa8531fc17e340d0a88aa63bd",
+      "sha256": "d5324261469053661bba0c1c8c70b569b0ea5c996b8f0b72bed3160983032e86",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-27",
-      "note": "수집 정합성과 공용 UI 종료 검사의 기존 공개 색인 통합 검수. 원시 자료와 비밀값 제외.",
+      "reviewedOn": "2026-12-28",
+      "note": "문서 목록 필터 URL·빈 결과 정책 및 합성 회귀 결과와 목차 검수. 검색 원본·원시 자료·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -1109,11 +1151,11 @@
     },
     {
       "path": "docs/architecture/README.md",
-      "sha256": "d1d20b8d77f6dfc84866e2db3c31a08aaf32684d2428abc44efbb9d7864020d3",
+      "sha256": "69dbb32fc7b5d81063c076ce992d727208b4ebcf7c19220aa7bb5a988126ac62",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-27",
-      "note": "CVE별 최신성 정책·격리 회귀와 정제 결과 검수. 운영 데이터·개인 경로·비밀값·원시 로그 제외.",
+      "reviewedOn": "2026-12-28",
+      "note": "문서 목록 필터 URL·빈 결과 정책 및 합성 회귀 결과와 목차 검수. 검색 원본·원시 자료·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -1165,11 +1207,11 @@
     },
     {
       "path": "docs/verification/README.md",
-      "sha256": "63bfd853097ab58972971072cb939555834587e2111b2dbb6698bd13cfbbfd69",
+      "sha256": "831f8dbce86ef93b40a92de4862d04946e6964d1488ec32c7a6b82916f85a1df",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-27",
-      "note": "수집 정합성과 공용 UI 종료 검사의 기존 공개 색인 통합 검수. 원시 자료와 비밀값 제외.",
+      "reviewedOn": "2026-12-28",
+      "note": "문서 목록 필터 URL·빈 결과 정책 및 합성 회귀 결과와 목차 검수. 검색 원본·원시 자료·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,

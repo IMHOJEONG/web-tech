@@ -1,5 +1,7 @@
 # 검증 보고서
 
+- [12-28 문서 목록 필터 URL](seo/2026-12-28-docs-facet-indexing.md): 합성 링크 수 전후 비교, 빈 결과·브라우저 이력·스크립트 비활성 검사.
+
 - [12-27 공용 UI 검사 종료](content/2026-12-27-shared-ui-exit.md): 결과 출력 후 종료 지연, 출력 상속 재현과 단계별 실패 판정.
 
 - [12-26 Vuln Radar CVE별 매칭 교체](integration/2026-12-26-vuln-radar-ingest-atomicity.md): 격리 PostgreSQL 동시 쓰기·재실행·삭제 후 실패 복구.
