@@ -6,6 +6,8 @@ import { routing } from './shared/i18n/routing'
 import { stripLocale } from './shared/i18n/locale-path'
 
 const handleLocale = createMiddleware(routing)
+// Docs provide their own alternates in HTML, after resolving filters and pagination.
+const handleDocsLocale = createMiddleware({ ...routing, alternateLinks: false })
 
 export function proxy(request: NextRequest) {
     const blockReason = getRequestBlockReason(
@@ -30,10 +32,16 @@ export function proxy(request: NextRequest) {
             return response
         }
         // Never accept an external correlation ID as our server-issued ID.
-        const response = handleLocale(
+        const path = stripLocale(pathname)
+        const isDocs = /^\/docs(?:\/|$)/.test(path)
+        const handler =
+            isDocs || /^\/read\/docs(?:\/|$)/.test(path)
+                ? handleDocsLocale
+                : handleLocale
+        const response = handler(
             new NextRequest(request, { headers: requestHeaders })
         )
-        if (/^\/docs(?:\/|$)/.test(stripLocale(pathname))) {
+        if (isDocs) {
             response.headers.set(REQUEST_ID_HEADER, requestId)
         }
         return response

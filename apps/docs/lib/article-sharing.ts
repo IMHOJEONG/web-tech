@@ -5,7 +5,11 @@ import {
     normalizeMetadataImageUrl,
     toAbsoluteSiteUrl,
 } from './seo.ts'
-import { localizePath, type AppLocale } from '../shared/i18n/locale-path.ts'
+import {
+    canonicalArticlePath,
+    localizePath,
+    type AppLocale,
+} from '../shared/i18n/locale-path.ts'
 
 export type ArticleSharingSource = Pick<
     Partial<Article>,
@@ -84,7 +88,7 @@ export function buildArticleJsonLd(
     profileName?: string
 ) {
     const url = toAbsoluteSiteUrl(
-        localizePath(getDocHref(article), locale),
+        canonicalArticlePath(getDocHref(article)),
         siteUrl
     )
     const datePublished = validDate(article.date)

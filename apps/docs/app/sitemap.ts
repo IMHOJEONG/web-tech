@@ -1,7 +1,11 @@
 import type { MetadataRoute } from 'next'
 import { getSearchData } from '~/lib/get-search-data'
 import { getContentDeliveryMode } from '~/lib/content-delivery-mode'
-import { locales, localizePath } from '~/shared/i18n/locale-path'
+import {
+    canonicalArticlePath,
+    locales,
+    localizePath,
+} from '~/shared/i18n/locale-path'
 import {
     getSiteUrl,
     getStaticSitemapEntries,
@@ -42,32 +46,28 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     if (getContentDeliveryMode() === 'synthetic-preview') return []
 
     const siteUrl = getSiteUrl()
-    const staticEntries = getStaticSitemapEntries(siteUrl).map((entry) => ({
-        ...entry,
-        changeFrequency: 'weekly' as const,
-    }))
+    const staticEntries = getStaticSitemapEntries(siteUrl).flatMap((entry) => {
+        const pathname = new URL(entry.url).pathname
+        const languages = Object.fromEntries(
+            locales.map((locale) => [
+                locale,
+                toAbsoluteSiteUrl(localizePath(pathname, locale), siteUrl),
+            ])
+        )
+        return locales.map((locale) => ({
+            ...entry,
+            url: languages[locale]!,
+            changeFrequency: 'weekly' as const,
+            alternates: { languages },
+        }))
+    })
     const docs = await getSearchData()
     const docEntries = docs.map((doc) => ({
-        url: toAbsoluteSiteUrl(doc.href, siteUrl),
+        url: toAbsoluteSiteUrl(canonicalArticlePath(doc.href), siteUrl),
         lastModified: toLastModified(doc.updatedAt) ?? toLastModified(doc.date),
         changeFrequency: 'monthly' as const,
         priority: 0.65,
     }))
 
-    return dedupeSitemapEntries(
-        [...staticEntries, ...docEntries].flatMap((entry) => {
-            const pathname = new URL(entry.url).pathname
-            const languages = Object.fromEntries(
-                locales.map((locale) => [
-                    locale,
-                    toAbsoluteSiteUrl(localizePath(pathname, locale), siteUrl),
-                ])
-            )
-            return locales.map((locale) => ({
-                ...entry,
-                url: languages[locale]!,
-                alternates: { languages },
-            }))
-        })
-    )
+    return dedupeSitemapEntries([...staticEntries, ...docEntries])
 }

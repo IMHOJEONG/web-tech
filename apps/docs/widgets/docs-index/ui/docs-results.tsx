@@ -3,15 +3,12 @@ import {
     RECOMMENDED_SEARCH_TERMS,
     resolveDocsSearchPageState,
 } from '~/lib/docs-search-page-state'
-import { getSearchDataWithAvailability } from '~/lib/get-search-data'
+import { loadDocsIndex } from '../model/load-docs-index'
 import { DocsIndex } from '~/widgets/docs-index/ui/docs-index'
 import type { DocsIndexRequest } from '../model/docs-index-request'
 
 export async function DocsResults({ request }: { request: DocsIndexRequest }) {
-    const result = await getSearchDataWithAvailability(request.keyword, {
-        observeRequest: true,
-        suggestOnMiss: true,
-    })
+    const result = await loadDocsIndex(request.keyword)
     const pageState = resolveDocsSearchPageState({
         keyword: request.keyword,
         ...result,

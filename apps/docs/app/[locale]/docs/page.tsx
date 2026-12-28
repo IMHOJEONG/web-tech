@@ -6,6 +6,8 @@ import { buildPageMetadata } from '~/lib/localized-metadata'
 import { NoScriptReading } from '~/shared/ui/no-script-reading'
 import { DocsResults } from '~/widgets/docs-index/ui/docs-results'
 import { getDocsIndexHref } from '~/widgets/docs-index/model/docs-index-controls'
+import { getPaginationRange } from '~/widgets/docs-index/model/docs-index-pagination'
+import { loadDocsIndex } from '~/widgets/docs-index/model/load-docs-index'
 import {
     shouldExcludeDocsIndex,
     resolveDocsIndexRequest,
@@ -20,16 +22,29 @@ export async function generateMetadata({
     searchParams,
 }: Props): Promise<Metadata> {
     const t = await getTranslations('metadata.pages.docs')
+    const request = resolveDocsIndexRequest(await searchParams)
+    const excluded = shouldExcludeDocsIndex(request)
+    let pathname = '/docs'
+    if (!excluded && request.mode === 'browse' && request.currentPage > 1) {
+        const { docs, remoteUnavailable } = await loadDocsIndex(request.keyword)
+        // Never choose a new canonical from an incomplete fallback list.
+        const page = remoteUnavailable
+            ? request.currentPage
+            : getPaginationRange({
+                  currentPage: request.currentPage,
+                  totalCount: docs.length,
+              }).page
+        pathname = getDocsIndexHref({ controls: request.controls, page })
+    }
 
     const metadata = await buildPageMetadata({
-        pathname: '/docs',
+        pathname,
         title: t('title'),
         description: t('description'),
         ogTitle: t('ogTitle'),
         ogDescription: t('ogDescription'),
     })
-    if (!shouldExcludeDocsIndex(resolveDocsIndexRequest(await searchParams)))
-        return metadata
+    if (!excluded) return metadata
     return {
         ...metadata,
         alternates: undefined,

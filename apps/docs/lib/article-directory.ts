@@ -1,5 +1,5 @@
 import type { SearchData } from './get-search-data.ts'
-import { localizePath } from '../shared/i18n/locale-path.ts'
+import { canonicalArticlePath } from '../shared/i18n/locale-path.ts'
 
 type Entry = Pick<SearchData, 'title' | 'summary' | 'href'>
 
@@ -35,7 +35,7 @@ export function buildArticleDirectory(articles: readonly Entry[], site: URL) {
             continue
         if (seen.has(href)) continue
         seen.add(href)
-        const url = new URL(localizePath(href, 'ko'), site)
+        const url = new URL(canonicalArticlePath(href), site)
         const description = inline(summary)
         lines.push(
             `- [${inline(title) || inline(segments.at(-1))}](${url.href})${description ? `: ${description}` : ''}`

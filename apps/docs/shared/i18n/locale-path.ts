@@ -15,3 +15,8 @@ export function localizePath(pathname: string, locale: AppLocale) {
     const path = stripLocale(pathname)
     return `/${locale}${path === '/' ? '' : path}`
 }
+
+// Both UI locales currently render one original, not translated articles.
+export function canonicalArticlePath(pathname: string) {
+    return localizePath(pathname, 'ko')
+}
