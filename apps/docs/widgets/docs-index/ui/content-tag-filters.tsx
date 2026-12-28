@@ -2,7 +2,8 @@ import { getTranslations } from 'next-intl/server'
 import type { SearchData } from '~/lib/get-search-data'
 import { getContentTags } from '../model/content-collections'
 import {
-    getDocsIndexHref,
+    getDocsIndexParams,
+    filterDocsIndexControls,
     type DocsIndexControls,
 } from '../model/docs-index-controls'
 import { DocsIndexControlPill } from './docs-index-control-pill'
@@ -16,7 +17,9 @@ export async function ContentTagFilters({
     controls: DocsIndexControls
     keyword?: string
 }) {
-    const tags = getContentTags(docs)
+    const tags = getContentTags(
+        filterDocsIndexControls(docs, { ...controls, tag: '' })
+    )
     const t = await getTranslations('docsIndex.discovery')
     if (!tags.length && !controls.tag) return null
     const selectedIsMissing =
@@ -26,7 +29,7 @@ export async function ContentTagFilters({
             <DocsIndexControlPill
                 key={tag}
                 active={controls.tag === tag}
-                href={getDocsIndexHref({
+                params={getDocsIndexParams({
                     controls,
                     keyword,
                     overrides: { tag },
@@ -48,7 +51,7 @@ export async function ContentTagFilters({
             <div className="flex min-w-0 flex-wrap gap-2">
                 <DocsIndexControlPill
                     active={!controls.tag}
-                    href={getDocsIndexHref({
+                    params={getDocsIndexParams({
                         controls,
                         keyword,
                         overrides: { tag: '' },
@@ -64,7 +67,7 @@ export async function ContentTagFilters({
                 {selectedIsMissing && (
                     <DocsIndexControlPill
                         active
-                        href={getDocsIndexHref({
+                        params={getDocsIndexParams({
                             controls,
                             keyword,
                             overrides: { tag: '' },

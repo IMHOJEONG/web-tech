@@ -116,33 +116,48 @@ export function applyDocsIndexControls(
     })
 }
 
+function facetMatches(controls: DocsIndexControls) {
+    const section = DOCS_INDEX_SECTION_FILTERS.find(
+        (filter) => filter.value === controls.section
+    )?.section
+    const tag = normalizeContentTag(controls.tag)
+    const collection = controls.collection
+    const checks: ((doc: SearchData) => boolean)[] = []
+    if (section) checks.push((doc) => doc.section === section)
+    if (tag)
+        checks.push(
+            (doc) =>
+                !!doc.tags?.some((value) => normalizeContentTag(value) === tag)
+        )
+    if (collection) checks.push((doc) => isInContentCollection(doc, collection))
+    return checks
+}
+
 export function filterDocsIndexControls(
     docs: SearchData[],
     controls: DocsIndexControls
 ) {
-    const sectionFilter = DOCS_INDEX_SECTION_FILTERS.find(
-        (filter) => filter.value === controls.section
-    )
-
-    return docs.filter((doc) => {
-        const matchesSection =
-            !sectionFilter?.section || doc.section === sectionFilter.section
-
-        const matchesTag =
-            !controls.tag ||
-            doc.tags?.some(
-                (tag) =>
-                    normalizeContentTag(tag) ===
-                    normalizeContentTag(controls.tag)
-            )
-        const matchesCollection =
-            !controls.collection ||
-            isInContentCollection(doc, controls.collection)
-        return matchesSection && matchesTag && matchesCollection
-    })
+    const checks = facetMatches(controls)
+    return docs.filter((doc) => checks.every((matches) => matches(doc)))
 }
 
-export function getDocsIndexHref({
+// Preserve keyword rank (or publication order) when the number of matching facets ties.
+export function suggestDocsOutsideFilters(
+    docs: SearchData[],
+    controls: DocsIndexControls
+) {
+    const checks = facetMatches(controls)
+    return docs
+        .map((doc) => ({
+            doc,
+            score: checks.filter((matches) => matches(doc)).length,
+        }))
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 3)
+        .map(({ doc }) => doc)
+}
+
+export function getDocsIndexParams({
     controls,
     overrides = {},
     page,
@@ -181,7 +196,13 @@ export function getDocsIndexHref({
     if (nextControls.collection)
         params.set('collection', nextControls.collection)
 
-    const queryString = params.toString()
+    return params
+}
+
+export function getDocsIndexHref(
+    input: Parameters<typeof getDocsIndexParams>[0]
+) {
+    const queryString = getDocsIndexParams(input).toString()
 
     return queryString ? `/docs?${queryString}` : '/docs'
 }

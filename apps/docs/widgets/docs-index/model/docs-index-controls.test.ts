@@ -2,9 +2,15 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { SearchData } from '~/lib/get-search-data'
 import {
+    shouldExcludeDocsIndex,
+    resolveDocsIndexRequest,
+} from './docs-index-request.ts'
+import {
     applyDocsIndexControls,
     filterDocsIndexControls,
     getDocsIndexHref,
+    getDocsIndexParams,
+    suggestDocsOutsideFilters,
     resolveDocsIndexControls,
 } from './docs-index-controls.ts'
 
@@ -24,6 +30,72 @@ function createDoc(overrides: Partial<SearchData> = {}): SearchData {
         ...overrides,
     }
 }
+
+test('GET form fields serialize exactly like shared URLs, without stale page or search sort', () => {
+    const request = resolveDocsIndexRequest({
+        q: ' C++ & 한글 ',
+        section: 'web',
+        tag: 'React',
+        sort: 'title',
+        page: '3',
+    })
+    const input = { ...request, overrides: { collection: 'react-boundaries' } }
+    const params = getDocsIndexParams(input)
+    assert.deepEqual(Object.fromEntries(params), {
+        q: 'C++ & 한글',
+        section: 'web',
+        tag: 'react',
+        collection: 'react-boundaries',
+    })
+    assert.equal('/docs?' + params, getDocsIndexHref(input))
+})
+
+test('exclude search and facet states but keep the index and plain pagination', () => {
+    for (const params of [
+        {},
+        { q: '  ' },
+        { page: '2' },
+        { section: 'invalid' },
+        { sort: 'latest' },
+    ]) {
+        assert.equal(
+            shouldExcludeDocsIndex(resolveDocsIndexRequest(params)),
+            false
+        )
+    }
+    for (const params of [
+        { q: 'React' },
+        { section: 'web' },
+        { sort: 'title' },
+        { collection: 'browser-runtime' },
+        { tag: 'absent' },
+    ]) {
+        assert.equal(
+            shouldExcludeDocsIndex(resolveDocsIndexRequest(params)),
+            true
+        )
+    }
+})
+
+test('suggestions rank partial matches without changing empty results or input order', () => {
+    const docs = [
+        createDoc({ id: 'none' }),
+        createDoc({ id: 'tag', tags: ['REACT'] }),
+        createDoc({ id: 'section', section: 'Mobile' }),
+        createDoc({ id: 'both', section: 'Mobile', tags: ['react'] }),
+    ]
+    const filters = resolveDocsIndexControls({
+        section: 'mobile',
+        tag: 'React',
+        collection: 'browser-runtime',
+    })
+    assert.deepEqual(filterDocsIndexControls(docs, filters), [])
+    assert.deepEqual(
+        suggestDocsOutsideFilters(docs, filters).map((d) => d.id),
+        ['both', 'tag', 'section']
+    )
+    assert.equal(docs[0]?.id, 'none')
+})
 
 test('resolveDocsIndexControls falls back to safe defaults', () => {
     assert.deepEqual(

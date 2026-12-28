@@ -7,6 +7,7 @@ import { NoScriptReading } from '~/shared/ui/no-script-reading'
 import { DocsResults } from '~/widgets/docs-index/ui/docs-results'
 import { getDocsIndexHref } from '~/widgets/docs-index/model/docs-index-controls'
 import {
+    shouldExcludeDocsIndex,
     resolveDocsIndexRequest,
     type DocsIndexSearchParams,
 } from '~/widgets/docs-index/model/docs-index-request'
@@ -15,16 +16,25 @@ type Props = {
     searchParams: Promise<DocsIndexSearchParams>
 }
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({
+    searchParams,
+}: Props): Promise<Metadata> {
     const t = await getTranslations('metadata.pages.docs')
 
-    return buildPageMetadata({
+    const metadata = await buildPageMetadata({
         pathname: '/docs',
         title: t('title'),
         description: t('description'),
         ogTitle: t('ogTitle'),
         ogDescription: t('ogDescription'),
     })
+    if (!shouldExcludeDocsIndex(resolveDocsIndexRequest(await searchParams)))
+        return metadata
+    return {
+        ...metadata,
+        alternates: undefined,
+        robots: { index: false, follow: true },
+    }
 }
 
 export default async function Page({ searchParams }: Props) {

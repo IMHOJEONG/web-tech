@@ -3,7 +3,7 @@ import { ChevronDown } from 'lucide-react'
 import {
     DOCS_INDEX_SECTION_FILTERS,
     DOCS_INDEX_SORT_OPTIONS,
-    getDocsIndexHref,
+    getDocsIndexParams,
     type DocsIndexControls,
 } from '~/widgets/docs-index/model/docs-index-controls'
 import { DocsIndexControlPill } from './docs-index-control-pill'
@@ -12,12 +12,14 @@ type DocsIndexControlsBarProps = {
     controls: DocsIndexControls
     keyword?: string
     resultCount?: number
+    sections?: ReadonlySet<string>
 }
 
 export function DocsIndexControlsBar({
     controls,
     keyword,
     resultCount,
+    sections,
 }: DocsIndexControlsBarProps) {
     const t = useTranslations('docsIndex')
     const showSort = !keyword
@@ -46,7 +48,12 @@ export function DocsIndexControlsBar({
                         <DocsIndexControlPill
                             key={filter.value}
                             active={controls.section === filter.value}
-                            href={getDocsIndexHref({
+                            disabled={
+                                !sections ||
+                                (filter.section !== null &&
+                                    !sections.has(filter.section))
+                            }
+                            params={getDocsIndexParams({
                                 controls,
                                 keyword,
                                 overrides: { section: filter.value },
@@ -62,8 +69,12 @@ export function DocsIndexControlsBar({
                         {DOCS_INDEX_SORT_OPTIONS.map((sort) => (
                             <DocsIndexControlPill
                                 key={sort}
+                                disabled={
+                                    resultCount === undefined ||
+                                    resultCount === 0
+                                }
                                 active={controls.sort === sort}
-                                href={getDocsIndexHref({
+                                params={getDocsIndexParams({
                                     controls,
                                     keyword,
                                     overrides: { sort },

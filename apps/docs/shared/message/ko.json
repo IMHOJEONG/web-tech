@@ -490,6 +490,8 @@
             }
         },
         "emptyFiltered": {
+            "recent": "최근에 올라온 글",
+            "outsideFilters": "필터를 넓히면 볼 수 있는 글",
             "eyebrow": "No Documents",
             "title": "조건에 맞는 문서가 없어요",
             "description": "선택한 섹션 조건을 조금 넓히거나 전체 문서 목록에서 다시 탐색해보세요.",
