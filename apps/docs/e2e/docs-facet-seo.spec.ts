@@ -10,7 +10,7 @@ for (const locale of ['ko', 'en']) {
     test(
         locale +
             ': facet URLs remain streamable and noindex, not the base list',
-        async ({ request }) => {
+        async ({ request, page }) => {
             for (const query of [
                 missing,
                 '?section=mobile&tag=http&collection=browser-runtime',
@@ -40,19 +40,34 @@ for (const locale of ['ko', 'en']) {
             const empty = await request.get(
                 docs + '?section=mobile&tag=http&collection=browser-runtime'
             )
-            const html = (await empty.text()).replace(
-                /<script\b[^>]*>[\s\S]*?<\/script>/gi,
-                ''
+            const snapshot = await page.evaluate(
+                (html) => {
+                    const parsed = new DOMParser().parseFromString(
+                        html,
+                        'text/html'
+                    )
+                    const queries = new Set<string>()
+                    for (const link of parsed.querySelectorAll('a[href]')) {
+                        const href = link.getAttribute('href')
+                        if (href && /^\/\w+\/docs\?/.test(href))
+                            queries.add(href)
+                    }
+                    return {
+                        queryCount: queries.size,
+                        hasSuggestions: !!parsed.querySelector(
+                            '[data-testid="docs-index-suggestions"]'
+                        ),
+                        cardCount: parsed.querySelectorAll(
+                            '[data-docs-index-card]'
+                        ).length,
+                    }
+                },
+                await empty.text()
             )
-            const queries = new Set(
-                Array.from(
-                    html.matchAll(/<a [^>]*href="(\/\w+\/docs\?[^"]+)"/g),
-                    (match) => match[1]
-                )
-            )
-            expect(queries.size).toBeLessThanOrEqual(12)
-            expect(html).toContain('data-testid="docs-index-suggestions"')
-            expect(html).not.toContain('data-docs-index-card=')
+            expect(snapshot.queryCount).toBeGreaterThan(0)
+            expect(snapshot.queryCount).toBeLessThanOrEqual(12)
+            expect(snapshot.hasSuggestions).toBe(true)
+            expect(snapshot.cardCount).toBe(0)
         }
     )
 
