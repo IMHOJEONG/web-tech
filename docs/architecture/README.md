@@ -8,6 +8,8 @@
 
 ## ADR 상태
 
+- [ADR-0044: 단일 원문과 페이지별 목록의 대표 URL](adr-0044-docs-canonical-urls.md): 적용 중. 언어별 화면 유지, 원문과 목록의 색인 기준 분리.
+
 - [ADR-0043: 문서 목록의 공유 URL과 검색 색인 분리](adr-0043-docs-facet-indexing.md): 적용 중. 복합 조건 제출과 빈 결과 복구를 로컬에서 검증, 운영 미반영.
 
 - [ADR-0042: Vuln Radar의 원천별 최신성 및 CVE별 저장 경계](adr-0042-vuln-radar-ingest-freshness.md): 적용 중. PR 브랜치에서 원천별 시각 비교, CVE와 이력의 동시 저장. 운영 미반영.

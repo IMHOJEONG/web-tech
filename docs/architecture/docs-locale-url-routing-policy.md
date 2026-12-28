@@ -4,7 +4,7 @@
 
 - 상태: 적용 중
 - 대상: docs 언어별 URL, 탐색 링크 및 검색 메타데이터
-- 최종 검토: 2026-09-22
+- 최종 검토: 2026-12-28
 
 ## 배경
 
@@ -49,8 +49,8 @@
 - `shared/i18n/routing.ts`: 언어 및 prefix 정책.
 - `shared/i18n/navigation.ts`: locale-aware Link/router/pathname. pathname은 prefix를 제거해 기존 메뉴 활성화 판단을 유지한다.
 - `shared/message/request.ts`: Next 16.3의 `next/root-params`에서 locale을 읽는다. 화면 번역이 쿠키/헤더에 직접 의존하지 않는다.
-- `lib/localized-metadata.ts`: 기존 metadata 생성기를 감싸 언어별 canonical, OG URL, hreflang을 만든다.
-- `app/sitemap.ts`: 두 언어의 URL과 대체 언어 링크를 출력한다.
+- `lib/localized-metadata.ts`: 언어별 일반 화면과 목록의 canonical, OG URL, hreflang을 만든다. 상세는 `lib/article-metadata.ts`에서 화면 언어와 원문 대표 경로를 분리한다.
+- `app/sitemap.ts`: 일반 화면은 두 언어와 대체 링크를 유지하고 번역본이 없는 글은 한 경로만 싣는다. [ADR-0044](adr-0044-docs-canonical-urls.md) 참조.
 - 콘텐츠 id, slug, 저장 경로, 원격 API 주소는 변경하지 않는다.
 
 본문에 직접 쓴 언어 없는 링크와 전역 오류 화면의 홈 링크는 기존 URL 리디렉션을 거친다.

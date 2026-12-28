@@ -55,13 +55,13 @@ DOCS_SITE_URL=https://heap-forge.app
   - 원격 목록 조회에는 기존 API timeout 설정(`BLOG_CONTENT_API_TIMEOUT_MS`, 기본 2500ms)과 클라이언트 재시도 정책이 적용된다. 전체 응답 시간이 timeout 값 이하임을 보장하지는 않는다.
   - 문서 본문은 가져오지 않고 목록 메타데이터만 사용한다.
 - `lastModified`는 유효한 `updatedAt`을 우선하며, 없으면 `date`를 사용한다. 둘 다 유효하지 않으면 생략한다.
-- 기존 한국어·영어 URL과 언어별 alternate 링크를 유지한다.
+- 일반 화면은 한국어·영어 URL과 언어별 alternate 링크를 유지한다. 한 원문을 공유하는 상세 화면은 글마다 `/ko/docs/...`만 한 번 싣고 대체 언어로 표시하지 않는다.
 - 사이트맵은 300초 주기로 재검증한다. 장애 중 로컬 문서만 생성된 경우에도 이후 요청에서 원격 목록을 다시 시도할 수 있다.
   - 원격 목록 캐시는 `BLOG_CONTENT_REVALIDATE_SECONDS`(기본 300초)를 따른다. 발행 후 즉시 캐시를 무효화하려면 기존 `/api/revalidate/content` 운영 절차를 사용한다.
 
 ## AI 검색과 출처 확인
 
-1. 원문은 언어별 `/ko/docs/...`, `/en/docs/...`다. 대표 URL, 사이트맵, BlogPosting URL이 일치해야 한다. 본문 하단의 작성자와 발행일은 실제 메타데이터를 사용하고, 소개 페이지 이름과 같은 작성자만 프로필을 연결한다. 읽기 전용 `/read` 경로는 계속 색인에서 제외한다.
+1. 한 원문을 `/ko/docs/...`, `/en/docs/...` 두 화면에서 읽을 수 있다. 대표 URL, 사이트맵, BlogPosting URL은 한국어 경로로 일치해야 한다. 본문 하단의 작성자와 발행일은 실제 메타데이터를 사용하고, 소개 페이지 이름과 같은 작성자만 프로필을 연결한다. 읽기 전용 `/read` 경로는 계속 색인에서 제외한다.
 2. [llms.txt 제안](https://llmstxt.org/)을 읽는 도구를 위한 보조 목록을 제공한다. 공개 검색 데이터에서 안전한 문서 경로만 골라 글마다 한국어 화면 링크 하나와 제목·요약을 싣는다. 영어 목록과 양쪽 언어의 사이트맵도 연결한다. 원격 장애 시 로컬 공개 글을 유지하며 합성 Preview에서는 목록 조회 전에 404를 반환한다.
 3. [Google AI 검색](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide)은 별도 AI 파일이 아니라 기존 검색의 접근성·색인과 유용한 본문이 기본이다. 글의 답과 적용 조건, 실험 근거는 [기고 가이드](docs-contributor-guide.md#주장과-근거를-쓰는-법)에 따라 검토한다.
 4. 배포 후 CDN을 거친 실제 응답에서 robots 원본 규칙과 사이트맵을 확인한다. 대표 글을 Google Search Console·[네이버 서치어드바이저](https://searchadvisor.naver.com/guide/seo-basic-robots)로 검사하고, [Bing Webmaster Tools](https://blogs.bing.com/webmaster/2026/2/Introducing-AI-Performance-in-Bing-Webmaster-Tools-Public-Preview/)에서 Copilot 등 인용 추이를 별도로 확인한다. 200 응답은 색인 또는 인용 증거가 아니다.
@@ -98,7 +98,9 @@ curl -fG http://127.0.0.1:3001/og/article.png \
 
 기대 결과는 다음과 같다.
 
-- 상세 HTML에 `BlogPosting` JSON-LD가 하나 있으며 `url`이 해당 locale의 canonical과 같다.
+- 동일 글의 두 화면에서 상세 HTML의 유일한 `BlogPosting` JSON-LD `url`, canonical, `og:url`, 사이트맵, `llms.txt`가 같은 대표 주소인지 비교한다. 영문 화면은 리디렉션 없이 열리고 HTML과 HTTP `Link` 모두 상세 hreflang이 없어야 한다.
+- 문서가 두 페이지 이상이면 기본 목록과 `?page=2`의 canonical이 구분되고 각 언어 대체 링크도 같은 번호를 유지해야 한다. 필터 결과는 `noindex, follow`이고 canonical·hreflang이 없어야 한다.
+- 배포 뒤 사이트맵 갱신을 확인하고 Search Console URL 검사에서 두 상세 주소의 마지막 크롤링 날짜와 사용자 선언·Google 선택 표준 URL을 비교한다. 재수집 전 수치를 개선 결과로 쓰지 않는다. [판정 기준](../architecture/adr-0044-docs-canonical-urls.md)
 - OG/Twitter 이미지가 `/og/article.png`의 절대 URL을 가리킨다.
 - 이미지 응답은 HTTP 200, `image/png`, 1200×630이며 한글 제목이 읽힌다.
 - 없는 문서와 alias 응답에는 별도 BlogPosting이 없다.
