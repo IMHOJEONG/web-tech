@@ -50,12 +50,24 @@ for (const locale of ['ko', 'en']) {
             ).toBe(-1)
 
             // A real pointer click must not navigate; Playwright's locator.click rejects aria-disabled.
-            await disabled.scrollIntoViewIfNeeded()
-            const bounds = (await disabled.boundingBox())!
-            await page.mouse.click(
-                bounds.x + bounds.width / 2,
-                bounds.y + bounds.height / 2
+            // A fully intersecting control can still sit behind the fixed mobile navigation.
+            await disabled.evaluate((element) =>
+                element.scrollIntoView({ block: 'center', behavior: 'instant' })
             )
+            await expect(disabled).toBeInViewport({ ratio: 1 })
+            const bounds = (await disabled.boundingBox())!
+            const point = {
+                x: bounds.x + bounds.width / 2,
+                y: bounds.y + bounds.height / 2,
+            }
+            expect(
+                await disabled.evaluate(
+                    (element, { x, y }) =>
+                        element.contains(document.elementFromPoint(x, y)),
+                    point
+                )
+            ).toBe(true)
+            await page.mouse.click(point.x, point.y)
             await expect(page).toHaveURL(beforeUrl)
 
             await page.getByRole('main').focus()

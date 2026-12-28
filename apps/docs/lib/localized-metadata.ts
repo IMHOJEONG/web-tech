@@ -1,7 +1,5 @@
 import { getLocale } from 'next-intl/server'
 import { buildPageMetadata as buildPage } from './page-metadata'
-import { buildArticleMetadata as buildArticle } from './article-metadata'
-import { getDocHref } from './get-doc-route'
 import { getMetadataBase, toAbsoluteSiteUrl } from './seo'
 import {
     defaultLocale,
@@ -39,10 +37,4 @@ export async function buildPageMetadata(
     input: Parameters<typeof buildPage>[0]
 ) {
     return localize(buildPage(input), input.pathname)
-}
-
-export async function buildArticleMetadata(
-    input: Parameters<typeof buildArticle>[0]
-) {
-    return localize(buildArticle(input), getDocHref(input))
 }

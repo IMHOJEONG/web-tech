@@ -31,8 +31,10 @@ test('article metadata retains canonical and editorial fields with a title-based
     assert.equal(metadata.description, article.summary)
     assert.equal(
         metadata.alternates?.canonical,
-        'https://heap-forge.app/docs/web/javascript-event-loop-runtime'
+        'https://heap-forge.app/ko/docs/web/javascript-event-loop-runtime'
     )
+    assert.equal(metadata.openGraph?.url, metadata.alternates?.canonical)
+    assert.equal(metadata.alternates?.languages, undefined)
     assert.deepEqual(metadata.authors, [{ name: 'HoJeong Im' }])
     assert.deepEqual(metadata.keywords, article.tags)
     assert.deepEqual(metadata.twitter?.images, [imageUrl])

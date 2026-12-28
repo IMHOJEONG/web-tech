@@ -58,7 +58,15 @@ export async function expectCompleteArticle(
     expect(data['@type']).toBe('BlogPosting')
     expect(data.headline).toBe(article.title)
     expect(data.url).toBe(canonical)
-    expect(new URL(data.url).pathname).toBe(new URL(page.url()).pathname)
+    expect(new URL(data.url).pathname).toBe('/ko' + article.path)
+    expect(new URL(page.url()).pathname).toBe(
+        '/' + (await page.locator('html').getAttribute('lang')) + article.path
+    )
+    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
+        'content',
+        data.url
+    )
+    await expect(page.locator('link[rel="alternate"][hreflang]')).toHaveCount(0)
     const sharingImage = await page
         .locator('meta[property="og:image"]')
         .getAttribute('content')

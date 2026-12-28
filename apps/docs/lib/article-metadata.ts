@@ -1,6 +1,7 @@
 import type { Metadata as NextMetadata } from 'next'
 import type { Metadata as Article } from '~/lib/get-document'
 import { getDocHref } from './get-doc-route.ts'
+import { canonicalArticlePath } from '../shared/i18n/locale-path.ts'
 import { getArticleOgImageUrl } from './article-sharing.ts'
 import { getMetadataBase, toAbsoluteSiteUrl } from './seo.ts'
 
@@ -21,7 +22,7 @@ export function buildArticleMetadata(
     >,
     siteUrl = getMetadataBase()
 ): NextMetadata {
-    const canonicalPath = getDocHref(article)
+    const canonicalPath = canonicalArticlePath(getDocHref(article))
     const canonicalUrl = toAbsoluteSiteUrl(canonicalPath, siteUrl)
     const title = article.title ?? 'HeapForge 문서'
     const description =

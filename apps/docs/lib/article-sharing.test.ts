@@ -9,7 +9,7 @@ import {
 
 const origin = new URL('https://heap-forge.app')
 
-test('structured data uses the localized canonical URL and actual article fields', () => {
+test('structured data keeps one original URL and a localized author link', () => {
     for (const locale of ['ko', 'en'] as const) {
         const data = buildArticleJsonLd(
             {
@@ -26,10 +26,8 @@ test('structured data uses the localized canonical URL and actual article fields
             'HoJeong Im'
         )
         assert.equal(data['@type'], 'BlogPosting')
-        assert.equal(
-            data.url,
-            `https://heap-forge.app/${locale}/docs/web/event-loop`
-        )
+        assert.equal(data.url, 'https://heap-forge.app/ko/docs/web/event-loop')
+        assert.equal(data['@id'], data.url + '#article')
         assert.equal(data.mainEntityOfPage['@id'], data.url)
         assert.equal(data.headline, '이벤트 루프')
         assert.equal(data.dateModified, '2026-10-03T14:00:00+09:00')

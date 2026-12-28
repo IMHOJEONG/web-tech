@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { buildArticleMetadata } from '~/lib/localized-metadata'
+import { buildArticleMetadata } from '~/lib/article-metadata'
 import {
     DocumentArticle,
     getCachedDocByRoutePath,

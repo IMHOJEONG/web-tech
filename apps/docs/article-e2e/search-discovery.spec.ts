@@ -4,6 +4,58 @@ import { articles } from './article-fixtures'
 
 const remoteArticle = articles.find(({ name }) => name === 'remote HTML')!
 
+test('English UI keeps the shared original and does not advertise a translation', async ({
+    request,
+    page,
+}) => {
+    const xml = await (await request.get('/sitemap.xml')).text()
+    for (const article of articles) {
+        const path = '/en' + article.path
+        const response = await request.get(path, { maxRedirects: 0 })
+        expect(response.status()).toBe(200)
+        expect(response.headers().link ?? '').not.toMatch(/hreflang/i)
+        const html = await response.text()
+        assertArticleBody(html, article.paragraph, article.ending)
+        const meta = await page.evaluate((text) => {
+            const doc = new DOMParser().parseFromString(text, 'text/html')
+            return {
+                locale: doc.documentElement.lang,
+                canonical: Array.from(
+                    doc.querySelectorAll('link[rel=canonical]'),
+                    (el) => el.getAttribute('href')
+                ),
+                og: doc
+                    .querySelector('meta[property="og:url"]')
+                    ?.getAttribute('content'),
+                translation: !!doc.querySelector(
+                    'link[rel=alternate][hreflang]'
+                ),
+                robots: doc
+                    .querySelector('meta[name=robots]')
+                    ?.getAttribute('content'),
+                data: JSON.parse(
+                    doc.querySelector('script[type="application/ld+json"]')
+                        ?.textContent ?? '{}'
+                ),
+            }
+        }, html)
+        expect(meta.locale).toBe('en')
+        expect(meta.canonical).toHaveLength(1)
+        const url = meta.canonical[0]!
+        expect(new URL(url).pathname).toBe('/ko' + article.path)
+        expect(meta.og).toBe(url)
+        expect(meta.translation).toBe(false)
+        expect(meta.robots ?? '').not.toMatch(/noindex/i)
+        expect(meta.data).toMatchObject({
+            url,
+            '@id': url + '#article',
+            mainEntityOfPage: { '@id': url },
+        })
+        expect(xml).toContain('<loc>' + url + '</loc>')
+        expect(xml).not.toContain(new URL(path, url).href)
+    }
+})
+
 for (const mode of ['standard', 'scriptless']) {
     test.describe(mode, () => {
         test.use({ javaScriptEnabled: mode === 'standard' })
@@ -59,6 +111,7 @@ test('public discovery links agree with article HTML before hydration', async ({
                     headers: { 'User-Agent': bot },
                 })
                 expect(response.status()).toBe(200)
+                expect(response.headers().link ?? '').not.toMatch(/hreflang/i)
                 expect(response.headers()['x-robots-tag'] ?? '').not.toContain(
                     'noindex'
                 )
