@@ -493,6 +493,8 @@
             }
         },
         "emptyFiltered": {
+            "recent": "Recent articles",
+            "outsideFilters": "Articles available with fewer filters",
             "eyebrow": "No Documents",
             "title": "No documents match these filters",
             "description": "Try broadening the selected section or return to the full document index.",

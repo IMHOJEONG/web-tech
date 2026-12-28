@@ -116,6 +116,7 @@ function mergeSearchDocs(localDocs: SearchData[], remoteDocs: SearchData[]) {
 type SearchDataOptions = {
     includeRemote?: boolean
     observeRequest?: boolean
+    suggestOnMiss?: boolean
 }
 
 export async function getSearchData(
@@ -161,12 +162,19 @@ export async function getSearchDataWithAvailability(
         totalCount: docs.length,
     })
 
+    const matches = normalizedKeyword
+        ? await measure('search-rank', () =>
+              rankSearchDocs(docs, normalizedKeyword)
+          )
+        : docs
     return {
-        docs: normalizedKeyword
-            ? await measure('search-rank', () =>
-                  rankSearchDocs(docs, normalizedKeyword)
-              )
-            : docs,
+        docs: matches,
         remoteUnavailable,
+        ...(options.suggestOnMiss &&
+        normalizedKeyword &&
+        !matches.length &&
+        !remoteUnavailable
+            ? { suggestions: docs.slice(0, 3) }
+            : {}),
     }
 }

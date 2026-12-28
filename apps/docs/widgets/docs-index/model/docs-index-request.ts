@@ -27,6 +27,19 @@ export type DocsIndexRequest =
           controls: DocsIndexControls
       }
 
+export function shouldExcludeDocsIndex({
+    keyword,
+    controls,
+}: DocsIndexRequest) {
+    return Boolean(
+        keyword ||
+        controls.section !== 'all' ||
+        controls.tag ||
+        controls.collection ||
+        controls.sort !== 'latest'
+    )
+}
+
 export function resolveDocsIndexRequest(
     params: DocsIndexSearchParams
 ): DocsIndexRequest {

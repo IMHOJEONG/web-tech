@@ -3,6 +3,8 @@ import type { DocsSearchPageState } from '~/lib/docs-search-page-state'
 import { formatSearchKeyword } from '~/feature/search/lib/format-search-keyword'
 import { Link } from '~/shared/i18n/navigation'
 import { MainContent } from '~/shared/ui/main-content'
+import type { SearchData } from '~/lib/get-search-data'
+import { DocsIndexSuggestions } from './docs-index-suggestions'
 
 type EmptyPageState = Extract<
     DocsSearchPageState,
@@ -11,9 +13,11 @@ type EmptyPageState = Extract<
 
 export function DocsEmptyPage({
     state,
+    suggestions,
     recommendations,
 }: {
     state: EmptyPageState
+    suggestions?: SearchData[]
     recommendations: readonly string[]
 }) {
     const t = useTranslations('search.empty')
@@ -42,6 +46,9 @@ export function DocsEmptyPage({
                             : t('allDescription')}
                     </p>
                 </div>
+                {isSearch && suggestions && (
+                    <DocsIndexSuggestions docs={suggestions} reason="recent" />
+                )}
                 {isSearch && recommendations.length > 0 && (
                     <nav
                         aria-label={t('recommendations')}

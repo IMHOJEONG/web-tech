@@ -4,6 +4,7 @@ import type { SearchData } from '~/lib/get-search-data'
 import {
     applyDocsIndexControls,
     filterDocsIndexControls,
+    suggestDocsOutsideFilters,
 } from '../model/docs-index-controls'
 import type { DocsIndexRequest } from '../model/docs-index-request'
 import {
@@ -14,6 +15,7 @@ import { DocsIndexCard } from './docs-index-card'
 import { DocsIndexControlsBar } from './docs-index-controls-bar'
 import { DocsIndexActiveFilters } from './docs-index-active-filters'
 import { DocsIndexEmptyState } from './docs-index-empty-state'
+import { DocsIndexSuggestions } from './docs-index-suggestions'
 import { DocsSearchPanel } from './docs-search-panel'
 import { DocsIndexPagination } from './docs-index-pagination'
 import { getMotionOrderStyle } from './docs-index-motion'
@@ -61,6 +63,14 @@ export async function DocsIndex({
                 <DocsIndexControlsBar
                     controls={controls}
                     keyword={keyword}
+                    sections={
+                        new Set(
+                            filterDocsIndexControls(docs, {
+                                ...controls,
+                                section: 'all',
+                            }).map((doc) => doc.section)
+                        )
+                    }
                     resultCount={visibleDocs.length}
                 />
                 <DocsIndexActiveFilters controls={controls} keyword={keyword} />
@@ -123,6 +133,12 @@ export async function DocsIndex({
                         />
                     )}
                 </section>
+                {!limited && visibleDocs.length === 0 && (
+                    <DocsIndexSuggestions
+                        docs={suggestDocsOutsideFilters(docs, controls)}
+                        reason="outsideFilters"
+                    />
+                )}
                 <DocsIndexDiscovery
                     docs={docs}
                     controls={controls}

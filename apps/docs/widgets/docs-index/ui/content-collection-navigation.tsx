@@ -3,7 +3,8 @@ import type { SearchData } from '~/lib/get-search-data'
 import { Link } from '~/shared/i18n/navigation'
 import { getContentCollections } from '../model/content-collections'
 import {
-    getDocsIndexHref,
+    getDocsIndexParams,
+    filterDocsIndexControls,
     type DocsIndexControls,
 } from '../model/docs-index-controls'
 import { DocsIndexControlPill } from './docs-index-control-pill'
@@ -34,7 +35,7 @@ export async function ContentCollectionNavigation({
                 {controls.collection && (
                     <DocsIndexControlPill
                         active={false}
-                        href={getDocsIndexHref({
+                        params={getDocsIndexParams({
                             controls,
                             keyword,
                             overrides: { collection: '' },
@@ -48,8 +49,14 @@ export async function ContentCollectionNavigation({
                 {collections.map((collection) => (
                     <DocsIndexControlPill
                         key={collection.id}
+                        disabled={
+                            !filterDocsIndexControls(collection.docs, {
+                                ...controls,
+                                collection: '',
+                            }).length
+                        }
                         active={controls.collection === collection.id}
-                        href={getDocsIndexHref({
+                        params={getDocsIndexParams({
                             controls,
                             keyword,
                             overrides: { collection: collection.id },

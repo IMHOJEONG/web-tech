@@ -10,6 +10,7 @@ import type { DocsIndexRequest } from '../model/docs-index-request'
 export async function DocsResults({ request }: { request: DocsIndexRequest }) {
     const result = await getSearchDataWithAvailability(request.keyword, {
         observeRequest: true,
+        suggestOnMiss: true,
     })
     const pageState = resolveDocsSearchPageState({
         keyword: request.keyword,
@@ -23,6 +24,7 @@ export async function DocsResults({ request }: { request: DocsIndexRequest }) {
         return (
             <DocsEmptyPage
                 state={pageState}
+                suggestions={result.suggestions}
                 recommendations={RECOMMENDED_SEARCH_TERMS}
             />
         )
