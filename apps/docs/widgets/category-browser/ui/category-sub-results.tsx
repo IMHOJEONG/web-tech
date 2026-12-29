@@ -12,7 +12,8 @@ export async function CategorySubResults({
     main: string
     sub: string
 }) {
-    if (!getCategoryTopic(main, sub)) notFound()
+    const match = getCategoryTopic(main, sub)
+    if (!match) notFound()
     const t = await getTranslations('category')
     const data = await getSubCategoryData(main, sub)
     const latestDoc = data[0]
@@ -24,13 +25,13 @@ export async function CategorySubResults({
                     <div className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(220px,0.8fr)]">
                         <div className="space-y-4">
                             <p className="text-xs font-semibold uppercase tracking-[0.24em] text-outline">
-                                {main} / {sub}
+                                {match.category.title} / {match.topic.title}
                             </p>
                             <h1 className="text-3xl font-extrabold tracking-tight text-on-surface sm:text-4xl">
-                                {t('sub.title')}
+                                {t('sub.title', { topic: match.topic.title })}
                             </h1>
                             <p className="text-sm leading-7 text-on-surface-variant sm:text-base">
-                                {t('sub.description')}
+                                {t(`summaries.${match.topic.summaryKey}`)}
                             </p>
                         </div>
                         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">

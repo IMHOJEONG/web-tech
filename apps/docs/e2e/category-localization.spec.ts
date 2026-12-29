@@ -51,8 +51,11 @@ for (const [locale, { category: copy }] of [
         )
         await expect(page).toHaveURL(`/${locale}/category/fe/react`)
         await expect(main.getByRole('heading', { level: 1 })).toHaveText(
-            copy.sub.title
+            copy.sub.title.replace('{topic}', 'React')
         )
+        await expect(
+            main.getByText(copy.summaries.topics.react, { exact: true })
+        ).toBeVisible()
         await expect(
             main.getByRole('heading', {
                 name: copy.sub.documentsTitle,
@@ -75,8 +78,11 @@ for (const [locale, { category: copy }] of [
         await page.goto(`/${locale}/category/be/node-js`)
         const main = page.getByRole('main')
         await expect(main.getByRole('heading', { level: 1 })).toHaveText(
-            copy.sub.title
+            copy.sub.title.replace('{topic}', 'Node.js')
         )
+        await expect(
+            main.getByText(copy.summaries.topics['node-js'], { exact: true })
+        ).toBeVisible()
         await expect(
             main
                 .locator('.ds-panel-muted')

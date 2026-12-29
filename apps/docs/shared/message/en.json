@@ -50,8 +50,7 @@
             "topicsTitle": "Technical topics"
         },
         "sub": {
-            "title": "Explore related documents in one place.",
-            "description": "Browse titles and summaries to find a document on this topic.",
+            "title": "Notes on {topic}",
             "documentsLabel": "Documents",
             "documentsTitle": "Document list"
         },
@@ -137,17 +136,17 @@
     },
     "metadata": {
         "site": {
-            "title": "HeapForge - Where memory meets mastery.",
-            "description": "A docs experience for web engineering, system thinking, UI/UX architecture, and product-minded technical writing.",
-            "ogTitle": "HeapForge - Where memory meets mastery.",
-            "ogDescription": "Explore web systems, mobile product thinking, UI/UX architecture, and engineering notes shaped into a navigable knowledge base."
+            "title": "Web and backend engineering notes - HeapForge",
+            "description": "A notebook on browser rendering, Node.js and running web services. Browse by topic or start with the latest articles.",
+            "ogTitle": "Web and backend engineering notes - HeapForge",
+            "ogDescription": "A notebook on browser rendering, Node.js and running web services. Browse by topic or start with the latest articles."
         },
         "pages": {
             "feed": {
-                "title": "Feed - HeapForge",
-                "description": "A curated feed for recently refined technical articles and connected docs.",
-                "ogTitle": "HeapForge Feed",
-                "ogDescription": "Curated writing across web engineering, interface systems, and product-minded technical notes."
+                "title": "Latest engineering articles - HeapForge",
+                "description": "Browse recent articles about web development, mobile apps and interface design, or filter the feed by topic.",
+                "ogTitle": "Latest engineering articles - HeapForge",
+                "ogDescription": "Browse recent articles about web development, mobile apps and interface design, or filter the feed by topic."
             },
             "docs": {
                 "title": "Docs - HeapForge",
@@ -162,10 +161,10 @@
                 "ogDescription": "Explore React, Next.js, browser runtime behavior, and rendering performance in one document hub."
             },
             "mobile": {
-                "title": "Mobile - HeapForge",
-                "description": "A document hub for mobile runtime constraints and touch-first interface thinking.",
-                "ogTitle": "HeapForge Mobile",
-                "ogDescription": "Notes on mobile constraints, platform differences, and product interaction patterns."
+                "title": "Mobile development notes - HeapForge",
+                "description": "Browse articles on touch input, layouts for small screens and differences between mobile platforms.",
+                "ogTitle": "Mobile development notes - HeapForge",
+                "ogDescription": "Browse articles on touch input, layouts for small screens and differences between mobile platforms."
             },
             "uiux": {
                 "title": "UI/UX - HeapForge",
@@ -186,10 +185,7 @@
                 "ogDescription": "A category view for reading {category} documents through smaller topic groups."
             },
             "categorySub": {
-                "title": "{category} / {topic} - HeapForge",
-                "description": "Browse HeapForge documents related to {topic} inside {category}.",
-                "ogTitle": "HeapForge {category} / {topic}",
-                "ogDescription": "A focused document list for scanning {topic} articles and moving into the full detail view."
+                "title": "Notes on {topic} | {category} - HeapForge"
             }
         }
     },
@@ -263,10 +259,10 @@
         },
         "terms": {
             "metadata": {
-                "title": "Terms - HeapForge",
-                "description": "Basic usage expectations for the HeapForge docs experience.",
-                "ogTitle": "Terms - HeapForge",
-                "ogDescription": "A short note on content intent, changeability, and external references."
+                "title": "Terms of use - HeapForge",
+                "description": "What to check before using a code example, how documentation can change and who maintains external links.",
+                "ogTitle": "Terms of use - HeapForge",
+                "ogDescription": "What to check before using a code example, how documentation can change and who maintains external links."
             },
             "eyebrow": "Terms",
             "title": "The basic framing for using these docs",
@@ -347,7 +343,7 @@
         "hero": {
             "eyebrow": "ENGINEERING NOTES",
             "title": "Notes from building software",
-            "description": "Problems solved and behavior explored while building for the web and running servers.",
+            "description": "I trace what happens in the browser and on the server when a page loads. Browse by topic below. Article titles and summaries appear in their original language.",
             "primaryCta": "Browse all articles",
             "secondaryCta": "About this blog"
         },
@@ -587,7 +583,7 @@
             "hero": {
                 "eyebrow": "MOBILE RUNTIME",
                 "title": "Notes on mobile development",
-                "description": "Exploring small-screen interactions and differences between platforms."
+                "description": "How does a layout change when you use a thumb instead of a mouse? These notes explore touch targets, screen sizes and platform differences."
             },
             "panels": {
                 "first": {
