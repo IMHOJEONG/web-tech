@@ -1,17 +1,20 @@
 import { useTranslations } from 'next-intl'
+import type { CategoryItemConfig } from '~/entities/category/model/category.types'
 import { MainContent } from '~/shared/ui/main-content'
 import { PendingStatus } from '~/shared/ui/pending-status'
 import { SkeletonBlock } from '~/shared/ui/skeleton-block'
 
-type CategoryLevel = 'index' | 'main' | 'sub'
+type PendingTopic = Pick<CategoryItemConfig, 'title' | 'summaryKey'>
+type CategoryPendingProps =
+    | { level: 'index'; categoryTitle?: never; topic?: never }
+    | { level: 'main'; categoryTitle?: string; topic?: never }
+    | { level: 'sub'; categoryTitle?: never; topic: PendingTopic }
 
 export function CategoryPending({
     level,
     categoryTitle,
-}: {
-    level: CategoryLevel
-    categoryTitle?: string
-}) {
+    topic,
+}: CategoryPendingProps) {
     const t = useTranslations('category')
     return (
         <MainContent
@@ -39,7 +42,9 @@ export function CategoryPending({
                                 <SkeletonBlock className="h-4 w-24" />
                             )}
                             <h1 className="text-3xl font-extrabold tracking-tight text-on-surface sm:text-4xl">
-                                {t(`${level}.title`)}
+                                {level === 'sub'
+                                    ? t('sub.title', { topic: topic.title })
+                                    : t(`${level}.title`)}
                             </h1>
                             {level === 'main' && !categoryTitle ? (
                                 <SkeletonBlock className="h-14 w-full" />
@@ -49,7 +54,9 @@ export function CategoryPending({
                                         ? t('main.description', {
                                               category: categoryTitle!,
                                           })
-                                        : t(`${level}.description`)}
+                                        : level === 'sub'
+                                          ? t(`summaries.${topic.summaryKey}`)
+                                          : t('index.description')}
                                 </p>
                             )}
                         </div>
@@ -140,6 +147,6 @@ export function CategoryMainPending({
 }) {
     return <CategoryPending level="main" categoryTitle={categoryTitle} />
 }
-export function CategorySubPending() {
-    return <CategoryPending level="sub" />
+export function CategorySubPending({ topic }: { topic: PendingTopic }) {
+    return <CategoryPending level="sub" topic={topic} />
 }

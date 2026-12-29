@@ -33,6 +33,8 @@ export default async function Page(props: {
     params: Promise<{ main: string; sub: string }>
 }) {
     const { main, sub } = await props.params
+    const match = getCategoryTopic(main, sub)
+    if (!match) notFound()
     return (
         <>
             <NoScriptReading
@@ -43,7 +45,7 @@ export default async function Page(props: {
                     encodeURIComponent(sub)
                 }
             />
-            <Suspense fallback={<CategorySubPending />}>
+            <Suspense fallback={<CategorySubPending topic={match.topic} />}>
                 <CategorySubResults main={main} sub={sub} />
             </Suspense>
         </>
