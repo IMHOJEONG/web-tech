@@ -1,10 +1,13 @@
 import { expect, test } from '@playwright/test'
 import { expectEditorialPreview } from './helpers/document-preview'
 
+const whitespace = { x: 8, y: 8 }
+
 for (const locale of ['ko', 'en']) {
     for (const theme of ['light', 'dark']) {
         test(`${locale}/${theme}: journal lead opens through title, whitespace and keyboard`, async ({
             page,
+            request,
         }, testInfo) => {
             await page.addInitScript(
                 (value) => localStorage.setItem('theme', value),
@@ -75,19 +78,76 @@ for (const locale of ['ko', 'en']) {
 
             const href = await card.getAttribute('href')
             expect(href).toMatch(new RegExp(`^/${locale}/(docs|category)/`))
-            await card.click({ position: { x: 8, y: 8 } })
-            await expect(page).toHaveURL(new URL(href!, page.url()).href)
+            const destination = new URL(href!, page.url()).href
+            if (process.env.NODE_ENV !== 'production') {
+                // Compile the dev route outside the browser, not in its router cache.
+                await test.step('prepare the development article route', async () => {
+                    const response = await request.head(destination, {
+                        maxRedirects: 0,
+                    })
+                    expect(response.status()).toBe(200)
+                })
+            }
+            await card.click({ position: whitespace })
+            await expect(page).toHaveURL(destination)
             await page.goBack()
             await heading.click()
-            await expect(page).toHaveURL(new URL(href!, page.url()).href)
+            await expect(page).toHaveURL(destination)
             await page.goBack()
             await card.focus()
             await expect(card).toBeFocused()
             await card.press('Enter')
-            await expect(page).toHaveURL(new URL(href!, page.url()).href)
+            await expect(page).toHaveURL(destination)
         })
     }
 }
+
+test('mobile lead whitespace still requires the article response before URL success', async ({
+    page,
+    isMobile,
+}) => {
+    test.skip(!isMobile, 'Mobile lead navigation control')
+    const held = new Set<string>()
+    let release = () => {}
+    const gate = new Promise<void>((resolve) => {
+        release = resolve
+    })
+    await page.route(/\/ko\/(docs|category)\//, async (route) => {
+        const req = route.request()
+        if (req.headers().rsc !== '1') return route.continue()
+        const response = await route.fetch({ maxRedirects: 0 })
+        if (response.status() === 200) held.add(new URL(req.url()).pathname)
+        await gate
+        await route.fulfill({ response })
+    })
+    try {
+        await page.goto('/ko/feed')
+        await expect(
+            page.getByTestId('mobile-nav-drawer-trigger')
+        ).toBeEnabled()
+        const card = page.getByTestId('feed-lead-story').getByRole('link')
+        const href = await card.getAttribute('href')
+        expect(href).toMatch(/^\/ko\/(docs|category)\//)
+        const destination = new URL(href!, page.url())
+        const title = await card.getByRole('heading', { level: 2 }).innerText()
+        await card.click({ position: whitespace })
+        await expect.poll(() => held.has(destination.pathname)).toBe(true)
+        await expect(page.locator('html')).toHaveClass(/\bnprogress-busy\b/)
+        // A click or a progress bar alone must never count as arrival.
+        await expect(expect(page).toHaveURL(destination.href)).rejects.toThrow(
+            /toHaveURL/
+        )
+        await expect(page).toHaveURL('/ko/feed')
+        release()
+        await expect(page).toHaveURL(destination.href)
+        await expect(
+            page.getByRole('main').getByRole('heading', { level: 1 })
+        ).toHaveText(title)
+    } finally {
+        release()
+        await page.unrouteAll({ behavior: 'wait' })
+    }
+})
 
 test('lead card stays inside the viewport at narrow and intermediate widths', async ({
     page,
