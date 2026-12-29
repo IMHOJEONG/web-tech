@@ -3,11 +3,11 @@
   "entries": [
     {
       "path": "docs/verification/seo/2026-12-29-localized-discovery.md",
-      "sha256": "4ac000d55a342e62ff498429340ecb68742429e3945a6acb5e47de6c3b9e32c8",
+      "sha256": "df5ae2d18f242cb2b84a00bd0333fc3eb7def4769c5f4a9c1e30d5de52add50e",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-29",
-      "note": "한영 탐색 화면 5종의 검색 신호와 합성 회귀 결과·절차·목차 검수. 검색 원본·실제 글·원시 자료·비밀값 제외.",
+      "note": "한영 탐색과 PR #147의 로딩·피드·대표 주소 합성 회귀 결과 검수. 검색 원본·원시 로그·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -17,11 +17,11 @@
     },
     {
       "path": "docs/worklog/2026-12/2026-12-29-localized-discovery.md",
-      "sha256": "61e9377633c8aa30848306eb855c402ea12c2c757f428f39988f1819e3e62eda",
+      "sha256": "edf08373b12ba6de3b2c5f6daebea477acba76f946c26ca172acd900d42ad386",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-29",
-      "note": "한영 탐색 화면 5종의 검색 신호와 합성 회귀 결과·절차·목차 검수. 검색 원본·실제 글·원시 자료·비밀값 제외.",
+      "note": "한영 탐색과 PR #147의 로딩·피드·대표 주소 합성 회귀 결과 검수. 검색 원본·원시 로그·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,

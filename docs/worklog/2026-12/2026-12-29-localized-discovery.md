@@ -14,10 +14,14 @@
 
 기준 `04b9ff30`에서 분리한 로컬 변경이다. [ADR-0044](../../architecture/adr-0044-docs-canonical-urls.md) 기존 결정 유지: 언어별 탐색 화면과 단일 원문을 구분하며 새 경로나 번역 계약은 도입하지 않는다. 검색 원본과 캡처는 제외했다. Google의 선택 근거가 확인되지 않아 지식 문서로 승격하지 않았다.
 
+### PR #147 후속 검증
+
+[첫 CI](https://github.com/IMHOJEONG/web-tech/actions/runs/52448232161)에서 기존 피드 검사 누락과 한영 로딩 번역 오류를 확인했다. 주제를 로딩 화면에 전달하고 추천 글의 H2 및 언어 전환 후 대표 주소의 유일성을 검사했다. [재현 절차와 로컬 재검증](../../verification/seo/2026-12-29-localized-discovery.md)을 보완했다.
+
 ## Open Questions
 
 내보내기에 Google이 선택한 실제 주소가 없다. 약관 등에서 과거 중복 분류가 현재도 유효한지는 미확인이다.
 
 ## Next
 
-공개 검수·병합·배포 전이다. 배포 후 운영 응답을 대조하고 재수집 이후 URL 검사에서 선언값과 선택값을 확인한다.
+[Draft PR #147](https://github.com/IMHOJEONG/web-tech/pull/147)의 후속 CI 결과를 확인한다. 병합·배포 전이다. 배포 후 운영 응답을 대조하고 재수집 이후 URL 검사에서 선언값과 선택값을 확인한다.

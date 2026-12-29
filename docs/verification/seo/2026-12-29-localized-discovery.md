@@ -10,7 +10,7 @@
 
 1. `/ko`, `/en` 뒤에 빈 경로, `/feed`, `/mobile`, `/category/computer-science/os`, `/terms`를 붙인다. 최초 HTML과 Chromium 렌더링 후의 canonical·hreflang, HTTP Link, H1, 카드 링크를 비교한다.
 2. 두 언어에서 보이는 main 텍스트를 줄 단위로 나눠 공백을 정리하고, 한국어 화면에도 동일한 줄이 있는 영어 화면의 글자 수를 집계한다. 줄바꿈을 제외하며 제목·날짜·코드·메뉴도 포함할 수 있다. Google의 중복 판정 점수가 아니다.
-3. 검증용 변경만 있는 깨끗한 작업 트리에서 Chromium을 준비한다. 아래 명령은 저장소 루트에서 순서대로 실행한다. 별도의 빈 임시 디렉터리에만 합성 입력을 만든다. 3111·3112·37697 포트를 다른 서버가 쓰지 않는지 확인한다.
+3. 검증용 변경만 있는 깨끗한 작업 트리에서 Chromium을 준비한다. 아래 명령은 저장소 루트에서 순서대로 실행한다. 별도의 빈 임시 디렉터리에만 합성 입력을 만든다. 3111·3112·37697·37698 포트를 다른 서버가 쓰지 않는지 확인한다.
 
 ```bash
 mise exec -- pnpm install --frozen-lockfile --filter docs... --ignore-scripts
@@ -23,7 +23,8 @@ mise exec -- node --input-type=module -e 'import {writeSyntheticCorpus} from "./
 mise exec -- pnpm --dir "$dest" install --frozen-lockfile --filter docs... --ignore-scripts
 mise exec -- pnpm --dir "$dest" --filter @web-tech/ui build
 env DOCS_CONTENT_SOURCE=legacy NEXT_TELEMETRY_DISABLED=1 mise exec -- pnpm --dir "$dest" --filter docs test:article:prod search-discovery.spec.ts no-script-reading.spec.ts --retries=0
-env DOCS_CONTENT_SOURCE=legacy NEXT_TELEMETRY_DISABLED=1 DOCS_E2E_REQUIRE_OWN_SERVER=1 DOCS_E2E_PORT=37697 NODE_ENV=production mise exec -- pnpm --dir "$dest" --filter docs test:e2e localized-discovery.spec.ts category-localization.spec.ts feed-lead-story.spec.ts journal-design.spec.ts root-landing-journal.spec.ts hub-topic-filters.spec.ts page-skeletons.spec.ts --workers=2 --retries=0
+env DOCS_CONTENT_SOURCE=legacy NEXT_TELEMETRY_DISABLED=1 DOCS_E2E_REQUIRE_OWN_SERVER=1 DOCS_E2E_PORT=37697 NODE_ENV=production mise exec -- pnpm --dir "$dest" --filter docs test:e2e localized-discovery.spec.ts feed-recent-articles.spec.ts category-localization.spec.ts feed-lead-story.spec.ts journal-design.spec.ts root-landing-journal.spec.ts hub-topic-filters.spec.ts page-skeletons.spec.ts --workers=2 --retries=0
+env DOCS_CONTENT_SOURCE=legacy NEXT_TELEMETRY_DISABLED=1 DOCS_E2E_REQUIRE_OWN_SERVER=1 DOCS_E2E_PORT=37698 NODE_ENV=development mise exec -- pnpm --dir "$dest" --filter docs test:e2e localized-discovery.spec.ts feed-recent-articles.spec.ts --repeat-each=2 --workers=2 --retries=0
 ```
 
 ## 결과와 증거
@@ -43,6 +44,16 @@ env DOCS_CONTENT_SOURCE=legacy NEXT_TELEMETRY_DISABLED=1 DOCS_E2E_REQUIRE_OWN_SE
 - 단위 검사 437건 통과. 최초 합성 원격 예제의 잘못된 경로를 계약에 맞는 web 경로와 카테고리 형태의 파일명으로 분리했다. 실제 원격 글은 포함하되 그 파일명만으로 빈 주제를 등록하지 않는다. 합성 입력에서 공개 주제 4개, 한영 8개 주소와 상호 링크를 확인했다.
 - Chromium 검색·스크립트 비활성 검사 48건 통과. 모바일·태블릿·데스크톱 탐색 검사 163건 통과, 화면 폭별 기존 실행 조건에 따라 5건 제외. 브라우저 재시도 0회. 타입 검사와 변경 코드 ESLint 통과.
 - [탐색 회귀](../../../apps/docs/e2e/localized-discovery.spec.ts)는 한영 전환과 피드 필터 유지, 반대 언어 요청 헤더에서의 초기 HTML·사이트맵 일치, 색인 제외 여부를 확인한다. [사이트맵 단위 검사](../../../apps/docs/lib/sitemap.test.ts)는 공개 글과 주제의 경계를 분리한다.
+
+### PR #147 첫 CI와 보완
+
+[첫 실행](https://github.com/IMHOJEONG/web-tech/actions/runs/52448232161)에서 세 반응형 작업이 실패했다. 운영이 아닌 합성 개발 서버의 결과다.
+
+- 직접 실패: 기존 최근 글 검사에서 모바일 필터의 추천 글을 H1로 찾았다. 초기 로컬 선별 검사에 이 파일이 빠졌다. 피드 표제 H1과 구분해 추천 카드 안의 정확한 원제 H2를 검사하고 전체 목록 복귀 검사는 유지했다.
+- 별도 화면 결함: 로딩 중 주제명을 넘기지 않고 삭제된 설명 키도 읽었다. 한영 로딩 화면이 결과와 같은 주제명·요약을 사용하도록 하고 OS 경로의 초기 HTML에서 두 값 모두 확인한다.
+- 재시도 후 통과: 전환 직후 이전 한글과 새 영문 canonical이 동시에 관측됐다. 단일 요소를 가정하지 않고 전체 href 목록이 정확히 새 주소 하나가 될 때까지 기존 제한 안에서 검사한다. 두 개가 남으면 실패한다. 최초 HTML의 단일 canonical과 사이트맵 일치 검사는 별도 유지한다.
+
+보완 후 단위 437건과 검색·무스크립트 48건이 통과했다. 최근 글 검사를 포함한 production 반응형은 179건 통과·7건 조건 제외, 개발 서버의 한영 전환·최근 글 2회 반복은 68건 통과·4건 조건 제외다. 두 모드 모두 재시도 없이 실행했고 번역 오류 두 종류는 관측되지 않았다. 타입 검사·변경 코드 ESLint도 통과했다.
 
 ## 한계와 후속 작업
 
