@@ -2,6 +2,34 @@
   "version": 1,
   "entries": [
     {
+      "path": "docs/verification/resilience/2026-12-29-feed-lead-navigation.md",
+      "sha256": "39da19fc278a49f3ba528bc4b6735c22bed8c8470146ae8bb0ae5037e4dada72",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-29",
+      "note": "모바일 피드 추천 카드의 합성 클릭·응답 보류 회귀와 정제 집계·목차 검수. 원문·원시 자료·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2026-12/2026-12-29-feed-lead-navigation.md",
+      "sha256": "a3c9965ac04b2a86bab40e34a6ab5b6df473f79ffc98fae6b992d67318501ab7",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-29",
+      "note": "모바일 피드 추천 카드의 합성 클릭·응답 보류 회귀와 정제 집계·목차 검수. 원문·원시 자료·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
       "path": "docs/verification/seo/2026-12-29-localized-discovery.md",
       "sha256": "148ca5b6838e5ed67f28da7ea57cda05e94d81d01bb21ac1ff1adac5a9752e0e",
       "kind": "document",
@@ -605,11 +633,11 @@
     },
     {
       "path": "docs/worklog/2026-12/README.md",
-      "sha256": "b63a981663a934e25edb67108ea61b427978f40de09f3b96c65dd8680248ec4c",
+      "sha256": "f801c6ab38065bf7aac3eeb89d30d92b8ac2ed3fd7159bd3d2652dd7897a958f",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-29",
-      "note": "한영 탐색 화면 5종의 검색 신호와 합성 회귀 결과·절차·목차 검수. 검색 원본·실제 글·원시 자료·비밀값 제외.",
+      "note": "모바일 피드 추천 카드의 합성 클릭·응답 보류 회귀와 정제 집계·목차 검수. 원문·원시 자료·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -1291,11 +1319,11 @@
     },
     {
       "path": "docs/verification/README.md",
-      "sha256": "8c761136585fe8858e47edb683c3eb8a995b9596dabc1e14a9a59d8210133138",
+      "sha256": "3ff6657c9fd8544391a7512a16ae3f3863f7e6e2436098fecaed20c146cb5f1e",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-29",
-      "note": "한영 탐색 화면 5종의 검색 신호와 합성 회귀 결과·절차·목차 검수. 검색 원본·실제 글·원시 자료·비밀값 제외.",
+      "note": "모바일 피드 추천 카드의 합성 클릭·응답 보류 회귀와 정제 집계·목차 검수. 원문·원시 자료·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
