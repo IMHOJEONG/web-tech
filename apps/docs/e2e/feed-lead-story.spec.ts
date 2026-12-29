@@ -14,7 +14,7 @@ for (const locale of ['ko', 'en']) {
             await page.goto(`/${locale}/feed`)
             const section = page.getByTestId('feed-lead-story')
             const card = section.getByRole('link')
-            const heading = card.getByRole('heading', { level: 1 })
+            const heading = card.getByRole('heading', { level: 2 })
             const thumbnail = card.locator('img')
 
             await expect(card).toHaveCount(1)
@@ -28,10 +28,12 @@ for (const locale of ['ko', 'en']) {
                 section.getByText('READ ARTICLE', { exact: true })
             ).toHaveCount(0)
             await expect(
-                section.getByText(
-                    locale === 'ko' ? '먼저 읽어볼 글' : 'Featured article',
-                    { exact: true }
-                )
+                section.getByRole('heading', {
+                    level: 1,
+                    name:
+                        locale === 'ko' ? '먼저 읽어볼 글' : 'Featured article',
+                    exact: true,
+                })
             ).toBeVisible()
             await expectEditorialPreview(card)
             if (await thumbnail.count())

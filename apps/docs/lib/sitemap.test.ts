@@ -114,6 +114,48 @@ test('sitemap uses the public content pipeline', async (t) => {
     )
 
     await t.test(
+        'only populated local topic pages advertise reciprocal translations',
+        async () => {
+            payload = [
+                {
+                    title: 'Remote networking',
+                    summary: 'Remote result only',
+                    slug: 'networking',
+                    markdownPath: 'web/networking',
+                    fileName: 'category/computer-science/network/networking',
+                    status: 'published',
+                },
+            ]
+            const entries = await sitemap()
+            assert.ok(
+                entries.some(({ url }) => url.endsWith('/docs/web/networking'))
+            )
+            const topics = entries.filter(({ url }) =>
+                /^\/(ko|en)\/category\//.test(new URL(url).pathname)
+            )
+            assert.equal(topics.length, 8)
+            for (const topic of [
+                'fe/react',
+                'fe/browser',
+                'be/node-js',
+                'computer-science/os',
+            ]) {
+                const languages = {
+                    ko: 'https://docs.example.com/ko/category/' + topic,
+                    en: 'https://docs.example.com/en/category/' + topic,
+                }
+                for (const url of Object.values(languages)) {
+                    assert.deepEqual(
+                        topics.find((entry) => entry.url === url)?.alternates
+                            ?.languages,
+                        languages
+                    )
+                }
+            }
+        }
+    )
+
+    await t.test(
         'lists originals once and keeps locale alternates on translated navigation',
         async () => {
             payload = [
