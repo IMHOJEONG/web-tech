@@ -8,41 +8,24 @@ import { buildPageMetadata } from '~/lib/localized-metadata'
 import { Suspense } from 'react'
 import { CategorySubPending } from '~/widgets/category-browser/ui/category-pending'
 
-function findCategoryLabels(main: string, sub: string) {
-    const match = getCategoryTopic(main, sub)
-
-    if (!match) notFound()
-
-    return {
-        categoryTitle: match.category.title,
-        topicTitle: match.topic.title,
-    }
-}
-
 export async function generateMetadata({
     params,
 }: {
     params: Promise<{ main: string; sub: string }>
 }): Promise<Metadata> {
     const { main, sub } = await params
-    const t = await getTranslations('metadata.pages.categorySub')
-    const { categoryTitle, topicTitle } = findCategoryLabels(main, sub)
+    const match = getCategoryTopic(main, sub)
+    if (!match) notFound()
+    const t = await getTranslations()
+    const title = t('metadata.pages.categorySub.title', {
+        category: match.category.title,
+        topic: match.topic.title,
+    })
 
     return buildPageMetadata({
         pathname: `/category/${main}/${sub}`,
-        title: t('title', { category: categoryTitle, topic: topicTitle }),
-        description: t('description', {
-            category: categoryTitle,
-            topic: topicTitle,
-        }),
-        ogTitle: t('ogTitle', {
-            category: categoryTitle,
-            topic: topicTitle,
-        }),
-        ogDescription: t('ogDescription', {
-            category: categoryTitle,
-            topic: topicTitle,
-        }),
+        title,
+        description: t(`category.summaries.${match.topic.summaryKey}`),
     })
 }
 

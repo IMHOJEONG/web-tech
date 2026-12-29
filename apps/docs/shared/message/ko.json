@@ -50,8 +50,7 @@
             "topicsTitle": "세부 기술 주제"
         },
         "sub": {
-            "title": "관련 문서를 한곳에서 살펴보세요.",
-            "description": "이 주제의 글을 모았습니다. 제목과 요약을 살펴보고 필요한 문서로 이동하세요.",
+            "title": "{topic} 관련 글",
             "documentsLabel": "문서",
             "documentsTitle": "문서 목록"
         },
@@ -134,17 +133,17 @@
     },
     "metadata": {
         "site": {
-            "title": "HeapForge - 기술을 구조로 쌓아 올리는 아카이브",
-            "description": "웹 엔지니어링, 시스템 설계, UI/UX 구조, 제품 관점의 기술 메모를 차분히 정리하는 기술 아카이브입니다.",
-            "ogTitle": "HeapForge - 기술을 구조로 쌓아 올리는 아카이브",
-            "ogDescription": "웹 시스템, 모바일 제품 감각, UI/UX 설계, 엔지니어링 메모를 오래 참고할 수 있는 지식 베이스로 정리합니다."
+            "title": "웹과 서버 개발 기록 - HeapForge",
+            "description": "브라우저 렌더링부터 Node.js 서버 운영까지, 개발 중 마주친 문제와 실험 결과를 정리합니다.",
+            "ogTitle": "웹과 서버 개발 기록 - HeapForge",
+            "ogDescription": "브라우저 렌더링부터 Node.js 서버 운영까지, 개발 중 마주친 문제와 실험 결과를 정리합니다."
         },
         "pages": {
             "feed": {
-                "title": "Feed - HeapForge",
-                "description": "최근에 정리한 기술 글과 큐레이션 문서를 한 흐름으로 읽는 피드입니다.",
-                "ogTitle": "HeapForge Feed",
-                "ogDescription": "웹 엔지니어링, 인터페이스 설계, 시스템 사고를 이어 읽을 수 있도록 큐레이션한 글 모음입니다."
+                "title": "새로 올라온 개발 글 - HeapForge",
+                "description": "최근에 올린 글을 한곳에서 읽거나 웹, 모바일, UI/UX 주제로 골라보세요.",
+                "ogTitle": "새로 올라온 개발 글 - HeapForge",
+                "ogDescription": "최근에 올린 글을 한곳에서 읽거나 웹, 모바일, UI/UX 주제로 골라보세요."
             },
             "docs": {
                 "title": "Docs - HeapForge",
@@ -159,10 +158,10 @@
                 "ogDescription": "React, Next.js, 브라우저 런타임, 렌더링 성능을 한곳에서 탐색하는 문서 허브입니다."
             },
             "mobile": {
-                "title": "Mobile - HeapForge",
-                "description": "모바일 실행 환경과 터치 중심 인터페이스를 다루는 문서 허브입니다.",
-                "ogTitle": "HeapForge Mobile",
-                "ogDescription": "모바일 제약, 플랫폼 차이, 제품 인터랙션을 함께 살피는 문서 허브입니다."
+                "title": "모바일 개발 이야기 - HeapForge",
+                "description": "터치 입력, 작은 화면의 레이아웃, 플랫폼별 동작 차이를 다룬 개발 글을 모았습니다.",
+                "ogTitle": "모바일 개발 이야기 - HeapForge",
+                "ogDescription": "터치 입력, 작은 화면의 레이아웃, 플랫폼별 동작 차이를 다룬 개발 글을 모았습니다."
             },
             "uiux": {
                 "title": "UI/UX - HeapForge",
@@ -183,10 +182,7 @@
                 "ogDescription": "{category} 문서를 하위 주제별로 나누어 이어 읽을 수 있도록 정리했습니다."
             },
             "categorySub": {
-                "title": "{category} / {topic} - HeapForge",
-                "description": "{category}의 {topic} 관련 문서를 한곳에서 살펴보는 목록 화면입니다.",
-                "ogTitle": "HeapForge {category} / {topic}",
-                "ogDescription": "{topic} 주제와 연결된 문서를 빠르게 훑고 상세 글로 이동할 수 있습니다."
+                "title": "{topic} 관련 글 | {category} - HeapForge"
             }
         }
     },
@@ -260,10 +256,10 @@
         },
         "terms": {
             "metadata": {
-                "title": "Terms - HeapForge",
-                "description": "HeapForge 문서 사용 시 참고할 기본 운영 원칙을 정리합니다.",
-                "ogTitle": "Terms - HeapForge",
-                "ogDescription": "HeapForge 콘텐츠 사용 범위와 외부 링크, 서비스 변경 가능성에 대한 기본 안내입니다."
+                "title": "문서 이용 안내 - HeapForge",
+                "description": "코드 예제를 적용하기 전에 확인할 사항과 문서 변경, 외부 링크에 관한 안내입니다.",
+                "ogTitle": "문서 이용 안내 - HeapForge",
+                "ogDescription": "코드 예제를 적용하기 전에 확인할 사항과 문서 변경, 외부 링크에 관한 안내입니다."
             },
             "eyebrow": "Terms",
             "title": "문서를 읽을 때의 기본 전제",
@@ -344,7 +340,7 @@
         "hero": {
             "eyebrow": "개발 기록",
             "title": "개발하며 배운 것들",
-            "description": "웹과 서버를 만들며 해결한 문제, 직접 확인한 동작을 정리합니다.",
+            "description": "브라우저에서 화면이 뜨기까지, 서버가 응답을 보내기까지. 웹과 서버를 만들며 마주친 문제를 직접 실험하고 기록합니다.",
             "primaryCta": "모든 글 보기",
             "secondaryCta": "블로그 소개"
         },
@@ -584,7 +580,7 @@
             "hero": {
                 "eyebrow": "모바일 실행 환경",
                 "title": "모바일 개발 이야기",
-                "description": "작은 화면의 인터랙션과 플랫폼별 차이를 살펴봅니다."
+                "description": "같은 화면도 손가락으로 조작할 때는 다르게 느껴집니다. 터치 영역과 화면 크기, 플랫폼에 따라 달라지는 동작을 살펴봅니다."
             },
             "panels": {
                 "first": {

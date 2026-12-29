@@ -12,10 +12,10 @@ export function FeedLeadStory({ readMinutes, ...article }: FeedArticle) {
             className="motion-layout border-b border-border"
         >
             <div className="mx-auto max-w-page space-y-3">
-                <p className={journalEyebrow}>{t('label')}</p>
+                <h1 className={journalEyebrow}>{t('label')}</h1>
                 <DocumentPreviewCard
                     {...article}
-                    headingLevel="h1"
+                    featured
                     unoptimized
                     readingTime={t('readingTime', { count: readMinutes })}
                 />

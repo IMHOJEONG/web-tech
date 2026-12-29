@@ -18,7 +18,8 @@ type DocumentPreviewCardProps = {
     authorName?: string
     readingTime?: string
     date?: string
-    headingLevel?: 'h1' | 'h2' | 'h3'
+    headingLevel?: 'h2' | 'h3'
+    featured?: boolean
     unoptimized?: boolean
 }
 
@@ -32,6 +33,7 @@ export function DocumentPreviewCard({
     readingTime,
     date,
     headingLevel: Heading = 'h2',
+    featured = false,
     unoptimized = false,
 }: DocumentPreviewCardProps) {
     const showThumbnail = hasDocumentThumbnail(thumbnail)
@@ -62,9 +64,7 @@ export function DocumentPreviewCard({
                 <Heading
                     className={cn(
                         'font-display break-keep font-semibold leading-snug tracking-tight text-on-surface transition-colors [overflow-wrap:anywhere] group-hover:text-[var(--docs-interactive-text)] group-focus-visible:text-[var(--docs-interactive-text)] motion-reduce:transition-none',
-                        Heading === 'h1'
-                            ? 'text-2xl sm:text-4xl'
-                            : 'text-lg sm:text-xl'
+                        featured ? 'text-2xl sm:text-4xl' : 'text-lg sm:text-xl'
                     )}
                 >
                     {title}

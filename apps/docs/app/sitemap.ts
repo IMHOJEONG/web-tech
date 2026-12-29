@@ -1,4 +1,8 @@
 import type { MetadataRoute } from 'next'
+import {
+    categoryTree,
+    makeCategoryUrl,
+} from '~/entities/category/model/category'
 import { getSearchData } from '~/lib/get-search-data'
 import { getContentDeliveryMode } from '~/lib/content-delivery-mode'
 import {
@@ -46,7 +50,23 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     if (getContentDeliveryMode() === 'synthetic-preview') return []
 
     const siteUrl = getSiteUrl()
-    const staticEntries = getStaticSitemapEntries(siteUrl).flatMap((entry) => {
+    const docs = await getSearchData()
+    // Topic pages read local category directories, not remote search hits.
+    const topics = categoryTree.flatMap((category) =>
+        category.sub.flatMap((topic) => {
+            const path = makeCategoryUrl([category.url, topic.url])
+            const prefix = path.slice(1) + '/'
+            return docs.some(
+                (doc) =>
+                    doc.contentSource === 'local' &&
+                    doc.fileName.startsWith(prefix)
+            )
+                ? [{ url: toAbsoluteSiteUrl(path, siteUrl), priority: 0.75 }]
+                : []
+        })
+    )
+    const pages = [...getStaticSitemapEntries(siteUrl), ...topics]
+    const pageEntries = pages.flatMap((entry) => {
         const pathname = new URL(entry.url).pathname
         const languages = Object.fromEntries(
             locales.map((locale) => [
@@ -61,7 +81,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             alternates: { languages },
         }))
     })
-    const docs = await getSearchData()
     const docEntries = docs.map((doc) => ({
         url: toAbsoluteSiteUrl(canonicalArticlePath(doc.href), siteUrl),
         lastModified: toLastModified(doc.updatedAt) ?? toLastModified(doc.date),
@@ -69,5 +88,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         priority: 0.65,
     }))
 
-    return dedupeSitemapEntries([...staticEntries, ...docEntries])
+    return dedupeSitemapEntries([...pageEntries, ...docEntries])
 }
