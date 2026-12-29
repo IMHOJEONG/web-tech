@@ -18,6 +18,8 @@
 
 [첫 CI](https://github.com/IMHOJEONG/web-tech/actions/runs/52448232161)에서 기존 피드 검사 누락과 한영 로딩 번역 오류를 확인했다. 주제를 로딩 화면에 전달하고 추천 글의 H2 및 언어 전환 후 대표 주소의 유일성을 검사했다. [재현 절차와 로컬 재검증](../../verification/seo/2026-12-29-localized-discovery.md)을 보완했다.
 
+[두 번째 CI](https://github.com/IMHOJEONG/web-tech/actions/runs/52456483914)에서도 대표 주소가 남아, 언어 선택만 새 문서를 여는 링크로 전환했다. 실제 문서 요청과 필터·뒤로 가기 복원을 검증한다. 언어 전환 시 전체 문서 요청이 추가된다. 일반 탐색은 유지한다.
+
 ## Open Questions
 
 내보내기에 Google이 선택한 실제 주소가 없다. 약관 등에서 과거 중복 분류가 현재도 유효한지는 미확인이다.

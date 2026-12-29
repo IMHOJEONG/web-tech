@@ -10,7 +10,7 @@
 
 1. `/ko`, `/en` 뒤에 빈 경로, `/feed`, `/mobile`, `/category/computer-science/os`, `/terms`를 붙인다. 최초 HTML과 Chromium 렌더링 후의 canonical·hreflang, HTTP Link, H1, 카드 링크를 비교한다.
 2. 두 언어에서 보이는 main 텍스트를 줄 단위로 나눠 공백을 정리하고, 한국어 화면에도 동일한 줄이 있는 영어 화면의 글자 수를 집계한다. 줄바꿈을 제외하며 제목·날짜·코드·메뉴도 포함할 수 있다. Google의 중복 판정 점수가 아니다.
-3. 검증용 변경만 있는 깨끗한 작업 트리에서 Chromium을 준비한다. 아래 명령은 저장소 루트에서 순서대로 실행한다. 별도의 빈 임시 디렉터리에만 합성 입력을 만든다. 3111·3112·37697·37698 포트를 다른 서버가 쓰지 않는지 확인한다.
+3. 검증용 변경만 있는 깨끗한 작업 트리에서 Chromium을 준비한다. 아래 명령은 저장소 루트에서 순서대로 실행한다. 별도의 빈 임시 디렉터리에만 합성 입력을 만든다. 3111·3112·37697·37698·37702 포트를 다른 서버가 쓰지 않는지 확인한다.
 
 ```bash
 mise exec -- pnpm install --frozen-lockfile --filter docs... --ignore-scripts
@@ -25,6 +25,7 @@ mise exec -- pnpm --dir "$dest" --filter @web-tech/ui build
 env DOCS_CONTENT_SOURCE=legacy NEXT_TELEMETRY_DISABLED=1 mise exec -- pnpm --dir "$dest" --filter docs test:article:prod search-discovery.spec.ts no-script-reading.spec.ts --retries=0
 env DOCS_CONTENT_SOURCE=legacy NEXT_TELEMETRY_DISABLED=1 DOCS_E2E_REQUIRE_OWN_SERVER=1 DOCS_E2E_PORT=37697 NODE_ENV=production mise exec -- pnpm --dir "$dest" --filter docs test:e2e localized-discovery.spec.ts feed-recent-articles.spec.ts category-localization.spec.ts feed-lead-story.spec.ts journal-design.spec.ts root-landing-journal.spec.ts hub-topic-filters.spec.ts page-skeletons.spec.ts --workers=2 --retries=0
 env DOCS_CONTENT_SOURCE=legacy NEXT_TELEMETRY_DISABLED=1 DOCS_E2E_REQUIRE_OWN_SERVER=1 DOCS_E2E_PORT=37698 NODE_ENV=development mise exec -- pnpm --dir "$dest" --filter docs test:e2e localized-discovery.spec.ts feed-recent-articles.spec.ts --repeat-each=2 --workers=2 --retries=0
+env CI=true DOCS_CI_SYNTHETIC=1 DOCS_CONTENT_SOURCE=legacy NEXT_TELEMETRY_DISABLED=1 DOCS_E2E_REQUIRE_OWN_SERVER=1 DOCS_E2E_PORT=37702 NODE_ENV=development mise exec -- pnpm --dir "$dest" --filter docs test:e2e localized-discovery.spec.ts --repeat-each=3 --workers=2 --retries=0
 ```
 
 ## 결과와 증거
@@ -54,6 +55,16 @@ env DOCS_CONTENT_SOURCE=legacy NEXT_TELEMETRY_DISABLED=1 DOCS_E2E_REQUIRE_OWN_SE
 - 재시도 후 통과: 전환 직후 이전 한글과 새 영문 canonical이 동시에 관측됐다. 단일 요소를 가정하지 않고 전체 href 목록이 정확히 새 주소 하나가 될 때까지 기존 제한 안에서 검사한다. 두 개가 남으면 실패한다. 최초 HTML의 단일 canonical과 사이트맵 일치 검사는 별도 유지한다.
 
 보완 후 단위 437건과 검색·무스크립트 48건이 통과했다. 최근 글 검사를 포함한 production 반응형은 179건 통과·7건 조건 제외, 개발 서버의 한영 전환·최근 글 2회 반복은 68건 통과·4건 조건 제외다. 두 모드 모두 재시도 없이 실행했고 번역 오류 두 종류는 관측되지 않았다. 타입 검사·변경 코드 ESLint도 통과했다.
+
+### 언어 전환 후 기존 대표 주소가 남는 경우
+
+[두 번째 CI](https://github.com/IMHOJEONG/web-tech/actions/runs/52456483914)에서는 피드 검사와 로딩 번역 문제가 해결됐다. 그러나 데스크톱 OS 주제에서 3회 모두 5초 뒤에도 한영 canonical이 함께 남았다. 세 화면 모두 다른 주소에서도 재시도가 발생했다. 기다리기만 하면 해결된다는 가설은 기각했다. 로컬에서 같은 개발 모드의 마지막 명령은 변경 전에도 54건 모두 통과했다. 원격 개발 서버에서만 이전 태그가 남은 내부 원인과 운영 재현 여부는 확인되지 않았다.
+
+헤더의 언어 선택에만 일반 링크를 사용한다. next-intl로 대상 경로를 만들고 query를 유지하되 새 문서를 요청하므로 이전 DOM의 메타데이터를 재사용하지 않는다. 이때만 전체 문서 요청 비용이 든다. 일반 카드·필터의 클라이언트 탐색은 바꾸지 않았다.
+
+변경 후 마지막 명령은 세 화면에서 3회씩 54건 통과했다. 합성 5종의 실제 문서 응답 200, 영문 canonical 단일성, 뒤로 가기 후 한글 제목·주소·필터와 단일 canonical 복원을 검사한다. 서버 HTML·사이트맵 검사도 포함한다. 재시도·제한 시간 설정은 변경하지 않았다.
+
+같은 최종 코드로 단위 437건, 검색·무스크립트 48건, production 반응형 179건 통과(기존 조건 7건 제외). 타입 검사와 변경 파일 ESLint 통과. 두 환경에서 앞선 번역 오류는 관측되지 않았다.
 
 ## 한계와 후속 작업
 
