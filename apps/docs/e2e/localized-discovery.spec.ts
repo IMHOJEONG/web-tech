@@ -43,19 +43,26 @@ for (const { path, heading } of routes) {
         await expect(switcher).toHaveAttribute('href', '/en' + path + query)
         const title = page.getByRole('main').getByRole('heading', { level: 1 })
         await expect(title).toHaveText(heading[0]!)
-        await followLink(page, switcher, '/en' + path + query)
+        const destination = '/en' + path + query
+        const destinationUrl = new URL(destination, page.url()).href
+        const [documentResponse] = await Promise.all([
+            page.waitForResponse(
+                (res) =>
+                    res.request().isNavigationRequest() &&
+                    res.frame() === page.mainFrame() &&
+                    res.url() === destinationUrl
+            ),
+            followLink(page, switcher, destination),
+        ])
+        expect(documentResponse.status()).toBe(200)
         await expect(page.locator('html')).toHaveAttribute('lang', 'en')
         await expect(title).toHaveText(heading[1]!)
-        // The previous and next metadata can briefly coexist during navigation.
-        await expect
-            .poll(() =>
-                page
-                    .locator('link[rel=canonical]')
-                    .evaluateAll((links) =>
-                        links.map((link) => link.getAttribute('href'))
-                    )
-            )
-            .toEqual([expect.stringMatching(new RegExp('/en' + path + '$'))])
+        const canonical = page.locator('link[rel=canonical]')
+        await expect(canonical).toHaveCount(1)
+        await expect(canonical).toHaveAttribute(
+            'href',
+            new RegExp('/en' + path + '$')
+        )
         await expect(
             page.getByRole('link', { name: '한국어로 보기', exact: true })
         ).toHaveAttribute('href', '/ko' + path + query)
@@ -69,6 +76,15 @@ for (const { path, heading } of routes) {
                 () => document.documentElement.scrollWidth <= innerWidth
             )
         ).toBe(true)
+        await page.goBack()
+        await expect(page).toHaveURL('/ko' + path + query)
+        await expect(page.locator('html')).toHaveAttribute('lang', 'ko')
+        await expect(title).toHaveText(heading[0]!)
+        await expect(canonical).toHaveCount(1)
+        await expect(canonical).toHaveAttribute(
+            'href',
+            new RegExp('/ko' + path + '$')
+        )
     })
 }
 
