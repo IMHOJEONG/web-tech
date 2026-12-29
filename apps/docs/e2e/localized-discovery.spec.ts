@@ -46,10 +46,16 @@ for (const { path, heading } of routes) {
         await followLink(page, switcher, '/en' + path + query)
         await expect(page.locator('html')).toHaveAttribute('lang', 'en')
         await expect(title).toHaveText(heading[1]!)
-        await expect(page.locator('link[rel=canonical]')).toHaveAttribute(
-            'href',
-            new RegExp('/en' + path + '$')
-        )
+        // The previous and next metadata can briefly coexist during navigation.
+        await expect
+            .poll(() =>
+                page
+                    .locator('link[rel=canonical]')
+                    .evaluateAll((links) =>
+                        links.map((link) => link.getAttribute('href'))
+                    )
+            )
+            .toEqual([expect.stringMatching(new RegExp('/en' + path + '$'))])
         await expect(
             page.getByRole('link', { name: '한국어로 보기', exact: true })
         ).toHaveAttribute('href', '/ko' + path + query)
@@ -108,7 +114,12 @@ test('server HTML and sitemap agree on both language versions of each navigation
                         html,
                         'text/html'
                     )
+                    const pending = doc.querySelector(
+                        '[data-page-pending="category-sub"]'
+                    )
                     return {
+                        pendingTitle: pending?.querySelector('h1')?.textContent,
+                        pendingText: pending?.textContent,
                         lang: doc.documentElement.lang,
                         title: doc.title,
                         canon: Array.from(
@@ -136,6 +147,15 @@ test('server HTML and sitemap agree on both language versions of each navigation
                 await res.text()
             )
             expect(meta.lang).toBe(lang)
+            if (path === '/category/computer-science/os') {
+                const copy = lang === 'ko' ? ko : en
+                expect(meta.pendingTitle).toBe(
+                    copy.category.sub.title.replace('{topic}', 'OS')
+                )
+                expect(meta.pendingText).toContain(
+                    copy.category.summaries.topics.os
+                )
+            }
             expect(meta.title).toMatch(
                 lang === 'ko' ? /[가-힣]/ : /^[^가-힣]+$/
             )
