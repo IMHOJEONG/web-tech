@@ -2,6 +2,34 @@
   "version": 1,
   "entries": [
     {
+      "path": "docs/verification/seo/2026-12-29-localized-discovery.md",
+      "sha256": "4ac000d55a342e62ff498429340ecb68742429e3945a6acb5e47de6c3b9e32c8",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-29",
+      "note": "한영 탐색 화면 5종의 검색 신호와 합성 회귀 결과·절차·목차 검수. 검색 원본·실제 글·원시 자료·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2026-12/2026-12-29-localized-discovery.md",
+      "sha256": "61e9377633c8aa30848306eb855c402ea12c2c757f428f39988f1819e3e62eda",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-29",
+      "note": "한영 탐색 화면 5종의 검색 신호와 합성 회귀 결과·절차·목차 검수. 검색 원본·실제 글·원시 자료·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
       "path": "docs/architecture/adr-0044-docs-canonical-urls.md",
       "sha256": "f556512ad6a265fc9d9e1487dd5a0ae02d5e7cd047a8fb72a15b9da1cd0f4d57",
       "kind": "document",
@@ -269,11 +297,11 @@
     },
     {
       "path": "docs/runbooks/docs-seo-metadata-routes.md",
-      "sha256": "7bd903fef8d7422fd926b646eb3087bb6475a088b35a2661f88d1680a02e72b1",
+      "sha256": "e1eed328c705c27be15d3666861f4e6aef5ea06631f5bc2eb015ca46fe9eb6cc",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-28",
-      "note": "단일 원문·목록 대표 URL 정책과 합성 회귀 결과, 관련 문서 및 목차 검수. 검색 원본·원시 자료·비밀값 제외.",
+      "reviewedOn": "2026-12-29",
+      "note": "한영 탐색 화면 5종의 검색 신호와 합성 회귀 결과·절차·목차 검수. 검색 원본·실제 글·원시 자료·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -577,11 +605,11 @@
     },
     {
       "path": "docs/worklog/2026-12/README.md",
-      "sha256": "e5ac5c8410ce60a9471b5ac3d208f3b98ca63e5dc95cc4000f4d1f9f31abda94",
+      "sha256": "b63a981663a934e25edb67108ea61b427978f40de09f3b96c65dd8680248ec4c",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-28",
-      "note": "단일 원문·목록 대표 URL 정책과 합성 회귀 결과, 관련 문서 및 목차 검수. 검색 원본·원시 자료·비밀값 제외.",
+      "reviewedOn": "2026-12-29",
+      "note": "한영 탐색 화면 5종의 검색 신호와 합성 회귀 결과·절차·목차 검수. 검색 원본·실제 글·원시 자료·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -1263,11 +1291,11 @@
     },
     {
       "path": "docs/verification/README.md",
-      "sha256": "b12273711a80549c24a08eae9e303b14b4482be44f53866c8abc0298f17922b8",
+      "sha256": "8c761136585fe8858e47edb683c3eb8a995b9596dabc1e14a9a59d8210133138",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-28",
-      "note": "단일 원문·목록 대표 URL 정책과 합성 회귀 결과, 관련 문서 및 목차 검수. 검색 원본·원시 자료·비밀값 제외.",
+      "reviewedOn": "2026-12-29",
+      "note": "한영 탐색 화면 5종의 검색 신호와 합성 회귀 결과·절차·목차 검수. 검색 원본·실제 글·원시 자료·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,

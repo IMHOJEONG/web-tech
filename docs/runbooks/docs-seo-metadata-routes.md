@@ -56,6 +56,7 @@ DOCS_SITE_URL=https://heap-forge.app
   - 문서 본문은 가져오지 않고 목록 메타데이터만 사용한다.
 - `lastModified`는 유효한 `updatedAt`을 우선하며, 없으면 `date`를 사용한다. 둘 다 유효하지 않으면 생략한다.
 - 일반 화면은 한국어·영어 URL과 언어별 alternate 링크를 유지한다. 한 원문을 공유하는 상세 화면은 글마다 `/ko/docs/...`만 한 번 싣고 대체 언어로 표시하지 않는다.
+- 세부 주제는 등록된 카테고리 중 해당 디렉터리에 공개 글이 있는 경우에만 한영 주소를 함께 싣는다. 비공개 Git에서 준비된 빌드 입력은 검색 인덱스에서 `local`로 분류된다. 원격 검색 결과만 있거나 비어 있는 주제는 제외한다. [한영 탐색 검사](../verification/seo/2026-12-29-localized-discovery.md)
 - 사이트맵은 300초 주기로 재검증한다. 장애 중 로컬 문서만 생성된 경우에도 이후 요청에서 원격 목록을 다시 시도할 수 있다.
   - 원격 목록 캐시는 `BLOG_CONTENT_REVALIDATE_SECONDS`(기본 300초)를 따른다. 발행 후 즉시 캐시를 무효화하려면 기존 `/api/revalidate/content` 운영 절차를 사용한다.
 
@@ -69,6 +70,12 @@ DOCS_SITE_URL=https://heap-forge.app
 로컬 검사는 [OpenAI](https://developers.openai.com/api/docs/bots), Google, Bing, [Claude](https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler), [Perplexity](https://docs.perplexity.ai/docs/resources/perplexity-crawlers), 네이버, [Apple](https://support.apple.com/en-us/119829)의 검색 수집기 이름으로 요청한다. User-Agent는 흉내 낼 수 있으므로 이 값만으로 방화벽을 우회시키지 않는다. 검색 노출과 모델 학습은 별개로 검토한다.
 
 ## 확인 명령
+
+일반 화면에서 Google이 다른 표준 URL을 선택했다면 다음 순서로 확인한다.
+
+1. 한영 페이지를 직접 열어 응답 코드, 자기 canonical, 상호 hreflang, 페이지 제목과 실제 H1을 대조한다. 주소와 언어 전환 링크의 필터가 유지되는지 확인한다.
+2. 사이트맵에서 양쪽 주소가 한 번씩 나오고 대체 링크가 서로를 가리키는지 확인한다. 주제는 공개 글이 있는지 먼저 확인한다.
+3. Search Console에서 해당 URL의 **색인된 버전**을 열어 마지막 크롤링 시각, 사용자 선언 URL, Google 선택 URL을 비교한다. 배포 전 수집본과 실시간 응답을 구분한다. 선택 주소를 모른 채 모든 영어 화면을 한국어로 합치거나 색인에서 제외하지 않는다.
 
 ```bash
 curl -I https://heap-forge.app/robots.txt
