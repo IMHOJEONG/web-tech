@@ -8,10 +8,11 @@
 
 - [측정기](../../../apps/docs/scripts/measure-deployed-performance.mjs)와 [대상 확인](../../../apps/docs/scripts/performance-targets.ts)에 고정 표본·사이트맵 검증과 실패 종료를 적용했다.
 - [운영 절차](../../runbooks/docs-deployed-performance-measurement.md)와 합성 회귀를 갱신했다. 앱의 라우팅·스트리밍·언어 전환과 공통 설정은 변경하지 않았다.
+- [PR #150](https://github.com/IMHOJEONG/web-tech/pull/150) 직접 리뷰 후 자식 개수 대신 표시되는 텍스트 또는 로드된 본문 이미지를 확인하도록 바꿨다. 측정 대기 시간은 유지했다.
 
 ## Notes
 
-[검증 보고서](../../verification/performance/2026-12-30-performance-targets.md) · [KAN-124](https://web-tech-service.atlassian.net/browse/KAN-124) · [진행 기록](https://web-tech-service.atlassian.net/wiki/pages/65817?focusedCommentId=32931841) · [기존 성능 지식 문서](https://web-tech-service.atlassian.net/wiki/pages/29818882). 합성 회귀와 공개 사이트 읽기만 수행했다. 로컬 변경이며 미배포다.
+[검증 보고서](../../verification/performance/2026-12-30-performance-targets.md) · [KAN-124](https://web-tech-service.atlassian.net/browse/KAN-124) · [진행 기록](https://web-tech-service.atlassian.net/wiki/pages/65817?focusedCommentId=32931841) · [기존 성능 지식 문서](https://web-tech-service.atlassian.net/wiki/pages/29818882). 초기 측정 후 후속 판정은 합성 Chromium으로 검증했다. 서비스 배포는 하지 않았다.
 
 ## Open Questions
 
