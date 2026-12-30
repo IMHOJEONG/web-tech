@@ -2,6 +2,34 @@
   "version": 1,
   "entries": [
     {
+      "path": "docs/worklog/2026-12/2026-12-30-category-navigation.md",
+      "sha256": "18032502cf497f7eb66c130f036f2c9ff46bb834124567859066276be30d6663",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-30",
+      "note": "카테고리 탐색의 합성 회귀 절차·정제 결과 및 목차 검수. 비공개 원문·실제 캡처·원시 로그·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/verification/accessibility/2026-12-30-category-navigation.md",
+      "sha256": "2759e682e442b5d4852a5602d412e69b3086e6a0f8cec7b1b225e29c6e67ef93",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-30",
+      "note": "카테고리 탐색의 합성 회귀 절차·정제 결과 및 목차 검수. 비공개 원문·실제 캡처·원시 로그·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
       "path": "docs/worklog/2026-12/2026-12-30-docs-pagination-readiness.md",
       "sha256": "4a9c1316c955d2d0215ed111c5174bd3001e0faaa50a40d6b442aca00b792b3d",
       "kind": "document",
@@ -689,11 +717,11 @@
     },
     {
       "path": "docs/worklog/2026-12/README.md",
-      "sha256": "adad2f7733d58339d25e8babf882432fbe5f09619fa0c1ffc91c55711ceac290",
+      "sha256": "41286c35b3e3588f0b9feeee3c8647f3c82943641f24f284512155fc70790cc9",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-30",
-      "note": "한영 페이지네이션 합성 회귀와 응답 보류 대조의 정제 결과·목차 검수. 원문·원시 자료·비밀값 제외.",
+      "note": "카테고리 탐색의 합성 회귀 절차·정제 결과 및 목차 검수. 비공개 원문·실제 캡처·원시 로그·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -1375,11 +1403,11 @@
     },
     {
       "path": "docs/verification/README.md",
-      "sha256": "864f46543237e8cf41d858f3de31c664707e3158b36358919f3ef61beb82469d",
+      "sha256": "3667701a01f332ee80e052c4e4b9520add2bf9dba5203fd5bbb4a9fc3da7d85b",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-30",
-      "note": "한영 페이지네이션 합성 회귀와 응답 보류 대조의 정제 결과·목차 검수. 원문·원시 자료·비밀값 제외.",
+      "note": "카테고리 탐색의 합성 회귀 절차·정제 결과 및 목차 검수. 비공개 원문·실제 캡처·원시 로그·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
