@@ -37,7 +37,7 @@ overrides:
   "@isaacs/brace-expansion": "^5.0.7"
   handlebars: "^4.7.10"
   picomatch: "^4.0.4"
-  minimatch: "^11.0.8"
+  minimatch: "^11.0.25"
   "babel-plugin-istanbul@7.0.1>test-exclude": "^8.0.0"
   rollup: "^4.59.0"
   flatted: "^3.4.2"
