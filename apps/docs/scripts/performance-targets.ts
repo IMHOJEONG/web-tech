@@ -42,6 +42,34 @@ export async function checkTargets(page: Page, paths: string[], xml: string) {
 export const articleSelector =
     'main article.mdx-wrapper[data-offline-content]:visible'
 
+// Runs in the page. Check the current sample without scrolling or loading more resources.
+function hasRenderedContent(article: Element) {
+    const visibility = { opacityProperty: true, visibilityProperty: true }
+    const text = document.createTreeWalker(article, NodeFilter.SHOW_TEXT)
+    const range = document.createRange()
+    for (let node = text.nextNode(); node; node = text.nextNode()) {
+        if (!node.textContent?.trim()) continue
+        let parent = node.parentElement
+        if (parent?.closest('script, style, noscript, template')) continue
+        // A display:contents wrapper has no box of its own.
+        while (parent && getComputedStyle(parent).display === 'contents')
+            parent = parent.parentElement
+        if (!parent?.checkVisibility(visibility)) continue
+        range.selectNodeContents(node)
+        const { width, height } = range.getBoundingClientRect()
+        if (width > 0 && height > 0) return true
+    }
+
+    for (const image of article.querySelectorAll('img')) {
+        if (!image.complete || !image.naturalWidth || !image.naturalHeight)
+            continue
+        if (!image.checkVisibility(visibility)) continue
+        const { width, height } = image.getBoundingClientRect()
+        if (width > 0 && height > 0) return true
+    }
+    return false
+}
+
 export async function checkArticle(page: Page, path: string) {
     const url = page.url()
     const matches = path.startsWith('/docs/')
@@ -62,9 +90,7 @@ export async function checkArticle(page: Page, path: string) {
     if (
         (await article.count()) !== 1 ||
         (await article.locator('[data-offline-loading]').count()) ||
-        !(await article.evaluate(
-            (el) => !!el.childElementCount || !!el.textContent?.trim()
-        ))
+        !(await article.evaluate(hasRenderedContent))
     )
         throw new Error('Expected a single ready article')
     return article
