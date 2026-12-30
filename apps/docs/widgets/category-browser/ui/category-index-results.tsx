@@ -52,7 +52,7 @@ export async function CategoryIndexResults() {
                         </h2>
                     </div>
 
-                    <div className="grid items-start gap-5 md:grid-cols-2 xl:grid-cols-3">
+                    <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
                         {mainCategories.map((category) =>
                             (() => {
                                 const overview = categoryOverview.find(
@@ -73,19 +73,7 @@ export async function CategoryIndexResults() {
                                             icon={category.icon}
                                         />
                                         <div className="mt-3 border-t border-outline-variant pt-3">
-                                            <div className="flex items-center justify-between gap-3">
-                                                <span className="text-xs font-semibold tracking-[0.18em] text-on-surface/75 uppercase">
-                                                    {category.title}
-                                                </span>
-                                                <span className="ds-chip-muted px-2.5 py-1 text-xs font-medium normal-case tracking-normal">
-                                                    {t('documentCount', {
-                                                        count:
-                                                            overview?.docCount ??
-                                                            0,
-                                                    })}
-                                                </span>
-                                            </div>
-                                            <div className="mt-3 flex flex-wrap gap-2">
+                                            <div className="flex flex-wrap items-center gap-2">
                                                 {category.sub.map((topic) => (
                                                     <span
                                                         key={topic.url}
@@ -94,6 +82,13 @@ export async function CategoryIndexResults() {
                                                         {topic.title}
                                                     </span>
                                                 ))}
+                                                <span className="ml-auto text-xs font-medium text-on-surface-variant">
+                                                    {t('documentCount', {
+                                                        count:
+                                                            overview?.docCount ??
+                                                            0,
+                                                    })}
+                                                </span>
                                             </div>
                                             {overview?.latestTitle ? (
                                                 <div className="ds-panel-muted mt-4 px-3 py-3">

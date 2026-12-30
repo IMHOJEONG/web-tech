@@ -1,4 +1,5 @@
 import { useTranslations } from 'next-intl'
+import { cn } from '@web-tech/ui/lib/utils'
 import type { CategoryItemConfig } from '~/entities/category/model/category.types'
 import { MainContent } from '~/shared/ui/main-content'
 import { PendingStatus } from '~/shared/ui/pending-status'
@@ -104,32 +105,41 @@ export function CategoryPending({
                     </div>
                     <div
                         aria-hidden="true"
-                        className="grid items-start gap-5 motion-safe:animate-pulse md:grid-cols-2 xl:grid-cols-3"
+                        className={cn(
+                            'grid gap-5 motion-safe:animate-pulse md:grid-cols-2',
+                            level === 'index'
+                                ? 'xl:grid-cols-4'
+                                : 'items-start xl:grid-cols-3'
+                        )}
                     >
-                        {[0, 1, 2].map((i) => (
-                            <div
-                                key={i}
-                                className="ds-card space-y-4 bg-surface-container-lowest p-4"
-                            >
-                                <SkeletonBlock
-                                    className={
-                                        level === 'index'
-                                            ? 'aspect-[16/8] w-full rounded-2xl'
-                                            : level === 'sub'
-                                              ? 'aspect-square w-full rounded-2xl'
-                                              : 'm-3 size-12 rounded-2xl'
-                                    }
-                                />
-                                <SkeletonBlock className="h-7 w-3/4" />
-                                <SkeletonBlock className="h-12 w-full" />
-                                <div className="space-y-3 border-t border-outline-variant pt-3">
-                                    <SkeletonBlock className="h-7 w-24" />
-                                    {level !== 'sub' && (
-                                        <SkeletonBlock className="h-24 w-full" />
+                        {(level === 'index' ? [0, 1, 2, 3] : [0, 1, 2]).map(
+                            (i) => (
+                                <div
+                                    key={i}
+                                    className="ds-card space-y-4 bg-surface-container-lowest p-4"
+                                >
+                                    <SkeletonBlock
+                                        className={
+                                            level === 'index'
+                                                ? 'h-9 w-3/4 rounded-lg'
+                                                : level === 'sub'
+                                                  ? 'aspect-square w-full rounded-2xl'
+                                                  : 'm-3 size-12 rounded-2xl'
+                                        }
+                                    />
+                                    {level !== 'index' && (
+                                        <SkeletonBlock className="h-7 w-3/4" />
                                     )}
+                                    <SkeletonBlock className="h-12 w-full" />
+                                    <div className="space-y-3 border-t border-outline-variant pt-3">
+                                        <SkeletonBlock className="h-7 w-24" />
+                                        {level !== 'sub' && (
+                                            <SkeletonBlock className="h-24 w-full" />
+                                        )}
+                                    </div>
                                 </div>
-                            </div>
-                        ))}
+                            )
+                        )}
                     </div>
                 </section>
             </div>
