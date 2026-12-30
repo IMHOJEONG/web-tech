@@ -1,7 +1,35 @@
 import { expect, test, type Locator } from '@playwright/test'
+import en from '../shared/message/en.json' with { type: 'json' }
+import ko from '../shared/message/ko.json' with { type: 'json' }
 
 const articlePath = '/docs/web/javascript-event-loop-runtime'
 const codePath = '/ko/docs/category/be/node-js/node-brotli-runtime-security'
+
+for (const [locale, messages] of Object.entries({ ko, en })) {
+    test(`${locale}: article omits unrelated copy and keeps interactive reading labels`, async ({
+        page,
+    }) => {
+        const response = await page.goto(`/${locale}${articlePath}`)
+        expect(response?.status()).toBe(200)
+        const html = await response!.text()
+        for (const copy of [
+            messages.staticPages.terms.description,
+            messages.rootLanding.hero.description,
+        ]) {
+            expect(html.includes(copy)).toBe(false)
+        }
+        const toggle = page.getByRole('button', {
+            name: messages.articleDetail.readingMode.toggle,
+            exact: true,
+        })
+        await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+        await toggle.click()
+        await expect(page.getByRole('main')).toHaveAttribute(
+            'data-reading-mode',
+            'on'
+        )
+    })
+}
 
 test('keyboard users can enter, adjust and exit reading mode', async ({
     page,
