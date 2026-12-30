@@ -1,5 +1,7 @@
 # 검증 보고서
 
+- [12-30 모바일 글 LCP](performance/2026-12-30-mobile-text-lcp.md): 운영 문단 표시 구간과 합성 빌드 전후 비교, 번역 전송량·메뉴 중복 회귀.
+
 - [12-30 카테고리 탐색](accessibility/2026-12-30-category-navigation.md): 목록 중복 제거, 하위 메뉴의 키보드 이동·배치와 실제 목록 렌더링 후 대비 검증.
 
 - [12-30 운영 성능 측정 대상](performance/2026-12-30-performance-targets.md): 사이트맵과 실제 본문 대조, 누락 경로 차단 및 모바일·데스크톱 측정.
