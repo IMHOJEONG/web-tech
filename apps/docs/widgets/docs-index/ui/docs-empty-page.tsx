@@ -58,7 +58,7 @@ export function DocsEmptyPage({
                             <Link
                                 key={term}
                                 href={`/docs?q=${encodeURIComponent(term)}`}
-                                className="ds-focus-ring inline-flex min-h-11 max-w-full items-center rounded-full border border-border bg-surface-container px-3.5 py-2 text-sm text-on-surface-variant transition-colors hover:border-primary/50 hover:text-on-surface"
+                                className="ds-focus-ring inline-flex min-h-11 max-w-full items-center rounded-full border border-border bg-surface-container px-3.5 py-2 text-sm text-on-surface/75 transition-colors hover:border-primary/50 hover:text-on-surface"
                             >
                                 <span className="truncate">{term}</span>
                             </Link>

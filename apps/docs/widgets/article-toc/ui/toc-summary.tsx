@@ -22,7 +22,7 @@ export function TocSummary({ title, count, currentTitle, onToggle }: Props) {
                     {title}
                     <span
                         aria-hidden="true"
-                        className="font-mono text-[0.6875rem] font-normal tabular-nums text-outline"
+                        className="font-mono text-[0.6875rem] font-normal tabular-nums text-on-surface/75"
                     >
                         {String(count).padStart(2, '0')}
                     </span>

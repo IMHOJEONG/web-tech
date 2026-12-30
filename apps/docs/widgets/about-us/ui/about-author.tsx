@@ -29,7 +29,7 @@ export async function AboutAuthor() {
                     href={githubHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="ds-button-secondary ds-focus-ring min-h-11 shrink-0 self-start gap-2 px-4 py-2 text-sm"
+                    className="ds-button-secondary ds-focus-ring text-(--docs-interactive-text) min-h-11 shrink-0 self-start gap-2 px-4 py-2 text-sm"
                 >
                     <FaGithub aria-hidden="true" className="size-4" />
                     {t('links.github.label')}

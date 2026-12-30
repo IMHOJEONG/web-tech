@@ -52,10 +52,10 @@ function ArticleReadingNavigationCard({
             href={item.href}
             className="group flex min-w-0 flex-col gap-3 rounded-2xl border border-border bg-surface-container-lowest p-5 shadow-soft transition-colors motion-safe:transition duration-200 motion-safe:hover:-translate-y-0.5 hover:border-primary/45 hover:bg-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
         >
-            <span className="text-xs font-semibold uppercase tracking-[0.18em] text-outline">
+            <span className="text-xs font-semibold uppercase tracking-[0.18em] text-on-surface/75">
                 {label}
             </span>
-            <span className="line-clamp-2 text-xl font-semibold leading-tight text-on-surface transition-colors group-hover:text-primary">
+            <span className="line-clamp-2 text-xl font-semibold leading-tight text-on-surface transition-colors group-hover:text-(--docs-interactive-text)">
                 {item.title}
             </span>
             {item.summary && (
@@ -66,7 +66,7 @@ function ArticleReadingNavigationCard({
             <div className="mt-auto flex flex-wrap items-center gap-2">
                 <DocumentDateText
                     date={item.date}
-                    className="text-xs font-medium text-outline"
+                    className="text-xs font-medium text-on-surface/75"
                 />
                 <DocumentMetaPills items={getMetaItems(item)} />
             </div>
@@ -94,7 +94,7 @@ export function ArticleReadingNavigation({
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                 <h2
                     id="article-reading-navigation-title"
-                    className="font-display text-sm font-semibold uppercase tracking-[0.22em] text-outline"
+                    className="font-display text-sm font-semibold uppercase tracking-[0.22em] text-on-surface/75"
                 >
                     {labels.sectionTitle}
                 </h2>

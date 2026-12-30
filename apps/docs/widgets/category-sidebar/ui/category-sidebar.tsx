@@ -69,10 +69,10 @@ function SidebarItems({
                                             <Link
                                                 href={categoryHref([item.url])}
                                                 className={cn(
-                                                    'hover:bg-slate-300 hover:text-black hover:opacity-90',
-                                                    'dark:hover:bg-gray-100',
+                                                    'hover:bg-surface-container-high hover:text-on-surface',
+                                                    'text-on-surface',
                                                     {
-                                                        'bg-blue-100 dark:bg-gray-400':
+                                                        'bg-primary/10 text-(--docs-interactive-text)':
                                                             pathname ===
                                                             makeCategoryUrl([
                                                                 item.url,
@@ -100,10 +100,10 @@ function SidebarItems({
                                                             ])}
                                                             className={cn(
                                                                 'flex items-center gap-2 p-2 transition-all duration-300 ease-out',
-                                                                'hover:bg-slate-300 hover:text-black hover:opacity-90',
-                                                                'dark:hover:bg-gray-100',
+                                                                'hover:bg-surface-container-high hover:text-on-surface',
+                                                                'text-on-surface',
                                                                 {
-                                                                    'bg-blue-100 dark:bg-gray-400':
+                                                                    'bg-primary/10 text-(--docs-interactive-text)':
                                                                         pathname ===
                                                                         makeCategoryUrl(
                                                                             [

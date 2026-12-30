@@ -51,7 +51,7 @@ export function ArticleRelatedDocuments({
             <div className="mb-5 max-w-2xl">
                 <h2
                     id="article-related-documents-title"
-                    className="font-display text-sm font-semibold uppercase tracking-[0.22em] text-outline"
+                    className="font-display text-sm font-semibold uppercase tracking-[0.22em] text-on-surface/75"
                 >
                     {labels.sectionTitle}
                 </h2>
@@ -68,7 +68,7 @@ export function ArticleRelatedDocuments({
                         className="group grid min-w-0 gap-3 rounded-2xl border border-border bg-background/80 p-4 transition-colors motion-safe:transition duration-200 motion-safe:hover:-translate-y-0.5 hover:border-primary/45 hover:bg-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary md:grid-cols-[minmax(0,1fr)_auto] md:items-center"
                     >
                         <span className="min-w-0">
-                            <span className="line-clamp-2 text-lg font-semibold leading-tight text-on-surface transition-colors group-hover:text-primary">
+                            <span className="line-clamp-2 text-lg font-semibold leading-tight text-on-surface transition-colors group-hover:text-(--docs-interactive-text)">
                                 {item.title}
                             </span>
                             {item.summary && (
@@ -81,7 +81,7 @@ export function ArticleRelatedDocuments({
                         <span className="flex flex-wrap items-center gap-2 md:justify-end">
                             <DocumentDateText
                                 date={item.date}
-                                className="text-xs font-medium text-outline"
+                                className="text-xs font-medium text-on-surface/75"
                             />
                             <DocumentMetaPills
                                 items={[

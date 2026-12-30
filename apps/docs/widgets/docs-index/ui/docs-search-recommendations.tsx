@@ -19,7 +19,7 @@ export async function DocsSearchRecommendations({
                         key={term}
                         href={`/docs?q=${encodeURIComponent(term)}`}
                         data-touch-target="docs-index"
-                        className="ds-focus-ring inline-flex min-h-11 min-w-0 max-w-full items-center rounded-full border border-border bg-surface-container px-3.5 py-2 text-xs font-medium text-on-surface-variant transition-colors hover:border-primary/50 hover:text-primary"
+                        className="ds-focus-ring inline-flex min-h-11 min-w-0 max-w-full items-center rounded-full border border-border bg-surface-container px-3.5 py-2 text-xs font-medium text-on-surface/75 transition-colors hover:border-primary/50 hover:text-(--docs-interactive-text)"
                     >
                         <span className="max-w-full truncate">{term}</span>
                     </Link>
