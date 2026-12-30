@@ -18,7 +18,7 @@ const semver = docs("next/dist/compiled/semver");
 const floors = {
   "cross-spawn": ">=7.1.1 <8",
   glob: ">=14.0.6 <15",
-  minimatch: ">=11.0.8 <12",
+  minimatch: ">=11.0.25 <12",
   seroval: ">=1.6.11 <2",
   qs: ">=6.16.1 <7",
   terser: ">=5.51.3 <6",
@@ -89,6 +89,27 @@ test("advisory floors reject vulnerable releases and prereleases in every locked
       semver.satisfies(key.slice("test-exclude@".length), ">=8.0.0 <9"),
       key,
     );
+});
+
+test("Dependabot #385: minimatch snapshots and installed tooling use patched releases", () => {
+  const lock = yaml
+    .parseAllDocuments(readFileSync(join(root, "pnpm-lock.yaml"), "utf8"))
+    .at(-1)!
+    .toJSON();
+  assert.ok(semver.subset(lock.overrides.minimatch, floors.minimatch));
+  const snapshots = Object.keys(lock.snapshots).filter((key) =>
+    key.startsWith("minimatch@"),
+  );
+  assert.ok(snapshots.length);
+  for (const key of snapshots) {
+    const resolved = key.slice("minimatch@".length).split("(")[0];
+    assert.ok(semver.satisfies(resolved, floors.minimatch), key);
+  }
+  const cli = dependency(backend, "@nestjs/cli/package.json");
+  for (const tool of [dependency(backend, "eslint"), dependency(cli, "glob")]) {
+    const installed = version(tool, "minimatch");
+    assert.ok(semver.satisfies(installed, floors.minimatch), installed);
+  }
 });
 
 test("unused Better Auth and adapters have no importer, source or locked package remaining", () => {
