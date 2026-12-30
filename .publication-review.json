@@ -16,12 +16,40 @@
       }
     },
     {
+      "path": "docs/verification/performance/2026-12-30-performance-targets.md",
+      "sha256": "e14bef9fbb57b3ecf7cc62ebd65eda281c7fc8c8748a213bd2933f0f6b425ba9",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-30",
+      "note": "빈 본문과 이미지 단독 글의 합성 회귀 및 정제 결과 검수. 실제 글·이미지·원시 자료 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
       "path": "docs/verification/accessibility/2026-12-30-category-navigation.md",
       "sha256": "c35e289c7c24ef801f850a2a19357e248a2df54428cf9a9bc4f0f30aab04015f",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-30",
       "note": "실제 목록 렌더링 후 대비 판정과 합성 회귀의 정제 결과 검수. 실제 글·원시 자료 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2026-12/2026-12-30-performance-targets.md",
+      "sha256": "35a13cd926d7c8c5fe3bfa7ba1fa35b33043eda08b81049002f0d332ec318c2f",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-30",
+      "note": "빈 본문과 이미지 단독 글의 합성 회귀 및 정제 결과 검수. 실제 글·이미지·원시 자료 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -717,7 +745,7 @@
     },
     {
       "path": "docs/worklog/2026-12/README.md",
-      "sha256": "534da09ba7a32ec8f6a3afaf58a165c68aca06505739fdb064db9ea2e7127797",
+      "sha256": "ca2ed3b9211d418430fc5a29456d1812305f1a8f5527325567b7d2fd8ce50a56",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-30",
@@ -1403,7 +1431,7 @@
     },
     {
       "path": "docs/verification/README.md",
-      "sha256": "a2445d8273bb1492996ae7c96d9f8fb2ca652957991bad46006df55b4e0a6cdf",
+      "sha256": "729a505289cb935cb2f297e179c5d1943e7c87c41aa76bebec8a1f1515dc10bc",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-30",
@@ -4777,11 +4805,11 @@
     },
     {
       "path": "docs/runbooks/docs-deployed-performance-measurement.md",
-      "sha256": "56a112b0d707f3851a6f8bd78f359f74110b3f3eda3a8d4049db5400f22987fd",
+      "sha256": "a69fb081a6ba33fb2d57ef7b6c3bf3eaba8dc9a87e613c2ffb6ebe4eea51d900",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-11-28",
-      "note": "사용자가 PR #113 재리뷰에서 수정한 실행 절차의 공개를 승인함. 기준 커밋 확인, 후보 준비 실패 시 중단, 도식 허용 오차와 초기 SDK 요청·완료 판정 조건을 확인함.",
+      "reviewedOn": "2026-12-30",
+      "note": "운영 성능 측정 대상 검사와 합성 회귀·정제 결과 검수. 원문·측정 원본·인증 정보 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,

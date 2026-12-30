@@ -2,6 +2,8 @@
 
 - [12-30 카테고리 탐색](accessibility/2026-12-30-category-navigation.md): 목록 중복 제거, 하위 메뉴의 키보드 이동·배치와 실제 목록 렌더링 후 대비 검증.
 
+- [12-30 운영 성능 측정 대상](performance/2026-12-30-performance-targets.md): 사이트맵과 실제 본문 대조, 누락 경로 차단 및 모바일·데스크톱 측정.
+
 - [12-30 전체 문서 페이지네이션](resilience/2026-12-30-docs-pagination-readiness.md): 영문 마지막 페이지 재시도와 한영 응답 보류 대조, 주소·현재 번호 동시 판정.
 
 - [12-30 블로그 P1 가독성](accessibility/2026-12-30-reading-contrast.md): 두 테마의 본문·보조 정보 대비 전후와 화면 크기별 회귀 검사.
