@@ -13,6 +13,7 @@ import { cn } from '@web-tech/ui/lib/utils'
 import { getMetadataBase } from '~/lib/seo'
 import { getContentDeliveryMode } from '~/lib/content-delivery-mode'
 import { mono, notoSansKr, spaceGrotesk } from '~/shared/config/fonts'
+import { clientMessages } from '~/shared/message/client-messages'
 import {
     REACT_GRAB_SCRIPT_SRC,
     REACT_SCAN_SCRIPT_SRC,
@@ -60,7 +61,7 @@ export default async function Layout({
 }) {
     if (!isLocale((await params).locale)) notFound()
     const locale = await getLocale()
-    const messages = await getMessages()
+    const messages = clientMessages(await getMessages())
     const t = await getTranslations('common')
 
     return (

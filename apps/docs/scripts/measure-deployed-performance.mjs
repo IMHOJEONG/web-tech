@@ -70,6 +70,11 @@ try {
                                 ms: e.startTime,
                                 size: e.size,
                                 tag: e.element?.tagName,
+                                inArticle: e.element
+                                    ? !!e.element.closest(
+                                          'main article.mdx-wrapper[data-offline-content]'
+                                      )
+                                    : null,
                                 url: e.url,
                                 text: e.element?.textContent?.slice(0, 100),
                             }
@@ -141,6 +146,24 @@ try {
                             return {
                                 navigation: n.toJSON(),
                                 ttfbMs: n.responseStart - n.startTime,
+                                // responseStart can refer to an interim response.
+                                finalHeadersMs: n.finalResponseHeadersStart
+                                    ? n.finalResponseHeadersStart - n.startTime
+                                    : null,
+                                lastBlockingCssEndMs:
+                                    performance
+                                        .getEntriesByType('resource')
+                                        .filter(
+                                            (r) =>
+                                                r.renderBlockingStatus ===
+                                                    'blocking' &&
+                                                /\.css(?:[?#]|$)/i.test(r.name)
+                                        )
+                                        .reduce(
+                                            (last, r) =>
+                                                Math.max(last, r.responseEnd),
+                                            0
+                                        ) || null,
                                 requestToFirstByteMs:
                                     n.responseStart - n.requestStart,
                                 fcpMs: p.find(
@@ -178,7 +201,12 @@ try {
                         run,
                         status: row.status,
                         ttfb: row.ttfbMs,
+                        finalHeaders: row.finalHeadersMs,
+                        blockingCssEnd: row.lastBlockingCssEndMs,
+                        fcp: row.fcpMs,
                         lcp: row.lcp?.ms,
+                        lcpTag: row.lcp?.tag,
+                        inArticle: row.lcp?.inArticle,
                         cls: row.cls,
                         error: row.error,
                         errors,

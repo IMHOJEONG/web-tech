@@ -25,8 +25,18 @@ test.describe('docs shell navigation visibility', () => {
             'This assertion is scoped to the mobile project.'
         )
 
-        await page.goto('/docs')
-
+        const response = await page.goto('/docs')
+        expect(response?.status()).toBe(200)
+        const landmarks = await page.evaluate(
+            (html) => {
+                const doc = new DOMParser().parseFromString(html, 'text/html')
+                return doc.querySelectorAll(
+                    'nav[data-testid="mobile-bottom-nav"]'
+                ).length
+            },
+            await response!.text()
+        )
+        expect(landmarks).toBe(1)
         await expect(page.getByTestId('mobile-bottom-nav')).toBeVisible()
         await expect(page.getByTestId('footer-utility-links')).toBeHidden()
 

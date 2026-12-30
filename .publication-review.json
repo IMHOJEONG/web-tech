@@ -2,6 +2,34 @@
   "version": 1,
   "entries": [
     {
+      "path": "docs/verification/performance/2026-12-30-mobile-text-lcp.md",
+      "sha256": "e9b511b59b0437b18af6888fd731746fec84174fea05874be7cbade1bdcdb112",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-30",
+      "note": "KAN-127 모바일 LCP 측정 절차·정제 결과와 기존 링크 검수. 실제 글·원시 측정 자료·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2026-12/2026-12-30-mobile-text-lcp.md",
+      "sha256": "6e9c7be8cad7c1c7c9e91fdcca53df993d59cbae258af3a7bbb4cb9ab1664d7b",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-30",
+      "note": "KAN-127 모바일 LCP 측정 절차·정제 결과와 기존 링크 검수. 실제 글·원시 측정 자료·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
       "path": "docs/worklog/2026-12/2026-12-30-category-navigation.md",
       "sha256": "369bb99783c3d1cef08d8397bfe80e7af86329f570da6c422f07394d39fcbe9e",
       "kind": "document",
@@ -745,11 +773,11 @@
     },
     {
       "path": "docs/worklog/2026-12/README.md",
-      "sha256": "ca2ed3b9211d418430fc5a29456d1812305f1a8f5527325567b7d2fd8ce50a56",
+      "sha256": "151db956e84c0ca5de7fab801475423b57a995b5b5fd01b3a3a163bcd378cabf",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-30",
-      "note": "기존 공개 링크를 유지한 카테고리 대비 검사 목차 검수. 실제 글·원시 자료 제외.",
+      "note": "KAN-127 모바일 LCP 측정 절차·정제 결과와 기존 링크 검수. 실제 글·원시 측정 자료·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -1431,11 +1459,11 @@
     },
     {
       "path": "docs/verification/README.md",
-      "sha256": "729a505289cb935cb2f297e179c5d1943e7c87c41aa76bebec8a1f1515dc10bc",
+      "sha256": "91b4da6bbcbd53769a5ed7fc6f04933ef2acc38a3be2a9391852de3e8f8a7e76",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-30",
-      "note": "기존 공개 링크를 유지한 카테고리 대비 검사 목차 검수. 실제 글·원시 자료 제외.",
+      "note": "KAN-127 모바일 LCP 측정 절차·정제 결과와 기존 링크 검수. 실제 글·원시 측정 자료·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -4805,11 +4833,11 @@
     },
     {
       "path": "docs/runbooks/docs-deployed-performance-measurement.md",
-      "sha256": "a69fb081a6ba33fb2d57ef7b6c3bf3eaba8dc9a87e613c2ffb6ebe4eea51d900",
+      "sha256": "34516e191afc7e3c9f881f461d3d43c791ec4bcb0297da75851a93bec9d94b44",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-30",
-      "note": "운영 성능 측정 대상 검사와 합성 회귀·정제 결과 검수. 원문·측정 원본·인증 정보 제외.",
+      "note": "KAN-127 모바일 LCP 측정 절차·정제 결과와 기존 링크 검수. 실제 글·원시 측정 자료·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,

@@ -236,6 +236,8 @@ PERF_OUTPUT=/tmp/browser-performance.json mise exec -- node apps/docs/scripts/me
 기본 대상은 [측정 대상 검사](../../apps/docs/scripts/performance-targets.ts)에 고정한 이벤트 루프와 렌더링 경로 글이다. 이전 기준선과 대상이 달라진 글의 수치를 직접 비교하지 않는다. 기본·직접 지정 모두 한국어 원문이 사이트맵에 정확히 한 번 있어야 한다. 언어 경로를 생략하면 한영 중 하나로 이동할 수 있지만 명시한 언어와 글 경로는 유지해야 한다.
 
 출력에는 public 캐시 헤더, Navigation Timing, LCP 요소, CLS, 본문 hash가 포함된다.
+기존 `ttfbMs`는 첫 응답 기준이다. 중간 응답이 있는 경우 `finalHeadersMs`(최종 헤더 시작), `lastBlockingCssEndMs`(차단으로 보고된 외부 CSS 중 마지막 응답 완료), `fcpMs`, `lcp.ms`를 탐색 시작 기준으로 비교한다. 서로 겹치는 구간을 합산하지 않는다. `lcp.inArticle`은 관찰 당시 후보가 실제 글 안에 있었는지 나타낸다. 후보 요소나 시점이 없으면 해당 값은 미확인이며 0으로 해석하지 않는다. [모바일 문단 비교 예시](../verification/performance/2026-12-30-mobile-text-lcp.md)
+
 인증 헤더와 쿠키는 수집하지 않는다. 기본 실행은 12회 페이지 이동과 하위 리소스 요청을 만든다.
 스크립트의 폴더명/태그에 의존하는 selector는 UI 변경 시 함께 갱신한다.
 
