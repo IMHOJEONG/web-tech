@@ -1,6 +1,6 @@
 # 검증 보고서
 
-- [12-30 카테고리 탐색](accessibility/2026-12-30-category-navigation.md): 목록 중복 제거와 하위 메뉴의 키보드 이동·화면별 배치 확인.
+- [12-30 카테고리 탐색](accessibility/2026-12-30-category-navigation.md): 목록 중복 제거, 하위 메뉴의 키보드 이동·배치와 실제 목록 렌더링 후 대비 검증.
 
 - [12-30 전체 문서 페이지네이션](resilience/2026-12-30-docs-pagination-readiness.md): 영문 마지막 페이지 재시도와 한영 응답 보류 대조, 주소·현재 번호 동시 판정.
 
