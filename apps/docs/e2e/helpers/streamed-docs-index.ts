@@ -6,8 +6,12 @@ import { expect, type Page, type Route } from '@playwright/test'
 export async function holdPageCompletion(
     page: Page,
     target: string,
-    markers: { pending: string; ready: string }
+    markers: { pending: string } & ({ ready: string } | { readyHref: string })
 ) {
+    const readyMarker =
+        'readyHref' in markers
+            ? `href="${markers.readyHref}"`
+            : `data-testid="${markers.ready}"`
     let release!: () => void
     const gate = new Promise<void>((resolve) => {
         release = resolve
@@ -39,8 +43,8 @@ export async function holdPageCompletion(
         prefix = html.slice(0, boundary)
         suffix = html.slice(boundary)
         expect(prefix).toContain(`data-page-pending="${markers.pending}"`)
-        expect(prefix).not.toContain(`data-testid="${markers.ready}"`)
-        expect(suffix).toContain(`data-testid="${markers.ready}"`)
+        expect(prefix).not.toContain(readyMarker)
+        expect(suffix).toContain(readyMarker)
         await route.continue({ url: `http://127.0.0.1:${port}/` })
     }
     await page.route(match, handler, { times: 1 })
