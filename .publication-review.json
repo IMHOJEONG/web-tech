@@ -2,12 +2,40 @@
   "version": 1,
   "entries": [
     {
+      "path": "docs/worklog/2026-12/2026-12-30-category-navigation.md",
+      "sha256": "369bb99783c3d1cef08d8397bfe80e7af86329f570da6c422f07394d39fcbe9e",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-30",
+      "note": "실제 목록 렌더링 후 대비 판정과 합성 회귀의 정제 결과 검수. 실제 글·원시 자료 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
       "path": "docs/verification/performance/2026-12-30-performance-targets.md",
       "sha256": "e14bef9fbb57b3ecf7cc62ebd65eda281c7fc8c8748a213bd2933f0f6b425ba9",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-30",
       "note": "빈 본문과 이미지 단독 글의 합성 회귀 및 정제 결과 검수. 실제 글·이미지·원시 자료 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/verification/accessibility/2026-12-30-category-navigation.md",
+      "sha256": "c35e289c7c24ef801f850a2a19357e248a2df54428cf9a9bc4f0f30aab04015f",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-30",
+      "note": "실제 목록 렌더링 후 대비 판정과 합성 회귀의 정제 결과 검수. 실제 글·원시 자료 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -717,11 +745,11 @@
     },
     {
       "path": "docs/worklog/2026-12/README.md",
-      "sha256": "5a1725d00f2aee19b951e4a9326da481d62c362adae029b15b3090ceae41864d",
+      "sha256": "ca2ed3b9211d418430fc5a29456d1812305f1a8f5527325567b7d2fd8ce50a56",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-30",
-      "note": "성능 측정 대상과 페이지네이션의 기존 공개 링크를 모두 보존한 목차 검수. 원문·원시 자료 제외.",
+      "note": "기존 공개 링크를 유지한 카테고리 대비 검사 목차 검수. 실제 글·원시 자료 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -1403,11 +1431,11 @@
     },
     {
       "path": "docs/verification/README.md",
-      "sha256": "bae6fc4d4982a18f5176a9d09e8cede3ab7556ced3cdf359a1207086b5c34d55",
+      "sha256": "729a505289cb935cb2f297e179c5d1943e7c87c41aa76bebec8a1f1515dc10bc",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-30",
-      "note": "성능 측정 대상과 페이지네이션의 기존 공개 링크를 모두 보존한 목차 검수. 원문·원시 자료 제외.",
+      "note": "기존 공개 링크를 유지한 카테고리 대비 검사 목차 검수. 실제 글·원시 자료 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
