@@ -2,6 +2,34 @@
   "version": 1,
   "entries": [
     {
+      "path": "docs/verification/security/2026-12-30-dependabot-385.md",
+      "sha256": "f98fcd3d558f2c164abb89f7f7b6b830338ba2ed39b3d87ae2f5b839dabb82b6",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-30",
+      "note": "Dependabot #385 개발 의존성 경로·합성 회귀·정제 결과 검수. 원시 로그·개인 경로·인증 정보 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2026-12/2026-12-30-dependabot-385.md",
+      "sha256": "162b6db670cb0f09198835b01052567ef25345a52779c37bea87620f6d27b9ad",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-30",
+      "note": "Dependabot #385 개발 의존성 경로·합성 회귀·정제 결과 검수. 원시 로그·개인 경로·인증 정보 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
       "path": "docs/worklog/2026-12/2026-12-30-category-navigation.md",
       "sha256": "369bb99783c3d1cef08d8397bfe80e7af86329f570da6c422f07394d39fcbe9e",
       "kind": "document",
@@ -745,11 +773,11 @@
     },
     {
       "path": "docs/worklog/2026-12/README.md",
-      "sha256": "ca2ed3b9211d418430fc5a29456d1812305f1a8f5527325567b7d2fd8ce50a56",
+      "sha256": "d12784e596f9727dbfa16a0f287b8989556b301b5be0bcf0098ff9fd5aa5d930",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-30",
-      "note": "기존 공개 링크를 유지한 카테고리 대비 검사 목차 검수. 실제 글·원시 자료 제외.",
+      "note": "Dependabot #385 개발 의존성 경로·합성 회귀·정제 결과 검수. 원시 로그·개인 경로·인증 정보 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -1431,11 +1459,11 @@
     },
     {
       "path": "docs/verification/README.md",
-      "sha256": "729a505289cb935cb2f297e179c5d1943e7c87c41aa76bebec8a1f1515dc10bc",
+      "sha256": "006e28445c85e61115c0851a107a9344e131a8eb58cbf3699799ef7485a23b18",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-30",
-      "note": "기존 공개 링크를 유지한 카테고리 대비 검사 목차 검수. 실제 글·원시 자료 제외.",
+      "note": "Dependabot #385 개발 의존성 경로·합성 회귀·정제 결과 검수. 원시 로그·개인 경로·인증 정보 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,

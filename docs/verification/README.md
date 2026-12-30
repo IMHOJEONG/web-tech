@@ -1,5 +1,7 @@
 # 검증 보고서
 
+- [12-30 Dependabot #385](security/2026-12-30-dependabot-385.md): minimatch 유입 경로, 보안 하한과 개발 도구 회귀 검사.
+
 - [12-30 카테고리 탐색](accessibility/2026-12-30-category-navigation.md): 목록 중복 제거, 하위 메뉴의 키보드 이동·배치와 실제 목록 렌더링 후 대비 검증.
 
 - [12-30 운영 성능 측정 대상](performance/2026-12-30-performance-targets.md): 사이트맵과 실제 본문 대조, 누락 경로 차단 및 모바일·데스크톱 측정.
