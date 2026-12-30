@@ -2,6 +2,34 @@
   "version": 1,
   "entries": [
     {
+      "path": "docs/worklog/2026-12/2026-12-30-reading-contrast.md",
+      "sha256": "d8417f7ad003a6eb7a42b33fb1c4e9d26bd51b28cf44118925aabb5c89ab8979",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-30",
+      "note": "P1 본문·보조 정보 대비 개선의 합성 회귀와 정제 결과·목차 검수. 원문·원시 자료·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/verification/accessibility/2026-12-30-reading-contrast.md",
+      "sha256": "1b001de17a4e09bf0878e2b8146e53b926b23b891e1d47f36045ae46fb99800a",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-30",
+      "note": "P1 본문·보조 정보 대비 개선의 합성 회귀와 정제 결과·목차 검수. 원문·원시 자료·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
       "path": "docs/verification/resilience/2026-12-29-feed-lead-navigation.md",
       "sha256": "39da19fc278a49f3ba528bc4b6735c22bed8c8470146ae8bb0ae5037e4dada72",
       "kind": "document",
@@ -633,11 +661,11 @@
     },
     {
       "path": "docs/worklog/2026-12/README.md",
-      "sha256": "f801c6ab38065bf7aac3eeb89d30d92b8ac2ed3fd7159bd3d2652dd7897a958f",
+      "sha256": "bfca7692b3a85007f990624f5449d4192ecb89b1949be77fd14b12cbc2ff9a7d",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-29",
-      "note": "모바일 피드 추천 카드의 합성 클릭·응답 보류 회귀와 정제 집계·목차 검수. 원문·원시 자료·비밀값 제외.",
+      "reviewedOn": "2026-12-30",
+      "note": "P1 본문·보조 정보 대비 개선의 합성 회귀와 정제 결과·목차 검수. 원문·원시 자료·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -1319,11 +1347,11 @@
     },
     {
       "path": "docs/verification/README.md",
-      "sha256": "3ff6657c9fd8544391a7512a16ae3f3863f7e6e2436098fecaed20c146cb5f1e",
+      "sha256": "dc4d2fe73aa1258eac8aa7292f25929bcb3913c20d085b97cfa753820b2d0d39",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-29",
-      "note": "모바일 피드 추천 카드의 합성 클릭·응답 보류 회귀와 정제 집계·목차 검수. 원문·원시 자료·비밀값 제외.",
+      "reviewedOn": "2026-12-30",
+      "note": "P1 본문·보조 정보 대비 개선의 합성 회귀와 정제 결과·목차 검수. 원문·원시 자료·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
