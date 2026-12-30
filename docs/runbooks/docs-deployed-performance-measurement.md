@@ -230,8 +230,10 @@ PERF_OUTPUT=/tmp/heap-forge-performance.json mise exec -- node apps/docs/scripts
 특정 문서만 측정하려면:
 
 ```sh
-PERF_OUTPUT=/tmp/browser-performance.json mise exec -- node apps/docs/scripts/measure-deployed-performance.mjs /ko/docs/web/browser
+PERF_OUTPUT=/tmp/browser-performance.json mise exec -- node apps/docs/scripts/measure-deployed-performance.mjs /ko/docs/category/fe/browser/critical-rendering-path-diagnosis
 ```
+
+기본 대상은 [측정 대상 검사](../../apps/docs/scripts/performance-targets.ts)에 고정한 이벤트 루프와 렌더링 경로 글이다. 이전 기준선과 대상이 달라진 글의 수치를 직접 비교하지 않는다. 기본·직접 지정 모두 한국어 원문이 사이트맵에 정확히 한 번 있어야 한다. 언어 경로를 생략하면 한영 중 하나로 이동할 수 있지만 명시한 언어와 글 경로는 유지해야 한다.
 
 출력에는 public 캐시 헤더, Navigation Timing, LCP 요소, CLS, 본문 hash가 포함된다.
 인증 헤더와 쿠키는 수집하지 않는다. 기본 실행은 12회 페이지 이동과 하위 리소스 요청을 만든다.
@@ -239,7 +241,9 @@ PERF_OUTPUT=/tmp/browser-performance.json mise exec -- node apps/docs/scripts/me
 
 ## 실패 대응과 복구
 
-접속 실패나 본문 selector timeout이면 대상 URL·배포 상태·현재 DOM을 확인하고 종료 코드를 기록한다. 측정 실패를 정상 0ms로 치환하지 않는다. 운영 콘텐츠나 캐시를 변경하지 않으므로 이 읽기 전용 측정에는 콘텐츠 원복이 필요하지 않다.
+실행마다 새 출력 경로를 쓰고 종료 코드를 먼저 확인한다. 사이트맵 검사 실패 시 새 파일을 쓰지 않으며 이전 결과는 이번 성공의 증거가 아니다. 탐색 중 HTTP 오류·잘못된 최종 주소·색인 제외·대표 URL 불일치·본문 미준비 등으로 실패한 행은 오류로 기록하고 명령은 비정상 종료한다. 실패를 0ms로 대체하지 않는다. 하위 리소스 오류 목록은 별도 검토한다.
+
+스트리밍 오류 화면도 200일 수 있다. 실제 글 이전이 확인되지 않으면 비슷한 주제의 다른 글로 리디렉션하지 않는다. 표본 교체는 경로 변경을 기록한 뒤 새 기준선으로 시작한다. [대상 검증 결과](../verification/performance/2026-12-30-performance-targets.md)를 참고한다.
 
 ### 후속 우선순위
 

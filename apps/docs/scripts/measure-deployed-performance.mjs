@@ -1,18 +1,27 @@
 import { chromium } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
+import {
+    articleSelector,
+    checkArticle,
+    checkTargets,
+    defaults,
+    origin,
+} from './performance-targets.ts'
+
 const browser = await chromium.launch({ headless: true })
-const paths = process.argv.slice(2).length
-    ? process.argv.slice(2)
-    : ['/ko/docs/web/javascript-event-loop-runtime', '/ko/docs/web/browser']
-if (
-    paths.some((path) => !/^\/((ko|en)\/)?docs\/[a-zA-Z0-9/_%-]+$/.test(path))
-) {
-    await browser.close()
-    throw new Error('Pass public docs paths only, without query strings.')
-}
+const paths = process.argv.length > 2 ? process.argv.slice(2) : defaults
 const results = []
 try {
+    // Check membership once without warming the article URLs or measurement contexts.
+    const preflight = await browser.newPage()
+    const sitemap = await preflight.request.get(origin + '/sitemap.xml', {
+        maxRedirects: 0,
+        timeout: 15000,
+    })
+    if (sitemap.status() !== 200) throw new Error('Sitemap unavailable')
+    await checkTargets(preflight, paths, await sitemap.text())
+    await preflight.close()
     for (const profile of ['desktop', 'mobile-lab']) {
         for (const path of paths) {
             for (let run = 1; run <= 3; run++) {
@@ -87,13 +96,20 @@ try {
                 })
                 const row = { profile, path, run, at: new Date().toISOString() }
                 try {
-                    const response = await page.goto(
-                        `https://heap-forge.app${path}`,
-                        { waitUntil: 'domcontentloaded', timeout: 45000 }
-                    )
-                    row.status = response.status()
+                    const response = await page.goto(origin + path, {
+                        waitUntil: 'domcontentloaded',
+                        timeout: 45000,
+                    })
+                    row.status = response?.status()
+                    if (row.status !== 200) throw new Error('Expected HTTP 200')
                     row.finalUrl = page.url()
                     const headers = await response.allHeaders()
+                    if (
+                        /\b(noindex|none)\b/i.test(
+                            headers['x-robots-tag'] || ''
+                        )
+                    )
+                        throw new Error('Article excluded by X-Robots-Tag')
                     row.headers = Object.fromEntries(
                         [
                             'cache-control',
@@ -108,19 +124,17 @@ try {
                             .map((k) => [k, headers[k]])
                     )
                     await page
-                        .locator('.mdx-wrapper')
-                        .first()
+                        .locator(articleSelector)
                         .waitFor({ state: 'visible', timeout: 30000 })
                     row.articleVisibleObservedMs = await page.evaluate(() =>
                         performance.now()
                     )
-                    await page
-                        .waitForLoadState('load', { timeout: 30000 })
-                        .catch(() => {})
+                    await page.waitForLoadState('load', { timeout: 30000 })
                     await page.waitForTimeout(5000)
+                    const article = await checkArticle(page, path)
                     Object.assign(
                         row,
-                        await page.evaluate(() => {
+                        await article.evaluate((body) => {
                             const n =
                                 performance.getEntriesByType('navigation')[0]
                             const p = performance.getEntriesByType('paint')
@@ -136,9 +150,7 @@ try {
                                 cls: window.__perf.cls,
                                 observedUntilMs: performance.now(),
                                 title: document.title,
-                                articleText:
-                                    document.querySelector('.mdx-wrapper')
-                                        ?.textContent || '',
+                                articleText: body.textContent || '',
                                 imageCount: document.images.length,
                                 brokenImages: [...document.images]
                                     .filter(
@@ -154,6 +166,7 @@ try {
                     row.articleChars = row.articleText.length
                     delete row.articleText
                 } catch (e) {
+                    process.exitCode = 1
                     row.error = e.message.slice(0, 350)
                 }
                 row.errors = errors
@@ -177,18 +190,19 @@ try {
     }
 } finally {
     await browser.close()
-    await writeFile(
-        process.env.PERF_OUTPUT || '/tmp/heap-forge-performance.json',
-        JSON.stringify(
-            {
-                measuredAt: new Date().toISOString(),
-                browser: browser.version(),
-                conditions:
-                    'Fresh browser context per navigation; mobile 150ms latency, 1.6Mbps down, 0.75Mbps up, 4x CPU; LCP candidate observed for 5s after load; CDN/function caches uncontrolled',
-                results,
-            },
-            null,
-            2
+    if (results.length)
+        await writeFile(
+            process.env.PERF_OUTPUT || '/tmp/heap-forge-performance.json',
+            JSON.stringify(
+                {
+                    measuredAt: new Date().toISOString(),
+                    browser: browser.version(),
+                    conditions:
+                        'Fresh browser context per navigation; mobile 150ms latency, 1.6Mbps down, 0.75Mbps up, 4x CPU; LCP candidate observed for 5s after load; CDN/function caches uncontrolled',
+                    results,
+                },
+                null,
+                2
+            )
         )
-    )
 }
