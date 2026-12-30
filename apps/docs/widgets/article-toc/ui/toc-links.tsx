@@ -44,7 +44,7 @@ export function TocLinks({
                             )}
                         >
                             {ordered && (
-                                <span className="shrink-0 font-mono text-xs tabular-nums text-outline">
+                                <span className="shrink-0 font-mono text-xs tabular-nums text-on-surface/75">
                                     {heading.numbering.slice(1).join('.')}.
                                 </span>
                             )}

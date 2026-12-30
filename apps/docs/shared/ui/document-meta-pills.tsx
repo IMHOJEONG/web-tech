@@ -30,7 +30,7 @@ export function DocumentMetaPills({
     return (
         <div
             className={cn(
-                'flex flex-wrap items-center gap-1.5 text-xs text-outline',
+                'flex flex-wrap items-center gap-1.5 text-xs text-on-surface/75',
                 className
             )}
         >
@@ -38,7 +38,7 @@ export function DocumentMetaPills({
                 <span
                     key={item.key}
                     className={cn(
-                        'inline-flex items-center gap-1.5 rounded-full border py-1 font-medium text-outline',
+                        'inline-flex items-center gap-1.5 rounded-full border py-1 font-medium',
                         getPillClassName(item.tone)
                     )}
                 >

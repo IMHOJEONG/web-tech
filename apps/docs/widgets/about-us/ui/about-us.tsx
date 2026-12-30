@@ -13,10 +13,10 @@ function PillBadge({
 }) {
     const className =
         tone === 'primary'
-            ? 'bg-primary/10 text-primary'
+            ? 'bg-primary/10 text-(--docs-interactive-text)'
             : tone === 'secondary'
-              ? 'bg-secondary/15 text-secondary'
-              : 'bg-surface-container text-on-surface-variant'
+              ? 'bg-secondary/15 text-on-surface/75'
+              : 'bg-surface-container text-on-surface/75'
 
     return (
         <div
@@ -68,10 +68,10 @@ export async function AboutUs() {
                             <div className="space-y-3">
                                 <h1 className="font-display text-2xl font-bold leading-tight tracking-tight text-on-surface sm:text-4xl">
                                     {t('hero.titleLead')}{' '}
-                                    <span className="text-primary">
+                                    <span className="text-(--docs-interactive-text)">
                                         {t('hero.titleAccentOne')}
                                     </span>{' '}
-                                    <span className="text-primary">
+                                    <span className="text-(--docs-interactive-text)">
                                         {t('hero.titleAccentTwo')}
                                     </span>
                                 </h1>
@@ -82,7 +82,7 @@ export async function AboutUs() {
                         </div>
 
                         <aside className="border-l-2 border-border pl-5">
-                            <p className="font-display text-xs font-semibold tracking-[0.16em] text-outline uppercase">
+                            <p className="font-display text-xs font-semibold tracking-[0.16em] text-on-surface/75 uppercase">
                                 {t('hero.asideTitle')}
                             </p>
                             <div className="mt-4 space-y-3 text-sm leading-6 text-on-surface-variant">
@@ -103,7 +103,7 @@ export async function AboutUs() {
                                     label={card.eyebrow}
                                     tone={card.tone}
                                 />
-                                <span className="font-display text-xs font-semibold tracking-[0.16em] text-outline">
+                                <span className="font-display text-xs font-semibold tracking-[0.16em] text-on-surface/75">
                                     {String(index + 1).padStart(2, '0')}
                                 </span>
                             </div>
@@ -114,7 +114,7 @@ export async function AboutUs() {
                                 {card.description}
                             </p>
                             {card.terminal && (
-                                <div className="mt-4 rounded-2xl border border-border bg-surface-container p-3 font-mono text-[0.75rem] leading-5 text-primary">
+                                <div className="mt-4 rounded-2xl border border-border bg-surface-container p-3 font-mono text-[0.75rem] leading-5 text-(--docs-interactive-text)">
                                     <p>{card.terminal[0]}</p>
                                     <p>{card.terminal[1]}</p>
                                 </div>

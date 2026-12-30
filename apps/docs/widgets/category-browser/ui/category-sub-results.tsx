@@ -24,7 +24,7 @@ export async function CategorySubResults({
                 <section className="ds-panel p-6 sm:p-8">
                     <div className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(220px,0.8fr)]">
                         <div className="space-y-4">
-                            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-outline">
+                            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-on-surface/75">
                                 {match.category.title} / {match.topic.title}
                             </p>
                             <h1 className="text-3xl font-extrabold tracking-tight text-on-surface sm:text-4xl">
@@ -36,7 +36,7 @@ export async function CategorySubResults({
                         </div>
                         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
                             <div className="ds-panel-muted px-4 py-4">
-                                <p className="text-xs uppercase tracking-[0.18em] text-outline">
+                                <p className="text-xs uppercase tracking-[0.18em] text-on-surface/75">
                                     {t('documentCountLabel')}
                                 </p>
                                 <p className="mt-2 text-2xl font-bold text-on-surface">
@@ -44,7 +44,7 @@ export async function CategorySubResults({
                                 </p>
                             </div>
                             <div className="ds-panel-muted px-4 py-4">
-                                <p className="text-xs uppercase tracking-[0.18em] text-outline">
+                                <p className="text-xs uppercase tracking-[0.18em] text-on-surface/75">
                                     {t('latestUpdate')}
                                 </p>
                                 <p className="mt-2 text-sm font-medium text-on-surface">
@@ -62,7 +62,7 @@ export async function CategorySubResults({
 
                 <section className="space-y-4">
                     <div className="space-y-2">
-                        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-outline">
+                        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-on-surface/75">
                             {t('sub.documentsLabel')}
                         </p>
                         <h2 className="text-2xl font-bold tracking-tight text-on-surface">

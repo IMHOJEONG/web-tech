@@ -23,7 +23,7 @@ export function StaticPage({
         <MainContent className="mx-auto flex w-full max-w-3xl flex-1 px-4 pb-12 pt-10 sm:px-6 sm:pt-12 lg:px-8 lg:pt-14">
             <section className="w-full min-w-0">
                 <header className="space-y-3 border-b border-outline-variant/70 pb-6">
-                    <p className="font-display text-xs tracking-[0.16em] text-primary uppercase">
+                    <p className="font-display text-xs tracking-[0.16em] text-(--docs-interactive-text) uppercase">
                         {eyebrow}
                     </p>
                     <div className="space-y-2">

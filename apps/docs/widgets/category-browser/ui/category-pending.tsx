@@ -35,7 +35,7 @@ export function CategoryPending({
                     >
                         <div className="space-y-4">
                             {level === 'index' || categoryTitle ? (
-                                <p className="text-xs font-semibold uppercase tracking-[0.24em] text-outline">
+                                <p className="text-xs font-semibold uppercase tracking-[0.24em] text-on-surface/75">
                                     {categoryTitle ?? t('index.label')}
                                 </p>
                             ) : (
@@ -83,7 +83,7 @@ export function CategoryPending({
                     data-skeleton-anchor="category-results"
                 >
                     <div className="space-y-2">
-                        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-outline">
+                        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-on-surface/75">
                             {t(
                                 level === 'index'
                                     ? 'index.groupsLabel'

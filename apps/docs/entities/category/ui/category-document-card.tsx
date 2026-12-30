@@ -35,7 +35,10 @@ export const CategoryDocumentCard = ({
             <div className="min-h-12 break-keep text-sm leading-6 text-on-surface-variant line-clamp-2">
                 {summary}
             </div>
-            <DocumentDateText date={date} className="text-xs text-outline" />
+            <DocumentDateText
+                date={date}
+                className="text-xs text-on-surface/75"
+            />
         </Link>
     )
 }
