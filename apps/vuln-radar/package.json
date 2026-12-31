@@ -48,7 +48,7 @@
     "@web-tech/eslint-config": "workspace:*",
     "@web-tech/typescript-config": "workspace:*",
     "postcss": "^8.5.10",
-    "vite": "8.4.1",
+    "vite": "8.4.6",
     "type-fest": "catalog:",
     "typescript": "catalog:"
   }
