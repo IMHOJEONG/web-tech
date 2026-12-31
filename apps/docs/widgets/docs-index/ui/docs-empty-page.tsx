@@ -4,6 +4,7 @@ import { formatSearchKeyword } from '~/feature/search/lib/format-search-keyword'
 import { Link } from '~/shared/i18n/navigation'
 import { MainContent } from '~/shared/ui/main-content'
 import type { SearchData } from '~/lib/get-search-data'
+import { DocsIndexSearchForm } from './docs-search-panel'
 import { DocsIndexSuggestions } from './docs-index-suggestions'
 
 type EmptyPageState = Extract<
@@ -33,21 +34,18 @@ export function DocsEmptyPage({
                     <h1 className="break-keep text-2xl font-extrabold tracking-tight text-on-surface [overflow-wrap:anywhere] sm:text-3xl">
                         {isSearch ? t('resultHeading') : t('allHeading')}
                     </h1>
-                    {isSearch && (
-                        <p className="break-keep text-base text-on-surface-variant [overflow-wrap:anywhere]">
-                            {t('resultTitle', {
-                                keyword: formatSearchKeyword(state.keyword),
-                            })}
-                        </p>
-                    )}
-                    <p className="text-sm leading-7 text-on-surface-variant">
+                    <p className="text-sm leading-7 text-on-surface-variant wrap-anywhere">
                         {isSearch
-                            ? t('resultDescription')
+                            ? t('resultDescription', {
+                                  keyword: formatSearchKeyword(state.keyword),
+                              })
                             : t('allDescription')}
                     </p>
                 </div>
-                {isSearch && suggestions && (
-                    <DocsIndexSuggestions docs={suggestions} reason="recent" />
+                {isSearch && (
+                    <div className="w-full max-w-144">
+                        <DocsIndexSearchForm keyword={state.keyword} />
+                    </div>
                 )}
                 {isSearch && recommendations.length > 0 && (
                     <nav
@@ -64,6 +62,9 @@ export function DocsEmptyPage({
                             </Link>
                         ))}
                     </nav>
+                )}
+                {isSearch && suggestions && (
+                    <DocsIndexSuggestions docs={suggestions} reason="recent" />
                 )}
                 <Link
                     href={isSearch ? '/docs' : '/feed'}
