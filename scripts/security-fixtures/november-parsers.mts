@@ -58,6 +58,14 @@ if (mode === "minimatch") {
     );
     assert.ok(reads <= 1);
     assert.equal((await glob("**/*.txt", { cwd: directory })).length, 16);
+    const visible = await glob(["d0/*.txt", "d1/*.txt"], {
+      cwd: directory,
+      ignore: {
+        childrenIgnored: (entry: { name: string }) => entry.name === "d0",
+      },
+      posix: true,
+    });
+    assert.deepEqual(visible, ["d1/fixture.txt"]);
   } finally {
     fs.rmSync(directory, { recursive: true, force: true });
   }
