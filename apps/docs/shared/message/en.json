@@ -204,18 +204,7 @@
             "openAriaLabel": "Open navigation drawer",
             "closeAriaLabel": "Close navigation drawer",
             "title": "Navigation Drawer",
-            "description": "Mobile navigation drawer for docs sections.",
-            "statsLabel": "Runtime Status",
-            "healthy": "OK",
-            "criteriaHint": "A lightweight status check based on navigation, search, and remote content availability.",
-            "checks": {
-                "navigation": "Navigation",
-                "search": "Search",
-                "content": "Remote Content"
-            },
-            "config": "Config",
-            "exit": "Exit",
-            "links": {}
+            "description": "Browse articles and topics or open your saved articles."
         }
     },
     "footer": {

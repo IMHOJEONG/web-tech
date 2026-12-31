@@ -25,19 +25,19 @@ export function OfflineLibraryLink({
             className={
                 compact
                     ? 'ds-focus-ring relative hidden min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface sm:inline-flex xl:px-2'
-                    : 'ds-focus-ring flex min-h-11 w-full items-center gap-3 px-6 py-4 text-sm font-medium text-muted-foreground hover:bg-surface-container hover:text-on-surface'
+                    : 'ds-focus-ring flex min-h-12 w-full items-center gap-3 rounded-lg px-3 py-3 text-base font-medium text-on-surface hover:bg-surface-container'
             }
         >
             <Bookmark
                 aria-hidden="true"
-                className={compact ? 'size-5' : 'size-4'}
+                className="size-5 shrink-0 @max-[16rem]/menu:hidden"
                 strokeWidth={1.8}
             />
             <span
                 className={
                     compact
                         ? 'hidden whitespace-nowrap xl:inline'
-                        : 'font-display'
+                        : 'font-display wrap-anywhere'
                 }
             >
                 {t('library')}
