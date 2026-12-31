@@ -3,6 +3,9 @@
 
 @source "../../../../packages/ui/components/**/*.{ts,tsx}";
 @source "../../../../packages/ui/lib/**/*.{ts,tsx}";
+/* Test fixtures and archived examples are not application templates. */
+@source not "../../{e2e,*-e2e,e2e-push,evidence-fixtures,backup_files,data-wip,scripts}/**/*";
+@source not "../../**/*.test.{ts,tsx,mjs}";
 @import './mdx.css';
 @import './animation.css';
 @import './article-reading-mode.css';
