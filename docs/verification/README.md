@@ -1,5 +1,7 @@
 # 검증 보고서
 
+- [12-31 검색 0건 재검색](accessibility/2026-12-31-docs-empty-search.md): 한영 재입력·키보드·GET·색인 정책 확인.
+
 - [12-31 모바일 메뉴](accessibility/2026-12-31-mobile-navigation.md): 한영 탐색·키보드·대비 및 큰 글씨 검사.
 
 - [12-31 Dependabot #386~#394](security/2026-12-31-dependabot-386-394.md): 설치 경로와 Vite 내장본, glob 제외 동작 및 보안 하한 검증.

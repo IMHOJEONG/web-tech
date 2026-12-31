@@ -2,6 +2,34 @@
   "version": 1,
   "entries": [
     {
+      "path": "docs/verification/accessibility/2026-12-31-docs-empty-search.md",
+      "sha256": "c6bda9a21a035fe41ab0ba946f697b29bf500b78c811d1d2dd1571f21197ce9a",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-31",
+      "note": "KAN-77 검색 0건 재입력과 합성 접근성 회귀 결과 검수. 캡처·원시 자료·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2026-12/2026-12-31-docs-empty-search.md",
+      "sha256": "845f5693c5350ac0d06bfdb9f8d6e70d00b6f6b6cd2af3758ede0ae81d3eace8",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-31",
+      "note": "KAN-77 검색 0건 재입력과 합성 접근성 회귀 결과 검수. 캡처·원시 자료·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
       "path": "docs/verification/accessibility/2026-12-31-mobile-navigation.md",
       "sha256": "9c16142262e53522cde7f60672b170785320c6cb4ecd25cc9a76d7d577657830",
       "kind": "document",
@@ -857,11 +885,11 @@
     },
     {
       "path": "docs/worklog/2026-12/README.md",
-      "sha256": "9963c84ace9e502935a2e1cf811973ed0d56754a022968300a3315e2856948ba",
+      "sha256": "fe594d411a18937f081a846b684a7d95a4481997f37b2082fdb4aa05a39f0e03",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-31",
-      "note": "KAN-131 모바일 메뉴 링크와 기존 목차 보존 확인. 캡처·원시 자료·비밀값 제외.",
+      "note": "KAN-77 검색 0건 재검색 링크와 기존 목차 보존 확인. 캡처·원시 자료·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -1543,11 +1571,11 @@
     },
     {
       "path": "docs/verification/README.md",
-      "sha256": "9c4af7967f5e223b4f61cbb1ad4e280d7fe15e02dce8a8a2fb5c08e58e032379",
+      "sha256": "7d3665a6dc4b2821ae10e1bb0807c89ab7a9af78e2c68455ed971ca51fcf6c36",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-31",
-      "note": "KAN-131 모바일 메뉴 링크와 기존 목차 보존 확인. 캡처·원시 자료·비밀값 제외.",
+      "note": "KAN-77 검색 0건 재검색 링크와 기존 목차 보존 확인. 캡처·원시 자료·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
