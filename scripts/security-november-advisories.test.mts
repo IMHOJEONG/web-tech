@@ -17,12 +17,13 @@ const yaml = backend("yaml");
 const semver = docs("next/dist/compiled/semver");
 const floors = {
   "cross-spawn": ">=7.1.1 <8",
-  glob: ">=14.0.6 <15",
+  glob: ">=15.0.14 <16",
+  "js-yaml": ">=4.3.3 <5",
   minimatch: ">=11.0.25 <12",
   seroval: ">=1.6.11 <2",
   qs: ">=6.16.1 <7",
   terser: ">=5.51.3 <6",
-  ws: ">=8.23.0 <9",
+  ws: ">=8.23.4 <9",
   "@hono/node-server": ">=2.1.3 <3",
 };
 const scopedOverrides = new Map([
@@ -59,19 +60,26 @@ test("advisory floors reject vulnerable releases and prereleases in every locked
   for (const [name, range] of Object.entries(floors)) {
     const minimum = semver.minVersion(range).version;
     assert.equal(semver.satisfies(`${minimum}-rc.1`, range), false);
+    const override = scopedOverrides.get(name) ?? name;
     assert.ok(
-      semver.subset(
-        workspace.overrides[scopedOverrides.get(name) ?? name],
-        range,
-      ),
+      semver.subset(workspace.overrides[override], range),
       `${name}: unsafe override`,
     );
-    const copies = Object.keys(lock.packages).filter((key) =>
-      key.startsWith(`${name}@`),
+    assert.equal(
+      lock.overrides[override],
+      workspace.overrides[override],
+      override,
     );
-    assert.ok(copies.length, `${name}: missing installed coverage`);
-    for (const key of copies)
-      assert.ok(semver.satisfies(key.slice(name.length + 1), range), key);
+    for (const entries of [lock.packages, lock.snapshots]) {
+      const copies = Object.keys(entries).filter((key) =>
+        key.startsWith(`${name}@`),
+      );
+      assert.ok(copies.length, `${name}: missing locked coverage`);
+      for (const key of copies) {
+        const resolved = key.slice(name.length + 1).split("(")[0];
+        assert.ok(semver.satisfies(resolved, range), key);
+      }
+    }
   }
   assert.ok(
     semver.subset(
@@ -91,25 +99,50 @@ test("advisory floors reject vulnerable releases and prereleases in every locked
     );
 });
 
-test("Dependabot #385: minimatch snapshots and installed tooling use patched releases", () => {
-  const lock = yaml
-    .parseAllDocuments(readFileSync(join(root, "pnpm-lock.yaml"), "utf8"))
-    .at(-1)!
-    .toJSON();
-  assert.ok(semver.subset(lock.overrides.minimatch, floors.minimatch));
-  const snapshots = Object.keys(lock.snapshots).filter((key) =>
-    key.startsWith("minimatch@"),
-  );
-  assert.ok(snapshots.length);
-  for (const key of snapshots) {
-    const resolved = key.slice("minimatch@".length).split("(")[0];
-    assert.ok(semver.satisfies(resolved, floors.minimatch), key);
-  }
+test("Dependabot #385: installed tooling uses patched minimatch", () => {
   const cli = dependency(backend, "@nestjs/cli/package.json");
   for (const tool of [dependency(backend, "eslint"), dependency(cli, "glob")]) {
     const installed = version(tool, "minimatch");
     assert.ok(semver.satisfies(installed, floors.minimatch), installed);
   }
+});
+
+test("Dependabot #386: both gray-matter consumers resolve patched js-yaml", () => {
+  for (const app of [docs, backend]) {
+    const matter = dependency(app, "gray-matter");
+    const installed = version(matter, "js-yaml");
+    assert.ok(semver.satisfies(installed, floors["js-yaml"]), installed);
+    const source = "title: Example\ntags: [a, b]";
+    const expected = { title: "Example", tags: ["a", "b"] };
+    assert.deepEqual(matter("js-yaml").load(source), expected);
+    const parsed = app("gray-matter")(`---\n${source}\n---\nBody`, {
+      engines: { yaml: (input: string) => yaml.parse(input) },
+    });
+    assert.deepEqual(parsed.data, expected);
+    assert.equal(parsed.content, "Body");
+  }
+});
+
+test("Dependabot #387–388, #391, #394: Nest CLI resolves patched glob", () => {
+  for (const app of [backend, local("vuln-radar-backend")]) {
+    const cli = dependency(app, "@nestjs/cli/package.json");
+    const installed = version(cli, "glob");
+    assert.ok(semver.satisfies(installed, floors.glob), installed);
+    const glob = dependency(cli, "glob");
+    const required = cli("glob/package.json").dependencies.minimatch;
+    const resolved = version(glob, "minimatch");
+    assert.ok(
+      semver.satisfies(resolved, required),
+      `minimatch ${resolved} vs ${required}`,
+    );
+  }
+});
+
+test("Dependabot #389–390, #392–393: Supabase Realtime resolves patched ws", () => {
+  const supabase = dependency(local("vuln-radar"), "@supabase/supabase-js");
+  const realtime = dependency(supabase, "@supabase/realtime-js");
+  const installed = version(realtime, "ws");
+  assert.ok(semver.satisfies(installed, floors.ws), installed);
 });
 
 test("unused Better Auth and adapters have no importer, source or locked package remaining", () => {

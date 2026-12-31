@@ -1,5 +1,7 @@
 # 검증 보고서
 
+- [12-31 Dependabot #386~#394](security/2026-12-31-dependabot-386-394.md): 설치 경로와 Vite 내장본, glob 제외 동작 및 보안 하한 검증.
+
 - [12-30 Dependabot #385](security/2026-12-30-dependabot-385.md): minimatch 유입 경로, 보안 하한과 개발 도구 회귀 검사.
 
 - [12-30 모바일 글 LCP](performance/2026-12-30-mobile-text-lcp.md): 운영 문단 표시 구간과 합성 빌드 전후 비교, 번역 전송량·메뉴 중복 회귀.

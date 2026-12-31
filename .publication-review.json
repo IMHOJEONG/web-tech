@@ -2,6 +2,34 @@
   "version": 1,
   "entries": [
     {
+      "path": "docs/verification/security/2026-12-31-dependabot-386-394.md",
+      "sha256": "2994b149bfefea9816b7dab92ca9f2713a8f0df1efa373b46a5f51e6bef7c114",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-31",
+      "note": "KAN-129 의존 경로·합성 회귀·검증 범위 검수. 원시 응답·개인 경로·인증 정보 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2026-12/2026-12-31-dependabot-386-394.md",
+      "sha256": "2ad3f159fb7b96824ee4a7f43db3d6f4e8780a044d6b8fcf2a559684c2845c19",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-31",
+      "note": "KAN-129 의존 경로·합성 회귀·검증 범위 검수. 원시 응답·개인 경로·인증 정보 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
       "path": "docs/verification/security/2026-12-30-dependabot-385.md",
       "sha256": "f98fcd3d558f2c164abb89f7f7b6b830338ba2ed39b3d87ae2f5b839dabb82b6",
       "kind": "document",
@@ -801,11 +829,11 @@
     },
     {
       "path": "docs/worklog/2026-12/README.md",
-      "sha256": "5d3cdb3790ef82aea161cd493716fa29d532f267f3c225ee3d49c9c5a9339c98",
+      "sha256": "a2e1161b13306fcdefdc2f572203c270d0ef9917c9a909ec57eb31df295591dd",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-30",
-      "note": "기존 모바일 LCP와 Dependabot #385 링크를 보존한 목차 통합 검수. 원시 자료·인증 정보 제외.",
+      "reviewedOn": "2026-12-31",
+      "note": "KAN-129 의존성 패치 기록 링크와 기존 목차 보존 확인. 원시 자료·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -1487,11 +1515,11 @@
     },
     {
       "path": "docs/verification/README.md",
-      "sha256": "827d22d0642c29c46a2e2b75d7ecb95cb81c92d440603659b7dafa54c62916dc",
+      "sha256": "73700591b5a2511b9121bdcbdc5ac6228f7e58d392db28751128ee1d59246581",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-30",
-      "note": "기존 모바일 LCP와 Dependabot #385 링크를 보존한 목차 통합 검수. 원시 자료·인증 정보 제외.",
+      "reviewedOn": "2026-12-31",
+      "note": "KAN-129 의존성 패치 기록 링크와 기존 목차 보존 확인. 원시 자료·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,

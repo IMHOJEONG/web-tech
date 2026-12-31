@@ -14,7 +14,7 @@ const { satisfies } = createRequire(
 const config = parse(readFileSync(join(root, "pnpm-workspace.yaml"), "utf8"));
 const radar = createRequire(join(root, "apps/vuln-radar/package.json"));
 const docs = createRequire(join(root, "apps/docs/package.json"));
-const reviewedVite = "8.4.1";
+const reviewedVite = "8.4.6";
 
 function manifest(request: NodeJS.Require, name: string) {
   let directory = dirname(request.resolve(name));
@@ -74,6 +74,12 @@ test("vuln-radar and the React plugin use the same supported Vite module", () =>
   assert.equal(consumer.resolve("vite"), radar.resolve("vite"));
   assert.ok(
     satisfies(vite.version, manifest(radar, plugin).peerDependencies.vite),
+  );
+  const viteRequire = createRequire(radar.resolve("vite"));
+  const picomatch = manifest(viteRequire, "picomatch").version;
+  assert.ok(
+    satisfies(picomatch, vite.dependencies.picomatch),
+    `picomatch ${picomatch} vs ${vite.dependencies.picomatch}`,
   );
 });
 

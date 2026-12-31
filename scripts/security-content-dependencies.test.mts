@@ -143,17 +143,18 @@ test("Vite's published distribution only includes patched copies of reviewed pac
   const metadata = radar("vite/package.json");
   const { version } = await import(pathToFileURL(radar.resolve("vite")).href);
   assert.equal(metadata.name, "vite");
-  assert.equal(version, "8.4.1");
+  assert.equal(version, "8.4.6");
   assert.equal(metadata.version, version);
 
   const { satisfies } = docs("next/dist/compiled/semver");
   const floors = new Map([
     ["cross-spawn", ">=7.1.1"],
-    ["glob", ">=14.0.6"],
+    ["glob", ">=15.0.14"],
+    ["js-yaml", ">=4.3.3"],
     ["launch-editor", ">=2.14.2"],
     ["minimatch", ">=11.0.25"],
     ["terser", ">=5.51.3"],
-    ["ws", ">=8.23.0"],
+    ["ws", ">=8.23.4"],
   ]);
   const dist = join(dirname(radar.resolve("vite/package.json")), "dist");
   const inventoried = new Set<string>();
@@ -164,7 +165,7 @@ test("Vite's published distribution only includes patched copies of reviewed pac
     if (!entry.isFile() || !/\.[cm]?js$/.test(entry.name)) continue;
     const source = readFileSync(join(entry.parentPath, entry.name), "utf8");
     const markers = source.matchAll(
-      /node_modules\/\.pnpm\/(cross-spawn|glob|launch-editor|minimatch|terser|ws)@([^/()\s]+)\//g,
+      /node_modules\/\.pnpm\/(cross-spawn|glob|js-yaml|launch-editor|minimatch|terser|ws)@([^/()\s]+)\//g,
     );
     for (const [, name, bundledVersion] of markers) {
       inventoried.add(name);
