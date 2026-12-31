@@ -38,9 +38,65 @@ for (const locale of ['ko', 'en']) {
         await expect(main).toHaveCount(1)
     })
 
+    for (const javaScriptEnabled of [true, false]) {
+        test.describe(`${locale} scripts=${javaScriptEnabled}`, () => {
+            test.use({ javaScriptEnabled })
+            test('correct a miss from the keyboard without losing the search context', async ({
+                page,
+            }) => {
+                const query = 'no-match-empty-state-20260923'
+                const docs = `/${locale}/docs`
+                const list = javaScriptEnabled ? docs : `/${locale}/read/docs`
+                const response = await page.goto(`${docs}?q=${query}`)
+                expect(response?.status()).toBe(200)
+                await expect(page).toHaveURL(`${list}?q=${query}`)
+                const main = page.getByRole('main')
+                const heading = main.getByRole('heading', { level: 1 })
+                const emptyTitle =
+                    locale === 'ko'
+                        ? '검색 결과가 없어요'
+                        : 'No matching documents'
+                await expect(heading).toHaveText(emptyTitle)
+                await expect(
+                    page.locator('meta[name="robots"]')
+                ).toHaveAttribute('content', 'noindex, follow')
+                const form = main.getByRole('search', {
+                    name:
+                        locale === 'ko'
+                            ? '문서 목록 검색'
+                            : 'Search document index',
+                })
+                const input = form.getByRole('searchbox', {
+                    name: locale === 'ko' ? '검색어' : 'Search query',
+                })
+                await expect(form).toHaveAttribute('method', /^get$/i)
+                await expect(form).toHaveAttribute('action', docs)
+                await expect(input).toBeEnabled()
+                await expect(input).toHaveValue(query)
+                await expect(input).not.toBeFocused()
+                await input.fill('React')
+                await input.press('Enter')
+                await expect(page).toHaveURL(list + '?q=React')
+                await expect(heading).toContainText('React')
+                await expect(
+                    main.locator('a[data-docs-index-card]').first()
+                ).toBeVisible()
+                if (javaScriptEnabled) {
+                    await page.goBack()
+                    await expect(page).toHaveURL(`${list}?q=${query}`)
+                    await expect(heading).toHaveText(emptyTitle)
+                    await expect(input).toHaveValue(query)
+                }
+            })
+        })
+    }
+
     test(`${locale}: long empty query stays readable without page overflow`, async ({
         page,
     }) => {
+        if (test.info().project.use.isMobile) {
+            await page.setViewportSize({ width: 320, height: 800 })
+        }
         const keyword = 'qzxjvkwpnz'.repeat(30)
         await page.goto(`/${locale}/docs?q=${keyword}`)
         const main = page.getByRole('main')
@@ -48,6 +104,14 @@ for (const locale of ['ko', 'en']) {
             locale === 'ko' ? '검색 결과가 없어요' : 'No matching documents'
         )
         await expect(main).not.toContainText(keyword)
+        const form = main.getByRole('search')
+        const input = form.getByRole('searchbox')
+        await expect(input).toHaveValue(keyword.slice(0, 40))
+        // An overflow-hidden field can clip both controls without widening the page.
+        expect(
+            await input.evaluate((element) => element.clientWidth)
+        ).toBeGreaterThanOrEqual(96)
+        await expect(form.getByRole('button')).toBeInViewport({ ratio: 1 })
         expect(
             await page.evaluate(
                 () => document.documentElement.scrollWidth <= window.innerWidth

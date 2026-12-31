@@ -13,6 +13,9 @@ import type { DocsEmptyPage } from '../widgets/docs-index/ui/docs-empty-page'
 
 test('empty pages render translated landmarks and recovery links', async (t) => {
     const require = createRequire(import.meta.url)
+    const {
+        AppRouterContext,
+    } = require('next/dist/shared/lib/app-router-context.shared-runtime')
     const requireIntl = createRequire(require.resolve('next-intl/navigation'))
     // Compile TSX and aliases; render the actual widget, translations and i18n links.
     const result = await build({
@@ -49,10 +52,14 @@ test('empty pages render translated landmarks and recovery links', async (t) => 
     })
     const compiled = { exports: {} as { DocsEmptyPage: typeof DocsEmptyPage } }
     new Function('require', 'module', 'exports', result.outputFiles[0]!.text)(
-        (id: string) =>
-            id === 'use-intl' || id.startsWith('use-intl/')
+        (id: string) => {
+            // Use the workspace source even when the UI distribution has not been built.
+            if (id === '@web-tech/ui/lib/utils')
+                return require('../../../packages/ui/lib/utils.ts')
+            return id === 'use-intl' || id.startsWith('use-intl/')
                 ? requireIntl(id)
-                : require(id),
+                : require(id)
+        },
         compiled,
         compiled.exports
     )
@@ -85,8 +92,12 @@ test('empty pages render translated landmarks and recovery links', async (t) => 
                             messages,
                             timeZone: 'UTC',
                             children: createElement(
-                                compiled.exports.DocsEmptyPage,
-                                { state, recommendations: ['React', 'UI & UX'] }
+                                AppRouterContext.Provider,
+                                { value: {} },
+                                createElement(compiled.exports.DocsEmptyPage, {
+                                    state,
+                                    recommendations: ['React', 'UI & UX'],
+                                })
                             ),
                         })
                     )
@@ -107,7 +118,16 @@ test('empty pages render translated landmarks and recovery links', async (t) => 
                             `href="/${locale}/${searching ? 'docs' : 'feed'}"`
                         )
                     )
+                    assert.equal(
+                        (markup.match(/<form\b/g) ?? []).length,
+                        searching ? 1 : 0
+                    )
                     if (searching) {
+                        assert.ok(markup.includes(`action="/${locale}/docs"`))
+                        assert.match(markup, /method="get"/i)
+                        assert.match(markup, /name="q"/)
+                        assert.match(markup, /value="missing-document"/)
+                        assert.doesNotMatch(markup, /autofocus/i)
                         assert.ok(
                             markup.includes(
                                 `href="/${locale}/docs?q=UI%20%26%20UX"`
