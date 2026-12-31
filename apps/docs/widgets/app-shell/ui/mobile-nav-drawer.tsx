@@ -12,16 +12,15 @@ import { cn } from '@web-tech/ui/lib/utils'
 import {
     BookOpenText,
     Braces,
-    LogOut,
+    Globe,
+    Layers,
     Newspaper,
-    Settings,
     Smartphone,
     Users,
     X,
 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { Link } from '~/shared/i18n/navigation'
-import { usePathname } from '~/shared/i18n/navigation'
+import { Link, usePathname } from '~/shared/i18n/navigation'
 import { useEffect, useState } from 'react'
 import { useIsHydrated } from '~/shared/lib/use-is-hydrated'
 import { Brand } from '~/shared/ui/brand'
@@ -31,7 +30,7 @@ import { APP_NAVIGATION, getActiveNavigationKey } from '../model/app-navigation'
 
 const drawerIcons = {
     feed: Newspaper,
-    web: BookOpenText,
+    web: Globe,
     mobile: Smartphone,
     uiux: Braces,
     about: Users,
@@ -48,29 +47,39 @@ function DrawerLink({
     href,
     label,
     icon: Icon,
-    isActive,
+    current,
     onNavigate,
 }: {
     href: string
     label: string
     icon: typeof Newspaper
-    isActive: boolean
+    current?: 'page' | 'location'
     onNavigate: () => void
 }) {
     return (
         <Link
             href={href}
             onClick={onNavigate}
-            aria-current={isActive ? 'page' : undefined}
+            aria-current={current}
             className={cn(
-                'flex w-full items-center gap-3 px-6 py-4 text-sm tracking-[0.05em] transition-colors',
-                isActive
-                    ? 'border-r-2 border-primary bg-primary/10 text-(--docs-interactive-text)'
-                    : 'text-muted-foreground hover:bg-surface-container hover:text-on-surface'
+                'ds-focus-ring flex min-h-12 w-full items-center gap-3 rounded-lg px-3 py-3 font-display text-base transition-colors',
+                current
+                    ? 'bg-primary/10 font-bold text-(--docs-interactive-text)'
+                    : 'font-medium text-on-surface hover:bg-surface-container'
             )}
         >
-            <Icon className="size-4" strokeWidth={1.8} />
-            <span className="font-display font-medium">{label}</span>
+            <Icon
+                aria-hidden="true"
+                className="size-5 shrink-0 @max-[16rem]/menu:hidden"
+                strokeWidth={1.8}
+            />
+            <span className="wrap-anywhere">{label}</span>
+            {current && (
+                <span
+                    aria-hidden="true"
+                    className="ml-auto size-1.5 shrink-0 rounded-full bg-current"
+                />
+            )}
         </Link>
     )
 }
@@ -82,7 +91,12 @@ export default function MobileNavDrawer() {
 }
 
 function MobileNavDrawerContent({ pathname }: { pathname: string }) {
-    const activeKey = getActiveNavigationKey(pathname)
+    const inCategory =
+        pathname === '/category' || pathname.startsWith('/category/')
+    const activeKey =
+        pathname === '/' || pathname === '/docs' || inCategory
+            ? null
+            : getActiveNavigationKey(pathname)
     const [open, setOpen] = useState(false)
     const isHydrated = useIsHydrated()
     useEffect(() => {
@@ -97,12 +111,8 @@ function MobileNavDrawerContent({ pathname }: { pathname: string }) {
 
     const headerT = useTranslations('header')
     const navT = useTranslations('navigation')
-    const aboutT = useTranslations('about')
-    const statusChecks = [
-        headerT('drawer.checks.navigation'),
-        headerT('drawer.checks.search'),
-        headerT('drawer.checks.content'),
-    ]
+    const categoryT = useTranslations('category.index')
+    const closeMenu = () => setOpen(false)
 
     return (
         <Sheet open={open} onOpenChange={setOpen}>
@@ -141,7 +151,7 @@ function MobileNavDrawerContent({ pathname }: { pathname: string }) {
             <SheetContent
                 side="left"
                 showCloseButton={false}
-                className="z-[70] flex w-80 max-w-[85vw] flex-col gap-0 border-r border-header-border bg-popover p-0 text-on-surface shadow-deep sm:hidden"
+                className="@container/menu z-[70] flex w-80 max-w-[85vw] flex-col gap-0 border-r border-header-border bg-background p-0 text-on-surface shadow-deep sm:hidden"
             >
                 <SheetTitle className="sr-only">
                     {headerT('drawer.title')}
@@ -150,11 +160,12 @@ function MobileNavDrawerContent({ pathname }: { pathname: string }) {
                     {headerT('drawer.description')}
                 </SheetDescription>
 
-                <div className="flex items-center justify-between px-6 py-6">
+                <div className="flex shrink-0 items-center justify-between gap-2 border-b border-header-border py-2 pl-6 pr-3 @max-[16rem]/menu:px-2">
                     <Link
-                        className="font-display text-2xl font-bold text-primary"
+                        className="ds-focus-ring inline-flex min-h-11 min-w-0 items-center rounded-md font-display wrap-anywhere text-lg font-bold tracking-tight text-(--docs-interactive-text)"
+                        aria-current={pathname === '/' ? 'page' : undefined}
                         href="/"
-                        onClick={() => setOpen(false)}
+                        onClick={closeMenu}
                     >
                         <Brand />
                     </Link>
@@ -162,104 +173,55 @@ function MobileNavDrawerContent({ pathname }: { pathname: string }) {
                     <SheetClose
                         type="button"
                         aria-label={headerT('drawer.closeAriaLabel')}
-                        className="text-muted-foreground transition-colors hover:text-on-surface"
+                        className="ds-focus-ring inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-on-surface hover:bg-surface-container"
                     >
-                        <X className="size-4" strokeWidth={1.8} />
+                        <X
+                            aria-hidden="true"
+                            className="size-5"
+                            strokeWidth={1.8}
+                        />
                     </SheetClose>
                 </div>
 
-                <div className="flex flex-1 flex-col overflow-y-auto">
-                    <nav aria-label={navT('primaryAriaLabel')} className="py-4">
+                <nav
+                    aria-label={navT('primaryAriaLabel')}
+                    className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-4 @max-[16rem]/menu:px-1"
+                >
+                    <DrawerLink
+                        href="/docs"
+                        label={navT('docs')}
+                        icon={BookOpenText}
+                        current={pathname === '/docs' ? 'page' : undefined}
+                        onNavigate={closeMenu}
+                    />
+                    <DrawerLink
+                        href="/category"
+                        label={categoryT('label')}
+                        icon={Layers}
+                        current={
+                            inCategory
+                                ? pathname === '/category'
+                                    ? 'page'
+                                    : 'location'
+                                : undefined
+                        }
+                        onNavigate={closeMenu}
+                    />
+                    <OfflineLibraryLink placement="drawer" />
+                    <div className="mx-3 my-3 border-t border-header-border" />
+                    {drawerLinks.map((item) => (
                         <DrawerLink
-                            href="/docs"
-                            label={navT('docs')}
-                            icon={BookOpenText}
-                            isActive={pathname === '/docs'}
-                            onNavigate={() => setOpen(false)}
+                            key={item.href}
+                            href={item.href}
+                            label={navT(item.key)}
+                            icon={item.icon}
+                            current={
+                                activeKey === item.key ? 'page' : undefined
+                            }
+                            onNavigate={closeMenu}
                         />
-                        <OfflineLibraryLink placement="drawer" />
-                        {drawerLinks.map((item) => {
-                            const isActive =
-                                pathname !== '/docs' && activeKey === item.key
-
-                            return (
-                                <DrawerLink
-                                    key={item.href}
-                                    href={item.href}
-                                    label={navT(item.key)}
-                                    icon={item.icon}
-                                    isActive={isActive}
-                                    onNavigate={() => setOpen(false)}
-                                />
-                            )
-                        })}
-                    </nav>
-
-                    <div className="border-t border-header-border px-6 pb-4 pt-[1.0625rem]">
-                        <p className="font-display text-[0.625rem] tracking-[0.1em] text-muted-foreground uppercase">
-                            {headerT('drawer.statsLabel')}
-                        </p>
-
-                        <div className="mt-4 space-y-3">
-                            {statusChecks.map((label) => (
-                                <div
-                                    key={label}
-                                    className="flex items-center justify-between text-xs text-muted-foreground"
-                                >
-                                    <span className="font-display">
-                                        {label}
-                                    </span>
-                                    <span className="font-display text-primary">
-                                        {headerT('drawer.healthy')}
-                                    </span>
-                                </div>
-                            ))}
-                            <p className="text-[0.6875rem] leading-5 text-muted-foreground">
-                                {headerT('drawer.criteriaHint')}
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
-                <div className="border-t border-header-border bg-surface-container-low px-6 pb-6 pt-6">
-                    <div className="flex items-center gap-4">
-                        <div className="relative">
-                            <div className="flex size-12 items-center justify-center rounded-sm border border-primary/30 bg-surface-container text-sm font-semibold text-on-surface">
-                                HI
-                            </div>
-                            <div className="absolute -bottom-1 -right-1 size-3 rounded-full border-2 border-popover bg-primary" />
-                        </div>
-
-                        <div>
-                            <p className="font-display text-sm font-bold tracking-[-0.02em] text-on-surface">
-                                {aboutT('profile.name')}
-                            </p>
-                        </div>
-                    </div>
-
-                    <div className="mt-6 grid grid-cols-2 gap-2">
-                        <Link
-                            href="/about"
-                            onClick={() => setOpen(false)}
-                            className="flex items-center justify-center gap-2 rounded-xs bg-surface-container px-4 py-2.5 text-xs text-on-surface"
-                        >
-                            <Settings className="size-3.5" strokeWidth={1.8} />
-                            <span className="font-display">
-                                {headerT('drawer.config')}
-                            </span>
-                        </Link>
-                        <button
-                            type="button"
-                            onClick={() => setOpen(false)}
-                            className="flex items-center justify-center gap-2 rounded-xs border border-primary/20 bg-primary/10 px-4 py-2.5 text-xs text-(--docs-interactive-text)"
-                        >
-                            <LogOut className="size-3.5" strokeWidth={1.8} />
-                            <span className="font-display">
-                                {headerT('drawer.exit')}
-                            </span>
-                        </button>
-                    </div>
-                </div>
+                    ))}
+                </nav>
             </SheetContent>
         </Sheet>
     )

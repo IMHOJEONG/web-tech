@@ -1,4 +1,7 @@
 import { expect, test } from '@playwright/test'
+import { openDrawerWithKeyboard } from './helpers/keyboard-drawer'
+import ko from '../shared/message/ko.json' with { type: 'json' }
+import en from '../shared/message/en.json' with { type: 'json' }
 
 for (const theme of ['light', 'dark']) {
     for (const reducedMotion of ['no-preference', 'reduce'] as const) {
@@ -94,4 +97,98 @@ for (const theme of ['light', 'dark']) {
             )
         })
     }
+}
+
+for (const [locale, copy] of [
+    ['ko', ko],
+    ['en', en],
+] as const) {
+    test(`${locale}: mobile drawer offers reading destinations before channels`, async ({
+        page,
+        isMobile,
+    }) => {
+        test.skip(!isMobile, 'Mobile drawer coverage.')
+        await page.setViewportSize({ width: 320, height: 410 })
+        await page.goto(`/${locale}/docs`)
+        const trigger = page.getByTestId('mobile-nav-drawer-trigger')
+        await openDrawerWithKeyboard(trigger)
+        const drawer = page.getByRole('dialog', {
+            name: copy.header.drawer.title,
+        })
+        const nav = drawer.getByRole('navigation', {
+            name: copy.navigation.primaryAriaLabel,
+        })
+        const close = drawer.getByRole('button', {
+            name: copy.header.drawer.closeAriaLabel,
+        })
+        await expect(drawer.getByRole('button')).toHaveCount(1)
+        await expect(close).toBeVisible()
+        await expect(drawer).not.toContainText(
+            /운영 상태|Runtime Status|원격 콘텐츠|Remote Content/
+        )
+        const routes = [
+            [copy.navigation.docs, `/${locale}/docs`],
+            [copy.category.index.label, `/${locale}/category`],
+            [
+                new RegExp(`^${copy.offline.library}`),
+                `/offline.html?lang=${locale}`,
+            ],
+            ['Feed', `/${locale}/feed`],
+            ['Web', `/${locale}/web`],
+            ['Mobile', `/${locale}/mobile`],
+            ['UI/UX', `/${locale}/ui-ux`],
+            ['About', `/${locale}/about`],
+        ] as const
+        const links = nav.getByRole('link')
+        await expect(links).toHaveCount(routes.length)
+        await expect(drawer.getByRole('link')).toHaveCount(routes.length + 1)
+        await expect(nav.locator('[aria-current]')).toHaveAttribute(
+            'href',
+            `/${locale}/docs`
+        )
+        // A fractional translation during the slide can distort the 44px target.
+        await drawer.evaluate(async (el) => {
+            await Promise.all(
+                el.getAnimations().map((animation) => animation.finished)
+            )
+        })
+        await close.focus()
+        for (const [i, [name, href]] of routes.entries()) {
+            const link = links.nth(i)
+            await expect(link).toHaveAttribute('href', href)
+            await expect(link).toHaveAccessibleName(name)
+            await page.keyboard.press('Tab')
+            await expect(link).toBeFocused()
+            await expect(link).toBeInViewport()
+        }
+        await expect(close).toBeInViewport()
+        for (const control of [close, ...(await links.all())]) {
+            const box = await control.boundingBox()
+            expect(box?.height).toBeGreaterThanOrEqual(44)
+            expect(box?.width).toBeGreaterThanOrEqual(44)
+        }
+        const topic = nav.getByRole('link', { name: copy.category.index.label })
+        await topic.focus()
+        await topic.press('Enter')
+        await expect(page).toHaveURL(`/${locale}/category`)
+        await expect(drawer).toHaveCount(0)
+        await openDrawerWithKeyboard(trigger)
+        await expect(topic).toHaveAttribute('aria-current', 'page')
+        await expect(nav.locator('[aria-current]')).toHaveCount(1)
+        await page.evaluate(() => {
+            document.documentElement.style.fontSize = '200%'
+        })
+        const count = nav.locator(
+            'a[href*="offline.html"] span[aria-hidden="true"]'
+        )
+        await expect(count).toHaveText('0')
+        await expect(close).toBeInViewport({ ratio: 1 })
+        for (const region of [drawer, nav, ...(await links.all())]) {
+            expect(
+                await region.evaluate((el) => el.scrollWidth - el.clientWidth)
+            ).toBe(0)
+        }
+        await close.click()
+        await expect(trigger).toBeFocused()
+    })
 }
