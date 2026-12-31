@@ -1,5 +1,7 @@
 # 2026-12 작업 기록
 
+- [12-31 Dependabot #386~#394](2026-12-31-dependabot-386-394.md): ws·js-yaml·glob과 Vite 내장본 갱신.
+
 - [12-30 Dependabot #385](2026-12-30-dependabot-385.md): minimatch 보안 하한과 잠금 버전 갱신.
 
 - [12-30 모바일 글 LCP](./2026-12-30-mobile-text-lcp.md): 서버 전용 번역 분리, 모바일 탐색 틀과 측정기 보완.
