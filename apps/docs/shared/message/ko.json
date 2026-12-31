@@ -396,8 +396,7 @@
             "allDescription": "지금은 목록에 표시할 문서가 없습니다. 잠시 후 다시 방문하거나 피드를 확인해보세요.",
             "toFeed": "피드로 이동",
             "recommendations": "추천 검색어",
-            "resultTitle": "{keyword}에 맞는 결과가 없습니다",
-            "resultDescription": "다른 키워드로 검색하거나 추천 주제에서 다시 시작해보세요",
+            "resultDescription": "‘{keyword}’의 철자를 확인하거나 다른 검색어를 입력해 보세요.",
             "clear": "전체 문서로 돌아가기"
         }
     },
