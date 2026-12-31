@@ -2,6 +2,34 @@
   "version": 1,
   "entries": [
     {
+      "path": "docs/verification/accessibility/2026-12-31-mobile-navigation.md",
+      "sha256": "9c16142262e53522cde7f60672b170785320c6cb4ecd25cc9a76d7d577657830",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-31",
+      "note": "KAN-131 모바일 메뉴와 합성 접근성 회귀 결과 검수. 캡처·원시 자료·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2026-12/2026-12-31-mobile-navigation.md",
+      "sha256": "917421f5b53cd969b7bca82e25b97c047562689c4581423ee524fcaa7f661367",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-31",
+      "note": "KAN-131 모바일 메뉴와 합성 접근성 회귀 결과 검수. 캡처·원시 자료·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
       "path": "docs/verification/security/2026-12-31-dependabot-386-394.md",
       "sha256": "2994b149bfefea9816b7dab92ca9f2713a8f0df1efa373b46a5f51e6bef7c114",
       "kind": "document",
@@ -829,11 +857,11 @@
     },
     {
       "path": "docs/worklog/2026-12/README.md",
-      "sha256": "a2e1161b13306fcdefdc2f572203c270d0ef9917c9a909ec57eb31df295591dd",
+      "sha256": "9963c84ace9e502935a2e1cf811973ed0d56754a022968300a3315e2856948ba",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-31",
-      "note": "KAN-129 의존성 패치 기록 링크와 기존 목차 보존 확인. 원시 자료·비밀값 제외.",
+      "note": "KAN-131 모바일 메뉴 링크와 기존 목차 보존 확인. 캡처·원시 자료·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -1515,11 +1543,11 @@
     },
     {
       "path": "docs/verification/README.md",
-      "sha256": "73700591b5a2511b9121bdcbdc5ac6228f7e58d392db28751128ee1d59246581",
+      "sha256": "9c4af7967f5e223b4f61cbb1ad4e280d7fe15e02dce8a8a2fb5c08e58e032379",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-31",
-      "note": "KAN-129 의존성 패치 기록 링크와 기존 목차 보존 확인. 원시 자료·비밀값 제외.",
+      "note": "KAN-131 모바일 메뉴 링크와 기존 목차 보존 확인. 캡처·원시 자료·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
