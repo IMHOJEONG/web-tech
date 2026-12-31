@@ -2,6 +2,34 @@
   "version": 1,
   "entries": [
     {
+      "path": "docs/verification/security/2026-12-30-dependabot-385.md",
+      "sha256": "f98fcd3d558f2c164abb89f7f7b6b830338ba2ed39b3d87ae2f5b839dabb82b6",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-30",
+      "note": "Dependabot #385 개발 의존성 경로·합성 회귀·정제 결과 검수. 원시 로그·개인 경로·인증 정보 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2026-12/2026-12-30-dependabot-385.md",
+      "sha256": "162b6db670cb0f09198835b01052567ef25345a52779c37bea87620f6d27b9ad",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-30",
+      "note": "Dependabot #385 개발 의존성 경로·합성 회귀·정제 결과 검수. 원시 로그·개인 경로·인증 정보 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
       "path": "docs/verification/performance/2026-12-30-mobile-text-lcp.md",
       "sha256": "e9b511b59b0437b18af6888fd731746fec84174fea05874be7cbade1bdcdb112",
       "kind": "document",
@@ -773,11 +801,11 @@
     },
     {
       "path": "docs/worklog/2026-12/README.md",
-      "sha256": "151db956e84c0ca5de7fab801475423b57a995b5b5fd01b3a3a163bcd378cabf",
+      "sha256": "5d3cdb3790ef82aea161cd493716fa29d532f267f3c225ee3d49c9c5a9339c98",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-30",
-      "note": "KAN-127 모바일 LCP 측정 절차·정제 결과와 기존 링크 검수. 실제 글·원시 측정 자료·비밀값 제외.",
+      "note": "기존 모바일 LCP와 Dependabot #385 링크를 보존한 목차 통합 검수. 원시 자료·인증 정보 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -1459,11 +1487,11 @@
     },
     {
       "path": "docs/verification/README.md",
-      "sha256": "91b4da6bbcbd53769a5ed7fc6f04933ef2acc38a3be2a9391852de3e8f8a7e76",
+      "sha256": "827d22d0642c29c46a2e2b75d7ecb95cb81c92d440603659b7dafa54c62916dc",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-30",
-      "note": "KAN-127 모바일 LCP 측정 절차·정제 결과와 기존 링크 검수. 실제 글·원시 측정 자료·비밀값 제외.",
+      "note": "기존 모바일 LCP와 Dependabot #385 링크를 보존한 목차 통합 검수. 원시 자료·인증 정보 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,

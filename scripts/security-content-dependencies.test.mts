@@ -151,7 +151,7 @@ test("Vite's published distribution only includes patched copies of reviewed pac
     ["cross-spawn", ">=7.1.1"],
     ["glob", ">=14.0.6"],
     ["launch-editor", ">=2.14.2"],
-    ["minimatch", ">=11.0.8"],
+    ["minimatch", ">=11.0.25"],
     ["terser", ">=5.51.3"],
     ["ws", ">=8.23.0"],
   ]);

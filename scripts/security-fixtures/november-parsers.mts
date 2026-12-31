@@ -11,7 +11,9 @@ if (!workspace) throw new Error("Missing synthetic workspace");
 const local = createRequire(workspace);
 const cli = createRequire(local.resolve("@nestjs/cli/package.json"));
 if (mode === "minimatch") {
-  const { Minimatch, minimatch } = cli("minimatch");
+  const { Minimatch, minimatch } = createRequire(cli.resolve("glob"))(
+    "minimatch",
+  );
   const pattern = "a/{b,c}/**/../".repeat(10) + "*.ts";
   assert.throws(() => new Minimatch(pattern, { optimizationLevel: 2 }), {
     name: "RangeError",
@@ -19,6 +21,11 @@ if (mode === "minimatch") {
   });
   assert.equal(minimatch("src/fixture.ts", "src/**/*.ts"), true);
   assert.equal(minimatch("src/fixture.js", "src/**/*.ts"), false);
+  const files = new Minimatch("{apps,packages}/{docs,ui}/**/*.{ts,tsx}");
+  assert.equal(files.match("apps/docs/index.ts"), true);
+  assert.equal(files.match("packages/ui/src/button.tsx"), true);
+  assert.equal(files.match("apps/admin/index.ts"), false);
+  assert.equal(files.match("packages/ui/src/button.js"), false);
 } else if (mode === "glob") {
   const { glob } = cli("glob");
   const directory = fs.mkdtempSync(join(tmpdir(), "glob-abort-security-"));
