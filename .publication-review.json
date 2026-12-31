@@ -2,6 +2,34 @@
   "version": 1,
   "entries": [
     {
+      "path": "docs/verification/performance/2026-12-31-render-blocking-css.md",
+      "sha256": "594ce8edf936da8b61a05c69fb2fd83e6ac17cecd04e03a7a1f01c78a747fb7f",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-31",
+      "note": "KAN-130 차단 CSS 단계별 계측·합성 회귀 결과 검수. 원시 응답·개인 경로·인증 정보 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2026-12/2026-12-31-render-blocking-css.md",
+      "sha256": "d142788c1c3863fcb22469b7fb53e348c5a6b98f5bb01ac935e8b47ff18c8742",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-31",
+      "note": "KAN-130 차단 CSS 단계별 계측·합성 회귀 결과 검수. 원시 응답·개인 경로·인증 정보 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
       "path": "docs/verification/security/2026-12-31-dependabot-386-394.md",
       "sha256": "2994b149bfefea9816b7dab92ca9f2713a8f0df1efa373b46a5f51e6bef7c114",
       "kind": "document",
@@ -829,11 +857,11 @@
     },
     {
       "path": "docs/worklog/2026-12/README.md",
-      "sha256": "a2e1161b13306fcdefdc2f572203c270d0ef9917c9a909ec57eb31df295591dd",
+      "sha256": "2a70179f1d7ebe01ab69f2dedbea1da85052cbe5eca218b02e0b94712b23ea91",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-31",
-      "note": "KAN-129 의존성 패치 기록 링크와 기존 목차 보존 확인. 원시 자료·비밀값 제외.",
+      "note": "KAN-130 차단 CSS 기록과 기존 보안 패치 링크 보존 확인. 원시 자료·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -1515,11 +1543,11 @@
     },
     {
       "path": "docs/verification/README.md",
-      "sha256": "73700591b5a2511b9121bdcbdc5ac6228f7e58d392db28751128ee1d59246581",
+      "sha256": "77d0f14e79892ed6e0d84b8bbb02e0e854e37ee7808750c61bec0eb9e8bc22e5",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2026-12-31",
-      "note": "KAN-129 의존성 패치 기록 링크와 기존 목차 보존 확인. 원시 자료·비밀값 제외.",
+      "note": "KAN-130 차단 CSS 기록과 기존 보안 패치 링크 보존 확인. 원시 자료·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -4889,11 +4917,11 @@
     },
     {
       "path": "docs/runbooks/docs-deployed-performance-measurement.md",
-      "sha256": "34516e191afc7e3c9f881f461d3d43c791ec4bcb0297da75851a93bec9d94b44",
+      "sha256": "ed4c6369d26d7501529cf0c6095ef6c7b7cca25cc85640ddcf1742058e2a8a11",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-30",
-      "note": "KAN-127 모바일 LCP 측정 절차·정제 결과와 기존 링크 검수. 실제 글·원시 측정 자료·비밀값 제외.",
+      "reviewedOn": "2026-12-31",
+      "note": "KAN-130 차단 CSS 단계별 계측·합성 회귀 결과 검수. 원시 응답·개인 경로·인증 정보 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,

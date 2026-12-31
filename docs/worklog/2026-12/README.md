@@ -1,5 +1,7 @@
 # 2026-12 작업 기록
 
+- [12-31 차단 CSS 계측과 전송량](./2026-12-31-render-blocking-css.md): 외부 캐시 유지, 테스트 전용 스타일 제외, 인라인 보류 근거.
+
 - [12-31 Dependabot #386~#394](2026-12-31-dependabot-386-394.md): ws·js-yaml·glob과 Vite 내장본 갱신.
 
 - [12-30 Dependabot #385](2026-12-30-dependabot-385.md): minimatch 보안 하한과 잠금 버전 갱신.
