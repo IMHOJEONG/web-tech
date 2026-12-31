@@ -94,7 +94,25 @@ for (const theme of ['light', 'dark']) {
         await active.focus()
         await expect(active).toHaveCSS('outline-style', 'solid')
         await expect(active).toHaveCSS('outline-width', '2px')
-        if (mobile) await page.keyboard.press('Escape')
+        if (mobile) {
+            for (const link of await nav.getByRole('link').all()) {
+                expect(await contrast(link)).toBeGreaterThanOrEqual(4.5)
+            }
+            const drawer = page.getByRole('dialog')
+            const count = nav.locator(
+                'a[href*="offline.html"] span[aria-hidden="true"]'
+            )
+            await expect(count).toHaveText('0')
+            expect(await contrast(count)).toBeGreaterThanOrEqual(4.5)
+            expect(
+                await contrast(drawer.getByRole('link', { name: 'HEAP-FORGE' }))
+            ).toBeGreaterThanOrEqual(4.5)
+            const close = drawer.getByRole('button')
+            expect(await contrast(close)).toBeGreaterThanOrEqual(3)
+            await close.focus()
+            await expect(close).toHaveCSS('outline-style', 'solid')
+            await page.keyboard.press('Escape')
+        }
 
         await openDrawerWithKeyboard(page.getByTestId('search-drawer-trigger'))
         const search = page.getByRole('dialog').getByRole('search', {
