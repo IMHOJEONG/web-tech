@@ -24,10 +24,13 @@ function matchesRoute(path: string, prefix: string) {
 
 export function getActiveNavigationKey(
     pathname: string | null | undefined
-): AppNavigationKey | null {
+): AppNavigationKey | 'home' | 'docs' | null {
     if (!pathname?.startsWith('/') || pathname.startsWith('//')) return null
     const path =
         stripLocale(pathname.split(/[?#]/, 1)[0]!).replace(/\/+$/, '') || '/'
+
+    if (path === '/') return 'home'
+    if (path === '/docs') return 'docs'
 
     for (const { key } of APP_NAVIGATION) {
         if (SECTION_ROUTES[key].some((prefix) => matchesRoute(path, prefix))) {
@@ -35,7 +38,7 @@ export function getActiveNavigationKey(
         }
     }
 
-    // Keep the docs index fallback, but only after matching a specific section.
-    if (path === '/' || matchesRoute(path, '/docs')) return 'feed'
+    // Preserve the section fallback for articles outside a specific channel.
+    if (matchesRoute(path, '/docs')) return 'feed'
     return null
 }

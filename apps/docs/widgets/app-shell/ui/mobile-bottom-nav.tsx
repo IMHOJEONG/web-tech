@@ -1,7 +1,6 @@
 'use client'
 
 import { cn } from '@web-tech/ui/lib/utils'
-import { Braces, House, Monitor, Smartphone, UserRound } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import { Suspense } from 'react'
 import Link from 'next/link'
@@ -11,15 +10,8 @@ import {
     defaultLocale,
 } from '~/shared/i18n/locale-path'
 import { usePathname } from '~/shared/i18n/navigation'
-import { APP_NAVIGATION, getActiveNavigationKey } from '../model/app-navigation'
-
-const mobileIcons = {
-    feed: House,
-    web: Monitor,
-    mobile: Smartphone,
-    uiux: Braces,
-    about: UserRound,
-}
+import { getActiveNavigationKey } from '../model/app-navigation'
+import { MOBILE_NAVIGATION } from './mobile-navigation'
 
 export default function MobileBottomNav() {
     const t = useTranslations('navigation')
@@ -46,15 +38,14 @@ function ActiveMobileNav() {
 }
 
 function MobileNavItems({ pathname = '' }: { pathname?: string }) {
-    const activeKey =
-        pathname === '/docs' ? undefined : getActiveNavigationKey(pathname)
+    const activeKey = getActiveNavigationKey(pathname)
     const value = useLocale()
     const locale = isLocale(value) ? value : defaultLocale
     const t = useTranslations('navigation')
 
-    return APP_NAVIGATION.map((item) => {
+    return MOBILE_NAVIGATION.map((item) => {
         const isActive = activeKey === item.key
-        const Icon = mobileIcons[item.key]
+        const Icon = item.icon
 
         return (
             <Link

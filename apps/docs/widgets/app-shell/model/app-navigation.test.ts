@@ -8,10 +8,10 @@ test('all shell menus share unique keys and destinations', () => {
 })
 
 const sections = {
+    home: ['/'],
+    docs: ['/docs'],
     feed: [
-        '/',
         '/feed',
-        '/docs',
         '/docs/feed/pna',
         '/docs/category/be/node-js/guide',
         '/docs/unknown',
@@ -28,6 +28,12 @@ const sections = {
     uiux: ['/ui-ux', '/docs/ui-ux/focus-management'],
     about: ['/about'],
 } as const
+
+test('bare locale roots are home, not the feed or an unresolved path', () => {
+    for (const path of ['/ko', '/en', '/ko?q=react', '/en#content']) {
+        assert.equal(getActiveNavigationKey(path), 'home', path)
+    }
+})
 
 for (const [key, paths] of Object.entries(sections)) {
     test(`resolves ${key} for hubs, details and locale variants`, () => {

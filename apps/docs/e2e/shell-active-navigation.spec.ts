@@ -33,6 +33,84 @@ async function expectActiveSection(
 }
 
 for (const locale of ['ko', 'en']) {
+    test(`${locale}: home and Feed have distinct current links across keyboard and history navigation`, async ({
+        page,
+        isMobile,
+    }) => {
+        const home = `/${locale}`
+        const banner = page.getByRole('banner')
+        const brand = banner.getByRole('link', {
+            name: 'HEAP-FORGE',
+            exact: true,
+        })
+        const menu = page.getByTestId(
+            isMobile ? 'mobile-bottom-nav' : 'desktop-navigation'
+        )
+        const feed = menu.getByRole('link', { name: 'Feed', exact: true })
+        const current = 'a[aria-current]'
+        const checkDestination = async (onHome: boolean) => {
+            const path = onHome ? home : `${home}/feed`
+            await expect(page).toHaveURL(path)
+            await expectSettledMainLandmark(page)
+            await expect(brand).toBeVisible()
+            await expect(brand).toHaveAttribute('href', home)
+            await expect(feed).toBeVisible()
+            await expect(feed).toHaveAttribute('href', `${home}/feed`)
+            await expect(menu.locator(current)).toHaveCount(onHome ? 0 : 1)
+            await expect(onHome ? brand : feed).toHaveAttribute(
+                'aria-current',
+                'page'
+            )
+            await expect(onHome ? feed : brand).not.toHaveAttribute(
+                'aria-current',
+                /.+/
+            )
+            if (!isMobile) return
+
+            await expect(feed.locator('svg')).toHaveAttribute(
+                'aria-hidden',
+                'true'
+            )
+            const feedIcon = await feed.locator('svg').innerHTML()
+            const trigger = page.getByTestId('mobile-nav-drawer-trigger')
+            await expect(trigger).toBeEnabled()
+            await trigger.press('Enter')
+            const drawer = page.getByRole('dialog')
+            await expect(drawer).toBeVisible()
+            const active = drawer.locator(current)
+            await expect(active).toHaveCount(1)
+            await expect(active).toHaveAttribute('href', path)
+            await expect(active).toHaveAttribute('aria-current', 'page')
+            await expect(active).toHaveAccessibleName(
+                onHome ? 'HEAP-FORGE' : 'Feed'
+            )
+            const drawerFeed = drawer.getByRole('link', {
+                name: 'Feed',
+                exact: true,
+            })
+            await expect(drawerFeed.locator('svg')).toHaveAttribute(
+                'aria-hidden',
+                'true'
+            )
+            expect(await drawerFeed.locator('svg').innerHTML()).toBe(feedIcon)
+            await page.keyboard.press('Escape')
+            await expect(drawer).toHaveCount(0)
+            await expect(trigger).toBeFocused()
+        }
+
+        await page.goto(home)
+        await checkDestination(true)
+        await feed.press('Enter')
+        await checkDestination(false)
+        await page.goBack()
+        await checkDestination(true)
+        await page.goForward()
+        await expect(page).toHaveURL(`${home}/feed`)
+        await brand.press('Enter')
+        await expect(page).toHaveURL(home)
+        await expect(brand).toHaveAttribute('aria-current', 'page')
+    })
+
     test(`${locale}: shell menus agree for index, canonical and legacy articles`, async ({
         page,
     }) => {

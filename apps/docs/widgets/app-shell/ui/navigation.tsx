@@ -1,14 +1,12 @@
 'use client'
 import { cn } from '@web-tech/ui/lib/utils'
 import { useTranslations } from 'next-intl'
-import { Link } from '~/shared/i18n/navigation'
-import { usePathname } from '~/shared/i18n/navigation'
+import { Link, usePathname } from '~/shared/i18n/navigation'
 import { APP_NAVIGATION, getActiveNavigationKey } from '../model/app-navigation'
 
 export const Navigation = () => {
     const pathname = usePathname()
     const activeKey = getActiveNavigationKey(pathname)
-    const isDocsIndex = pathname === '/docs'
     const t = useTranslations('navigation')
     const items = [
         APP_NAVIGATION[0],
@@ -23,10 +21,7 @@ export const Navigation = () => {
             className="hidden min-w-0 items-center gap-1 sm:flex lg:gap-2"
         >
             {items.map(({ href, key }) => {
-                const isActive =
-                    key === 'docs'
-                        ? isDocsIndex
-                        : !isDocsIndex && activeKey === key
+                const isActive = activeKey === key
 
                 return (
                     <Link
