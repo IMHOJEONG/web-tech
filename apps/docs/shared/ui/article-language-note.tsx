@@ -4,9 +4,11 @@ import { cn } from '@web-tech/ui/lib/utils'
 
 export function ArticleLanguageNote({
     context = 'list',
+    pending = false,
     className,
 }: {
     context?: 'list' | 'article'
+    pending?: boolean
     className?: string
 }) {
     const locale = useLocale()
@@ -15,10 +17,16 @@ export function ArticleLanguageNote({
 
     return (
         <p
-            data-testid="article-language-note"
+            data-testid={
+                pending
+                    ? 'article-language-placeholder'
+                    : 'article-language-note'
+            }
+            aria-hidden={pending || undefined}
             data-reading-secondary={context === 'article' || undefined}
             className={cn(
                 'flex min-w-0 items-start gap-2 text-sm leading-5 text-on-surface-variant',
+                pending && 'invisible',
                 className
             )}
         >

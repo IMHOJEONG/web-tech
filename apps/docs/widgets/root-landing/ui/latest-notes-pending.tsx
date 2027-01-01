@@ -1,4 +1,5 @@
 import { getTranslations } from 'next-intl/server'
+import { ArticleLanguageNote } from '~/shared/ui/article-language-note'
 import { PendingStatus } from '~/shared/ui/pending-status'
 import { SkeletonBlock } from '~/shared/ui/skeleton-block'
 import { LatestNotesFrame } from './latest-notes-frame'
@@ -14,6 +15,7 @@ export async function LatestNotesPending() {
                 title={t('latestNotes.title')}
                 viewAllLabel={t('latestNotes.viewAll')}
             >
+                <ArticleLanguageNote pending />
                 <div
                     aria-hidden="true"
                     className={`${journalListLayout} motion-safe:animate-pulse`}
