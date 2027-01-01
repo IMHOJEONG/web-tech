@@ -1,10 +1,81 @@
-import { expect, test } from '@playwright/test'
+import {
+    expect,
+    test,
+    type APIRequestContext,
+    type Page,
+    type Request,
+} from '@playwright/test'
 import { readyDocsIndex } from './helpers/docs-index'
+
+const articlePath = '/docs/category/fe/react/server-client-component-boundary'
+const articleTitle = 'Server Component와 Client Component 경계'
+
+function componentCard(page: Page) {
+    return readyDocsIndex(page)
+        .locator('[data-docs-index-card]')
+        .filter({
+            has: page.getByRole('heading', {
+                name: /Server Component와 Client Component/,
+            }),
+        })
+}
+
+async function prepareDevArticle(request: APIRequestContext, destination: URL) {
+    if (process.env.NODE_ENV === 'production') return
+    // Prepare the dev route without touching the browser router cache.
+    await test.step('prepare the development article route', async () => {
+        const response = await request.head(destination.href, {
+            maxRedirects: 0,
+        })
+        expect(response.status()).toBe(200)
+    })
+}
+
+async function expectArticle(page: Page, destination: URL) {
+    await expect(page).toHaveURL(destination.href)
+    await expect(page.locator('[data-page-pending]')).toHaveCount(0)
+    const heading = page.locator('main h1')
+    await expect(heading).toBeVisible()
+    await expect(heading).toHaveText(articleTitle)
+}
+
+async function openFocusedCard(page: Page, destination: URL) {
+    const requests: Request[] = []
+    const observe = (request: Request) => {
+        const url = new URL(request.url())
+        if (
+            url.origin === destination.origin &&
+            url.pathname === destination.pathname
+        )
+            requests.push(request)
+    }
+    page.on('request', observe)
+    try {
+        // Do not let locator.press restore lost focus before activation.
+        await page.keyboard.press('Enter')
+        await expectArticle(page, destination)
+    } catch (error) {
+        console.warn(
+            '[docs-card] Enter target requests',
+            requests.map((request) => ({
+                rsc: request.headers().rsc === '1',
+                prefetch: request.headers()['next-router-prefetch'] === '1',
+                status: request.existingResponse()?.status() ?? null,
+                failed: Boolean(request.failure()),
+                responseEndMs: Math.round(request.timing().responseEnd),
+            }))
+        )
+        throw error
+    } finally {
+        page.off('request', observe)
+    }
+}
 
 for (const locale of ['ko', 'en']) {
     for (const theme of ['light', 'dark'] as const) {
         test(`${locale} ${theme}: compact cards preserve metadata, highlights and whole-card navigation`, async ({
             page,
+            request,
         }) => {
             await page.emulateMedia({
                 colorScheme: theme,
@@ -15,12 +86,7 @@ for (const locale of ['ko', 'en']) {
                 theme
             )
             await page.goto(`/${locale}/docs?q=react`)
-            const cards = readyDocsIndex(page).locator('[data-docs-index-card]')
-            const card = cards.filter({
-                has: page.getByRole('heading', {
-                    name: /Server Component와 Client Component/,
-                }),
-            })
+            const card = componentCard(page)
             await expect(card).toHaveCount(1)
             await expect(card.locator('h3 .search-highlight')).toHaveCount(0)
             await expect(
@@ -58,10 +124,14 @@ for (const locale of ['ko', 'en']) {
             expect(spacing.top).toBe(spacing.expected)
             expect(spacing.bottom).toBe(spacing.expected)
             expect(spacing.titleFont).toBe(spacing.expectedTitleFont)
-            await page.goto(`/${locale}/docs?q=component`)
+            const search = `/${locale}/docs?q=component`
+            await page.goto(search)
             await expect(
                 card.locator('h3 .search-highlight').first()
             ).toBeVisible()
+            const destination = new URL(`/${locale}${articlePath}`, page.url())
+            await expect(card).toHaveAttribute('href', destination.pathname)
+            await prepareDevArticle(request, destination)
             await page.keyboard.press('Tab')
             await card.focus()
             await expect(card).toBeFocused()
@@ -70,19 +140,14 @@ for (const locale of ['ko', 'en']) {
                     card.evaluate((el) => getComputedStyle(el).boxShadow)
                 )
                 .not.toBe('none')
-            const href = await card.getAttribute('href')
-            expect(href).toBeTruthy()
-            const destination = new URL(href!, page.url()).toString()
-            await card.press('Enter')
-            await expect(page).toHaveURL(destination)
-            await expect(page.locator('[data-page-pending]')).toHaveCount(0)
-            await expect(page.locator('main h1')).toBeVisible()
+            await openFocusedCard(page, destination)
             await page.goBack()
+            await expect(page).toHaveURL(search)
             await expect(card).toBeVisible()
+            await expect(card).toHaveAttribute('href', destination.pathname)
             // The empty padding is part of the same link, not a separate CTA.
             await card.click({ position: { x: 8, y: 8 } })
-            await expect(page).toHaveURL(destination)
-            await expect(page.locator('[data-page-pending]')).toHaveCount(0)
+            await expectArticle(page, destination)
         })
 
         test(`${locale} ${theme}: narrow large text keeps titles, summaries and touch targets readable`, async ({
@@ -145,3 +210,54 @@ for (const locale of ['ko', 'en']) {
         })
     }
 }
+
+test('mobile Enter cannot pass the URL check while the article response is held', async ({
+    page,
+    isMobile,
+    baseURL,
+    request,
+}) => {
+    test.skip(!isMobile, 'Mobile keyboard navigation control')
+    const search = '/ko/docs?q=component'
+    const destination = new URL(`/ko${articlePath}`, baseURL)
+    await prepareDevArticle(request, destination)
+    let release = () => {}
+    const gate = new Promise<void>((resolve) => {
+        release = resolve
+    })
+    let held = false
+    await page.route(
+        (url) =>
+            url.origin === destination.origin &&
+            url.pathname === destination.pathname,
+        async (route) => {
+            if (route.request().headers().rsc !== '1') return route.continue()
+            const response = await route.fetch({ maxRedirects: 0 })
+            if (response.status() === 200) held = true
+            await gate
+            await route.fulfill({ response })
+        }
+    )
+    try {
+        await page.goto(search)
+        await expect(
+            page.getByTestId('mobile-nav-drawer-trigger')
+        ).toBeEnabled()
+        const card = componentCard(page)
+        await expect(card).toHaveAttribute('href', destination.pathname)
+        await card.focus()
+        await expect(card).toBeFocused()
+        await page.keyboard.press('Enter')
+        await expect.poll(() => held).toBe(true)
+        await expect(page.locator('html')).toHaveClass(/\bnprogress-busy\b/)
+        await expect(expectArticle(page, destination)).rejects.toThrow(
+            /toHaveURL/
+        )
+        await expect(page).toHaveURL(search)
+        release()
+        await expectArticle(page, destination)
+    } finally {
+        release()
+        await page.unrouteAll({ behavior: 'wait' })
+    }
+})
