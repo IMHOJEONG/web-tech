@@ -3,11 +3,11 @@
   "entries": [
     {
       "path": "docs/verification/accessibility/2027-01-01-article-language-note.md",
-      "sha256": "cf3a2eae4a6aa7ee9367b47c153c9486675c883afe7ae09bd4a5cafd877ae3bc",
+      "sha256": "fbd8b00247abc3e2e952260622e8852c797f6703fb09f50e5387ec15081527f3",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2027-01-01",
-      "note": "KAN-134 합성 문서의 언어 안내·SEO 회귀와 실패 범위 검수. 원문·원시 자료·비밀값 제외.",
+      "note": "KAN-134 영문 안내·검색 0건 대기 및 로딩 화면 합성 회귀 결과 검수. 원문·원시 자료·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -17,11 +17,11 @@
     },
     {
       "path": "docs/worklog/2027-01/2027-01-01-article-language-note.md",
-      "sha256": "3ca95a2b660c100f5dc80962793719be45089b8533ad51d37d5c341e463e0c31",
+      "sha256": "a44b91f36590a39290360213b3f0e514a29e19abcb014ee27f3406db95e92820",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2027-01-01",
-      "note": "KAN-134 영문 안내 변경과 검증 링크·로컬 확인 상태 검수. 원문·원시 자료·비밀값 제외.",
+      "note": "KAN-134 로딩 화면 보완과 작업 기록 링크 검수. 원문·원시 자료·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,

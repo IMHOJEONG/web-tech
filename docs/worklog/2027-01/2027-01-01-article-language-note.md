@@ -10,6 +10,8 @@
 
 ## Notes
 
+[PR #160](https://github.com/IMHOJEONG/web-tech/pull/160) 직접 리뷰에서 0건 안내가 도착하기 전에 검색 검사가 통과할 수 있어 결과 문구를 먼저 확인하게 했다. 태블릿 영문 UI/UX의 로딩 화면과 첫 카드 위치 차이를 재현하고 홈·Feed·채널·UI/UX·글 목록·하위 주제·상세에서 로딩 중 안내 자리를 예약했다. 기존 위치 검사 허용치는 유지했다.
+
 [언어별 URL 정책](../../architecture/docs-locale-url-routing-policy.md)과 [검증 보고서](../../verification/accessibility/2027-01-01-article-language-note.md)에 반영했다. 기존 토큰과 공용 UI 책임, 콘텐츠 계약, ADR-0044는 유지했다. 새 ADR이나 지식 문서로 분리하지 않았다.
 
 ## Open Questions
@@ -18,4 +20,4 @@
 
 ## Next
 
-사용자가 로컬 화면과 공개 범위를 확인했다. Draft PR에서 원격 CI와 직접 코드 리뷰를 확인한다. 병합·운영 배포는 별도다.
+사용자가 로컬 화면과 공개 범위 및 후속 보완 범위를 확인했다. Draft PR의 후속 커밋으로 원격 CI를 재확인한다. 병합·운영 배포는 별도다.

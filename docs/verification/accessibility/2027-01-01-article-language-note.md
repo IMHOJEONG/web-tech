@@ -39,9 +39,24 @@ env -u DOCS_PRIVATE_CONTENT_SSH_KEY -u DOCS_PRIVATE_CONTENT_REVISION DOCS_CONTEN
 - 일반 CI와 같은 합성 문서를 사용한 로컬 개발 서버에서는 262건 통과, 6건 화면 조건 제외, 2건 실패. 신규 36건과 위의 색인 검사 3건은 전부 통과했다. 자동 재시도는 사용하지 않았다.
 - 최초 실패 2건은 한국어 `/ko/category`의 스트리밍을 재현하는 [기존 대비 검사](../../../apps/docs/e2e/reading-contrast.spec.ts)에서 모바일·데스크톱의 `html.dark`가 5초 안에 확인되지 않은 경우다. 대비율 자체의 실패는 아니다. 같은 단일 시나리오를 수정 전 main(3075)과 수정본(3074)에서 각각 3개 화면 × 3회 실행해 양쪽 모두 9건씩 통과했다. 수정본의 대비 검사 파일 전체도 별도 실행에서 30건 통과했다. 최초 실패 원인과 변경 영향은 재현되지 않아 확정하지 않았다. 기존 검사·제한 시간은 변경하지 않았다.
 
+### PR #160 후속 검증
+
+기준은 공개 main `c5207f44`와 [PR #160](https://github.com/IMHOJEONG/web-tech/pull/160)이다. 기존 로컬 검증 기준 이후 main의 변경은 콘텐츠 버전 파일뿐이다.
+
+- 검색창의 0건 검사는 부재만 확인해 로딩 중에도 끝날 수 있었다. 세 화면 크기에서 기존 검사가 끝나는 순간 로딩 상태를 확인했다. 실제 빈 결과 문구가 나타난 뒤 링크와 안내가 없어야 통과하도록 보강했고 신규 36건을 다시 통과했다.
+- [첫 CI](https://github.com/IMHOJEONG/web-tech/actions/runs/53114470308)와 [검색 검사 보강 후 CI](https://github.com/IMHOJEONG/web-tech/actions/runs/53115621020)에서 태블릿 영문 UI/UX의 첫 카드 위치가 라이트·다크 모두 44px 차이 났다. 같은 결과를 로컬에서 재현했다. 완료 화면의 안내 한 줄(20px)과 간격(24px)이 로딩 화면에 없었다.
+- 공통 안내를 로딩 중에만 숨겨 실제 줄바꿈과 여백을 예약했다. [스켈레톤 검사](../../../apps/docs/e2e/page-skeletons.spec.ts)는 별도 HTML 사본의 예약 영역이 보조 기술에서 숨겨지고 높이를 가지는지 확인한다. 홈은 실제 문구와 높이를 비교한다. 첫 카드 허용치 2px는 유지하고 Feed에도 적용했다.
+- 보완한 합성 사본에서 원문 안내 36건과 스켈레톤 72건, 총 108건 통과. 건너뜀·재시도·실패 없이 완료했다. 타입 검사와 변경 코드 ESLint도 통과했다.
+- 아래 첫 명령은 수정 전 `2fa4bc54` 사본, 두 번째는 보완한 사본에서 실행한다. 위의 일반 색인 조건과 같은 격리 합성 입력을 사용한다. 두 번째 실행에서 JSON 보고서의 `skeleton-layout` 첨부 중 `delta`(로딩 기준점의 top에서 완료 기준점의 top을 뺀 반올림 값)만 집계했다. 태블릿의 영문 UI/UX와 Feed는 두 테마 모두 0px였다. 이는 첫 카드 위치 비교이며 페이지 전체 CLS 수치는 아니다.
+
+```sh
+env -u DOCS_PRIVATE_CONTENT_SSH_KEY -u DOCS_PRIVATE_CONTENT_REVISION DOCS_CONTENT_SOURCE=legacy NEXT_TELEMETRY_DISABLED=1 BLOG_PUSH_ENABLED=false DOCS_E2E_REQUIRE_OWN_SERVER=1 DOCS_E2E_PORT=3074 mise exec -- pnpm --filter docs test:e2e --workers=2 --retries=0 --reporter=list page-skeletons.spec.ts --project=chromium-tablet -g ' /ui-ux:'
+env -u DOCS_PRIVATE_CONTENT_SSH_KEY -u DOCS_PRIVATE_CONTENT_REVISION DOCS_CONTENT_SOURCE=legacy NEXT_TELEMETRY_DISABLED=1 BLOG_PUSH_ENABLED=false DOCS_E2E_REQUIRE_OWN_SERVER=1 DOCS_E2E_PORT=3074 mise exec -- pnpm --filter docs exec playwright test --workers=2 --retries=0 --reporter=json page-skeletons.spec.ts article-language-note.spec.ts
+```
+
 ## 한계와 후속 작업
 
-실제 글의 언어는 자동 판정하지 않는다. 실기기 화면 읽기 프로그램·다른 브라우저 엔진·원격 CI·운영 환경은 미검증이다. 원문·캡처·원시 기록은 포함하지 않았다.
+실제 글의 언어는 자동 판정하지 않는다. 실기기 화면 읽기 프로그램·다른 브라우저 엔진·운영 환경은 미검증이다. 보완 후 원격 CI는 PR의 해당 커밋 검사에서 확인한다. 원문·캡처·원시 기록은 포함하지 않았다.
 
 ## 관련 문서
 
