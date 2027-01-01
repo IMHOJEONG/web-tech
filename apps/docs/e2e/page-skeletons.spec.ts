@@ -1,7 +1,19 @@
 import { expect, test } from './helpers/skeleton-diagnostic'
+import type { Locator } from '@playwright/test'
 import { openSkeletonSnapshot } from './helpers/skeleton-snapshot'
 import { performanceStep } from './helpers/performance-step'
 import { expectSettledMainLandmark } from './helpers/main-landmark'
+
+async function expectLanguageSpace(pending: Locator, reserved: boolean) {
+    const slot = pending.getByTestId('article-language-placeholder')
+    await expect(slot).toHaveCount(reserved ? 1 : 0)
+    if (!reserved) return
+    await expect(slot).toHaveAttribute('aria-hidden', 'true')
+    await expect(slot).toHaveCSS('visibility', 'hidden')
+    expect(
+        await slot.evaluate((el) => el.getBoundingClientRect().height)
+    ).toBeGreaterThan(0)
+}
 
 const screens = [
     {
@@ -144,6 +156,12 @@ for (const theme of ['light', 'dark'] as const) {
                 )
                 await expect(pending).toBeVisible()
                 await expect(pending).toHaveAttribute('aria-busy', 'true')
+                await expectLanguageSpace(
+                    pending,
+                    locale === 'en' &&
+                        screen.kind !== 'category-index' &&
+                        screen.kind !== 'category-main'
+                )
                 await expect(
                     pending.locator(':scope > [role="status"]')
                 ).toHaveCount(1)
@@ -201,6 +219,7 @@ for (const theme of ['light', 'dark'] as const) {
                 const delta = Math.round(pendingAnchor - readyAnchor)
                 if (
                     screen.kind === 'docs' ||
+                    screen.kind === 'feed' ||
                     screen.kind === 'ui-ux' ||
                     screen.kind === 'category-index'
                 )
@@ -288,4 +307,32 @@ test('landing only suspends latest notes and keeps its introduction visible', as
     await performanceStep('navigation', () => page.goto('/ko'))
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     await expect(page.locator('[data-page-pending]')).toHaveCount(0)
+})
+
+test('English latest notes reserve the same space as the loaded language hint', async ({
+    page,
+}) => {
+    const html = await (await page.request.get('/en')).text()
+    await page.goto('/en')
+    const notes = page.getByTestId('landing-latest-notes')
+    const hint = notes.getByTestId('article-language-note')
+    await expect(hint).toBeVisible()
+    await page.evaluate(() => document.fonts.ready)
+    const snapshot = await openSkeletonSnapshot(
+        page,
+        html,
+        'landing-notes',
+        'light'
+    )
+    try {
+        const pending = snapshot.locator('[data-page-pending="landing-notes"]')
+        await expectLanguageSpace(pending, true)
+        const slot = pending.getByTestId('article-language-placeholder')
+        await expect(slot).toHaveText(await hint.innerText())
+        expect(
+            await slot.evaluate((el) => el.getBoundingClientRect().height)
+        ).toBe(await hint.evaluate((el) => el.getBoundingClientRect().height))
+    } finally {
+        await snapshot.close()
+    }
 })
