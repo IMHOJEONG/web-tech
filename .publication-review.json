@@ -2,6 +2,34 @@
   "version": 1,
   "entries": [
     {
+      "path": "docs/verification/resilience/2027-01-01-docs-card-navigation.md",
+      "sha256": "e4e9bf66fad5748bffaeb468fe3f2983caee5e3d156834482ac96be46f9fc9d5",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2027-01-01",
+      "note": "KAN-137 모바일 검색 카드 첫 요청 비교와 응답 보류 합성 검사 결과 검수. 원문·원시 자료·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2027-01/2027-01-01-docs-card-navigation.md",
+      "sha256": "cbbe879cda4906eeb305b3d98542f6eaa51c759f2159b2b40979a8063c611d6b",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2027-01-01",
+      "note": "KAN-137 검색 카드 Enter 검사 변경 범위와 로컬 검증 이력 검수. 원문·원시 자료·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
       "path": "docs/verification/accessibility/2027-01-01-category-density.md",
       "sha256": "86f3be3adcd5db668dc0ec3d46aa252da9890d58d68ca163b3ff1e71d7250a42",
       "kind": "document",
@@ -129,11 +157,11 @@
     },
     {
       "path": "docs/worklog/2027-01/README.md",
-      "sha256": "15869bef6756aec9f5ee9f4d4b4b1719d2fac67bb0725caffb595888c46ce6b3",
+      "sha256": "6e641a9b8333276c1d9eb30f0418b5d060bd425ab68a30f00f59beaa7d25315a",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2027-01-01",
-      "note": "KAN-136 작업 기록 링크 및 기존 목차 보존 검수. 원문·원시 자료·비밀값 제외.",
+      "note": "KAN-137 작업 기록 링크와 기존 목차 보존 검수. 원문·원시 자료·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -1711,11 +1739,11 @@
     },
     {
       "path": "docs/verification/README.md",
-      "sha256": "f82f670e3f327912e05c801973d88d9c75ee27263b5a61a7258ad408960767c0",
+      "sha256": "207d8ffa6cb22dd96aabffa8e2d48fd50b9654ad84885106a2e218cc9a0abe49",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2027-01-01",
-      "note": "KAN-136 검증 보고서 링크 및 기존 목차 보존 검수. 원문·원시 자료·비밀값 제외.",
+      "note": "KAN-137 검증 보고서 링크와 기존 목차 보존 검수. 원문·원시 자료·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
