@@ -1,5 +1,7 @@
 # 검증 보고서
 
+- [01-01 모바일 카테고리 탐색](accessibility/2027-01-01-category-density.md): 첫 화면 주제 노출·큰 글자·키보드·로딩 위치.
+
 - [01-01 영문 UI의 원문 안내](accessibility/2027-01-01-article-language-note.md): 목록·검색·상세 안내와 대표 URL, 스크립트 없는 읽기 검사.
 
 - [01-01 홈·Feed 현재 위치](accessibility/2027-01-01-home-feed-navigation.md): 한영 경로와 모바일·데스크톱 접근성 회귀.
