@@ -9,36 +9,15 @@ import {
     SheetTrigger,
 } from '@web-tech/ui/components/sheet'
 import { cn } from '@web-tech/ui/lib/utils'
-import {
-    BookOpenText,
-    Braces,
-    Globe,
-    Layers,
-    Newspaper,
-    Smartphone,
-    Users,
-    X,
-} from 'lucide-react'
+import { BookOpenText, Layers, X, type LucideIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { Link, usePathname } from '~/shared/i18n/navigation'
 import { useEffect, useState } from 'react'
 import { useIsHydrated } from '~/shared/lib/use-is-hydrated'
-import { Brand } from '~/shared/ui/brand'
 import { OfflineLibraryLink } from '~/feature/offline/ui/offline-library-link'
-import type { DrawerLinkConfig } from './mobile-nav-drawer.types'
-import { APP_NAVIGATION, getActiveNavigationKey } from '../model/app-navigation'
-
-const drawerIcons = {
-    feed: Newspaper,
-    web: Globe,
-    mobile: Smartphone,
-    uiux: Braces,
-    about: Users,
-}
-const drawerLinks = APP_NAVIGATION.map((item) => ({
-    ...item,
-    icon: drawerIcons[item.key],
-})) satisfies readonly DrawerLinkConfig[]
+import { getActiveNavigationKey } from '../model/app-navigation'
+import { HomeLink } from './home-link'
+import { MOBILE_NAVIGATION } from './mobile-navigation'
 
 // Match the sm:hidden shell boundary, not the shared Sidebar's md breakpoint.
 const DESKTOP_SHELL_QUERY = '(min-width: 40rem)'
@@ -52,7 +31,7 @@ function DrawerLink({
 }: {
     href: string
     label: string
-    icon: typeof Newspaper
+    icon: LucideIcon
     current?: 'page' | 'location'
     onNavigate: () => void
 }) {
@@ -93,10 +72,7 @@ export default function MobileNavDrawer() {
 function MobileNavDrawerContent({ pathname }: { pathname: string }) {
     const inCategory =
         pathname === '/category' || pathname.startsWith('/category/')
-    const activeKey =
-        pathname === '/' || pathname === '/docs' || inCategory
-            ? null
-            : getActiveNavigationKey(pathname)
+    const activeKey = inCategory ? null : getActiveNavigationKey(pathname)
     const [open, setOpen] = useState(false)
     const isHydrated = useIsHydrated()
     useEffect(() => {
@@ -140,12 +116,7 @@ function MobileNavDrawerContent({ pathname }: { pathname: string }) {
                         />
                     </svg>
                 </SheetTrigger>
-                <Link
-                    className="ds-focus-ring font-display col-start-2 inline-flex min-h-11 min-w-0 items-center justify-start whitespace-nowrap rounded-md text-lg font-bold tracking-tight text-primary @max-[20rem]/shell:col-span-3 @max-[20rem]/shell:col-start-1 @max-[20rem]/shell:row-start-1"
-                    href="/"
-                >
-                    <Brand />
-                </Link>
+                <HomeLink className="col-start-2 min-w-0 justify-start justify-self-start whitespace-nowrap text-primary @max-[20rem]/shell:col-span-3 @max-[20rem]/shell:col-start-1 @max-[20rem]/shell:row-start-1" />
             </div>
 
             <SheetContent
@@ -161,14 +132,10 @@ function MobileNavDrawerContent({ pathname }: { pathname: string }) {
                 </SheetDescription>
 
                 <div className="flex shrink-0 items-center justify-between gap-2 border-b border-header-border py-2 pl-6 pr-3 @max-[16rem]/menu:px-2">
-                    <Link
-                        className="ds-focus-ring inline-flex min-h-11 min-w-0 items-center rounded-md font-display wrap-anywhere text-lg font-bold tracking-tight text-(--docs-interactive-text)"
-                        aria-current={pathname === '/' ? 'page' : undefined}
-                        href="/"
+                    <HomeLink
+                        className="min-w-0 wrap-anywhere text-(--docs-interactive-text)"
                         onClick={closeMenu}
-                    >
-                        <Brand />
-                    </Link>
+                    />
 
                     <SheetClose
                         type="button"
@@ -191,7 +158,7 @@ function MobileNavDrawerContent({ pathname }: { pathname: string }) {
                         href="/docs"
                         label={navT('docs')}
                         icon={BookOpenText}
-                        current={pathname === '/docs' ? 'page' : undefined}
+                        current={activeKey === 'docs' ? 'page' : undefined}
                         onNavigate={closeMenu}
                     />
                     <DrawerLink
@@ -209,7 +176,7 @@ function MobileNavDrawerContent({ pathname }: { pathname: string }) {
                     />
                     <OfflineLibraryLink placement="drawer" />
                     <div className="mx-3 my-3 border-t border-header-border" />
-                    {drawerLinks.map((item) => (
+                    {MOBILE_NAVIGATION.map((item) => (
                         <DrawerLink
                             key={item.href}
                             href={item.href}
