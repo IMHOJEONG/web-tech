@@ -1,7 +1,7 @@
 {
     "version": 1,
     "repository": "https://github.com/IMHOJEONG/heap-forge-content.git",
-    "revision": "841c2b2389f7321bf745a84c4bea4c844dbfff46",
+    "revision": "10974e7ab1d2fe2dbabf3242e4a4313bb9a0a76b",
     "routes": [
         "/docs/category/be/node-js/event-loop-cpu-delay",
         "/docs/category/be/node-js/http-response-streaming-lab",
@@ -15,6 +15,7 @@
         "/docs/category/fe/browser/back-forward-cache-navigation",
         "/docs/category/fe/browser/critical-rendering-path-diagnosis",
         "/docs/category/fe/browser/http-cache-revalidation",
+        "/docs/category/fe/browser/next-link-rsc-navigation",
         "/docs/category/fe/browser/same-document-history-navigation",
         "/docs/category/fe/react/nextjs",
         "/docs/category/fe/react/server-client-component-boundary",
