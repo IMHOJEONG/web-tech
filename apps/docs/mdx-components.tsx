@@ -1,6 +1,7 @@
 import { cn } from '@web-tech/ui/lib/utils'
 import type { MDXComponents } from 'mdx/types'
 import Image, { type ImageProps } from 'next/image'
+import { ZoomableImage } from '~/feature/article-image/ui/zoomable-image'
 import { getArticleDiagramSources } from '~/lib/article-diagram-sources'
 import { isValidElement, type ReactNode } from 'react'
 import {
@@ -182,7 +183,10 @@ export const components = {
     },
 
     img: (props) => {
-        const imageProps = props as ImageProps
+        const { 'data-zoomable': zoomable, ...imageProps } =
+            props as typeof props & {
+                'data-zoomable'?: boolean
+            }
         const loading =
             props.loading ??
             (props.fetchPriority === 'high' ? 'eager' : undefined)
@@ -197,7 +201,7 @@ export const components = {
                         height={diagram.landscapeHeight}
                     />
                     <Image
-                        {...(props as ImageProps)}
+                        {...(imageProps as ImageProps)}
                         src={diagram.portrait}
                         alt={props.alt ?? ''}
                         className="mdx-img"
@@ -211,29 +215,32 @@ export const components = {
             )
         }
         // Preserve old remote Markdown images whose intrinsic size is unknown.
-        if (
+        const image =
             typeof imageProps.src !== 'object' &&
-            !(Number(props.width) > 0 && Number(props.height) > 0)
-        ) {
-            return (
+            !(Number(props.width) > 0 && Number(props.height) > 0) ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                     className={cn('mdx-img', ...commonCss)}
                     decoding="async"
                     style={{ width: '100%', height: 'auto' }}
-                    {...props}
+                    {...imageProps}
                     loading={loading ?? 'lazy'}
                 />
+            ) : (
+                <Image
+                    className={cn('mdx-img', ...commonCss)}
+                    sizes="auto, (min-width: 1088px) 1024px, (min-width: 768px) calc(100vw - 64px), (min-width: 640px) calc(100vw - 48px), calc(100vw - 32px)"
+                    style={{ width: '100%', height: 'auto' }}
+                    {...(imageProps as ImageProps)}
+                    loading={loading}
+                />
             )
-        }
+        if (!zoomable || typeof imageProps.src !== 'string' || !imageProps.alt)
+            return image
         return (
-            <Image
-                className={cn('mdx-img', ...commonCss)}
-                sizes="auto, (min-width: 1088px) 1024px, (min-width: 768px) calc(100vw - 64px), (min-width: 640px) calc(100vw - 48px), calc(100vw - 32px)"
-                style={{ width: '100%', height: 'auto' }}
-                {...imageProps}
-                loading={loading}
-            />
+            <ZoomableImage src={imageProps.src} alt={imageProps.alt}>
+                {image}
+            </ZoomableImage>
         )
     },
 } satisfies MDXComponents
