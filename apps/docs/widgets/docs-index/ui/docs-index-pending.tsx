@@ -1,4 +1,5 @@
 import { getTranslations } from 'next-intl/server'
+import { ArticleLanguageNote } from '~/shared/ui/article-language-note'
 import { MainContent } from '~/shared/ui/main-content'
 import { PendingStatus } from '~/shared/ui/pending-status'
 import { SkeletonBlock } from '~/shared/ui/skeleton-block'
@@ -46,6 +47,7 @@ export async function DocsIndexPending({
                                     : 'allDocuments.title'
                             )}
                         </h2>
+                        <ArticleLanguageNote pending className="mt-2" />
                         {!keyword && (
                             <SkeletonBlock className="mt-2 h-5 w-28" />
                         )}

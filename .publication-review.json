@@ -2,6 +2,34 @@
   "version": 1,
   "entries": [
     {
+      "path": "docs/verification/accessibility/2027-01-01-article-language-note.md",
+      "sha256": "fbd8b00247abc3e2e952260622e8852c797f6703fb09f50e5387ec15081527f3",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2027-01-01",
+      "note": "KAN-134 영문 안내·검색 0건 대기 및 로딩 화면 합성 회귀 결과 검수. 원문·원시 자료·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2027-01/2027-01-01-article-language-note.md",
+      "sha256": "a44b91f36590a39290360213b3f0e514a29e19abcb014ee27f3406db95e92820",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2027-01-01",
+      "note": "KAN-134 로딩 화면 보완과 작업 기록 링크 검수. 원문·원시 자료·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
       "path": "docs/architecture/docs-app-shell-rationale.md",
       "sha256": "715e00e112684880fa5f2f022c9a3a0d03b216659da3073db762b1a592279f21",
       "kind": "document",
@@ -73,11 +101,11 @@
     },
     {
       "path": "docs/worklog/2027-01/README.md",
-      "sha256": "24a3ca85f2bf9026fbbb96a88401b192e6a617918eb8e2860e1ccfea9960f9a1",
+      "sha256": "caa8b8fec6ae5a2bdb181a137a159f4d11ed8b3ec1ba6ed38a732476362c29de",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2027-01-01",
-      "note": "KAN-133 작업 연결 및 기존 목차 보존 확인. 원시 자료·비밀값 제외.",
+      "note": "KAN-134 작업 기록 링크 및 기존 목차 보존 확인. 원문·원시 자료·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -437,11 +465,11 @@
     },
     {
       "path": "docs/architecture/docs-locale-url-routing-policy.md",
-      "sha256": "210f41dd2ec78e9d1dc02b8ea95c23e8072beeae87cf98042d08c8535de473cb",
+      "sha256": "f332b8fb0535f98f15d16683cfa579d118bca1b8bbf113c6fc6dd64c27c575d7",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-28",
-      "note": "단일 원문·목록 대표 URL 정책과 합성 회귀 결과, 관련 문서 및 목차 검수. 검색 원본·원시 자료·비밀값 제외.",
+      "reviewedOn": "2027-01-01",
+      "note": "KAN-134 영문 UI와 번역되지 않은 원문을 구분하는 표시 정책 검수. 원문·원시 자료·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -1655,11 +1683,11 @@
     },
     {
       "path": "docs/verification/README.md",
-      "sha256": "94b6a5727d0261255d450dadbdde5c7a8de6958ad6ca660df47ff5255ecbbc88",
+      "sha256": "aadb6778bf16aad98e9db36468e21625aa797f7e0c8f9a4eb41e1a65e537390a",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2027-01-01",
-      "note": "KAN-133 작업 연결 및 기존 목차 보존 확인. 원시 자료·비밀값 제외.",
+      "note": "KAN-134 합성 검증 보고서 링크 및 기존 목차 보존 확인. 원문·원시 자료·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,

@@ -1,3 +1,4 @@
+import { ArticleLanguageNote } from '~/shared/ui/article-language-note'
 import { getTranslations } from 'next-intl/server'
 import { MainContent } from '~/shared/ui/main-content'
 import { Link } from '~/shared/i18n/navigation'
@@ -41,6 +42,7 @@ export async function UiUxHubPage() {
                     </section>
                 ) : (
                     <>
+                        <ArticleLanguageNote />
                         <UiUxHubFeaturedSection docs={featured} />
                         {spotlight && (
                             <UiUxHubTutorialSection tutorial={spotlight} />

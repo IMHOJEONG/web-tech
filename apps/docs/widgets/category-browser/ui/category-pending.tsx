@@ -1,4 +1,5 @@
 import { useTranslations } from 'next-intl'
+import { ArticleLanguageNote } from '~/shared/ui/article-language-note'
 import { cn } from '@web-tech/ui/lib/utils'
 import type { CategoryItemConfig } from '~/entities/category/model/category.types'
 import { MainContent } from '~/shared/ui/main-content'
@@ -102,6 +103,7 @@ export function CategoryPending({
                                       : 'sub.documentsTitle'
                             )}
                         </h2>
+                        {level === 'sub' && <ArticleLanguageNote pending />}
                     </div>
                     <div
                         aria-hidden="true"

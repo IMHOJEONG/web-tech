@@ -1,4 +1,5 @@
 import { getTranslations } from 'next-intl/server'
+import { ArticleLanguageNote } from '~/shared/ui/article-language-note'
 import { MainContent } from '~/shared/ui/main-content'
 import { PendingStatus } from '~/shared/ui/pending-status'
 import { DocumentPreviewSkeleton } from '~/entities/document/ui/document-preview-skeleton'
@@ -25,6 +26,7 @@ export async function FeedPending() {
                 <section className="border-b border-border">
                     <div className="mx-auto max-w-page space-y-3">
                         <p className={journalEyebrow}>{lead('label')}</p>
+                        <ArticleLanguageNote pending />
                         <div className="motion-safe:animate-pulse">
                             <DocumentPreviewSkeleton />
                         </div>

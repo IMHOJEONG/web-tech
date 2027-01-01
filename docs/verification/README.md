@@ -1,5 +1,7 @@
 # 검증 보고서
 
+- [01-01 영문 UI의 원문 안내](accessibility/2027-01-01-article-language-note.md): 목록·검색·상세 안내와 대표 URL, 스크립트 없는 읽기 검사.
+
 - [01-01 홈·Feed 현재 위치](accessibility/2027-01-01-home-feed-navigation.md): 한영 경로와 모바일·데스크톱 접근성 회귀.
 
 - [01-01 스크립트 없는 검색 전환](accessibility/2027-01-01-scriptless-search-navigation.md): 응답 보류·잘못된 주소·503 차단과 태블릿 반복 검사.

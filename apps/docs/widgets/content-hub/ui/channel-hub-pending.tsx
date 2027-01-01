@@ -1,4 +1,5 @@
 import { getTranslations } from 'next-intl/server'
+import { ArticleLanguageNote } from '~/shared/ui/article-language-note'
 import { MainContent } from '~/shared/ui/main-content'
 import { PendingStatus } from '~/shared/ui/pending-status'
 import { SkeletonBlock } from '~/shared/ui/skeleton-block'
@@ -60,6 +61,7 @@ export async function ChannelHubPending({
                     data-skeleton-anchor="hub-results"
                 >
                     <SkeletonBlock className="h-6 w-40" />
+                    <ArticleLanguageNote pending />
                     <div
                         aria-hidden="true"
                         className={`${journalListLayout} motion-safe:animate-pulse`}

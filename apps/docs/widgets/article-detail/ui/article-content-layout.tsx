@@ -1,3 +1,4 @@
+import { ArticleLanguageNote } from '~/shared/ui/article-language-note'
 import type { ArticleContentLayoutProps } from './article-content.types'
 import { MainContent } from '~/shared/ui/main-content'
 import Toc from '~/widgets/article-toc/ui/toc'
@@ -54,6 +55,7 @@ export async function ArticleContentLayout({
                     visibleToc.length ? 'min-w-0' : 'min-w-0 lg:col-span-2'
                 }
             >
+                <ArticleLanguageNote context="article" className="mb-4" />
                 {fallbackTitle && (
                     <h1 className="mdx-h1 mb-6 font-display text-on-surface">
                         {fallbackTitle}
