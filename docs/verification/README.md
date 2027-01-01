@@ -1,5 +1,7 @@
 # 검증 보고서
 
+- [01-01 스크립트 없는 검색 전환](accessibility/2027-01-01-scriptless-search-navigation.md): 응답 보류·잘못된 주소·503 차단과 태블릿 반복 검사.
+
 - [12-31 검색 0건 재검색](accessibility/2026-12-31-docs-empty-search.md): 한영 재입력·키보드·GET·색인 정책 확인.
 
 - [12-31 모바일 메뉴](accessibility/2026-12-31-mobile-navigation.md): 한영 탐색·키보드·대비 및 큰 글씨 검사.

@@ -2,6 +2,48 @@
   "version": 1,
   "entries": [
     {
+      "path": "docs/verification/accessibility/2027-01-01-scriptless-search-navigation.md",
+      "sha256": "930916e1c35a295af07c989896174f6a4070a958e9b2f31886b0d38f6c37ecd8",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2027-01-01",
+      "note": "KAN-132 스크립트 없는 검색 검사와 합성 회귀 결과 검수. 원시 자료·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2027-01/2027-01-01-scriptless-search-navigation.md",
+      "sha256": "b289b15bcfed128e3375da3b9924cb680ad574a5b614883c13a56bb827776d7c",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2027-01-01",
+      "note": "KAN-132 스크립트 없는 검색 검사와 합성 회귀 결과 검수. 원시 자료·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2027-01/README.md",
+      "sha256": "02400c8388e5e52f2418335b5341d717efa9a2d6294e464c8434923a3dd110a4",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2027-01-01",
+      "note": "KAN-132 작업 연결 및 기존 목차 보존 확인. 원시 자료·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
       "path": "docs/verification/accessibility/2026-12-31-docs-empty-search.md",
       "sha256": "c6bda9a21a035fe41ab0ba946f697b29bf500b78c811d1d2dd1571f21197ce9a",
       "kind": "document",
@@ -1571,11 +1613,11 @@
     },
     {
       "path": "docs/verification/README.md",
-      "sha256": "7d3665a6dc4b2821ae10e1bb0807c89ab7a9af78e2c68455ed971ca51fcf6c36",
+      "sha256": "d2a9dcd2f577628d41b79e92f2410643ea0d7a94e387dce08611a27f3f61ac2f",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-31",
-      "note": "KAN-77 검색 0건 재검색 링크와 기존 목차 보존 확인. 캡처·원시 자료·비밀값 제외.",
+      "reviewedOn": "2027-01-01",
+      "note": "KAN-132 작업 연결 및 기존 목차 보존 확인. 원시 자료·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -2439,11 +2481,11 @@
     },
     {
       "path": "docs/worklog/README.md",
-      "sha256": "0544615ea936ccfea38d7cd3636406924bf4752dcd76cbe57eadb79367bb1d2c",
+      "sha256": "ced23388eb76964b4fac0632fdc7bd953e90ec5eabd5be2e2788c92564e0bf71",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-01",
-      "note": "사용자가 스킬 도입과 검색·Toolbar 회귀 검증의 정제 문서·목차 공개를 승인함. 공개 코드와 합성 검사의 조건·집계·한계, 상류 출처·MIT 고지를 검수함. 원시 자료·개인 경로·비밀값·비공개 글은 제외함.",
+      "reviewedOn": "2027-01-01",
+      "note": "KAN-132 작업 연결 및 기존 목차 보존 확인. 원시 자료·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,

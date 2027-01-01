@@ -1,4 +1,8 @@
 import { expect, test } from '@playwright/test'
+import {
+    expectSearchNavigation,
+    prepareReadingIndex,
+} from './helpers/search-navigation'
 
 for (const locale of ['ko', 'en']) {
     test(`${locale}: empty search has landmarks, suggestions and a working recovery link`, async ({
@@ -43,13 +47,27 @@ for (const locale of ['ko', 'en']) {
             test.use({ javaScriptEnabled })
             test('correct a miss from the keyboard without losing the search context', async ({
                 page,
+                request,
+                baseURL,
             }) => {
                 const query = 'no-match-empty-state-20260923'
                 const docs = `/${locale}/docs`
                 const list = javaScriptEnabled ? docs : `/${locale}/read/docs`
-                const response = await page.goto(`${docs}?q=${query}`)
-                expect(response?.status()).toBe(200)
-                await expect(page).toHaveURL(`${list}?q=${query}`)
+                if (
+                    !javaScriptEnabled &&
+                    process.env.NODE_ENV !== 'production'
+                ) {
+                    await test.step('prepare the development reading route', () =>
+                        prepareReadingIndex(request, locale))
+                }
+                await expectSearchNavigation(
+                    page,
+                    new URL(`${list}?q=${query}`, baseURL),
+                    async () => {
+                        const response = await page.goto(`${docs}?q=${query}`)
+                        expect(response?.status()).toBe(200)
+                    }
+                )
                 const main = page.getByRole('main')
                 const heading = main.getByRole('heading', { level: 1 })
                 const emptyTitle =
@@ -75,8 +93,11 @@ for (const locale of ['ko', 'en']) {
                 await expect(input).toHaveValue(query)
                 await expect(input).not.toBeFocused()
                 await input.fill('React')
-                await input.press('Enter')
-                await expect(page).toHaveURL(list + '?q=React')
+                await expectSearchNavigation(
+                    page,
+                    new URL(list + '?q=React', baseURL),
+                    () => input.press('Enter')
+                )
                 await expect(heading).toContainText('React')
                 await expect(
                     main.locator('a[data-docs-index-card]').first()
