@@ -20,6 +20,29 @@ test('file-relative public diagrams render at their website URL', () => {
     assert.equal(image.properties.src, '/diagrams/http-response-stages.png')
 })
 
+test('only standalone local raster images with a description get a zoom control', () => {
+    function marked(
+        src: string,
+        tagName = 'p',
+        alt = 'Network',
+        inline = false
+    ) {
+        const properties = { src, alt }
+        const image = { type: 'element', tagName: 'img', properties }
+        const children = inline ? [image, { type: 'text' }] : [image]
+        rehypePublicImages()({ type: 'element', tagName, children })
+        return Object.hasOwn(properties, 'data-zoomable')
+    }
+    const src = '../../../public/diagrams/sample/network.webp'
+    assert.ok(marked(src))
+    assert.ok(marked('/diagrams/screen.png'))
+    assert.equal(marked(src, 'a'), false)
+    assert.equal(marked(src, 'p', ''), false)
+    assert.equal(marked(src, 'p', 'Network', true), false)
+    assert.equal(marked('/diagrams/flow.svg'), false)
+    assert.equal(marked('https://example.com/diagrams/screen.png'), false)
+})
+
 test('existing URLs and paths escaping public remain unchanged', () => {
     for (const src of [
         '/diagrams/existing.svg',
