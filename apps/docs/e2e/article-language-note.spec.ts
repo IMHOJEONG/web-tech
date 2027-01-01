@@ -62,6 +62,9 @@ test('search dialog shows the note only with articles, outside the live count', 
     await expectListNote(dialog)
     await expect(dialog.getByRole('status').getByTestId(noteId)).toHaveCount(0)
     await input.fill('no-match-empty-state-20260923')
+    await expect(
+        dialog.getByText(en.search.drawer.empty, { exact: true })
+    ).toBeVisible()
     await expect(dialog.locator('a[href^="/en/docs/"]')).toHaveCount(0)
     await expect(dialog.getByTestId(noteId)).toHaveCount(0)
 })
