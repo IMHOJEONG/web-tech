@@ -35,19 +35,13 @@
     "category": {
         "index": {
             "label": "Browse by topic",
-            "title": "Find documents by topic.",
-            "description": "Choose frontend, backend, computer science or infrastructure, then explore a specific technical topic.",
+            "title": "Explore articles",
             "groupsLabel": "Categories",
-            "groupsTitle": "Choose an area of interest",
-            "topicsLabel": "Technical topics",
-            "topicsTitle": "Go directly to a topic",
-            "topicsDescription": "Select a technical topic to explore related documents."
+            "groupsTitle": "Browse by area",
+            "topicsTitle": "Jump to a topic"
         },
         "main": {
-            "title": "Choose a technical topic.",
-            "description": "Explore documents in {category}, grouped by technical topic.",
-            "label": "Technical topics",
-            "topicsTitle": "Technical topics"
+            "title": "Technical topics"
         },
         "sub": {
             "title": "Notes on {topic}",
@@ -58,7 +52,6 @@
         "documentCountLabel": "Documents",
         "latestUpdate": "Latest update",
         "emptyLatest": "No published documents yet.",
-        "topicLabel": "Topic",
         "summaries": {
             "groups": {
                 "fe": "Explore how browsers and frontend applications run.",

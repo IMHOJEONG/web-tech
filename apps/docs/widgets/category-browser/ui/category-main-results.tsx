@@ -1,3 +1,4 @@
+import { CategoryMainIntro } from './category-intro'
 import { Link } from '~/shared/i18n/navigation'
 import { MainContent } from '~/shared/ui/main-content'
 import { notFound } from 'next/navigation'
@@ -22,85 +23,45 @@ export async function CategoryMainResults({
     const overview = await getSubCategoryOverview(mainCategory)
 
     return (
-        <MainContent className="docs-shell px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
-            <div className="space-y-8">
-                <section className="ds-panel p-6 sm:p-8">
-                    <div className="max-w-3xl space-y-4">
-                        <p className="text-xs font-semibold uppercase tracking-[0.24em] text-on-surface/75">
-                            {category?.title ?? mainCategory}
-                        </p>
-                        <h1 className="text-3xl font-extrabold tracking-tight text-on-surface sm:text-4xl">
-                            {t('main.title')}
-                        </h1>
-                        <p className="text-sm leading-7 text-on-surface-variant sm:text-base">
-                            {t('main.description', {
-                                category: category.title,
-                            })}
-                        </p>
-                    </div>
-                </section>
+        <MainContent className="docs-shell py-4 sm:px-6 sm:py-10 lg:px-8">
+            <div className="space-y-5">
+                <CategoryMainIntro categoryTitle={category.title} />
+                <section className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                    {subCategories.map(({ title, url, summaryKey, icon }) => {
+                        const sub = overview.find(
+                            (item) => item.title === title
+                        )
 
-                <section className="space-y-4">
-                    <div className="space-y-2">
-                        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-on-surface/75">
-                            {t('main.label')}
-                        </p>
-                        <h2 className="text-2xl font-bold tracking-tight text-on-surface">
-                            {t('main.topicsTitle')}
-                        </h2>
-                    </div>
-
-                    <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-                        {subCategories.map(
-                            ({ title, url, summaryKey, icon }) => {
-                                const sub = overview.find(
-                                    (item) => item.title === title
-                                )
-
-                                return (
-                                    <Link
-                                        key={url}
-                                        href={url}
-                                        className="group ds-card bg-surface-container-lowest p-4 hover:-translate-y-1"
-                                    >
-                                        <SubCategoryCard
-                                            title={title}
-                                            summary={summaries(summaryKey)}
-                                            icon={icon}
-                                        />
-                                        <div className="mt-3 border-t border-outline-variant pt-3">
-                                            <div className="flex items-center justify-between gap-3">
-                                                <span className="text-xs font-semibold tracking-[0.18em] text-on-surface/75 uppercase">
-                                                    {t('topicLabel')}
-                                                </span>
-                                                <span className="ds-chip-muted px-2.5 py-1 text-xs font-medium normal-case tracking-normal">
-                                                    {t('documentCount', {
-                                                        count:
-                                                            sub?.docCount ?? 0,
-                                                    })}
-                                                </span>
-                                            </div>
-                                            {sub?.latestTitle ? (
-                                                <div className="ds-panel-muted mt-4 px-3 py-3">
-                                                    <p className="text-[11px] font-semibold tracking-[0.18em] text-on-surface/75 uppercase">
-                                                        {t('latestUpdate')}
-                                                    </p>
-                                                    <p className="mt-2 text-sm font-medium text-on-surface">
-                                                        {sub.latestTitle}
-                                                    </p>
-                                                    {sub.latestDate ? (
-                                                        <p className="mt-1 text-xs text-on-surface-variant">
-                                                            {sub.latestDate}
-                                                        </p>
-                                                    ) : null}
-                                                </div>
+                        return (
+                            <Link
+                                key={url}
+                                href={url}
+                                className="ds-card min-w-0 space-y-3 bg-surface-container-lowest p-4 motion-safe:hover:-translate-y-1"
+                            >
+                                <SubCategoryCard
+                                    title={title}
+                                    summary={summaries(summaryKey)}
+                                    icon={icon}
+                                    countLabel={t('documentCount', {
+                                        count: sub?.docCount ?? 0,
+                                    })}
+                                />
+                                {sub?.latestTitle ? (
+                                    <div className="space-y-1 border-t border-outline-variant pt-3">
+                                        <p className="flex flex-wrap justify-between gap-x-2 text-xs text-on-surface-variant">
+                                            <span>{t('latestUpdate')}</span>
+                                            {sub.latestDate ? (
+                                                <span>{sub.latestDate}</span>
                                             ) : null}
-                                        </div>
-                                    </Link>
-                                )
-                            }
-                        )}
-                    </div>
+                                        </p>
+                                        <p className="text-sm font-medium text-on-surface">
+                                            {sub.latestTitle}
+                                        </p>
+                                    </div>
+                                ) : null}
+                            </Link>
+                        )
+                    })}
                 </section>
             </div>
         </MainContent>

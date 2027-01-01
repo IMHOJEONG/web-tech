@@ -221,7 +221,8 @@ for (const theme of ['light', 'dark'] as const) {
                     screen.kind === 'docs' ||
                     screen.kind === 'feed' ||
                     screen.kind === 'ui-ux' ||
-                    screen.kind === 'category-index'
+                    screen.kind === 'category-index' ||
+                    screen.kind === 'category-main'
                 )
                     expect(Math.abs(delta)).toBeLessThanOrEqual(2)
                 if (screen.kind === 'docs') {
