@@ -2,6 +2,48 @@
   "version": 1,
   "entries": [
     {
+      "path": "docs/architecture/docs-app-shell-rationale.md",
+      "sha256": "715e00e112684880fa5f2f022c9a3a0d03b216659da3073db762b1a592279f21",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2027-01-01",
+      "note": "KAN-133 홈·Feed 탐색 표시 기준과 합성 접근성 회귀 결과 검수. 원시 자료·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/verification/accessibility/2027-01-01-home-feed-navigation.md",
+      "sha256": "294e95f5353ff46795fb6d6b438440825891ea10b4bd968d5c6d223895373838",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2027-01-01",
+      "note": "KAN-133 홈·Feed 탐색 표시 기준과 합성 접근성 회귀 결과 검수. 원시 자료·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2027-01/2027-01-01-home-feed-navigation.md",
+      "sha256": "8d0e04707496aab9f02e3ffea41d5f7fea9533037909a7a0caf5578a4c45e99f",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2027-01-01",
+      "note": "KAN-133 홈·Feed 탐색 표시 기준과 합성 접근성 회귀 결과 검수. 원시 자료·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
       "path": "docs/verification/accessibility/2027-01-01-scriptless-search-navigation.md",
       "sha256": "930916e1c35a295af07c989896174f6a4070a958e9b2f31886b0d38f6c37ecd8",
       "kind": "document",
@@ -31,11 +73,11 @@
     },
     {
       "path": "docs/worklog/2027-01/README.md",
-      "sha256": "02400c8388e5e52f2418335b5341d717efa9a2d6294e464c8434923a3dd110a4",
+      "sha256": "24a3ca85f2bf9026fbbb96a88401b192e6a617918eb8e2860e1ccfea9960f9a1",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2027-01-01",
-      "note": "KAN-132 작업 연결 및 기존 목차 보존 확인. 원시 자료·비밀값 제외.",
+      "note": "KAN-133 작업 연결 및 기존 목차 보존 확인. 원시 자료·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -1613,11 +1655,11 @@
     },
     {
       "path": "docs/verification/README.md",
-      "sha256": "d2a9dcd2f577628d41b79e92f2410643ea0d7a94e387dce08611a27f3f61ac2f",
+      "sha256": "94b6a5727d0261255d450dadbdde5c7a8de6958ad6ca660df47ff5255ecbbc88",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2027-01-01",
-      "note": "KAN-132 작업 연결 및 기존 목차 보존 확인. 원시 자료·비밀값 제외.",
+      "note": "KAN-133 작업 연결 및 기존 목차 보존 확인. 원시 자료·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
