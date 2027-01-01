@@ -1,3 +1,4 @@
+import { ArticleLanguageNote } from '~/shared/ui/article-language-note'
 import { LatestNotesFrame } from './latest-notes-frame'
 import {
     LatestNoteRow,
@@ -23,6 +24,7 @@ export function LatestNotes({
     return (
         <section data-testid="landing-latest-notes">
             <LatestNotesFrame title={title} viewAllLabel={viewAllLabel}>
+                {items.length > 0 && <ArticleLanguageNote />}
                 {items.length > 0 ? (
                     <ul className={journalListLayout}>
                         {items.map((item) => (

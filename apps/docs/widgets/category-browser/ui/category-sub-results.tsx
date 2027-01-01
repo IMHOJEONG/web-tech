@@ -1,3 +1,4 @@
+import { ArticleLanguageNote } from '~/shared/ui/article-language-note'
 import { notFound } from 'next/navigation'
 import { MainContent } from '~/shared/ui/main-content'
 import { getTranslations } from 'next-intl/server'
@@ -68,6 +69,7 @@ export async function CategorySubResults({
                         <h2 className="text-2xl font-bold tracking-tight text-on-surface">
                             {t('sub.documentsTitle')}
                         </h2>
+                        {data.length > 0 && <ArticleLanguageNote />}
                     </div>
 
                     <div className="grid place-items-start gap-5 md:grid-cols-2 xl:grid-cols-3">

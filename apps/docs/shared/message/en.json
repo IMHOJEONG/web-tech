@@ -104,6 +104,10 @@
     },
     "common": {
         "brand": "HEAP-FORGE",
+        "articleLanguage": {
+            "list": "Some articles are in Korean.",
+            "article": "Switching to English changes the menus, not the article text."
+        },
         "skipToContent": "Skip to main content",
         "documentIndexSearch": "Search document index",
         "loadingDocuments": "Loading documents..."

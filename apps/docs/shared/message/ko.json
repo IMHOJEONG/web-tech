@@ -104,6 +104,10 @@
     },
     "common": {
         "brand": "HEAP-FORGE",
+        "articleLanguage": {
+            "list": "일부 글은 한국어로 작성되었습니다.",
+            "article": "영어로 전환해도 메뉴만 바뀌고 글은 원문으로 표시됩니다."
+        },
         "skipToContent": "본문으로 바로가기",
         "documentIndexSearch": "문서 목록 검색",
         "loadingDocuments": "문서를 불러오고 있어요."

@@ -1,3 +1,4 @@
+import { ArticleLanguageNote } from '~/shared/ui/article-language-note'
 import { useTranslations } from 'next-intl'
 import type { SearchData } from '~/lib/get-search-data'
 import { Link } from '~/shared/i18n/navigation'
@@ -23,6 +24,7 @@ export function DocsIndexSuggestions({
             >
                 {t(reason)}
             </h2>
+            <ArticleLanguageNote />
             <ul className="divide-y divide-border">
                 {docs.map((doc) => (
                     <li key={doc.href}>

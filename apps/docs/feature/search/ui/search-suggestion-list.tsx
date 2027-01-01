@@ -1,5 +1,6 @@
 'use client'
 
+import { ArticleLanguageNote } from '~/shared/ui/article-language-note'
 import { FileText } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { KeyboardEventHandler, Ref } from 'react'
@@ -86,6 +87,9 @@ export function SearchSuggestionList({
                         {t('count', { count: data.count })}
                     </span>
                 </div>
+                {data.results.length > 0 && (
+                    <ArticleLanguageNote className="mb-3" />
+                )}
                 {data.results.length === 0 ? (
                     <p className="rounded-xl border border-dashed border-outline-variant px-5 py-8 text-sm leading-6 text-on-surface-variant">
                         {t('empty')}
