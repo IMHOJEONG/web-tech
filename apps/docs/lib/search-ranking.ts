@@ -59,7 +59,9 @@ function scoreField(
 }
 
 function hasAllTokens(haystack: string, tokens: string[]) {
-    return tokens.every((token) => haystack.includes(token))
+    return (
+        tokens.length > 0 && tokens.every((token) => haystack.includes(token))
+    )
 }
 
 function getDateScore(date?: string) {
@@ -76,22 +78,7 @@ function getDateScore(date?: string) {
     return Math.floor(timestamp / 86_400_000)
 }
 
-export function scoreSearchDoc(
-    doc: SearchRankableDoc,
-    keyword: string
-): number {
-    const query = normalizeSearchText(keyword)
-
-    if (!query) {
-        return 0
-    }
-
-    const tokens = tokenizeSearchText(query)
-
-    if (!tokens.length) {
-        return 0
-    }
-
+function normalizeSearchDoc(doc: SearchRankableDoc) {
     const title = normalizeSearchText(doc.title)
     const summary = normalizeSearchText(doc.summary)
     const section = normalizeSearchText(doc.section)
@@ -101,6 +88,37 @@ export function scoreSearchDoc(
     const haystack = [title, summary, section, slug, fileName, content]
         .filter(Boolean)
         .join(' ')
+
+    return { title, summary, section, slug, fileName, content, haystack }
+}
+
+export function matchingSearchTerms(
+    docs: readonly SearchRankableDoc[],
+    terms: readonly string[]
+) {
+    // Check all candidates against one normalized document at a time, without ranking each query.
+    const pending = new Map(
+        terms.map((term) => [term, tokenizeSearchText(term)])
+    )
+    for (const doc of docs) {
+        if (!pending.size) break
+        const { haystack } = normalizeSearchDoc(doc)
+        for (const [term, tokens] of pending) {
+            if (hasAllTokens(haystack, tokens)) pending.delete(term)
+        }
+    }
+    return terms.filter((term) => !pending.has(term))
+}
+
+export function scoreSearchDoc(
+    doc: SearchRankableDoc,
+    keyword: string
+): number {
+    const query = normalizeSearchText(keyword)
+    const tokens = tokenizeSearchText(query)
+    if (!tokens.length) return 0
+    const { title, summary, section, slug, fileName, content, haystack } =
+        normalizeSearchDoc(doc)
 
     if (!hasAllTokens(haystack, tokens)) {
         return 0

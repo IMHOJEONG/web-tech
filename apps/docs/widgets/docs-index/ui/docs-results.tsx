@@ -1,14 +1,12 @@
 import { DocsEmptyPage } from '~/widgets/docs-index/ui/docs-empty-page'
-import {
-    RECOMMENDED_SEARCH_TERMS,
-    resolveDocsSearchPageState,
-} from '~/lib/docs-search-page-state'
+import { resolveDocsSearchPageState } from '~/lib/docs-search-page-state'
 import { loadDocsIndex } from '../model/load-docs-index'
 import { DocsIndex } from '~/widgets/docs-index/ui/docs-index'
 import type { DocsIndexRequest } from '../model/docs-index-request'
 
 export async function DocsResults({ request }: { request: DocsIndexRequest }) {
     const result = await loadDocsIndex(request.keyword)
+    const recommendations = result.recommendations ?? []
     const pageState = resolveDocsSearchPageState({
         keyword: request.keyword,
         ...result,
@@ -22,7 +20,7 @@ export async function DocsResults({ request }: { request: DocsIndexRequest }) {
             <DocsEmptyPage
                 state={pageState}
                 suggestions={result.suggestions}
-                recommendations={RECOMMENDED_SEARCH_TERMS}
+                recommendations={recommendations}
             />
         )
     }
@@ -32,7 +30,7 @@ export async function DocsResults({ request }: { request: DocsIndexRequest }) {
             request={request}
             docs={pageState.docs}
             limited={pageState.mode === 'limited'}
-            recommendations={RECOMMENDED_SEARCH_TERMS}
+            recommendations={recommendations}
         />
     )
 }
