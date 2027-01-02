@@ -397,11 +397,16 @@ test('worker upgrades preserve saved articles and unrelated application caches',
     const w = worker()
     await w.send('save')
     await w.caches.open('heap-forge-offline-shell-old')
+    await w.caches.open('heap-forge-offline-shell-v2')
     await w.caches.open('other-app')
     await w.lifecycle('install')
     await w.lifecycle('activate')
     assert.equal(
         (await w.caches.keys()).includes('heap-forge-offline-shell-old'),
+        false
+    )
+    assert.equal(
+        (await w.caches.keys()).includes('heap-forge-offline-shell-v2'),
         false
     )
     assert.equal((await w.caches.keys()).includes('other-app'), true)

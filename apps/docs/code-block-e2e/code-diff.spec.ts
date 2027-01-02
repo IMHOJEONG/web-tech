@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises'
+import { fileURLToPath } from 'node:url'
 import { build } from 'esbuild'
 import { expect, test } from '@playwright/test'
 import { normalizeRemoteArticleHtml } from '../widgets/article-detail/model/normalize-remote-article-html'
@@ -31,16 +32,26 @@ let css: string
 
 test.beforeAll(async () => {
     const output = await build({
-        entryPoints: [new URL('./diff-fixture.tsx', import.meta.url).pathname],
+        entryPoints: [
+            fileURLToPath(new URL('./diff-fixture.tsx', import.meta.url)),
+        ],
         bundle: true,
+        outfile: 'diff-fixture.js',
         write: false,
         platform: 'browser',
         format: 'iife',
         jsx: 'automatic',
         define: { 'process.env': JSON.stringify({ NODE_ENV: 'test' }) },
     })
-    bundle = output.outputFiles![0]!.text
-    css = await readFile(new URL('../app/css/mdx.css', import.meta.url), 'utf8')
+    const script = output.outputFiles.find((file) => file.path.endsWith('.js'))
+    if (!script) throw new Error('Missing diff fixture script')
+    bundle = script.text
+    css = [
+        ...output.outputFiles
+            .filter((file) => file.path.endsWith('.css'))
+            .map((file) => file.text),
+        await readFile(new URL('../app/css/mdx.css', import.meta.url), 'utf8'),
+    ].join('\n')
 })
 
 for (const dark of [false, true]) {
@@ -72,6 +83,11 @@ for (const dark of [false, true]) {
             const frame = page.getByTestId(source).locator('.mdx-code-frame')
             const preview = frame.locator('.mdx-code-preview')
             await expect(preview).toBeVisible()
+            await expect(preview).toHaveAttribute('tabindex', '0')
+            await expect(frame.locator('details pre')).toHaveAttribute(
+                'tabindex',
+                '0'
+            )
             const added = preview.locator('.mdx-code-diff-line--added').first()
             const removed = preview
                 .locator('.mdx-code-diff-line--removed')

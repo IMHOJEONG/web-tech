@@ -155,7 +155,7 @@ export const components = {
         if (className?.includes('shiki') && !isDiffLanguage(language)) {
             return (
                 <CodeBlockFrame code={code} language={language}>
-                    <pre {...props} className={className}>
+                    <pre {...props} tabIndex={0} className={className}>
                         {children}
                     </pre>
                 </CodeBlockFrame>
@@ -166,6 +166,7 @@ export const components = {
             <CodeBlockFrame code={code} language={language}>
                 <pre
                     {...props}
+                    tabIndex={0}
                     className={cn('mdx-code-block', commonCss)}
                     style={
                         className?.includes('shiki') ? undefined : props.style

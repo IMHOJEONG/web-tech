@@ -76,6 +76,10 @@ summary:focus-visible {
     outline: 3px solid var(--accent);
     outline-offset: 4px;
 }
+pre:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: -4px;
+}
 button,
 summary {
     cursor: pointer;
