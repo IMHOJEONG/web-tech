@@ -2,6 +2,34 @@
   "version": 1,
   "entries": [
     {
+      "path": "docs/verification/accessibility/2027-01-02-scriptless-facet-navigation.md",
+      "sha256": "9df54f71bc27310198addbe3840db3efa4bb5b0ffeecfa69854a6e2db665394e",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2027-01-02",
+      "note": "KAN-139 복합 필터 합성 지연 실험과 모바일 영문 반복 결과 검수. 원문·원시 자료·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2027-01/2027-01-02-scriptless-facet-navigation.md",
+      "sha256": "e92cbbf6e46369576ea82c798ccade7333c9e85b9df338c673afff551d5da8ac",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2027-01-02",
+      "note": "KAN-139 스크립트 비활성 필터 이동 검사 변경 및 로컬 검증 기록 검수. 원문·원시 자료·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
       "path": "docs/verification/accessibility/2027-01-02-code-scroll-compatibility.md",
       "sha256": "b4d4424a16ecac704e01a7ce476b18a8144528bc05661c99ab9e21343672281f",
       "kind": "document",
@@ -185,11 +213,11 @@
     },
     {
       "path": "docs/worklog/2027-01/README.md",
-      "sha256": "9f3e0bdcd7d5c8fb4e6b807c9463e098bbf36f42e8e471dda0c9644044f8c072",
+      "sha256": "f382e86751ac0c2418fc0414d17d6085266e199709a02c31952f959b0b725549",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2027-01-02",
-      "note": "KAN-138 작업 기록 링크와 기존 목차 보존 검수. 원문·원시 자료·비밀값 제외.",
+      "note": "KAN-139 작업 기록 링크와 기존 목차 보존 검수. 원문·원시 자료·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -1767,11 +1795,11 @@
     },
     {
       "path": "docs/verification/README.md",
-      "sha256": "15b9d9fce6dd6d395f7795f5a61c6db529082dfa07a8c493df55b36a686e937f",
+      "sha256": "b2848ccd4ab51ee69387d44234fd1430d82fde82efac5a9dd93d0f902553096b",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2027-01-02",
-      "note": "KAN-138 검증 보고서 링크와 기존 목차 보존 검수. 원문·원시 자료·비밀값 제외.",
+      "note": "KAN-139 검증 보고서 링크와 기존 목차 보존 검수. 원문·원시 자료·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,

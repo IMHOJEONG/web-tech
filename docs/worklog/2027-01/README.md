@@ -1,5 +1,7 @@
 # 2027-01 작업 기록
 
+- [01-02 모바일 영문 복합 필터 검사](2027-01-02-scriptless-facet-navigation.md): 스크립트 비활성 GET 제출과 결과 주소 재확인.
+
 - [01-02 코드 블록 브라우저 호환성](2027-01-02-code-scroll-compatibility.md): 온라인·저장본 키보드 접근과 회귀 검사.
 
 - [01-01 모바일 검색 카드 Enter 이동](2027-01-01-docs-card-navigation.md): 개발 경로 준비 분리와 도착 판정 강화.
