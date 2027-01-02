@@ -44,7 +44,7 @@ export async function DocsIndexDiscovery({
             >
                 <summary
                     data-touch-target="docs-index"
-                    className="ds-focus-ring flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-md [&::-webkit-details-marker]:hidden"
+                    className="ds-focus-ring flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-md max-sm:scroll-mb-[calc(5rem+env(safe-area-inset-bottom))] [&::-webkit-details-marker]:hidden"
                 >
                     <span className="min-w-0">
                         <span className="block font-display text-sm font-semibold text-on-surface">

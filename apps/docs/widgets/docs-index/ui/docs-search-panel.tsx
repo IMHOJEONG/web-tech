@@ -40,11 +40,9 @@ export function DocsIndexSearchForm({
 export function DocsSearchPanel(props: DocsSearchPanelProps) {
     const { keyword } = props
     const t = useTranslations('docsIndex')
-    const mode = keyword ? 'search' : 'index'
     return (
         <section className="motion-layout max-w-full">
             <JournalPageHeader
-                eyebrow={t(`${mode}.eyebrow`)}
                 title={
                     keyword
                         ? t('search.title', {

@@ -39,19 +39,12 @@ export async function DocsIndexPending({
                     className="space-y-4"
                     data-skeleton-anchor="docs-results"
                 >
-                    <div>
+                    {keyword && (
                         <h2 className="break-keep text-xl font-bold tracking-tight text-on-surface [overflow-wrap:anywhere]">
-                            {t(
-                                keyword
-                                    ? 'search.matchingTitle'
-                                    : 'allDocuments.title'
-                            )}
+                            {t('search.matchingTitle')}
                         </h2>
-                        <ArticleLanguageNote pending className="mt-2" />
-                        {!keyword && (
-                            <SkeletonBlock className="mt-2 h-5 w-28" />
-                        )}
-                    </div>
+                    )}
+                    <ArticleLanguageNote pending />
                     <div
                         aria-hidden="true"
                         className={`${journalListLayout} motion-safe:animate-pulse`}

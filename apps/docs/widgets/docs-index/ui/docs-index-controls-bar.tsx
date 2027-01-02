@@ -12,6 +12,7 @@ type DocsIndexControlsBarProps = {
     controls: DocsIndexControls
     keyword?: string
     resultCount?: number
+    pageSummary?: string
     sections?: ReadonlySet<string>
 }
 
@@ -19,6 +20,7 @@ export function DocsIndexControlsBar({
     controls,
     keyword,
     resultCount,
+    pageSummary,
     sections,
 }: DocsIndexControlsBarProps) {
     const t = useTranslations('docsIndex')
@@ -31,7 +33,10 @@ export function DocsIndexControlsBar({
         >
             <summary className="ds-focus-ring flex min-h-11 cursor-pointer list-none flex-wrap items-center justify-between gap-2 rounded-md [&::-webkit-details-marker]:hidden">
                 <span className="break-keep text-sm font-semibold text-on-surface [overflow-wrap:anywhere]">
-                    {t('filters.title', { count: resultCount ?? '…' })}
+                    {pageSummary ??
+                        (resultCount === undefined
+                            ? '…'
+                            : t('filters.title', { count: resultCount }))}
                 </span>
                 <span className="flex items-center gap-2 text-sm text-on-surface-variant">
                     {t(showSort ? 'filters.toggle' : 'filters.toggleSearch')}

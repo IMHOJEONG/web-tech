@@ -2,6 +2,34 @@
   "version": 1,
   "entries": [
     {
+      "path": "docs/verification/accessibility/2027-01-02-listing-copy.md",
+      "sha256": "b3eac3bc8449166b75ab30193235a8c70a75d65b9e8a81c69a9b89567b50b1cd",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2027-01-02",
+      "note": "KAN-140 한영 채널과 전체 글의 중복 안내·합성 회귀 결과 검수. 원문·원시 자료·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2027-01/2027-01-02-listing-copy.md",
+      "sha256": "c2dd23196602eac946dcd15b43e44e73ce5a5a67ff50bd1bec06e3dff19064ac",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2027-01-02",
+      "note": "KAN-140 목록 소개 변경과 로컬 확인 상태 검수. 원문·원시 자료·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
       "path": "docs/verification/performance/2026-12-31-render-blocking-css.md",
       "sha256": "594ce8edf936da8b61a05c69fb2fd83e6ac17cecd04e03a7a1f01c78a747fb7f",
       "kind": "document",
@@ -241,11 +269,11 @@
     },
     {
       "path": "docs/worklog/2027-01/README.md",
-      "sha256": "f382e86751ac0c2418fc0414d17d6085266e199709a02c31952f959b0b725549",
+      "sha256": "fe9e60c8854442132b909c25b1a9d5913afa5b988713ff40baa669846f5a913f",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2027-01-02",
-      "note": "KAN-139 작업 기록 링크와 기존 목차 보존 검수. 원문·원시 자료·비밀값 제외.",
+      "note": "KAN-140 목록 변경 작업과 월별 목차 링크 확인. 원문·원시 자료·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -1823,11 +1851,11 @@
     },
     {
       "path": "docs/verification/README.md",
-      "sha256": "daac4660eaa84599a77123c8303af5d6d44f94d97e6df58a9d94886258407e12",
+      "sha256": "06e2c8a0ddd67531291f82117b112629bedfeb3811b8c1c4c0c29996fd6df829",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2027-01-02",
-      "note": "KAN-130 차단 CSS 기록과 최신 main의 기존 공개 링크 보존 확인. 원시 자료·비밀값 제외.",
+      "note": "KAN-140 목록 검증 보고서와 기존 CSS 기록 링크 보존 확인. 원문·원시 자료·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,

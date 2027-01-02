@@ -30,15 +30,6 @@ export async function ChannelHubPending({
                     description={t(`${channel}.hero.description`)}
                     stats={[
                         {
-                            label: t('stats.totalDocs'),
-                            value: (
-                                <span
-                                    aria-hidden="true"
-                                    className="inline-block h-4 w-4 rounded bg-surface-container-low align-middle"
-                                />
-                            ),
-                        },
-                        {
                             label: t('stats.latestUpdate'),
                             value: (
                                 <span
