@@ -238,6 +238,22 @@ PERF_OUTPUT=/tmp/browser-performance.json mise exec -- node apps/docs/scripts/me
 출력에는 public 캐시 헤더, Navigation Timing, LCP 요소, CLS, 본문 hash가 포함된다.
 기존 `ttfbMs`는 첫 응답 기준이다. 중간 응답이 있는 경우 `finalHeadersMs`(최종 헤더 시작), `lastBlockingCssEndMs`(차단으로 보고된 외부 CSS 중 마지막 응답 완료), `fcpMs`, `lcp.ms`를 탐색 시작 기준으로 비교한다. 서로 겹치는 구간을 합산하지 않는다. `lcp.inArticle`은 관찰 당시 후보가 실제 글 안에 있었는지 나타낸다. 후보 요소나 시점이 없으면 해당 값은 미확인이며 0으로 해석하지 않는다. [모바일 문단 비교 예시](../verification/performance/2026-12-30-mobile-text-lcp.md)
 
+### 차단 CSS 구간 읽기
+
+[CSS 계측 함수](../../apps/docs/scripts/blocking-css.ts)는 Resource Timing에서 브라우저가 `blocking`으로 보고한 외부 .css 경로만 골라 완료 순으로 정렬한다. 쿼리·프래그먼트는 확장자 판정에 사용하지 않으며 CSS 주소는 집계에 남기지 않는다. `blockingCss`의 마지막 항목이 기존 `lastBlockingCssEndMs`에 대응한다. 지원하지 않는 브라우저·인라인 스타일·누락된 리소스는 빈 배열과 null일 수 있다. 이를 0ms 또는 차단이 전혀 없다는 증거로 쓰지 않는다.
+
+| 필드               | 탐색 시작 기준 시각 또는 구간                                                         |
+| ------------------ | ------------------------------------------------------------------------------------- |
+| startMs            | 리소스 가져오기를 시작한 시각. 파서가 링크를 처음 본 시각의 직접 측정은 아니다.       |
+| fromFinalHeadersMs | startTime − 문서 finalResponseHeadersStart. 힌트로 먼저 시작하면 음수도 가능하다.     |
+| beforeRequestMs    | requestStart − startTime. 연결 준비·대기 등이 포함되며 단순 큐 시간은 아니다.         |
+| waitMs             | responseStart − requestStart. 요청부터 응답 시작까지로 서버 CPU 시간이 아니다.        |
+| receiveMs          | responseEnd − responseStart. 수신 중 멈춤과 다른 요청과의 경합도 포함한다.            |
+| endMs              | 탐색 시작부터 응답 완료까지. CSS 파싱 완료나 첫 화면 표시 시각이 아니다.              |
+| encodedBytes       | encodedBodySize. 압축된 본문 크기로 캐시 적중 시 실제 네트워크 전송량과 다를 수 있다. |
+
+같은 요청 안에서 차이를 계산한 뒤 중앙값을 낸다. 분리할 수 없는 구간은 null이고, 유효한 두 시각이 같으면 0이다. 병렬 CSS의 시간을 더하거나 각각의 중앙값을 더하지 않는다. [두 글의 운영 관측과 캐시 대조](../verification/performance/2026-12-31-render-blocking-css.md)를 참고한다.
+
 인증 헤더와 쿠키는 수집하지 않는다. 기본 실행은 12회 페이지 이동과 하위 리소스 요청을 만든다.
 스크립트의 폴더명/태그에 의존하는 selector는 UI 변경 시 함께 갱신한다.
 

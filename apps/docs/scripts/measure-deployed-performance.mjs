@@ -1,6 +1,7 @@
 import { chromium } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
+import { readBlockingCss } from './blocking-css.ts'
 import {
     articleSelector,
     checkArticle,
@@ -150,20 +151,6 @@ try {
                                 finalHeadersMs: n.finalResponseHeadersStart
                                     ? n.finalResponseHeadersStart - n.startTime
                                     : null,
-                                lastBlockingCssEndMs:
-                                    performance
-                                        .getEntriesByType('resource')
-                                        .filter(
-                                            (r) =>
-                                                r.renderBlockingStatus ===
-                                                    'blocking' &&
-                                                /\.css(?:[?#]|$)/i.test(r.name)
-                                        )
-                                        .reduce(
-                                            (last, r) =>
-                                                Math.max(last, r.responseEnd),
-                                            0
-                                        ) || null,
                                 requestToFirstByteMs:
                                     n.responseStart - n.requestStart,
                                 fcpMs: p.find(
@@ -183,6 +170,7 @@ try {
                             }
                         })
                     )
+                    Object.assign(row, await page.evaluate(readBlockingCss))
                     row.articleHash = createHash('sha256')
                         .update(row.articleText)
                         .digest('hex')
@@ -203,6 +191,7 @@ try {
                         ttfb: row.ttfbMs,
                         finalHeaders: row.finalHeadersMs,
                         blockingCssEnd: row.lastBlockingCssEndMs,
+                        blockingCss: row.blockingCss,
                         fcp: row.fcpMs,
                         lcp: row.lcp?.ms,
                         lcpTag: row.lcp?.tag,

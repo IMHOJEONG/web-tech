@@ -18,6 +18,8 @@
 
 - [12-31 모바일 메뉴](accessibility/2026-12-31-mobile-navigation.md): 한영 탐색·키보드·대비 및 큰 글씨 검사.
 
+- [12-31 렌더링 차단 CSS](performance/2026-12-31-render-blocking-css.md): 요청 시작·전송 분리, JS 경합 대조와 첫 방문·재방문 비교.
+
 - [12-31 Dependabot #386~#394](security/2026-12-31-dependabot-386-394.md): 설치 경로와 Vite 내장본, glob 제외 동작 및 보안 하한 검증.
 
 - [12-30 Dependabot #385](security/2026-12-30-dependabot-385.md): minimatch 유입 경로, 보안 하한과 개발 도구 회귀 검사.

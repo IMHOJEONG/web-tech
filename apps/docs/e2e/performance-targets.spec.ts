@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { readBlockingCss } from '../scripts/blocking-css'
 import {
     checkArticle,
     checkTargets,
@@ -15,6 +16,118 @@ const sitemap = (...urls: string[]) =>
 const canonical = '<link rel="canonical" href="' + url + '">'
 const body =
     '<article class="mdx-wrapper" data-offline-content>Example</article>'
+
+test('the app keeps its utilities without shipping test-only classes', async ({
+    page,
+}) => {
+    await page.goto(defaults[0]!)
+    await expect(page.locator('main article.mdx-wrapper')).toBeVisible()
+    const display = await page.evaluate(() => {
+        const probe = document.createElement('div')
+        // Only a scanner that includes this test will emit the arbitrary width.
+        probe.className = 'flex w-[12345px]'
+        document.body.append(probe)
+        const { display, width } = getComputedStyle(probe)
+        probe.remove()
+        return { display, width }
+    })
+    expect(display.display).toBe('flex')
+    expect(display.width).not.toBe('12345px')
+})
+
+test('blocking CSS separates early fetch, request wait and overlapping transfers', async ({
+    page,
+}) => {
+    await page.evaluate(() => {
+        const sheet = {
+            name: 'https://example.org/main.css?build=1',
+            renderBlockingStatus: 'blocking',
+            startTime: 80,
+            requestStart: 110,
+            responseStart: 140,
+            responseEnd: 200,
+            encodedBodySize: 4096,
+        }
+        Object.defineProperty(performance, 'getEntriesByType', {
+            value: (type: string) =>
+                type === 'navigation'
+                    ? [{ finalResponseHeadersStart: 100 }]
+                    : [
+                          sheet,
+                          {
+                              ...sheet,
+                              name: '/script.js?x=.css',
+                              responseEnd: 600,
+                          },
+                          {
+                              ...sheet,
+                              renderBlockingStatus: 'non-blocking',
+                              responseEnd: 500,
+                          },
+                          {
+                              ...sheet,
+                              startTime: 120,
+                              requestStart: 0,
+                              responseStart: 0,
+                              responseEnd: 180,
+                              encodedBodySize: 0,
+                          },
+                      ],
+        })
+    })
+    expect(await page.evaluate(readBlockingCss)).toEqual({
+        lastBlockingCssEndMs: 200,
+        blockingCss: [
+            {
+                startMs: 120,
+                fromFinalHeadersMs: 20,
+                beforeRequestMs: null,
+                waitMs: null,
+                receiveMs: null,
+                endMs: 180,
+                encodedBytes: null,
+            },
+            {
+                startMs: 80,
+                fromFinalHeadersMs: -20,
+                beforeRequestMs: 30,
+                waitMs: 30,
+                receiveMs: 60,
+                endMs: 200,
+                encodedBytes: 4096,
+            },
+        ],
+    })
+})
+
+test('Chromium measures external blocking CSS, not inline rules', async ({
+    page,
+}) => {
+    await page.route('**/*', (route) =>
+        route.request().resourceType() === 'stylesheet'
+            ? route.fulfill({
+                  contentType: 'text/css',
+                  body: 'p { font-size: 21px }',
+              })
+            : route.fulfill({
+                  contentType: 'text/html',
+                  body: '<link rel="stylesheet" href="/main.css?v=1"><p>Text</p>',
+              })
+    )
+    await page.goto(url)
+    await expect(page.locator('p')).toHaveCSS('font-size', '21px')
+    const { blockingCss, lastBlockingCssEndMs } =
+        await page.evaluate(readBlockingCss)
+    expect(blockingCss).toHaveLength(1)
+    expect(lastBlockingCssEndMs).toBeGreaterThan(0)
+    expect(lastBlockingCssEndMs).toBe(blockingCss[0]?.endMs)
+    expect(blockingCss[0]?.encodedBytes).toBeGreaterThan(0)
+    await page.goto('data:text/html,<style>p{color:red}</style><p>Text</p>')
+    expect(await page.evaluate(readBlockingCss)).toEqual({
+        blockingCss: [],
+        lastBlockingCssEndMs: null,
+    })
+})
 
 function markup(content: string) {
     return canonical + '<main>' + body.replace('Example', content) + '</main>'
