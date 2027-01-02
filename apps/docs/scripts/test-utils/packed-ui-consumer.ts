@@ -138,6 +138,19 @@ export async function preparePackedUiConsumer() {
             metafile: true,
             define: { 'process.env.NODE_ENV': '"production"' },
         }).finally(stop)
+        // Inspect the packed import, not a bundler-specific chunk name or size.
+        const sheet = Object.entries(result.metafile!.inputs).find(([file]) =>
+            file.replaceAll('\\', '/').endsWith('/components/ui/sheet.js')
+        )
+        assert.ok(sheet, 'the consumer must bundle the published Sheet')
+        assert.ok(
+            !sheet[1].imports.some(
+                (entry) =>
+                    entry.kind === 'require-call' &&
+                    entry.original === 'lucide-react'
+            ),
+            'Sheet must not require the entire Lucide catalog'
+        )
         assert.ok(
             Object.keys(result.metafile!.inputs).every(
                 (input) =>

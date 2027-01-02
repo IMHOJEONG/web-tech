@@ -1,6 +1,38 @@
 import { expect, test } from '@playwright/test'
+import { articleSelector, defaults } from '../scripts/performance-targets'
 import ko from '../shared/message/ko.json' with { type: 'json' }
 import { followLink } from './helpers/follow-link'
+import { openDrawerWithKeyboard } from './helpers/keyboard-drawer'
+
+for (const path of defaults) {
+    test(`article drawers respond on first keyboard activation: ${path}`, async ({
+        page,
+        isMobile,
+    }) => {
+        await page.goto(path, { waitUntil: 'commit' })
+        const drawer = page.getByRole('dialog')
+        const panels = isMobile ? ['mobile-nav', 'search'] : ['search']
+        for (const panel of panels) {
+            const trigger = page.getByTestId(`${panel}-drawer-trigger`)
+            await openDrawerWithKeyboard(trigger)
+            await expect(drawer).toBeVisible()
+            if (panel === 'search') {
+                await expect(drawer.getByRole('searchbox')).toBeFocused()
+            } else {
+                await expect(
+                    drawer.getByRole('navigation', {
+                        name: '주요 메뉴',
+                        exact: true,
+                    })
+                ).toBeVisible()
+            }
+            await page.keyboard.press('Escape')
+            await expect(drawer).toHaveCount(0)
+            await expect(trigger).toBeFocused()
+        }
+        await expect(page.locator(articleSelector)).toBeVisible()
+    })
+}
 
 test('mobile keyboard activation waits for the hydrated drawer trigger', async ({
     page,
