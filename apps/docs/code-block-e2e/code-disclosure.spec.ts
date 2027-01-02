@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises'
+import { fileURLToPath } from 'node:url'
 import { build } from 'esbuild'
 import { expect, test } from '@playwright/test'
 import { normalizeRemoteArticleHtml } from '../widgets/article-detail/model/normalize-remote-article-html'
@@ -17,7 +18,7 @@ let css: string
 
 test.beforeAll(async () => {
     const output = await build({
-        entryPoints: [new URL('./fixture.tsx', import.meta.url).pathname],
+        entryPoints: [fileURLToPath(new URL('./fixture.tsx', import.meta.url))],
         bundle: true,
         write: false,
         platform: 'browser',

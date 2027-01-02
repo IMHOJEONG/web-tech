@@ -30,6 +30,62 @@
       }
     },
     {
+      "path": "docs/verification/accessibility/2027-01-02-scriptless-facet-navigation.md",
+      "sha256": "9df54f71bc27310198addbe3840db3efa4bb5b0ffeecfa69854a6e2db665394e",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2027-01-02",
+      "note": "KAN-139 복합 필터 합성 지연 실험과 모바일 영문 반복 결과 검수. 원문·원시 자료·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2027-01/2027-01-02-scriptless-facet-navigation.md",
+      "sha256": "e92cbbf6e46369576ea82c798ccade7333c9e85b9df338c673afff551d5da8ac",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2027-01-02",
+      "note": "KAN-139 스크립트 비활성 필터 이동 검사 변경 및 로컬 검증 기록 검수. 원문·원시 자료·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/verification/accessibility/2027-01-02-code-scroll-compatibility.md",
+      "sha256": "b4d4424a16ecac704e01a7ce476b18a8144528bc05661c99ab9e21343672281f",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2027-01-02",
+      "note": "KAN-138 세 엔진의 합성 서버 단절과 코드 키보드 스크롤 결과 검수. 원문·원시 자료·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2027-01/2027-01-02-code-scroll-compatibility.md",
+      "sha256": "001f737dced6ce4405247638f58da5108445f5d26a472fcc7b980d19820391e7",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2027-01-02",
+      "note": "KAN-138 코드 블록 접근성 변경 및 로컬 검증 기록 검수. 원문·원시 자료·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
       "path": "docs/verification/resilience/2027-01-01-docs-card-navigation.md",
       "sha256": "e4e9bf66fad5748bffaeb468fe3f2983caee5e3d156834482ac96be46f9fc9d5",
       "kind": "document",
@@ -185,11 +241,11 @@
     },
     {
       "path": "docs/worklog/2027-01/README.md",
-      "sha256": "6e641a9b8333276c1d9eb30f0418b5d060bd425ab68a30f00f59beaa7d25315a",
+      "sha256": "f382e86751ac0c2418fc0414d17d6085266e199709a02c31952f959b0b725549",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2027-01-01",
-      "note": "KAN-137 작업 기록 링크와 기존 목차 보존 검수. 원문·원시 자료·비밀값 제외.",
+      "reviewedOn": "2027-01-02",
+      "note": "KAN-139 작업 기록 링크와 기존 목차 보존 검수. 원문·원시 자료·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -885,11 +941,11 @@
     },
     {
       "path": "apps/docs/public/offline-reader.css",
-      "sha256": "a101776adabde6bd0d06558bdb7c483d5304519f9278fc432932a321f66643d8",
+      "sha256": "21eadfbe4f1b1a49a182018c1409bc285629b599c2b83fb33556098e72ec2be6",
       "kind": "asset",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-21",
-      "note": "명시 승인된 저장한 글 보관함의 자체 작성 정적 리더와 Worker 수정만 검수함. 원문·사용자 저장본·식별 정보·외부 매체·비밀값을 포함하지 않음.",
+      "reviewedOn": "2027-01-02",
+      "note": "KAN-138 저장본 코드의 키보드 초점 CSS 검수. 원문·원시 자료·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -1767,7 +1823,7 @@
     },
     {
       "path": "docs/verification/README.md",
-      "sha256": "0121cd50eda41e6e924fda13cb82a9943c791d83e5cc79d274a6eeb23f1e59ad",
+      "sha256": "daac4660eaa84599a77123c8303af5d6d44f94d97e6df58a9d94886258407e12",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2027-01-02",
@@ -2705,11 +2761,11 @@
     },
     {
       "path": "apps/docs/public/offline-worker.js",
-      "sha256": "5ae184bba40f933ee84f0c63681a6e65421cc880ae0473af78f6d31dff8a762d",
+      "sha256": "7e900a9686254972add4f0be47c8e37060723904b4982094970bbd7c105180a7",
       "kind": "asset",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-26",
-      "note": "오프라인 버전 비교용 정적 Worker 검수. 원문·인증 정보·원시 자료 제외.",
+      "reviewedOn": "2027-01-02",
+      "note": "KAN-138 저장 글 캐시를 유지하는 정적 셸 버전 변경 검수. 원문·원시 자료·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,

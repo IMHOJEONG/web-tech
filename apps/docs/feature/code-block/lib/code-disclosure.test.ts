@@ -51,6 +51,7 @@ test('remote long code uses native details with full code before a safe preview'
         `<pre><code class="language-js">${lines.join('\n')}\n</code></pre>`
     )
     assert.match(result.content, /mdx-code-frame--collapsible/)
+    assert.equal(result.content.match(/<pre tabindex="0"/g)?.length, 2)
     assert.match(
         result.content,
         /<details class="mdx-code-disclosure"><summary>/
@@ -95,7 +96,7 @@ test('remote full code and preview escape script examples without losing code te
             assert.match(content, /mdx-code-frame--collapsible/)
             assert.match(content, /mdx-code-preview/)
             const fullCode = content.match(
-                /<pre class="mdx-code-block"><code[^>]*>([\s\S]*?)<\/code><\/pre>/
+                /<pre tabindex="0" class="mdx-code-block"><code[^>]*>([\s\S]*?)<\/code><\/pre>/
             )?.[1]
             assert.notEqual(fullCode, undefined)
             assert.equal(stripHtmlToCodeText(fullCode!), code)
@@ -128,8 +129,10 @@ test('footer language is escaped before local or remote HTML insertion', () => {
 
 test('remote short code stays expanded with one pre and no disclosure', () => {
     const result = normalizeRemoteArticleHtml(
-        '<pre><code>hello\nworld</code></pre>'
+        '<pre tabindex="9"><code>hello\nworld</code></pre>'
     )
     assert.doesNotMatch(result.content, /<details/)
     assert.equal((result.content.match(/<pre/g) ?? []).length, 1)
+    assert.match(result.content, /<pre tabindex="0" class="mdx-code-block">/)
+    assert.doesNotMatch(result.content, /tabindex="9"/)
 })

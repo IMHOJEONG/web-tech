@@ -1,5 +1,9 @@
 # 검증 보고서
 
+- [01-02 스크립트 없는 복합 필터 이동](accessibility/2027-01-02-scriptless-facet-navigation.md): URL 전환과 본문 지연을 나눈 합성 검사.
+
+- [01-02 코드 스크롤과 저장본 재열람](accessibility/2027-01-02-code-scroll-compatibility.md): 세 엔진의 키보드 이동과 서버 단절 비교.
+
 - [01-01 모바일 검색 카드 Enter 이동](resilience/2027-01-01-docs-card-navigation.md): 첫 상세 요청 비교와 응답 보류 시 URL 검사.
 
 - [01-01 모바일 카테고리 탐색](accessibility/2027-01-01-category-density.md): 첫 화면 주제 노출·큰 글자·키보드·로딩 위치.

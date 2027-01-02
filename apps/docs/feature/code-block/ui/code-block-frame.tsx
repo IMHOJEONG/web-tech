@@ -37,7 +37,10 @@ export function CodeBlockFrame({
                         />
                         {children}
                     </details>
-                    <pre className="mdx-code-block mdx-code-preview">
+                    <pre
+                        tabIndex={0}
+                        className="mdx-code-block mdx-code-preview"
+                    >
                         <code
                             dangerouslySetInnerHTML={{
                                 __html: highlightCode(
