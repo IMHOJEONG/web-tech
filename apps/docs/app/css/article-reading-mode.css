@@ -292,16 +292,8 @@ main[data-reading-mode='on'] article.mdx-wrapper pre {
     line-height: var(--reading-line-spacing);
 }
 
-main[data-reading-mode='on']:not([data-wrap-code]) article.mdx-wrapper pre {
+main[data-reading-mode='on']:not([data-wrap-code])
+    article.mdx-wrapper
+    pre:where(:not([data-wrap-code] pre)) {
     overflow-wrap: normal;
-}
-
-[data-wrap-code] .mdx-wrapper pre,
-[data-wrap-code] .mdx-wrapper pre code {
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-}
-
-[data-wrap-code] .mdx-code-diff-line {
-    max-inline-size: 100%;
 }
