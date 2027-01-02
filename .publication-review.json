@@ -2,6 +2,34 @@
   "version": 1,
   "entries": [
     {
+      "path": "docs/verification/accessibility/2027-01-02-search-recommendations.md",
+      "sha256": "e38cd1dcea316cdbf7a0cc92fb230f0905936c6cca950e947ce1d587afa07d61",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2027-01-02",
+      "note": "KAN-142 한영 추천 검색어의 실제 검색 결과와 합성 회귀 검사 검수. 원문·원시 자료·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2027-01/2027-01-02-search-recommendations.md",
+      "sha256": "fda55baf42cbe90d0c2cead0acff2fbbe28309b458e0e34e3459c2fb2a2f5d4e",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2027-01-02",
+      "note": "KAN-142 추천 검색어 판정 변경 및 로컬 검토 상태 검수. 원문·원시 자료·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
       "path": "docs/verification/performance/2027-01-02-js-css-contention.md",
       "sha256": "c6a8ff661a6040a25d2f0823b28e4ddf99fea0004fb254d8b4aedb701a0b79c5",
       "kind": "document",
@@ -297,11 +325,11 @@
     },
     {
       "path": "docs/worklog/2027-01/README.md",
-      "sha256": "736b56eed17c4a343a4faac74aeff6733077c09a1fa638fb2d696e05b35e1442",
+      "sha256": "de037c43bfe7d9ff933f6f4d19265911382a50cf2529906fd313a08d4cfb1e92",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2027-01-02",
-      "note": "KAN-141 목록 변경 링크 보존 및 모바일 JS 작업 기록 링크 검수. 원문·원시 자료·비밀값 제외.",
+      "note": "KAN-142 기존 작업 링크 보존 및 추천 검색어 작업 기록 링크 검수. 원문·원시 자료·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -1879,11 +1907,11 @@
     },
     {
       "path": "docs/verification/README.md",
-      "sha256": "0aadcafb450c293a6236bba811a48cabb3d25f38caca4ab6bc6e7f6dc967eb85",
+      "sha256": "73429319fb847abe877b247aca3283dce0ae7f5a6a9e8bdfaf2649d037be1807",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2027-01-02",
-      "note": "KAN-141 목록 검증 링크 보존 및 모바일 JS·CSS 검증 링크 검수. 원문·원시 자료·비밀값 제외.",
+      "note": "KAN-142 기존 검증 링크 보존 및 추천 검색어 검증 링크 검수. 원문·원시 자료·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
