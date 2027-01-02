@@ -2,6 +2,34 @@
   "version": 1,
   "entries": [
     {
+      "path": "docs/verification/accessibility/2027-01-02-code-wrap.md",
+      "sha256": "01a8222660ffcec75b3efa3cc80268a1181be2670cde2a0ff174c7bdcc2d606e",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2027-01-02",
+      "note": "KAN-145 코드 블록 줄바꿈과 복사·키보드 합성 회귀 결과 검수. 원문·원시 자료·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2027-01/2027-01-02-code-wrap.md",
+      "sha256": "88669301b555ddb3412d4d59d5ba9268ce79cac87cbc75af9ea3543579786266",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2027-01-02",
+      "note": "KAN-145 코드 줄바꿈 변경과 로컬 확인 기록 검수. 원문·원시 자료·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
       "path": "docs/verification/accessibility/2027-01-02-search-recommendations.md",
       "sha256": "e38cd1dcea316cdbf7a0cc92fb230f0905936c6cca950e947ce1d587afa07d61",
       "kind": "document",
@@ -325,11 +353,11 @@
     },
     {
       "path": "docs/worklog/2027-01/README.md",
-      "sha256": "de037c43bfe7d9ff933f6f4d19265911382a50cf2529906fd313a08d4cfb1e92",
+      "sha256": "278ca28091a4e708c20e3cf71ed88429b623725f50ce9eac3236813c4b63392b",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2027-01-02",
-      "note": "KAN-142 기존 작업 링크 보존 및 추천 검색어 작업 기록 링크 검수. 원문·원시 자료·비밀값 제외.",
+      "note": "KAN-145 기존 작업 링크 보존 및 코드 줄바꿈 작업 링크 검수. 원문·원시 자료·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -1907,11 +1935,11 @@
     },
     {
       "path": "docs/verification/README.md",
-      "sha256": "73429319fb847abe877b247aca3283dce0ae7f5a6a9e8bdfaf2649d037be1807",
+      "sha256": "3ad23d5a5708d149618f6d5526b5f0689f4afb42aaba7dc261f1fdeefc06ddf5",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2027-01-02",
-      "note": "KAN-142 기존 검증 링크 보존 및 추천 검색어 검증 링크 검수. 원문·원시 자료·비밀값 제외.",
+      "note": "KAN-145 기존 검증 링크 보존 및 코드 줄바꿈 검증 링크 검수. 원문·원시 자료·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
