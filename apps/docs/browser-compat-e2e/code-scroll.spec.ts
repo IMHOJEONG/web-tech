@@ -74,6 +74,25 @@ async function checkKeyboard(
     const previous =
         mode === 'online' ? frame.locator('.mdx-code-copy-button') : summary
     await block.scrollIntoViewIfNeeded()
+    if (mode === 'online') {
+        const wrap = frame.getByRole('button', { name: '줄바꿈', exact: true })
+        await previous.focus()
+        await page.keyboard.press('Shift+' + tab)
+        await expect(wrap).toBeFocused()
+        await page.keyboard.press('Space')
+        await expect(wrap).toHaveAttribute('aria-pressed', 'true')
+        await expect(wrap).toBeFocused()
+        await expect(block.locator('code')).toHaveCSS('white-space', 'pre-wrap')
+        expect(
+            await block.evaluate((el) => el.scrollWidth - el.clientWidth)
+        ).toBeLessThanOrEqual(1)
+        await page.keyboard.press('Enter')
+        await expect(wrap).toHaveAttribute('aria-pressed', 'false')
+        await page.keyboard.press(tab)
+        await expect(previous).toBeFocused()
+    } else {
+        await expect(frame.locator('button')).toHaveCount(0)
+    }
     await previous.focus()
     await page.keyboard.press(tab)
     await expect(block).toBeFocused()

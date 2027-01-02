@@ -237,6 +237,62 @@ test('repeated copy keeps the existing MDX and remote feedback timing', async ({
     await expect(remote).toHaveAttribute('data-copy-state', 'idle')
 })
 
+test('wrap follows the visible code on expand and resize, independently per block', async ({
+    page,
+}) => {
+    const sample = [...Array(21).fill('short'), 'x'.repeat(64)].join('\n')
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.setContent(
+        `<html lang="en"><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>*{box-sizing:border-box}:root{--font-mono:monospace;--primary:#ff7012}body{margin:16px}${css}</style></head><body><div id="fixture"></div></body></html>`
+    )
+    await page.evaluate(
+        (data) => {
+            window.codeFixture = data
+        },
+        {
+            code: sample,
+            remoteHtml: normalizeRemoteArticleHtml(
+                `<pre><code>${sample}</code></pre>`
+            ).content,
+        }
+    )
+    await page.addScriptTag({ content: bundle })
+    for (const source of ['local', 'shiki', 'remote']) {
+        const frame = page.getByTestId(source)
+        const summary = frame.locator('summary')
+        const pre = frame.locator('details pre')
+        const button = frame.getByRole('button', { name: 'Wrap', exact: true })
+        await expect(summary).toBeVisible()
+        await expect(button).toBeHidden()
+        await summary.click()
+        await expect(button).toBeVisible()
+        await page.setViewportSize({ width: 1200, height: 844 })
+        await expect(button).toBeHidden()
+        await page.setViewportSize({ width: 390, height: 844 })
+        await expect(button).toHaveAttribute('aria-pressed', 'false')
+        await button.focus()
+        await page.keyboard.press('Space')
+        await expect(button).toBeFocused()
+        await expect(button).toHaveAttribute('aria-pressed', 'true')
+        await expect(pre.locator('code')).toHaveCSS('white-space', 'pre-wrap')
+        expect(
+            await pre.evaluate((el) => el.scrollWidth - el.clientWidth)
+        ).toBeLessThanOrEqual(1)
+        await expect(
+            page.locator('.mdx-code-frame[data-wrap-code]')
+        ).toHaveCount(1)
+        await page.keyboard.press('Tab')
+        await expect(frame.locator('.mdx-code-copy-button')).toBeFocused()
+        await page.keyboard.press('Shift+Tab')
+        await expect(button).toBeFocused()
+        await page.keyboard.press('Enter')
+        await expect(button).toHaveAttribute('aria-pressed', 'false')
+        expect(await pre.evaluate((el) => el.scrollWidth)).toBeGreaterThan(390)
+        await summary.click()
+        await expect(button).toBeHidden()
+    }
+})
+
 test('late clipboard completion does not update a detached remote button', async ({
     page,
 }) => {

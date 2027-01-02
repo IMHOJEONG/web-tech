@@ -114,6 +114,15 @@ for (const dark of [false, true]) {
                 'background-color',
                 'rgba(0, 0, 0, 0)'
             )
+            const wrap = frame.getByRole('button', { name: '줄바꿈' })
+            await wrap.click()
+            await expect(wrap).toHaveAttribute('aria-pressed', 'true')
+            await expect(added).toHaveCSS('color', styles.color)
+            await expect(added).toHaveCSS('background-color', styles.background)
+            await expect(removed).toBeVisible()
+            expect(
+                await preview.evaluate((el) => el.scrollWidth - el.clientWidth)
+            ).toBeLessThanOrEqual(1)
             await frame
                 .getByRole('button', { name: '코드 복사', exact: true })
                 .click()
@@ -127,6 +136,15 @@ for (const dark of [false, true]) {
             await expect(details).toHaveAttribute('open')
             await expect(preview).toBeHidden()
             const full = details.locator('code')
+            await expect(full).toHaveCSS('white-space', 'pre-wrap')
+            expect(
+                await details
+                    .locator('pre')
+                    .evaluate((el) => el.scrollWidth - el.clientWidth)
+            ).toBeLessThanOrEqual(1)
+            await wrap.click()
+            await expect(full).toHaveCSS('white-space', 'pre')
+            await summary.focus()
             expect(await full.textContent()).toBe(
                 source === 'remote' ? normalizedRemoteCode : code
             )

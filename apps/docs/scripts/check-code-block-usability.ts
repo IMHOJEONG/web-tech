@@ -110,7 +110,9 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
                                 )
                                 const metrics = await frame.evaluate((el) => {
                                     const summary = el.querySelector('summary')!
-                                    const copy = el.querySelector('button')!
+                                    const copy = el.querySelector(
+                                        '.mdx-code-copy-button'
+                                    )!
                                     const text = Array.from(
                                         summary.querySelectorAll(
                                             '[data-code-locale]'
@@ -175,7 +177,9 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
                                 const previewVisible = await frame
                                     .locator('.mdx-code-preview')
                                     .isVisible()
-                                await frame.locator('button').click()
+                                await frame
+                                    .locator('.mdx-code-copy-button')
+                                    .click()
                                 const copied = await page.evaluate(
                                     () => window.copiedCode
                                 )
@@ -280,12 +284,12 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
                                 (await frame
                                     .locator('details')
                                     .getAttribute('open')) === null
-                            await frame.locator('button').click()
+                            await frame.locator('.mdx-code-copy-button').click()
                             await page.waitForFunction(
                                 () =>
                                     document
                                         .querySelector(
-                                            '.mdx-code-frame--collapsible button'
+                                            '.mdx-code-frame--collapsible .mdx-code-copy-button'
                                         )
                                         ?.getAttribute('data-copy-state') ===
                                     'copied'

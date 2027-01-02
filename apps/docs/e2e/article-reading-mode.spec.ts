@@ -447,7 +447,10 @@ test('enlarged code retains its line, diff markup and original clipboard text', 
         .locator('.mdx-code-frame')
         .filter({ has: page.locator('.mdx-code-diff-line--added') })
     const original = await diff.locator('pre code').textContent()
+    const wrap = diff.getByRole('button', { name: '줄바꿈', exact: true })
+    await expect(wrap).toBeVisible()
     await page.getByRole('checkbox', { name: '긴 코드 줄바꿈' }).check()
+    await expect(wrap).toBeHidden()
     await page.keyboard.press('Escape')
     await expect(diff.locator('.mdx-code-diff-line--removed')).toBeVisible()
     await expect(diff.locator('pre code')).toHaveCSS('white-space', 'pre-wrap')
@@ -461,6 +464,16 @@ test('enlarged code retains its line, diff markup and original clipboard text', 
         'data-copied-code',
         original!
     )
+    await settings.click()
+    await page.getByRole('checkbox', { name: '긴 코드 줄바꿈' }).uncheck()
+    await expect(wrap).toHaveAttribute('aria-pressed', 'false')
+    await page.keyboard.press('Escape')
+    await wrap.click()
+    await expect(diff.locator('pre code')).toHaveCSS('white-space', 'pre-wrap')
+    await settings.click()
+    await expect(
+        page.getByRole('checkbox', { name: '긴 코드 줄바꿈' })
+    ).not.toBeChecked()
     expect(
         await page.evaluate(
             () => document.documentElement.scrollWidth - innerWidth
