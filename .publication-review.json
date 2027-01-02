@@ -857,11 +857,11 @@
     },
     {
       "path": "apps/docs/public/offline-reader.css",
-      "sha256": "a101776adabde6bd0d06558bdb7c483d5304519f9278fc432932a321f66643d8",
+      "sha256": "21eadfbe4f1b1a49a182018c1409bc285629b599c2b83fb33556098e72ec2be6",
       "kind": "asset",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-21",
-      "note": "명시 승인된 저장한 글 보관함의 자체 작성 정적 리더와 Worker 수정만 검수함. 원문·사용자 저장본·식별 정보·외부 매체·비밀값을 포함하지 않음.",
+      "reviewedOn": "2027-01-02",
+      "note": "KAN-138 저장본 코드의 키보드 초점 CSS 검수. 원문·원시 자료·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -2677,11 +2677,11 @@
     },
     {
       "path": "apps/docs/public/offline-worker.js",
-      "sha256": "5ae184bba40f933ee84f0c63681a6e65421cc880ae0473af78f6d31dff8a762d",
+      "sha256": "7e900a9686254972add4f0be47c8e37060723904b4982094970bbd7c105180a7",
       "kind": "asset",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-26",
-      "note": "오프라인 버전 비교용 정적 Worker 검수. 원문·인증 정보·원시 자료 제외.",
+      "reviewedOn": "2027-01-02",
+      "note": "KAN-138 저장 글 캐시를 유지하는 정적 셸 버전 변경 검수. 원문·원시 자료·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,

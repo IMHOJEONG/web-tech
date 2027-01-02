@@ -719,6 +719,11 @@ html[lang='en'] .mdx-code-disclosure [data-code-locale='ko'] {
     line-height: 1.6;
 }
 
+.mdx-code-frame pre:focus-visible {
+    outline: 2px solid var(--primary-fixed);
+    outline-offset: -4px;
+}
+
 .mdx-code-block {
     margin: 0;
     overflow-x: auto;

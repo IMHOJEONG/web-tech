@@ -120,6 +120,8 @@ export async function buildOfflineSnapshot(
         const tag = node.tagName.toLowerCase()
         if (!tags.has(tag)) return children
         const attributes: string[] = []
+        // Generate natural tab order for scrollable code, never copy source tabindex.
+        if (tag === 'pre') attributes.push('tabindex="0"')
         for (const name of [
             'class',
             'id',
