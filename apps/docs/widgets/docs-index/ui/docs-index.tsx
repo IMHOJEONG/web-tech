@@ -50,6 +50,17 @@ export async function DocsIndex({
         pageSize: ALL_DOCS_PAGE_SIZE,
         totalCount: visibleDocs.length,
     })
+    const { rangeStart, rangeEnd } = pagination
+    const pageSummary =
+        !keyword && pagination.totalPages > 1
+            ? t('allDocuments.pageSummary', {
+                  range:
+                      rangeStart === rangeEnd
+                          ? String(rangeStart)
+                          : `${rangeStart}–${rangeEnd}`,
+                  total: visibleDocs.length,
+              })
+            : undefined
     const resultDocs = keyword
         ? visibleDocs
         : visibleDocs.slice(
@@ -73,6 +84,7 @@ export async function DocsIndex({
                         )
                     }
                     resultCount={visibleDocs.length}
+                    pageSummary={pageSummary}
                 />
                 <DocsIndexActiveFilters controls={controls} keyword={keyword} />
                 <section
@@ -80,30 +92,21 @@ export async function DocsIndex({
                     data-testid="docs-index-results"
                     className="space-y-4"
                 >
-                    <div className="min-w-0">
-                        <h2
-                            id="docs-index-results-title"
-                            className="break-keep text-xl font-bold tracking-tight text-on-surface [overflow-wrap:anywhere]"
-                        >
-                            {t(
-                                keyword
-                                    ? 'search.matchingTitle'
-                                    : 'allDocuments.title'
-                            )}
-                        </h2>
-                        {resultDocs.length > 0 && (
-                            <ArticleLanguageNote className="mt-2" />
+                    <h2
+                        id="docs-index-results-title"
+                        className={
+                            keyword
+                                ? 'break-keep text-xl font-bold tracking-tight text-on-surface [overflow-wrap:anywhere]'
+                                : 'sr-only'
+                        }
+                    >
+                        {t(
+                            keyword
+                                ? 'search.matchingTitle'
+                                : 'allDocuments.title'
                         )}
-                        {!keyword && (!limited || visibleDocs.length > 0) && (
-                            <p className="mt-2 text-sm text-on-surface-variant">
-                                {t('allDocuments.pageSummary', {
-                                    start: pagination.rangeStart,
-                                    end: pagination.rangeEnd,
-                                    total: visibleDocs.length,
-                                })}
-                            </p>
-                        )}
-                    </div>
+                    </h2>
+                    {resultDocs.length > 0 && <ArticleLanguageNote />}
                     {limited && (
                         <DocsIndexAvailability
                             request={request}

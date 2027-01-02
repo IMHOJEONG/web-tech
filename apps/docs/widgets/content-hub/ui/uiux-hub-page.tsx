@@ -19,12 +19,7 @@ export async function UiUxHubPage() {
     return (
         <MainContent className={journalPageLayout}>
             <div className="space-y-6">
-                <UiUxHubHero
-                    eyebrow={t('hero.eyebrow')}
-                    titleLineOne={t('hero.titleLineOne')}
-                    titleLineTwo={t('hero.titleLineTwo')}
-                    description={t('hero.description')}
-                />
+                <UiUxHubHero />
                 {isEmpty ? (
                     <section className="rounded-2xl border border-outline-variant bg-surface-container-low p-6 sm:p-8">
                         <h2 className="text-xl font-semibold text-on-surface">

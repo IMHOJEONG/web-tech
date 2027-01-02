@@ -1,23 +1,9 @@
+import { useTranslations } from 'next-intl'
 import { JournalPageHeader } from '~/shared/ui/journal-page-header'
 
-export function UiUxHubHero({
-    eyebrow,
-    titleLineOne,
-    titleLineTwo,
-    description,
-}: {
-    eyebrow: string
-    titleLineOne: string
-    titleLineTwo: string
-    description: string
-}) {
+export function UiUxHubHero() {
+    const t = useTranslations('uiuxHub.hero')
     return (
-        <section>
-            <JournalPageHeader
-                eyebrow={eyebrow}
-                title={`${titleLineOne} ${titleLineTwo}`}
-                description={description}
-            />
-        </section>
+        <JournalPageHeader title={t('title')} description={t('description')} />
     )
 }

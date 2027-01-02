@@ -58,10 +58,6 @@ export async function ChannelHubPage({
                 description={t(`${channelKey}.hero.description`)}
                 stats={[
                     {
-                        label: t('stats.totalDocs'),
-                        value: String(channelDocs.length).padStart(2, '0'),
-                    },
-                    {
                         label: t('stats.latestUpdate'),
                         value: latestDate ?? t('stats.pending'),
                     },

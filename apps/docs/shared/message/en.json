@@ -427,7 +427,6 @@
             "readMinutes": "{count} min read"
         },
         "search": {
-            "eyebrow": "Search Results",
             "title": "Results for \"{keyword}\"",
             "description": "`/docs` is not a curated feed. It is the document index context, organized around title, summary, taxonomy, and content matches.",
             "placeholder": "React, V8, ARIA...",
@@ -438,8 +437,7 @@
             "backToDocs": "Back to all docs"
         },
         "index": {
-            "eyebrow": "Document Index",
-            "title": "A faster index for every document",
+            "title": "All articles",
             "description": "`/docs` is the place to scan the full archive, move across sections, and start from search instead of curation.",
             "placeholder": "React, V8, ARIA...",
             "submit": "Search"
@@ -452,7 +450,7 @@
         },
         "filters": {
             "eyebrow": "Browse Controls",
-            "title": "{count} documents match this view",
+            "title": "{count, plural, one {# article} other {# articles}}",
             "toggle": "Filter and sort",
             "toggleSearch": "Filter",
             "active": "Active filters",
@@ -510,7 +508,7 @@
             "eyebrow": "All Documents",
             "title": "Full document list",
             "toFeed": "Go to curated feed",
-            "pageSummary": "{start}-{end} of {total} documents",
+            "pageSummary": "{range} of {total} articles",
             "previous": "Previous",
             "next": "Next",
             "paginationAriaLabel": "All documents pagination"
@@ -526,7 +524,6 @@
             "total": "{count, plural, one {# article} other {# articles}}"
         },
         "stats": {
-            "totalDocs": "Total Docs",
             "focusAreas": "Focus Areas",
             "latestUpdate": "Latest Update",
             "pending": "Update pending"
@@ -568,7 +565,7 @@
             "hero": {
                 "eyebrow": "MOBILE RUNTIME",
                 "title": "Notes on mobile development",
-                "description": "How does a layout change when you use a thumb instead of a mouse? These notes explore touch targets, screen sizes and platform differences."
+                "description": "How touch controls and screen sizes shape mobile layouts."
             },
             "panels": {
                 "first": {
@@ -624,10 +621,8 @@
     "uiuxHub": {
         "readingTime": "{count} min read",
         "hero": {
-            "eyebrow": "DIRECTORY // 04",
-            "titleLineOne": "UI/UX DESIGN",
-            "titleLineTwo": "INTERFACE EXCELLENCE",
-            "description": "An editorial hub for cognitive structure, interface craft, and accessible interaction. It brings design systems, reading experience, and small usability signals into one navigable screen."
+            "title": "UI/UX design",
+            "description": "How to make text easier to read and interfaces easier to use with a keyboard."
         },
         "more": {
             "fallbackDate": "LATEST NOTE"

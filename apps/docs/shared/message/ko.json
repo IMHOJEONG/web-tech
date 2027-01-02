@@ -424,7 +424,6 @@
             "readMinutes": "{count}분 읽기"
         },
         "search": {
-            "eyebrow": "Search Results",
             "title": "\"{keyword}\"에 대한 검색 결과",
             "description": "`/docs`는 큐레이션 피드가 아니라 문서 인덱스 컨텍스트입니다. 제목, 요약, 분류, 본문을 기준으로 관련 문서를 정리했습니다.",
             "placeholder": "React, V8, ARIA...",
@@ -435,8 +434,7 @@
             "backToDocs": "전체 문서 보기"
         },
         "index": {
-            "eyebrow": "Document Index",
-            "title": "모든 문서를 빠르게 찾는 인덱스",
+            "title": "모든 글",
             "description": "`/docs`는 `feed`처럼 큐레이션을 보여주는 화면이 아니라, 전체 문서를 빠르게 스캔하고 섹션 탐색과 검색을 시작하는 컨텍스트입니다.",
             "placeholder": "React, V8, ARIA...",
             "submit": "검색"
@@ -449,7 +447,7 @@
         },
         "filters": {
             "eyebrow": "Browse Controls",
-            "title": "현재 조건에 맞는 문서 {count}개",
+            "title": "글 {count}개",
             "toggle": "필터와 정렬",
             "toggleSearch": "필터",
             "active": "선택한 조건",
@@ -507,7 +505,7 @@
             "eyebrow": "All Documents",
             "title": "전체 문서 목록",
             "toFeed": "큐레이션 피드로 이동",
-            "pageSummary": "{start}-{end} / 총 {total}개",
+            "pageSummary": "전체 {total}개 중 {range}번째",
             "previous": "이전",
             "next": "다음",
             "paginationAriaLabel": "전체 문서 페이지 이동"
@@ -523,7 +521,6 @@
             "total": "전체 글 {count}개"
         },
         "stats": {
-            "totalDocs": "문서 수",
             "focusAreas": "핵심 영역",
             "latestUpdate": "최근 업데이트",
             "pending": "업데이트 준비 중"
@@ -565,7 +562,7 @@
             "hero": {
                 "eyebrow": "모바일 실행 환경",
                 "title": "모바일 개발 이야기",
-                "description": "같은 화면도 손가락으로 조작할 때는 다르게 느껴집니다. 터치 영역과 화면 크기, 플랫폼에 따라 달라지는 동작을 살펴봅니다."
+                "description": "화면 크기와 터치 방식에 따라 달라지는 레이아웃을 살펴봅니다."
             },
             "panels": {
                 "first": {
@@ -621,10 +618,8 @@
     "uiuxHub": {
         "readingTime": "{count}분 읽기",
         "hero": {
-            "eyebrow": "디렉터리 // 04",
-            "titleLineOne": "UI/UX 설계와",
-            "titleLineTwo": "인터페이스 완성도",
-            "description": "인지 구조, 인터페이스 미감, 접근 가능한 상호작용을 함께 다루는 편집형 허브입니다. 디자인 시스템과 읽기 경험, 세밀한 사용성 신호를 한 화면에서 이어서 볼 수 있도록 구성했습니다."
+            "title": "UI/UX 설계",
+            "description": "읽기 쉬운 글자 배치부터 키보드로 조작할 수 있는 화면까지 다룹니다."
         },
         "more": {
             "fallbackDate": "최근 글"
