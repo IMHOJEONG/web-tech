@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { openDocsIndexDiscovery } from './helpers/docs-index'
+import { expectSearchNavigation } from './helpers/search-navigation'
 
 for (const locale of ['ko', 'en']) {
     const docs = '/' + locale + '/docs'
@@ -139,9 +140,16 @@ for (const locale of ['ko', 'en']) {
             const list = enabled ? docs : '/' + locale + '/read/docs'
             test('compound facets are submitted, shareable and reversible', async ({
                 page,
+                baseURL,
             }) => {
-                await page.goto(docs + selected)
-                await expect(page).toHaveURL(list + selected)
+                await expectSearchNavigation(
+                    page,
+                    new URL(list + selected, baseURL),
+                    async () => {
+                        const response = await page.goto(docs + selected)
+                        expect(response?.status()).toBe(200)
+                    }
+                )
                 await openDocsIndexDiscovery(page)
                 const tags = page.getByTestId('content-tag-filters')
                 await expect(tags.locator('a[href*="tag="]')).toHaveCount(0)
@@ -152,8 +160,11 @@ for (const locale of ['ko', 'en']) {
                 ).toHaveCount(0)
                 const tag = tags.getByRole('button', { name: /^#react / })
                 await expect(tag).toBeVisible()
-                await tag.press('Enter')
-                await expect(page).toHaveURL(list + combined)
+                await expectSearchNavigation(
+                    page,
+                    new URL(list + combined, baseURL),
+                    () => tag.press('Enter')
+                )
                 await expect(
                     page.locator('main a[data-docs-index-card]').first()
                 ).toBeVisible()
@@ -181,13 +192,17 @@ for (const locale of ['ko', 'en']) {
                         behavior: 'instant',
                     })
                 )
-                await collection.click()
-                await expect(page).toHaveURL(
-                    list + selected + '&collection=react-boundaries'
+                const destination = new URL(
+                    list + selected + '&collection=react-boundaries',
+                    baseURL
+                )
+                await expectSearchNavigation(page, destination, () =>
+                    collection.click()
                 )
                 await expect(
                     page.locator('main a[data-docs-index-card]')
                 ).toHaveCount(2)
+                expect(page.url()).toBe(destination.href)
             })
 
             test('shared empty selection retains query and recovers without broadening silently', async ({
