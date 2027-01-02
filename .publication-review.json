@@ -3,7 +3,7 @@
   "entries": [
     {
       "path": "docs/verification/accessibility/2027-01-02-listing-copy.md",
-      "sha256": "1c7c49f9a70af4ca29af2c64a624d880b074a103d4859cebcf50a9c669ecba44",
+      "sha256": "b3eac3bc8449166b75ab30193235a8c70a75d65b9e8a81c69a9b89567b50b1cd",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2027-01-02",
@@ -17,7 +17,7 @@
     },
     {
       "path": "docs/worklog/2027-01/2027-01-02-listing-copy.md",
-      "sha256": "3dada7c3a6708807b679d7253165ab55ee191561e098fc21d7e8e64ec612ee82",
+      "sha256": "c2dd23196602eac946dcd15b43e44e73ce5a5a67ff50bd1bec06e3dff19064ac",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2027-01-02",
