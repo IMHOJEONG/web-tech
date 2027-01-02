@@ -2,6 +2,34 @@
   "version": 1,
   "entries": [
     {
+      "path": "docs/verification/performance/2027-01-02-js-css-contention.md",
+      "sha256": "c6a8ff661a6040a25d2f0823b28e4ddf99fea0004fb254d8b4aedb701a0b79c5",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2027-01-02",
+      "note": "KAN-141 모바일 JS·CSS 경합과 조작 준비 비교의 합성 집계 검수. 원문·원시 자료·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2027-01/2027-01-02-js-css-contention.md",
+      "sha256": "438c669c69b64faa3f3dc357379ee87b964197177bf8b5828e79246431750440",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2027-01-02",
+      "note": "KAN-141 공용 Sheet 의존성 변경과 회귀 검사 기록 검수. 원문·원시 자료·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
       "path": "docs/verification/accessibility/2027-01-02-listing-copy.md",
       "sha256": "b3eac3bc8449166b75ab30193235a8c70a75d65b9e8a81c69a9b89567b50b1cd",
       "kind": "document",
@@ -269,11 +297,11 @@
     },
     {
       "path": "docs/worklog/2027-01/README.md",
-      "sha256": "fe9e60c8854442132b909c25b1a9d5913afa5b988713ff40baa669846f5a913f",
+      "sha256": "736b56eed17c4a343a4faac74aeff6733077c09a1fa638fb2d696e05b35e1442",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2027-01-02",
-      "note": "KAN-140 목록 변경 작업과 월별 목차 링크 확인. 원문·원시 자료·비밀값 제외.",
+      "note": "KAN-141 목록 변경 링크 보존 및 모바일 JS 작업 기록 링크 검수. 원문·원시 자료·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -1851,11 +1879,11 @@
     },
     {
       "path": "docs/verification/README.md",
-      "sha256": "06e2c8a0ddd67531291f82117b112629bedfeb3811b8c1c4c0c29996fd6df829",
+      "sha256": "0aadcafb450c293a6236bba811a48cabb3d25f38caca4ab6bc6e7f6dc967eb85",
       "kind": "document",
       "decision": "public-approved",
       "reviewedOn": "2027-01-02",
-      "note": "KAN-140 목록 검증 보고서와 기존 CSS 기록 링크 보존 확인. 원문·원시 자료·비밀값 제외.",
+      "note": "KAN-141 목록 검증 링크 보존 및 모바일 JS·CSS 검증 링크 검수. 원문·원시 자료·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,

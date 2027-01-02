@@ -59,5 +59,18 @@ test('packed UI retains theme, keyboard, tooltip relation and panel focus', asyn
     await page.getByRole('button', { name: 'Close panel', exact: true }).click()
     await expect(page.getByRole('dialog')).toHaveCount(0)
     await expect(page.locator('#open')).toBeFocused()
+    await page.keyboard.press('Enter')
+    const close = page.getByRole('dialog').getByRole('button', {
+        name: 'Close',
+        exact: true,
+    })
+    const icon = close.locator('svg')
+    await expect(icon).toBeVisible()
+    await expect(icon).toHaveAttribute('aria-hidden', 'true')
+    await expect(icon).toHaveCSS('width', '16px')
+    await expect(icon).toHaveCSS('height', '16px')
+    await close.press('Enter')
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await expect(page.locator('#open')).toBeFocused()
     expect(errors).toEqual([])
 })

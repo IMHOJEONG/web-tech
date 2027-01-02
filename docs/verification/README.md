@@ -1,5 +1,7 @@
 # 검증 보고서
 
+- [01-02 모바일 JS와 CSS 경합](performance/2027-01-02-js-css-contention.md): 런타임별 보류, 아이콘 의존성과 검색·메뉴 활성화 비교.
+
 - [01-02 목록과 채널 소개](accessibility/2027-01-02-listing-copy.md): 한영 개수 표시와 첫 글 위치·읽기 경로 검증.
 
 - [01-02 스크립트 없는 복합 필터 이동](accessibility/2027-01-02-scriptless-facet-navigation.md): URL 전환과 본문 지연을 나눈 합성 검사.
