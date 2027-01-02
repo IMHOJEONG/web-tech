@@ -1,6 +1,43 @@
 import { expect, test } from '@playwright/test'
 import { readyDocsIndex, visibleDocsIndexFilters } from './helpers/docs-index'
 
+test.describe('scriptless mobile search', () => {
+    test.use({ javaScriptEnabled: false })
+
+    test('discovery focus stays above the bottom navigation', async ({
+        page,
+        isMobile,
+    }) => {
+        test.skip(!isMobile, 'The bottom navigation is mobile only')
+        await page.goto('/ko/docs?q=React&section=web')
+        await page.waitForURL('**/ko/read/docs?q=React&section=web')
+        const details = page.getByTestId('docs-index-discovery')
+        const summary = details.locator(':scope > summary')
+        const nav = page.getByTestId('mobile-bottom-nav')
+        await expect(summary).toBeVisible()
+        await expect(nav).toBeVisible()
+        await page.evaluate(() => document.fonts.ready)
+
+        for (let i = 0; i < 30; i++) {
+            await page.keyboard.press('Tab')
+            if (await summary.evaluate((el) => el === document.activeElement))
+                break
+        }
+        await expect(summary).toBeFocused()
+        await expect(summary).toBeInViewport({ ratio: 1 })
+        const navTop = await nav.evaluate(
+            (el) => el.getBoundingClientRect().top
+        )
+        await expect
+            .poll(() =>
+                summary.evaluate((el) => el.getBoundingClientRect().bottom)
+            )
+            .toBeLessThanOrEqual(navTop)
+        await page.keyboard.press('Enter')
+        await expect(details).toHaveAttribute('open')
+    })
+})
+
 for (const locale of ['ko', 'en'] as const) {
     const ko = locale === 'ko'
 
