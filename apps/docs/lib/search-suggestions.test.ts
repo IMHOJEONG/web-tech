@@ -11,7 +11,7 @@ const doc = (index = 0): SearchData => ({
     id: `doc-${index}`,
     title: `React ${index}`,
     summary: 'A short summary',
-    content: 'Synthetic body not intended for autocomplete',
+    content: 'Synthetic body about React Query not intended for autocomplete',
     slug: `react-${index}`,
     fileName: `web/react-${index}`,
     href: `/docs/web/react-${index}`,
@@ -37,11 +37,37 @@ test('suggestions cap lightweight results while preserving full count and rankin
     assert.deepEqual(result.suggestions, ['react-query'])
 })
 
-test('empty query has recommendations; empty result is not an error', () => {
+test('an empty index offers no dead ends; an empty query still supports five matches', () => {
     const result = buildSearchSuggestions([], '')
     assert.equal(result.count, 0)
     assert.deepEqual(result.results, [])
-    assert.equal(result.suggestions.length, 5)
+    assert.deepEqual(result.suggestions, [])
+    const matches = buildSearchSuggestions([
+        { ...doc(), content: 'Astro Accessibility V8 Node.js OS' },
+    ])
+    assert.deepEqual(matches.suggestions, [
+        'React',
+        'Astro',
+        'Accessibility',
+        'V8',
+        'Node.js',
+    ])
+})
+
+test('a tag alone is not a search hit; content beyond the displayed eight results counts', () => {
+    const docs = Array.from({ length: 9 }, (_, i) => doc(i))
+    docs[0] = { ...doc(), tags: ['React', 'react-missing', 'react-query'] }
+    docs[8] = { ...doc(8), content: 'React with Astro' }
+    assert.deepEqual(buildSearchSuggestions(docs).suggestions, [
+        'React',
+        'Astro',
+        'react-query',
+    ])
+    assert.deepEqual(buildSearchSuggestions(docs, 'rea').suggestions, [
+        'React',
+        'react-query',
+    ])
+    assert.deepEqual(buildSearchSuggestions([], 'ast').suggestions, [])
 })
 
 test('first query and Unicode limit match the shared input contract', () => {
