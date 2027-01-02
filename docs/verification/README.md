@@ -1,5 +1,7 @@
 # 검증 보고서
 
+- [01-02 코드 블록별 줄바꿈](accessibility/2027-01-02-code-wrap.md): 표시 조건·복사·접기·Diff·세 엔진 키보드 검증.
+
 - [01-02 추천 검색어의 실제 결과](accessibility/2027-01-02-search-recommendations.md): 한영 빈 결과·목록·자동완성에서의 이동 검증.
 
 - [01-02 모바일 JS와 CSS 경합](performance/2027-01-02-js-css-contention.md): 런타임별 보류, 아이콘 의존성과 검색·메뉴 활성화 비교.

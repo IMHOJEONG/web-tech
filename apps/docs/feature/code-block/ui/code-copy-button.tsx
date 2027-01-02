@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import { useLocale } from 'next-intl'
 import { cn } from '@web-tech/ui/lib/utils'
 import { getCodeCopyLabels } from '../lib/code-copy-labels'
+import { bindCodeWrap, codeWrapLabel } from './code-wrap'
 import {
     copyCodeToClipboard,
     scheduleCodeCopyReset,
@@ -35,19 +36,29 @@ export function CodeCopyButton({ code, className }: CodeCopyButtonProps) {
     }
 
     return (
-        <button
-            type="button"
-            className={cn('mdx-code-copy-button', className)}
-            data-copy-state={status}
-            onClick={handleCopy}
-            aria-label={label.announcement}
-        >
-            {status === 'copied' ? (
-                <Check className="size-3.5" aria-hidden="true" />
-            ) : (
-                <Copy className="size-3.5" aria-hidden="true" />
-            )}
-            <span aria-live="polite">{label.text}</span>
-        </button>
+        <div className="mdx-code-actions">
+            <button
+                type="button"
+                className="mdx-code-wrap-button"
+                hidden
+                ref={bindCodeWrap}
+            >
+                {codeWrapLabel(locale)}
+            </button>
+            <button
+                type="button"
+                className={cn('mdx-code-copy-button', className)}
+                data-copy-state={status}
+                onClick={handleCopy}
+                aria-label={label.announcement}
+            >
+                {status === 'copied' ? (
+                    <Check className="size-3.5" aria-hidden="true" />
+                ) : (
+                    <Copy className="size-3.5" aria-hidden="true" />
+                )}
+                <span aria-live="polite">{label.text}</span>
+            </button>
+        </div>
     )
 }

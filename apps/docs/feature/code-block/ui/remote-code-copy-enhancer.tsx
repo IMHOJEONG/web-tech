@@ -3,6 +3,7 @@
 import { useEffect } from 'react'
 import { useLocale } from 'next-intl'
 import { getCodeCopyLabels } from '../lib/code-copy-labels'
+import { bindCodeWrap, codeWrapLabel } from './code-wrap'
 import {
     copyCodeToClipboard,
     scheduleCodeCopyReset,
@@ -74,8 +75,20 @@ export function RemoteCodeCopyEnhancer() {
 
             const { button, cleanup } = createRemoteCodeCopyButton(code, locale)
 
-            codeFrame.appendChild(button)
-            cleanups.push(cleanup)
+            const actions = document.createElement('div')
+            actions.className = 'mdx-code-actions'
+            const wrap = document.createElement('button')
+            wrap.type = 'button'
+            wrap.className = 'mdx-code-wrap-button'
+            wrap.textContent = codeWrapLabel(locale)
+            actions.append(wrap, button)
+            codeFrame.prepend(actions)
+            const unbind = bindCodeWrap(wrap)
+            cleanups.push(() => {
+                unbind?.()
+                cleanup()
+                actions.remove()
+            })
         })
 
         return () => {

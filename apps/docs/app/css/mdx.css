@@ -493,12 +493,21 @@
     box-shadow: 0 4px 18px rgb(0 0 0 / 6%);
 }
 
-.mdx-code-copy-button {
+.mdx-code-actions {
     position: absolute;
     top: 0.4rem;
     right: 0.5rem;
     z-index: 2;
+    display: flex;
+    gap: 0.375rem;
+    max-width: calc(100% - 1rem);
+}
+
+.mdx-code-actions button:not([hidden]) {
     display: inline-flex;
+}
+
+.mdx-code-actions button {
     align-items: center;
     justify-content: center;
     gap: 0.35rem;
@@ -663,16 +672,31 @@ html[lang='en'] .mdx-code-disclosure [data-code-locale='ko'] {
     max-width: 4em;
 }
 
-.mdx-code-copy-button:hover,
-.mdx-code-copy-button:focus-visible {
+.mdx-code-actions button:hover,
+.mdx-code-actions button:focus-visible {
     border-color: color-mix(in srgb, white 30%, transparent);
     background: color-mix(in srgb, white 10%, var(--hf-bg-deep));
     color: white;
 }
 
-.mdx-code-copy-button:focus-visible {
+.mdx-code-actions button:focus-visible {
     outline: 2px solid var(--primary);
     outline-offset: 2px;
+}
+
+.mdx-code-wrap-button[aria-pressed='true'] {
+    color: var(--primary-fixed);
+    border-color: currentColor;
+    background: color-mix(in srgb, var(--primary) 12%, var(--hf-bg-deep));
+}
+
+.mdx-code-wrap-button[aria-pressed='true']::before {
+    content: '';
+    width: 0.35rem;
+    height: 0.65rem;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: translateY(-0.1rem) rotate(45deg);
 }
 
 .mdx-code-copy-button[data-copy-state='copied'] {
@@ -684,7 +708,7 @@ html[lang='en'] .mdx-code-disclosure [data-code-locale='ko'] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .mdx-code-copy-button,
+    .mdx-code-actions button,
     .mdx-code-disclosure > summary {
         transition: none;
     }
@@ -746,6 +770,19 @@ html[lang='en'] .mdx-code-disclosure [data-code-locale='ko'] {
     font-size: inherit;
     line-height: inherit;
     white-space: pre;
+}
+
+:is([data-wrap-code] .mdx-wrapper, .mdx-wrapper .mdx-code-frame[data-wrap-code])
+    pre,
+:is([data-wrap-code] .mdx-wrapper, .mdx-wrapper .mdx-code-frame[data-wrap-code])
+    pre
+    code {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+[data-wrap-code] .mdx-code-diff-line {
+    max-inline-size: 100%;
 }
 
 .mdx-code-diff-line {
