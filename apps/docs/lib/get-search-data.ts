@@ -11,7 +11,7 @@ import {
 import { getLocalSearchIndex } from './local-search-cache'
 import { getDocumentTaxonomy } from './document-taxonomy'
 import { normalizeDocPath } from '~/lib/normalize-doc-path'
-import { rankSearchDocs } from '~/lib/search-ranking'
+import { matchingSearchTerms, rankSearchDocs } from '~/lib/search-ranking'
 import { normalizeSearchQuery } from '~/shared/lib/search-query'
 import { getRequestObservation } from '~/lib/request-observation'
 import { createArticleTiming } from '~/lib/article-timing'
@@ -117,6 +117,7 @@ type SearchDataOptions = {
     includeRemote?: boolean
     observeRequest?: boolean
     suggestOnMiss?: boolean
+    recommendationTerms?: readonly string[]
 }
 
 export async function getSearchData(
@@ -170,6 +171,15 @@ export async function getSearchDataWithAvailability(
     return {
         docs: matches,
         remoteUnavailable,
+        // Recommendation links start a fresh search, not a refinement of the current results.
+        ...(options.recommendationTerms
+            ? {
+                  recommendations: matchingSearchTerms(
+                      docs,
+                      options.recommendationTerms
+                  ),
+              }
+            : {}),
         ...(options.suggestOnMiss &&
         normalizedKeyword &&
         !matches.length &&

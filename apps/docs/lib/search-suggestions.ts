@@ -1,5 +1,6 @@
 import type { SearchData } from './get-search-data'
 import { RECOMMENDED_SEARCH_TERMS } from './docs-search-page-state.ts'
+import { matchingSearchTerms } from './search-ranking.ts'
 import { normalizeSearchQuery } from '../shared/lib/search-query.ts'
 
 export const SEARCH_SUGGESTION_LIMIT = 8
@@ -61,6 +62,20 @@ export function buildSearchSuggestions(
             .flatMap((doc) => doc.tags ?? []),
     ]
     const seen = new Set<string>()
+    const candidates = terms
+        .map((term) => normalizeSearchQuery(term))
+        .filter((term) => {
+            const key = term.toLowerCase()
+            if (
+                !key ||
+                seen.has(key) ||
+                key === comparison ||
+                !key.includes(comparison)
+            )
+                return false
+            seen.add(key)
+            return true
+        })
     return {
         query: normalized,
         count: docs.length,
@@ -76,19 +91,6 @@ export function buildSearchSuggestions(
             section: doc.section,
             readMinutes: doc.readMinutes,
         })),
-        suggestions: terms
-            .map((term) => normalizeSearchQuery(term))
-            .filter((term) => {
-                const key = term.toLowerCase()
-                if (
-                    !key ||
-                    seen.has(key) ||
-                    (comparison && !key.includes(comparison))
-                )
-                    return false
-                seen.add(key)
-                return key !== comparison
-            })
-            .slice(0, 5),
+        suggestions: matchingSearchTerms(docs, candidates).slice(0, 5),
     }
 }

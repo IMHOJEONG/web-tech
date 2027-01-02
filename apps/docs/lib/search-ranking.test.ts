@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
     rankSearchDocs,
+    matchingSearchTerms,
     scoreSearchDoc,
     type SearchRankableDoc,
 } from './search-ranking.ts'
@@ -18,6 +19,37 @@ function createDoc(overrides: Partial<SearchRankableDoc>): SearchRankableDoc {
         ...overrides,
     }
 }
+
+test('recommendations have the same hits as search and preserve candidate order', () => {
+    const docs = [
+        createDoc({
+            title: 'React',
+            content: 'Body only',
+            fileName: 'web/data',
+        }),
+        createDoc({ summary: 'Accessibility', section: 'Mobile' }),
+    ]
+    const terms = [
+        'Astro',
+        'web data',
+        'Mobile',
+        'react-body',
+        'body only',
+        'accessibility',
+        'React Mobile',
+        '   ',
+        '---',
+    ]
+    assert.deepEqual(
+        matchingSearchTerms(docs, terms),
+        terms.filter((term) => rankSearchDocs(docs, term).length > 0)
+    )
+    assert.deepEqual(matchingSearchTerms([], terms), [])
+    assert.deepEqual(
+        matchingSearchTerms([createDoc({ title: 'ASTRO' })], terms),
+        ['Astro']
+    )
+})
 
 test('scoreSearchDoc prefers title matches over content-only matches', () => {
     const titleMatch = createDoc({

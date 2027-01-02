@@ -1,10 +1,59 @@
 import { expect, test } from '@playwright/test'
+import { openDocsIndexDiscovery } from './helpers/docs-index'
 import {
     expectSearchNavigation,
     prepareReadingIndex,
 } from './helpers/search-navigation'
 
 for (const locale of ['ko', 'en']) {
+    test(`${locale}: recommended queries lead to real results, including from a miss`, async ({
+        page,
+        request,
+    }) => {
+        const path = `/${locale}/docs`
+        const nav = page.getByRole('main').getByRole('navigation', {
+            name: locale === 'ko' ? '추천 검색어' : 'Suggested searches',
+        })
+        await page.goto(path + '?q=no-match-empty-state-20260923')
+        await expect(nav).toBeVisible()
+        const links = await nav
+            .getByRole('link')
+            .evaluateAll((nodes) =>
+                nodes.map((node) => node.getAttribute('href') ?? '')
+            )
+        expect(links).toContain(path + '?q=React')
+        await page.goto(path)
+        await openDocsIndexDiscovery(page)
+        await expect(nav).toBeVisible()
+        await expect(nav.getByRole('link')).toHaveCount(links.length)
+        const response = await request.get('/api/search/suggestions?q=')
+        expect(response.ok()).toBe(true)
+        const { suggestions } = await response.json()
+        expect(suggestions).toContain('React')
+        const targets = new Set<string>()
+        for (const [index, href] of links.entries()) {
+            expect(href).toMatch(new RegExp('^' + path + '\\?q='))
+            await expect(nav.getByRole('link').nth(index)).toHaveAttribute(
+                'href',
+                href
+            )
+            targets.add(href)
+        }
+        for (const term of suggestions) {
+            targets.add(path + '?q=' + encodeURIComponent(term))
+        }
+        for (const href of targets) {
+            await page.goto(href)
+            await expect(
+                page
+                    .getByTestId('docs-index-results')
+                    .locator('[data-docs-index-card]')
+                    .first(),
+                href
+            ).toBeVisible()
+        }
+    })
+
     test(`${locale}: empty search has landmarks, suggestions and a working recovery link`, async ({
         page,
     }) => {
