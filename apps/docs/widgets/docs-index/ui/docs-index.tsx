@@ -1,3 +1,4 @@
+import { ArticleLanguageNote } from '~/shared/ui/article-language-note'
 import { MainContent } from '~/shared/ui/main-content'
 import { getTranslations } from 'next-intl/server'
 import type { SearchData } from '~/lib/get-search-data'
@@ -90,6 +91,9 @@ export async function DocsIndex({
                                     : 'allDocuments.title'
                             )}
                         </h2>
+                        {resultDocs.length > 0 && (
+                            <ArticleLanguageNote className="mt-2" />
+                        )}
                         {!keyword && (!limited || visibleDocs.length > 0) && (
                             <p className="mt-2 text-sm text-on-surface-variant">
                                 {t('allDocuments.pageSummary', {

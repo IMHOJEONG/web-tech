@@ -1,0 +1,129 @@
+.preview {
+    position: relative;
+    display: block;
+    margin: 1.5rem auto;
+}
+
+.preview > img {
+    margin: 0;
+}
+
+.trigger {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    min-height: 44px;
+    cursor: zoom-in;
+    border-radius: var(--radius-xl);
+}
+
+.trigger svg {
+    position: absolute;
+    right: 0.5rem;
+    bottom: -1.15rem;
+    width: 2rem;
+    height: 2rem;
+    padding: 0.37rem;
+    border-radius: 50%;
+    border: 1px solid var(--outline-variant);
+    background: var(--surface-container-lowest);
+    color: var(--on-surface);
+    box-shadow: 0 2px 8px #0002;
+}
+
+.trigger:focus-visible {
+    outline: 3px solid var(--docs-interactive-text);
+    outline-offset: 3px;
+}
+
+:global(html):has(.viewer[open]) {
+    overflow: hidden;
+}
+
+.viewer {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: #f8fafc;
+    background: #111318;
+    overscroll-behavior: contain;
+}
+
+.viewer[open] {
+    display: flex;
+    flex-direction: column;
+}
+
+.bar {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: max(0.5rem, env(safe-area-inset-top))
+        max(0.5rem, env(safe-area-inset-right)) 0.5rem
+        max(0.5rem, env(safe-area-inset-left));
+    background: #1c2027;
+}
+
+.bar button,
+.bar output {
+    display: grid;
+    place-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 0.9375rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.bar button {
+    padding-inline: 0.625rem;
+    cursor: pointer;
+    border-radius: 0.65rem;
+    background: #ffffff12;
+}
+
+.bar button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.bar button:focus-visible,
+.canvas:focus-visible {
+    outline: 2px solid white;
+    outline-offset: -3px;
+}
+
+.close {
+    margin-left: auto;
+}
+
+.canvas {
+    flex: 1;
+    display: flex;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding-bottom: env(safe-area-inset-bottom);
+}
+
+.canvas img {
+    flex: none;
+    max-width: none;
+    height: auto;
+    margin: auto;
+    cursor: grab;
+    user-select: none;
+}
+
+.canvas img:active {
+    cursor: grabbing;
+}
+
+.canvas p {
+    margin: auto;
+}

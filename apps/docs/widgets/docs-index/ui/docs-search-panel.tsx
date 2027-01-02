@@ -13,9 +13,32 @@ type DocsSearchPanelProps = {
     disabled?: boolean
 }
 
-export function DocsSearchPanel({ keyword, disabled }: DocsSearchPanelProps) {
+export function DocsIndexSearchForm({
+    keyword,
+    disabled,
+}: DocsSearchPanelProps) {
     const locale = useLocale()
     const commonT = useTranslations('common')
+    const t = useTranslations('docsIndex')
+    const mode = keyword ? 'search' : 'index'
+    return (
+        <DocumentSearchForm
+            key={keyword ?? ''}
+            keyword={keyword}
+            disabled={disabled}
+            label={commonT('documentIndexSearch')}
+            action={localizePath(
+                '/docs',
+                isLocale(locale) ? locale : defaultLocale
+            )}
+            placeholder={t(`${mode}.placeholder`)}
+            submitLabel={t(`${mode}.submit`)}
+        />
+    )
+}
+
+export function DocsSearchPanel(props: DocsSearchPanelProps) {
+    const { keyword } = props
     const t = useTranslations('docsIndex')
     const mode = keyword ? 'search' : 'index'
     return (
@@ -29,20 +52,7 @@ export function DocsSearchPanel({ keyword, disabled }: DocsSearchPanelProps) {
                           })
                         : t('index.title')
                 }
-                trailing={
-                    <DocumentSearchForm
-                        key={keyword ?? ''}
-                        keyword={keyword}
-                        disabled={disabled}
-                        label={commonT('documentIndexSearch')}
-                        action={localizePath(
-                            '/docs',
-                            isLocale(locale) ? locale : defaultLocale
-                        )}
-                        placeholder={t(`${mode}.placeholder`)}
-                        submitLabel={t(`${mode}.submit`)}
-                    />
-                }
+                trailing={<DocsIndexSearchForm {...props} />}
             />
         </section>
     )

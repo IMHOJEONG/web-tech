@@ -24,11 +24,18 @@ test('direct URL and API use the first query, collapse whitespace and cap length
     )
 })
 
-for (const location of ['header', 'index'] as const) {
+for (const location of ['header', 'index', 'empty'] as const) {
     test(`${location}: length, IME and submit share the same rules`, async ({
         page,
     }) => {
-        await page.goto('/ko/docs')
+        await page.goto(
+            location === 'empty' ? '/ko/docs?q=zznomatchxyz' : '/ko/docs'
+        )
+        if (location === 'empty') {
+            await expect(
+                page.getByRole('main').getByRole('heading', { level: 1 })
+            ).toHaveText('검색 결과가 없어요')
+        }
         const form =
             location === 'header'
                 ? page.getByRole('dialog').getByRole('search')

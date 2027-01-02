@@ -35,19 +35,13 @@
     "category": {
         "index": {
             "label": "주제별 탐색",
-            "title": "주제별로 문서를 찾아보세요.",
-            "description": "프론트엔드, 백엔드, 컴퓨터 과학, 인프라 중 관심 있는 분야를 고른 뒤 세부 기술 주제로 탐색할 수 있습니다.",
+            "title": "글 탐색",
             "groupsLabel": "카테고리",
-            "groupsTitle": "관심 있는 분야 선택",
-            "topicsLabel": "기술 주제",
-            "topicsTitle": "주제 바로가기",
-            "topicsDescription": "기술 주제를 선택해 관련 문서를 살펴보세요."
+            "groupsTitle": "분야별로 보기",
+            "topicsTitle": "주제 바로가기"
         },
         "main": {
-            "title": "세부 기술 주제를 골라보세요.",
-            "description": "{category} 분야의 문서를 기술 주제별로 정리했습니다.",
-            "label": "기술 주제",
-            "topicsTitle": "세부 기술 주제"
+            "title": "세부 기술 주제"
         },
         "sub": {
             "title": "{topic} 관련 글",
@@ -58,7 +52,6 @@
         "documentCountLabel": "문서 수",
         "latestUpdate": "최근 업데이트",
         "emptyLatest": "아직 공개된 문서가 없습니다.",
-        "topicLabel": "주제",
         "summaries": {
             "groups": {
                 "fe": "브라우저와 프론트엔드 애플리케이션의 실행 구조를 다룹니다.",
@@ -104,6 +97,10 @@
     },
     "common": {
         "brand": "HEAP-FORGE",
+        "articleLanguage": {
+            "list": "일부 글은 한국어로 작성되었습니다.",
+            "article": "영어로 전환해도 메뉴만 바뀌고 글은 원문으로 표시됩니다."
+        },
         "skipToContent": "본문으로 바로가기",
         "documentIndexSearch": "문서 목록 검색",
         "loadingDocuments": "문서를 불러오고 있어요."
@@ -201,18 +198,7 @@
             "openAriaLabel": "내비게이션 메뉴 열기",
             "closeAriaLabel": "내비게이션 메뉴 닫기",
             "title": "내비게이션 메뉴",
-            "description": "docs 섹션을 위한 모바일 내비게이션 메뉴입니다.",
-            "statsLabel": "운영 상태",
-            "healthy": "정상",
-            "criteriaHint": "내비게이션, 검색, 원격 콘텐츠 응답 기준으로 현재 동작 상태를 간단히 점검합니다.",
-            "checks": {
-                "navigation": "내비게이션",
-                "search": "검색",
-                "content": "원격 콘텐츠"
-            },
-            "config": "설정",
-            "exit": "닫기",
-            "links": {}
+            "description": "글과 주제를 찾거나 저장한 글을 엽니다."
         }
     },
     "footer": {
@@ -407,8 +393,7 @@
             "allDescription": "지금은 목록에 표시할 문서가 없습니다. 잠시 후 다시 방문하거나 피드를 확인해보세요.",
             "toFeed": "피드로 이동",
             "recommendations": "추천 검색어",
-            "resultTitle": "{keyword}에 맞는 결과가 없습니다",
-            "resultDescription": "다른 키워드로 검색하거나 추천 주제에서 다시 시작해보세요",
+            "resultDescription": "‘{keyword}’의 철자를 확인하거나 다른 검색어를 입력해 보세요.",
             "clear": "전체 문서로 돌아가기"
         }
     },

@@ -1,4 +1,5 @@
 import { getTranslations } from 'next-intl/server'
+import { ArticleLanguageNote } from '~/shared/ui/article-language-note'
 import { MainContent } from '~/shared/ui/main-content'
 import { PendingStatus } from '~/shared/ui/pending-status'
 import { DocumentPreviewSkeleton } from '~/entities/document/ui/document-preview-skeleton'
@@ -25,6 +26,7 @@ export async function UiUxHubPending() {
                     titleLineTwo={t('hero.titleLineTwo')}
                     description={t('hero.description')}
                 />
+                <ArticleLanguageNote pending />
                 <div
                     className={`${journalListLayout} motion-safe:animate-pulse`}
                 >

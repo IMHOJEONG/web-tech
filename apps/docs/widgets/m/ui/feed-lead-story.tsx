@@ -1,3 +1,4 @@
+import { ArticleLanguageNote } from '~/shared/ui/article-language-note'
 import { useTranslations } from 'next-intl'
 import { DocumentPreviewCard } from '~/entities/document/ui/document-preview-card'
 import type { FeedArticle } from '../model/feed-document'
@@ -13,6 +14,7 @@ export function FeedLeadStory({ readMinutes, ...article }: FeedArticle) {
         >
             <div className="mx-auto max-w-page space-y-3">
                 <h1 className={journalEyebrow}>{t('label')}</h1>
+                <ArticleLanguageNote />
                 <DocumentPreviewCard
                     {...article}
                     featured

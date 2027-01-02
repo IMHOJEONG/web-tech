@@ -1,5 +1,19 @@
 # 검증 보고서
 
+- [01-01 모바일 검색 카드 Enter 이동](resilience/2027-01-01-docs-card-navigation.md): 첫 상세 요청 비교와 응답 보류 시 URL 검사.
+
+- [01-01 모바일 카테고리 탐색](accessibility/2027-01-01-category-density.md): 첫 화면 주제 노출·큰 글자·키보드·로딩 위치.
+
+- [01-01 영문 UI의 원문 안내](accessibility/2027-01-01-article-language-note.md): 목록·검색·상세 안내와 대표 URL, 스크립트 없는 읽기 검사.
+
+- [01-01 홈·Feed 현재 위치](accessibility/2027-01-01-home-feed-navigation.md): 한영 경로와 모바일·데스크톱 접근성 회귀.
+
+- [01-01 스크립트 없는 검색 전환](accessibility/2027-01-01-scriptless-search-navigation.md): 응답 보류·잘못된 주소·503 차단과 태블릿 반복 검사.
+
+- [12-31 검색 0건 재검색](accessibility/2026-12-31-docs-empty-search.md): 한영 재입력·키보드·GET·색인 정책 확인.
+
+- [12-31 모바일 메뉴](accessibility/2026-12-31-mobile-navigation.md): 한영 탐색·키보드·대비 및 큰 글씨 검사.
+
 - [12-31 렌더링 차단 CSS](performance/2026-12-31-render-blocking-css.md): 요청 시작·전송 분리, JS 경합 대조와 첫 방문·재방문 비교.
 
 - [12-31 Dependabot #386~#394](security/2026-12-31-dependabot-386-394.md): 설치 경로와 Vite 내장본, glob 제외 동작 및 보안 하한 검증.

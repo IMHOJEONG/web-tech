@@ -1,3 +1,4 @@
+import { CategoryIndexIntro } from './category-intro'
 import { Link } from '~/shared/i18n/navigation'
 import { MainContent } from '~/shared/ui/main-content'
 import { getTranslations } from 'next-intl/server'
@@ -17,30 +18,10 @@ export async function CategoryIndexResults() {
     }))
     const categoryOverview = await getMainCategoryOverview()
 
-    const popularTopics = categoryTree.flatMap((category) =>
-        category.sub.map((topic) => ({
-            title: topic.title,
-            href: makeCategoryUrl([category.url, topic.url]),
-            group: category.title,
-        }))
-    )
-
     return (
-        <MainContent className="docs-shell px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
-            <div className="space-y-10">
-                <section className="ds-panel relative overflow-hidden p-6 sm:p-8">
-                    <div className="max-w-3xl space-y-4">
-                        <p className="text-xs font-semibold uppercase tracking-[0.24em] text-on-surface/75">
-                            {t('index.label')}
-                        </p>
-                        <h1 className="text-3xl font-extrabold tracking-tight text-on-surface sm:text-4xl">
-                            {t('index.title')}
-                        </h1>
-                        <p className="text-sm leading-7 text-on-surface-variant sm:text-base">
-                            {t('index.description')}
-                        </p>
-                    </div>
-                </section>
+        <MainContent className="docs-shell py-6 sm:px-6 sm:py-10 lg:px-8">
+            <div className="space-y-8">
+                <CategoryIndexIntro />
 
                 <section className="space-y-4">
                     <div className="space-y-2">
@@ -63,7 +44,7 @@ export async function CategoryIndexResults() {
                                     <Link
                                         key={category.href}
                                         href={category.href}
-                                        className="group ds-card bg-surface-container-lowest p-4 hover:-translate-y-1"
+                                        className="ds-card min-w-0 bg-surface-container-lowest p-4 [overflow-wrap:anywhere] motion-safe:hover:-translate-y-1"
                                     >
                                         <MainCategoryCard
                                             title={category.title}
@@ -112,37 +93,6 @@ export async function CategoryIndexResults() {
                                 )
                             })()
                         )}
-                    </div>
-                </section>
-
-                <section className="space-y-4 border-t border-outline-variant pt-8">
-                    <div className="space-y-2">
-                        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-on-surface/75">
-                            {t('index.topicsLabel')}
-                        </p>
-                        <h2 className="text-2xl font-bold tracking-tight text-on-surface">
-                            {t('index.topicsTitle')}
-                        </h2>
-                        <p className="text-sm leading-6 text-on-surface-variant">
-                            {t('index.topicsDescription')}
-                        </p>
-                    </div>
-
-                    <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-                        {popularTopics.map((topic) => (
-                            <Link
-                                key={topic.href}
-                                href={topic.href}
-                                className="ds-card bg-surface-container-lowest px-4 py-3"
-                            >
-                                <p className="text-sm font-semibold text-on-surface">
-                                    {topic.title}
-                                </p>
-                                <p className="mt-1 text-xs tracking-[0.18em] text-on-surface/75 uppercase">
-                                    {topic.group}
-                                </p>
-                            </Link>
-                        ))}
                     </div>
                 </section>
             </div>

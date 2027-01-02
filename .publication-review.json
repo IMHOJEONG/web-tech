@@ -30,6 +30,230 @@
       }
     },
     {
+      "path": "docs/verification/resilience/2027-01-01-docs-card-navigation.md",
+      "sha256": "e4e9bf66fad5748bffaeb468fe3f2983caee5e3d156834482ac96be46f9fc9d5",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2027-01-01",
+      "note": "KAN-137 모바일 검색 카드 첫 요청 비교와 응답 보류 합성 검사 결과 검수. 원문·원시 자료·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2027-01/2027-01-01-docs-card-navigation.md",
+      "sha256": "cbbe879cda4906eeb305b3d98542f6eaa51c759f2159b2b40979a8063c611d6b",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2027-01-01",
+      "note": "KAN-137 검색 카드 Enter 검사 변경 범위와 로컬 검증 이력 검수. 원문·원시 자료·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/verification/accessibility/2027-01-01-category-density.md",
+      "sha256": "86f3be3adcd5db668dc0ec3d46aa252da9890d58d68ca163b3ff1e71d7250a42",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2027-01-01",
+      "note": "KAN-136 카테고리 한영 탐색·키보드·큰 글자 합성 회귀 결과 검수. 원문·원시 자료·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2027-01/2027-01-01-category-density.md",
+      "sha256": "98e2c30d04c430fc83c1cd5a9de62333ae4d36f4cb157a0fef225ac54e142ced",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2027-01-01",
+      "note": "KAN-136 카테고리 첫 화면 개선 범위와 로컬 확인 이력 검수. 원문·원시 자료·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/verification/accessibility/2027-01-01-article-language-note.md",
+      "sha256": "fbd8b00247abc3e2e952260622e8852c797f6703fb09f50e5387ec15081527f3",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2027-01-01",
+      "note": "KAN-134 영문 안내·검색 0건 대기 및 로딩 화면 합성 회귀 결과 검수. 원문·원시 자료·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2027-01/2027-01-01-article-language-note.md",
+      "sha256": "a44b91f36590a39290360213b3f0e514a29e19abcb014ee27f3406db95e92820",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2027-01-01",
+      "note": "KAN-134 로딩 화면 보완과 작업 기록 링크 검수. 원문·원시 자료·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/architecture/docs-app-shell-rationale.md",
+      "sha256": "715e00e112684880fa5f2f022c9a3a0d03b216659da3073db762b1a592279f21",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2027-01-01",
+      "note": "KAN-133 홈·Feed 탐색 표시 기준과 합성 접근성 회귀 결과 검수. 원시 자료·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/verification/accessibility/2027-01-01-home-feed-navigation.md",
+      "sha256": "294e95f5353ff46795fb6d6b438440825891ea10b4bd968d5c6d223895373838",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2027-01-01",
+      "note": "KAN-133 홈·Feed 탐색 표시 기준과 합성 접근성 회귀 결과 검수. 원시 자료·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2027-01/2027-01-01-home-feed-navigation.md",
+      "sha256": "8d0e04707496aab9f02e3ffea41d5f7fea9533037909a7a0caf5578a4c45e99f",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2027-01-01",
+      "note": "KAN-133 홈·Feed 탐색 표시 기준과 합성 접근성 회귀 결과 검수. 원시 자료·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/verification/accessibility/2027-01-01-scriptless-search-navigation.md",
+      "sha256": "930916e1c35a295af07c989896174f6a4070a958e9b2f31886b0d38f6c37ecd8",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2027-01-01",
+      "note": "KAN-132 스크립트 없는 검색 검사와 합성 회귀 결과 검수. 원시 자료·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2027-01/2027-01-01-scriptless-search-navigation.md",
+      "sha256": "b289b15bcfed128e3375da3b9924cb680ad574a5b614883c13a56bb827776d7c",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2027-01-01",
+      "note": "KAN-132 스크립트 없는 검색 검사와 합성 회귀 결과 검수. 원시 자료·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2027-01/README.md",
+      "sha256": "6e641a9b8333276c1d9eb30f0418b5d060bd425ab68a30f00f59beaa7d25315a",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2027-01-01",
+      "note": "KAN-137 작업 기록 링크와 기존 목차 보존 검수. 원문·원시 자료·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/verification/accessibility/2026-12-31-docs-empty-search.md",
+      "sha256": "c6bda9a21a035fe41ab0ba946f697b29bf500b78c811d1d2dd1571f21197ce9a",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-31",
+      "note": "KAN-77 검색 0건 재입력과 합성 접근성 회귀 결과 검수. 캡처·원시 자료·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2026-12/2026-12-31-docs-empty-search.md",
+      "sha256": "845f5693c5350ac0d06bfdb9f8d6e70d00b6f6b6cd2af3758ede0ae81d3eace8",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-31",
+      "note": "KAN-77 검색 0건 재입력과 합성 접근성 회귀 결과 검수. 캡처·원시 자료·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/verification/accessibility/2026-12-31-mobile-navigation.md",
+      "sha256": "9c16142262e53522cde7f60672b170785320c6cb4ecd25cc9a76d7d577657830",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-31",
+      "note": "KAN-131 모바일 메뉴와 합성 접근성 회귀 결과 검수. 캡처·원시 자료·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
+      "path": "docs/worklog/2026-12/2026-12-31-mobile-navigation.md",
+      "sha256": "917421f5b53cd969b7bca82e25b97c047562689c4581423ee524fcaa7f661367",
+      "kind": "document",
+      "decision": "public-approved",
+      "reviewedOn": "2026-12-31",
+      "note": "KAN-131 모바일 메뉴와 합성 접근성 회귀 결과 검수. 캡처·원시 자료·비밀값 제외.",
+      "checks": {
+        "secrets": true,
+        "personalData": true,
+        "rights": true,
+        "publicIntent": true
+      }
+    },
+    {
       "path": "docs/verification/security/2026-12-31-dependabot-386-394.md",
       "sha256": "2994b149bfefea9816b7dab92ca9f2713a8f0df1efa373b46a5f51e6bef7c114",
       "kind": "document",
@@ -325,11 +549,11 @@
     },
     {
       "path": "docs/architecture/docs-locale-url-routing-policy.md",
-      "sha256": "210f41dd2ec78e9d1dc02b8ea95c23e8072beeae87cf98042d08c8535de473cb",
+      "sha256": "f332b8fb0535f98f15d16683cfa579d118bca1b8bbf113c6fc6dd64c27c575d7",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-28",
-      "note": "단일 원문·목록 대표 URL 정책과 합성 회귀 결과, 관련 문서 및 목차 검수. 검색 원본·원시 자료·비밀값 제외.",
+      "reviewedOn": "2027-01-01",
+      "note": "KAN-134 영문 UI와 번역되지 않은 원문을 구분하는 표시 정책 검수. 원문·원시 자료·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -857,11 +1081,11 @@
     },
     {
       "path": "docs/worklog/2026-12/README.md",
-      "sha256": "2a70179f1d7ebe01ab69f2dedbea1da85052cbe5eca218b02e0b94712b23ea91",
+      "sha256": "29f84e4815498ec63404955157ee43e700198d2dc6adb67d028da6b9d2837d92",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-31",
-      "note": "KAN-130 차단 CSS 기록과 기존 보안 패치 링크 보존 확인. 원시 자료·비밀값 제외.",
+      "reviewedOn": "2027-01-02",
+      "note": "KAN-130 차단 CSS 기록과 최신 main의 기존 공개 링크 보존 확인. 원시 자료·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -1543,11 +1767,11 @@
     },
     {
       "path": "docs/verification/README.md",
-      "sha256": "77d0f14e79892ed6e0d84b8bbb02e0e854e37ee7808750c61bec0eb9e8bc22e5",
+      "sha256": "0121cd50eda41e6e924fda13cb82a9943c791d83e5cc79d274a6eeb23f1e59ad",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-31",
-      "note": "KAN-130 차단 CSS 기록과 기존 보안 패치 링크 보존 확인. 원시 자료·비밀값 제외.",
+      "reviewedOn": "2027-01-02",
+      "note": "KAN-130 차단 CSS 기록과 최신 main의 기존 공개 링크 보존 확인. 원시 자료·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,
@@ -2411,11 +2635,11 @@
     },
     {
       "path": "docs/worklog/README.md",
-      "sha256": "0544615ea936ccfea38d7cd3636406924bf4752dcd76cbe57eadb79367bb1d2c",
+      "sha256": "ced23388eb76964b4fac0632fdc7bd953e90ec5eabd5be2e2788c92564e0bf71",
       "kind": "document",
       "decision": "public-approved",
-      "reviewedOn": "2026-12-01",
-      "note": "사용자가 스킬 도입과 검색·Toolbar 회귀 검증의 정제 문서·목차 공개를 승인함. 공개 코드와 합성 검사의 조건·집계·한계, 상류 출처·MIT 고지를 검수함. 원시 자료·개인 경로·비밀값·비공개 글은 제외함.",
+      "reviewedOn": "2027-01-01",
+      "note": "KAN-132 작업 연결 및 기존 목차 보존 확인. 원시 자료·비밀값 제외.",
       "checks": {
         "secrets": true,
         "personalData": true,

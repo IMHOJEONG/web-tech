@@ -1,9 +1,8 @@
 import { Suspense } from 'react'
-import { Link } from '~/shared/i18n/navigation'
 import { Search } from '~/feature/search/ui/search'
 import { OfflineLibraryLink } from '~/feature/offline/ui/offline-library-link'
 import { ThemeToggle } from '~/feature/theme-toggle/ui/theme-toggle'
-import { Brand } from '~/shared/ui/brand'
+import { HomeLink } from './home-link'
 import MobileNavDrawer from './mobile-nav-drawer'
 import { Navigation } from './navigation'
 import { LocaleSwitcher } from './locale-switcher'
@@ -25,12 +24,7 @@ function HeaderContent() {
             <MobileNavDrawer />
 
             <div className="hidden min-w-0 items-center justify-start sm:flex">
-                <Link
-                    className="ds-focus-ring font-display inline-flex min-h-11 shrink-0 items-center rounded-md text-lg font-bold tracking-tight text-primary"
-                    href="/"
-                >
-                    <Brand />
-                </Link>
+                <HomeLink className="shrink-0 text-primary" />
             </div>
 
             <div className="hidden min-w-0 sm:flex sm:items-center sm:justify-center">

@@ -1,4 +1,5 @@
 import { MainContent } from '~/shared/ui/main-content'
+import { ArticleLanguageNote } from '~/shared/ui/article-language-note'
 import { PendingStatus } from '~/shared/ui/pending-status'
 import { SkeletonBlock } from '~/shared/ui/skeleton-block'
 import { ArticleContentGrid } from './article-content-grid'
@@ -21,7 +22,14 @@ export function ArticlePending() {
                     <SkeletonBlock className="h-4 w-full" />
                     <SkeletonBlock className="h-4 w-3/4" />
                 </div>
-                <ArticleBodySkeleton />
+                <div className="min-w-0">
+                    <ArticleLanguageNote
+                        pending
+                        context="article"
+                        className="mb-4"
+                    />
+                    <ArticleBodySkeleton />
+                </div>
             </ArticleContentGrid>
         </MainContent>
     )

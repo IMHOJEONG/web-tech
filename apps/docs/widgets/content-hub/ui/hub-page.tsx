@@ -1,3 +1,4 @@
+import { ArticleLanguageNote } from '~/shared/ui/article-language-note'
 import type { ReactNode } from 'react'
 import { MainContent } from '~/shared/ui/main-content'
 import { Link } from '~/shared/i18n/navigation'
@@ -56,6 +57,7 @@ export function HubPage({
                     >
                         {resultsTitle}
                     </h2>
+                    {docs.length > 0 && <ArticleLanguageNote />}
                     {docs.length > 0 ? (
                         <ul
                             data-testid="hub-results"
