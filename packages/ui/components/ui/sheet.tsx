@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { Dialog as SheetPrimitive } from "@base-ui/react/dialog";
-import { XIcon } from "lucide-react";
 
 import { cn } from "../../lib/utils";
 import { mergeUiClassName } from "../../lib/merge-ui-class-name";
@@ -79,7 +78,20 @@ function SheetContent({
         {children}
         {showCloseButton && (
           <SheetPrimitive.Close className="ring-offset-background focus:ring-ring absolute top-4 right-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none">
-            <XIcon className="size-4" />
+            {/* A CommonJS icon barrel would load the full catalog even for closed sheets. */}
+            <svg
+              aria-hidden="true"
+              className="size-4"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+            >
+              <path d="M6 6l12 12M6 18L18 6" />
+            </svg>
             <span className="sr-only">Close</span>
           </SheetPrimitive.Close>
         )}
